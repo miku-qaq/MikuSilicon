@@ -1,3 +1,9 @@
+## MikuSilicon v2.0.1 · 2026-12-28
+
+[查看 FP64 位布局](https://mikusilicon.mirena125194847.chatgpt.site/formats/fp64#encoding) · [本次差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.0.0...v2.0.1)
+
+25 个格式词条的“编码细节”增加逐位示意图。每格对应一位，从高位排到低位，图例沿用编码器的颜色。TF32 标出逻辑位宽与存储位宽，HiFloat8 给出实际码字示例，分块格式分别展示每种可选元素。静态阅读版也可查看。此版未改变硬件数据与计算公式。
+
 ## MikuSilicon v2.0.0 · 2026-12-28
 
 [在线使用](https://mikusilicon.mirena125194847.chatgpt.site) · [实测数据库](https://mikusilicon.mirena125194847.chatgpt.site/benchmarks) · [JSON API](https://mikusilicon.mirena125194847.chatgpt.site/api/v1/index.json) · [验收与截图](https://github.com/miku-qaq/MikuSilicon/blob/v2.0.0/docs/acceptance.md) · [完整差异](https://github.com/miku-qaq/MikuSilicon/compare/v1.0.0...v2.0.0)

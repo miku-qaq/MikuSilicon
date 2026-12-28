@@ -1,5 +1,6 @@
 // This is a build-only reading view. React escapes every piece of catalogue text.
 // The interactive bundle still owns #root, which never contains this markup.
+import { FormatDiagram, encodingRows } from '../src/precision/FormatDiagram'
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import {
@@ -92,11 +93,22 @@ function Cite({ page, ids }: Evidence) {
   )
 }
 
-function Facts({ page, heading, items }: { page: StaticPage; heading: string; items?: Fact[] }) {
+function Facts({
+  page,
+  heading,
+  items,
+  children,
+}: {
+  page: StaticPage
+  heading: string
+  items?: Fact[]
+  children?: ReactNode
+}) {
   if (!items?.length) return null
   return (
     <section>
       <h2>{heading}</h2>
+      {children}
       <dl>
         {items.map(({ label, value, refs }, i) => (
           <div key={i}>
@@ -323,6 +335,7 @@ function Architecture({ a, page }: { a: Arch; page: StaticPage }) {
 }
 
 function NumericFormat({ f, page }: { f: Format; page: StaticPage }) {
+  const { widthFact, facts } = encodingRows(f)
   return (
     <>
       <p>
@@ -345,7 +358,9 @@ function NumericFormat({ f, page }: { f: Format; page: StaticPage }) {
           {f.globalBits ? '，另计 ' + f.globalBits + ' bit 全局尺度' : ''}。
         </p>
       )}
-      <Facts page={page} heading="元素编码" items={f.encoding} />
+      <Facts page={page} heading="元素编码" items={facts}>
+        <FormatDiagram format={f} source={widthFact && <Cite page={page} ids={widthFact.refs || f.refs} />} />
+      </Facts>
       <Facts page={page} heading="数值性质" items={f.properties} />
       <Facts page={page} heading="缩放方式" items={f.scaling} />
       <Facts page={page} heading="适用场景" items={f.applications} />

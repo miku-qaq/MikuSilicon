@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { FlipHorizontal2 } from 'lucide-react'
+import { fieldColor } from './fieldColor'
 import { decode, encode, fields } from './codec'
 import { scalars, schemes, type Scalar } from './specs'
 import { quantize, type Quantized } from './quantize'
@@ -150,7 +151,7 @@ export default function Encoder({ format }: { format: string }) {
                 const offset = all.slice(0, index).reduce((a, b) => a + b[1], 0)
                 return (
                   n > 0 && (
-                    <div key={label} className={'pl-segment pl-part' + index}>
+                    <div key={label} className={'pl-segment pl-part' + fieldColor(label)}>
                       <span>
                         {label} · {n} 位
                       </span>
@@ -219,7 +220,9 @@ export default function Encoder({ format }: { format: string }) {
                     <tr key={id}>
                       <th>
                         <a
-                          href={'/formats/' + id + '?tab=encoder&lab_value=' + encodeURIComponent(state.value)}
+                          href={
+                            '/formats/' + id + '?tab=encoder&lab_value=' + encodeURIComponent(state.value)
+                          }
                         >
                           {labels[id]}
                         </a>

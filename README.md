@@ -4,7 +4,7 @@
 
 [打开 ChatGPT Sites 站点](https://mikusilicon.mirena125194847.chatgpt.site) · [下载发布包](https://github.com/miku-qaq/MikuSilicon/releases) · [查看构建结果](https://github.com/miku-qaq/MikuSilicon/actions/workflows/ci.yml)
 
-**v2.0.0**　[版本变更](CHANGELOG.md) · [数据清单](https://mikusilicon.mirena125194847.chatgpt.site/api/v1/index.json) · [四卡训练规划](https://mikusilicon.mirena125194847.chatgpt.site/tools/planner?device=rtx-a6000) · [实测数据库](https://mikusilicon.mirena125194847.chatgpt.site/benchmarks)
+**v2.0.1**　[版本变更](CHANGELOG.md) · [数据清单](https://mikusilicon.mirena125194847.chatgpt.site/api/v1/index.json) · [四卡训练规划](https://mikusilicon.mirena125194847.chatgpt.site/tools/planner?device=rtx-a6000) · [实测数据库](https://mikusilicon.mirena125194847.chatgpt.site/benchmarks)
 
 公开站点与 GitHub 仓库分别管理权限。本版含 9 家厂商、121 个变体与规划项、44 个架构节点、25 种数值格式、1,274 条按操作记录的能力与状态及 274 份来源。硬件页峰值和训练工具计算值属于理论口径。另设独立实测库，保留 240 条 MLPerf Inference v5.0 整机记录与 105 个 Apple M5 矩阵乘法计时样本。
 
@@ -24,7 +24,7 @@ npm run dev
 
 ## 建议试用路径
 
-1. 打开 [B200](http://127.0.0.1:5190/hardware/b200)，从架构进入 Blackwell，跳转 NVFP4。在分块缩放实验中选择手动输入，在同一组元素上查看不同方案。实验链接会包含手动数据，分享前确认内容可公开。
+1. 查阅 [FP64 位布局](https://mikusilicon.mirena125194847.chatgpt.site/formats/fp64#encoding)，每一格代表一位。打开 [B200](http://127.0.0.1:5190/hardware/b200)，从架构进入 Blackwell，跳转 NVFP4。在分块缩放实验中选择手动输入，在同一组元素上查看不同方案。实验链接会包含手动数据，分享前确认内容可公开。
 2. 选择支持硬件，查看原生矩阵条件并添加两个或更多变体。对比页可改基准、顺序、版本和能效指标，复制 URL 或导出 CSV、Excel、LaTeX，在来源面板导出 BibTeX、RIS。打开共享对比链接会更新本地对比栏。
 3. 在 [硬件数据库](http://127.0.0.1:5190/hardware?formats=mxfp8,mxfp4,nvfp4&min=48&level=matrix) 切换任一或同时满足，点击入选依据，核实运算、指令、约束与来源。可切换表格、画廊和矩阵。表头右侧可拖拽或用方向键调整列宽。
 4. 从硬件详情页底部带入科研工具。所有估算均为理论模型。输入对结果的影响和计算公式在工具下方。未知参数留空时不代表该项为零。

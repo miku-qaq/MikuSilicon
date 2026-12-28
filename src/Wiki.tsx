@@ -1,3 +1,4 @@
+import { FormatDiagram, encodingRows } from './precision/FormatDiagram'
 import { repository, releases } from './releases'
 import { revision } from './repro'
 import { ArchitectureMap, CrossIndex } from './Relations'
@@ -145,6 +146,7 @@ export function Reverse({ id }: { id: string }) {
   )
 }
 function FormatArticle({ f }: { f: Format }) {
+  const { widthFact, facts } = encodingRows(f)
   const tabs = [
     ['definition', '定义与编码'],
     ['encoder', '浮点编码器'],
@@ -240,7 +242,20 @@ function FormatArticle({ f }: { f: Format }) {
             {(['encoding', 'properties', 'scaling', 'applications'] as const).map((k, i) => (
               <section key={k} id={i === 3 ? 'uses' : k}>
                 <h2>{['编码细节', '数值性质', '缩放与开销', '典型应用'][i]}</h2>
-                <Facts facts={f[k]} refs={f.refs} name={f.name} />
+                {k === 'encoding' && (
+                  <FormatDiagram
+                    format={f}
+                    source={
+                      widthFact && (
+                        <Ref
+                          ids={widthFact.refs || f.refs}
+                          context={[f.name, widthFact.label, widthFact.value].join(' · ')}
+                        />
+                      )
+                    }
+                  />
+                )}
+                <Facts facts={k === 'encoding' ? facts : f[k]} refs={f.refs} name={f.name} />
               </section>
             ))}
             <div className="row">
