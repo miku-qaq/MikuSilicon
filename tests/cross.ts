@@ -252,6 +252,69 @@ async function precisionHub(p: Page) {
   assert.equal(await recipe.inputValue(), 'mxfp8')
 }
 
+async function matrixColumns(p: Page) {
+  await visit(p, '/matrix?vendor=华为')
+  const matrix = p.locator('.scrollTable.matrix')
+  const headers = matrix.locator('thead a[href^="/formats/"]')
+  const hardware = () =>
+    matrix.locator('tbody a.identity').evaluateAll((links) => links.map((a) => a.getAttribute('href')))
+  const dialog = p.getByRole('dialog', { name: '显示列' })
+  const action = (name: string) => dialog.getByRole('button', { name, exact: true })
+  const open = button(p, '显示列')
+  const selected = ['BF16', 'HiFloat8', 'NVFP4']
+  await headers.first().waitFor()
+  const original = await hardware()
+  assert.equal(original.length, 19)
+  await open.click()
+  await action('清空').click()
+  assert(await action('应用').isDisabled())
+  for (const name of selected.toReversed()) await dialog.getByRole('checkbox', { name, exact: true }).check()
+  await layout(p)
+  await action('应用').click()
+  await dialog.waitFor({ state: 'hidden' })
+  assert.deepEqual(await headers.allTextContents(), selected)
+  assert.deepEqual(await hardware(), original)
+  assert.equal(query(p, 'formats'), null)
+  const link = await copy(p)
+  assert.equal(link.searchParams.get('vendor'), '华为')
+  assert.equal(link.searchParams.get('cols'), 'bf16,hifloat8,nvfp4')
+  await p.reload()
+  await headers.first().waitFor()
+  assert.deepEqual(await headers.allTextContents(), selected)
+  assert.deepEqual(await hardware(), original)
+  assert.equal(await matrix.locator('tbody tr > td').count(), original.length * (selected.length + 1))
+
+  // Compare parameter names only. References and instruction notes may mention other formats.
+  const csv = (await download(p, '导出 CSV', 'csv')).toString()
+  const keys = new Set(Array.from(csv.matchAll(/"混合精度","([^"]+)"/g), (m) => m[1]))
+  assert.deepEqual(keys, new Set(selected))
+  const file = unzipSync(await download(p, '导出 Excel', 'xlsx'))
+  const sheet = strFromU8(file['xl/worksheets/sheet1.xml'])
+  const excel = await p.evaluate((xml) => {
+    const doc = new DOMParser().parseFromString(xml, 'application/xml')
+    return Array.from(doc.querySelectorAll('row'))
+      .filter((row) => row.children[4].textContent === '混合精度')
+      .map((row) => row.children[5].textContent)
+  }, sheet)
+  assert.deepEqual(new Set(excel), keys)
+  const tex = (await download(p, '导出 LaTeX', 'tex')).toString()
+  assert.deepEqual(new Set(Array.from(tex.matchAll(/ & 混合精度 · (.+?) & /g), (m) => m[1])), keys)
+
+  await p.locator('.precisionBar').getByRole('button', { name: 'MXFP8', exact: true }).click()
+  assert.equal(query(p, 'formats'), 'mxfp8')
+  assert.deepEqual(await headers.allTextContents(), selected)
+  const filtered = await hardware()
+  assert(filtered.length > 0 && filtered.length < original.length)
+  await open.click()
+  await action('跟随筛选').click()
+  await action('应用').click()
+  await dialog.waitFor({ state: 'hidden' })
+  assert.equal(query(p, 'cols'), null)
+  assert.deepEqual(await headers.allTextContents(), ['MXFP8'])
+  assert.deepEqual(await hardware(), filtered)
+  await layout(p)
+}
+
 async function scales(p: Page) {
   await visit(p, '/formats/nvfp4?lab_mode=experimental&lab_width=4&lab_id=mxfp4#encoding')
   const diagram = p.locator('#encoding .scaleDiagram')
@@ -466,6 +529,7 @@ async function suite(b: Browser, mobile: boolean) {
       home,
       compare,
       precisionHub,
+      matrixColumns,
       scales,
       tensor,
       roofline,

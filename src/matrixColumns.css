@@ -1,0 +1,150 @@
+.mcTrigger span {
+  font-size: 12px;
+  padding: 0 5px;
+  background: var(--soft);
+  border-radius: 4px;
+  color: var(--muted);
+}
+.mcTrigger.on span {
+  color: inherit;
+  background: var(--panel);
+}
+dialog:has(.mcChooser) {
+  width: min(840px, 94vw);
+}
+.sheet:has(> .mcChooser),
+.mcChooser {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.sheet:has(> .mcChooser) {
+  max-height: calc(84dvh - 2px);
+}
+.sheet:has(> .mcChooser) > .row:first-child {
+  margin-bottom: 4px;
+}
+.mcChooser {
+  font-size: 13px;
+}
+.mcChooser p {
+  margin: 0;
+  color: var(--muted);
+}
+.mcActions,
+.mcFooter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mcActions {
+  margin: 10px 0;
+}
+.mcActions button {
+  padding: 0 12px;
+  min-height: 34px;
+  font-weight: 520;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+}
+.mcActions button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--tint);
+  border-color: transparent;
+}
+.mcGroups {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-block: 1px solid var(--line);
+}
+.mcGroup {
+  display: grid;
+  grid-template-columns: 105px 1fr;
+  padding: 7px 0;
+}
+.mcGroup + .mcGroup {
+  border-top: 1px solid var(--line);
+}
+.mcGroup > label {
+  align-self: start;
+  font-weight: 620;
+}
+.mcGroup > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(111px, 1fr));
+}
+.mcGroup label {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 5px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.mcGroup input {
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.mcGroup label:hover,
+.mcGroup label:focus-within {
+  background: var(--soft);
+}
+.mcFooter {
+  padding-top: 16px;
+}
+.mcFooter span {
+  color: var(--muted);
+  margin-right: auto;
+}
+.mcFooter button {
+  min-width: 68px;
+}
+@media (min-width: 571px) and (max-width: 874px) {
+  .mcGroup > div:has(> label:nth-child(6)) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 570px) {
+  .toolbar:has(.mcTrigger) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+  .toolbar > .row:has(> .mcTrigger) {
+    display: contents;
+  }
+  .toolbar select:has(+ .mcTrigger),
+  .toolbar > .row:has(> .mcTrigger) > .seg {
+    grid-column: 2 / -1;
+  }
+  .toolbar > .row:has(> .mcTrigger) > .seg {
+    justify-self: end;
+  }
+  .mcGroup {
+    grid-template-columns: 1fr;
+  }
+  .mcGroup > div {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .mcGroup > label {
+    color: var(--muted);
+  }
+  .mcFooter {
+    padding-top: 12px;
+  }
+}
+@media (max-height: 480px) {
+  dialog:has(.mcChooser) {
+    max-height: calc(100dvh - 12px);
+  }
+  .sheet:has(> .mcChooser) {
+    max-height: calc(100dvh - 14px);
+    padding: 10px 16px;
+  }
+  .mcActions {
+    margin: 5px 0;
+  }
+  .mcFooter {
+    padding-top: 8px;
+  }
+}

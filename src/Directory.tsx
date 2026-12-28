@@ -64,6 +64,8 @@ import {
   write,
 } from './ui'
 import { FormatNav } from './Wiki'
+import MatrixColumns from './MatrixColumns'
+import { matrixSelection } from './matrixSelection'
 
 const labels: Record<string, string> = {
   q: '搜索',
@@ -394,6 +396,13 @@ export default function Directory() {
     : instruction
       ? unique(rows.flatMap((d) => byInstruction(d).map((s) => s.format)))
       : []
+  const selection = matrixSelection(get('cols'), subset)
+  // Clearing hardware filters should keep an explicitly chosen matrix layout.
+  const resetFilters = matrix && selection.custom ? '/matrix?cols=' + selection.columns.join(',') : path()
+  function changeColumns(next: string[] | null) {
+    const value = next?.join(',') ?? ''
+    if (value !== get('cols')) patch({ cols: value }, false)
+  }
   const by = (k: string) => patch({ sort: k, dir: sort === k && !desc ? 'desc' : 'asc' })
   const cols = ['name', ...visible]
   function entries() {
@@ -421,7 +430,7 @@ export default function Directory() {
           })
         }
       }
-      for (const f of matrix ? (subset.length ? subset : formats.map((f) => f.id)) : ids) {
+      for (const f of matrix ? selection.columns : ids) {
         const supports = comparisonSupport(
           (instruction ? byInstruction(d) : d.support).filter((v) => v.format === f),
         )
@@ -536,7 +545,7 @@ export default function Directory() {
           </div>
         )}
         <div className="row precisionBar">
-          <strong>精度格式</strong>
+          <strong>{matrix ? '按精度筛选' : '精度格式'}</strong>
           {['mxfp8', 'mxfp4', 'nvfp4', 'bf16', 'hifloat8'].map(formatOption)}
           <button className="more" aria-expanded={pick} onClick={() => setPick(!pick)}>
             {pick ? '收起' : '所有格式'}
@@ -603,7 +612,7 @@ export default function Directory() {
                 <X />
               </button>
             ))}
-            <a href={path()}>重置全部</a>
+            <a href={resetFilters}>{matrix && selection.custom ? '重置筛选' : '重置全部'}</a>
           </div>
         )}
       </section>
@@ -627,6 +636,7 @@ export default function Directory() {
               {desc ? '降序' : '升序'}
             </button>
           )}
+          {matrix && <MatrixColumns {...selection} onChange={changeColumns} />}
           {!matrix && view !== 'grid' && (
             <div style={{ position: 'relative' }}>
               <button className="btn" onClick={() => setChooser(!chooser)}>
@@ -728,12 +738,13 @@ export default function Directory() {
       {!rows.length ? (
         <Empty text="没有符合全部生效条件的硬件">
           <p>可移除上方条件，未知参数不会视作满足。</p>
-          <a href={path()}>重置筛选</a>
+          <a href={resetFilters}>重置筛选</a>
         </Empty>
       ) : matrix ? (
         <Matrix
+          key={(selection.custom ? 'manual:' : 'auto:') + selection.columns.join(',')}
           rows={instruction ? rows.map((d) => ({ ...d, support: byInstruction(d) })) : rows}
-          subset={subset}
+          subset={selection.columns}
         />
       ) : view === 'grid' ? (
         <div className="cards">
