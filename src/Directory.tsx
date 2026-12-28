@@ -396,12 +396,21 @@ export default function Directory() {
     : instruction
       ? unique(rows.flatMap((d) => byInstruction(d).map((s) => s.format)))
       : []
-  const selection = matrixSelection(get('cols'), subset)
-  // Clearing hardware filters should keep an explicitly chosen matrix layout.
-  const resetFilters = matrix && selection.custom ? '/matrix?cols=' + selection.columns.join(',') : path()
+  const columnMode = get('cols')
+  const selection = matrixSelection(columnMode, subset)
+  const resetFilters = matrix && columnMode ? '/matrix?' + new URLSearchParams({ cols: columnMode }) : path()
+  const matrixQuery = params()
+  // Old format and instruction links without a column setting open on their relevant formats.
+  // New filtering in the directory keeps the independently selected columns instead.
+  if (!matrix && !columnMode && (ids.length || instruction)) matrixQuery.set('cols', 'all')
+  function toggleFormat(id: string) {
+    const next = toggle(ids, id).join(',')
+    if (matrix && !columnMode && !ids.length && !instruction) patch({ formats: next, cols: 'all' })
+    else patch({ formats: next })
+  }
   function changeColumns(next: string[] | null) {
-    const value = next?.join(',') ?? ''
-    if (value !== get('cols')) patch({ cols: value }, false)
+    const value = next === null ? 'auto' : next.length === formats.length ? 'all' : next.join(',')
+    if (value !== columnMode) patch({ cols: value }, false)
   }
   const by = (k: string) => patch({ sort: k, dir: sort === k && !desc ? 'desc' : 'asc' })
   const cols = ['name', ...visible]
@@ -447,7 +456,7 @@ export default function Directory() {
       key={id}
       aria-pressed={ids.includes(id)}
       className={'chip ' + (ids.includes(id) ? 'on' : '')}
-      onClick={() => patch({ formats: toggle(ids, id) })}
+      onClick={() => toggleFormat(id)}
     >
       {fmt(id)}
     </button>
@@ -607,12 +616,12 @@ export default function Directory() {
               </button>
             ))}
             {ids.map((id) => (
-              <button className="chip on" key={id} onClick={() => patch({ formats: toggle(ids, id) })}>
+              <button className="chip on" key={id} onClick={() => toggleFormat(id)}>
                 {fmt(id)}
                 <X />
               </button>
             ))}
-            <a href={resetFilters}>{matrix && selection.custom ? '重置筛选' : '重置全部'}</a>
+            <a href={resetFilters}>{matrix ? '重置筛选' : '重置全部'}</a>
           </div>
         )}
       </section>
@@ -689,7 +698,7 @@ export default function Directory() {
             >
               <LayoutGrid size={17} />
             </a>
-            <a className={matrix ? 'on' : ''} href={'/matrix?' + params()}>
+            <a className={matrix ? 'on' : ''} href={'/matrix?' + matrixQuery}>
               <Grid2x2 size={16} /> 矩阵
             </a>
           </div>

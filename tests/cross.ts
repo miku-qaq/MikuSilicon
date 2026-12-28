@@ -262,9 +262,26 @@ async function matrixColumns(p: Page) {
   const action = (name: string) => dialog.getByRole('button', { name, exact: true })
   const open = button(p, '显示列')
   const selected = ['BF16', 'HiFloat8', 'NVFP4']
+  const filterMXFP8 = async (pressed: boolean) => {
+    const bar = p.locator('.precisionBar')
+    const format = { name: 'MXFP8', exact: true }
+    await bar.getByRole('button', { ...format, pressed: !pressed }).click()
+    await bar.getByRole('button', { ...format, pressed }).waitFor()
+  }
   await headers.first().waitFor()
   const original = await hardware()
   assert.equal(original.length, 19)
+  const all = await headers.allTextContents()
+  assert.equal(all.length, 25)
+  await filterMXFP8(true)
+  const filtered = await hardware()
+  assert(filtered.length > 0 && filtered.length < original.length)
+  assert.equal(query(p, 'cols'), 'all')
+  assert.deepEqual(await headers.allTextContents(), all)
+  await filterMXFP8(false)
+  assert.deepEqual(await hardware(), original)
+  assert.deepEqual(await headers.allTextContents(), all)
+
   await open.click()
   await action('清空').click()
   assert(await action('应用').isDisabled())
@@ -300,19 +317,24 @@ async function matrixColumns(p: Page) {
   const tex = (await download(p, '导出 LaTeX', 'tex')).toString()
   assert.deepEqual(new Set(Array.from(tex.matchAll(/ & 混合精度 · (.+?) & /g), (m) => m[1])), keys)
 
-  await p.locator('.precisionBar').getByRole('button', { name: 'MXFP8', exact: true }).click()
+  await filterMXFP8(true)
   assert.equal(query(p, 'formats'), 'mxfp8')
   assert.deepEqual(await headers.allTextContents(), selected)
-  const filtered = await hardware()
-  assert(filtered.length > 0 && filtered.length < original.length)
+  assert.deepEqual(await hardware(), filtered)
   await open.click()
   await action('跟随筛选').click()
   await action('应用').click()
   await dialog.waitFor({ state: 'hidden' })
-  assert.equal(query(p, 'cols'), null)
+  await matrix.getByRole('link', { name: 'MXFP8', exact: true }).waitFor()
+  assert.equal(query(p, 'cols'), 'auto')
   assert.deepEqual(await headers.allTextContents(), ['MXFP8'])
   assert.deepEqual(await hardware(), filtered)
   await layout(p)
+
+  // Existing precision links without a column preference still focus on their original format.
+  await visit(p, '/matrix?formats=bf16')
+  await headers.first().waitFor()
+  assert.deepEqual(await headers.allTextContents(), ['BF16'])
 }
 
 async function scales(p: Page) {

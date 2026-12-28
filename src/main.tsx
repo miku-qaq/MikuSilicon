@@ -32,7 +32,21 @@ import {
   tools,
   type Entry,
 } from './catalog'
-import { AppCtx, Empty, Heading, Modal, get, list, navigate, patch, path, read, useApp, write } from './ui'
+import {
+  AppCtx,
+  Empty,
+  Heading,
+  Modal,
+  get,
+  list,
+  navigate,
+  params,
+  patch,
+  path,
+  read,
+  useApp,
+  write,
+} from './ui'
 import { formatTab, precisionTabs } from './precision/hub'
 import { repository, revision } from './repro'
 import Home, { examples } from './Home'
@@ -410,7 +424,7 @@ function App() {
         entry?.summary || 'AI 硬件与计算架构百科，查询硬件、混合精度、科研工具和原始技术资料。',
       )
     if (entry) write('recent', unique([p, ...read<string[]>('recent', [])]).slice(0, 24))
-    if (p === '/compare' && paramsHasIds()) setIds(unique(list('ids').filter((i) => D[i])).slice(0, 6))
+    if (p === '/compare' && params().has('ids')) setIds(unique(list('ids').filter((i) => D[i])).slice(0, 6))
     let handle = 0,
       frames = 0
     function restore() {
@@ -541,8 +555,5 @@ function App() {
       </div>
     </AppCtx.Provider>
   )
-}
-function paramsHasIds() {
-  return new URLSearchParams(location.search).has('ids')
 }
 createRoot(document.getElementById('root')!).render(<App />)

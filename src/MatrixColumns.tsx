@@ -25,10 +25,10 @@ export default function MatrixColumns({ columns, automatic, custom, onChange }: 
   return (
     <>
       <button
-        className={'btn mcTrigger' + (custom ? ' on' : '')}
+        className={'btn mcTrigger' + (columns.length < all.length || !custom ? ' on' : '')}
         aria-haspopup="dialog"
         aria-label="显示列"
-        title={(custom ? '自定义' : '跟随筛选') + '，显示 ' + columns.length + ' 个精度列'}
+        title={(custom ? '独立选列' : '跟随筛选') + '，显示 ' + columns.length + ' 个精度列'}
         onClick={() => {
           setDraft(custom ? columns : null)
           setOpen(true)
@@ -39,15 +39,17 @@ export default function MatrixColumns({ columns, automatic, custom, onChange }: 
       {open && (
         <Modal title="显示列" close={close}>
           <div className="mcChooser">
-            <p>硬件变体列固定，所选精度列同步导出。</p>
+            <p>
+              {draft === null ? '显示与筛选条件匹配的精度列。' : '只改变显示和导出的精度列，硬件行保持不变。'}
+            </p>
             <div className="mcActions">
-              <button aria-pressed={draft === null} onClick={() => setDraft(null)}>
-                跟随筛选
-              </button>
               <button aria-pressed={draft?.length === all.length} onClick={() => setDraft(all)}>
                 全选
               </button>
               <button onClick={() => setDraft([])}>清空</button>
+              <button aria-pressed={draft === null} onClick={() => setDraft(null)}>
+                跟随筛选
+              </button>
             </div>
             <div className="mcGroups">
               {groups.map(({ family, options }) => {
