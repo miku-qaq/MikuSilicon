@@ -1,5 +1,10 @@
 export const repository = 'https://github.com/miku-qaq/MikuSilicon'
 export const releases = [
+  [
+    '2.0.2',
+    '分块缩放图解',
+    'NVFP4、HiFloat4 和四种 MX 格式展示尺度共享范围、位布局和还原示例，可带入实验复算。',
+  ],
   ['2.0.1', '数值格式位布局', '25 种格式加入逐位示意图，图例与浮点编码器使用一致的字段配色。'],
   [
     '2.0.0',

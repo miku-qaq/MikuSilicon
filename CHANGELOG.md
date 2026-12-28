@@ -1,3 +1,9 @@
+## MikuSilicon v2.0.2 · 2026-12-28
+
+[查看 NVFP4 两级缩放图](https://mikusilicon.mirena125194847.chatgpt.site/formats/nvfp4#encoding) · [复算示例](https://github.com/miku-qaq/MikuSilicon/blob/v2.0.2/docs/precision.md) · [本次差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.0.1...v2.0.2)
+
+六种分块格式在“编码细节”中标出尺度的作用范围和位宽。NVFP4 并列展示两个块，HiFloat4 对齐两层微指数，MXINT8 单列隐式定点因子。可展开查看尺度的推导，点“复现实验”带入同一组输入。静态阅读版保留图和推导。量化规则与硬件数据保持不变。
+
 ## MikuSilicon v2.0.1 · 2026-12-28
 
 [查看 FP64 位布局](https://mikusilicon.mirena125194847.chatgpt.site/formats/fp64#encoding) · [本次差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.0.0...v2.0.1)

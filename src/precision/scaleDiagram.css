@@ -1,0 +1,301 @@
+.scaleDiagram {
+  --sd-global: #6552b1;
+  --sd-block: var(--tone, #006f67);
+  --sd-element: #245eaa;
+  --sd-wire: color-mix(in srgb, var(--calm, var(--muted)) 55%, transparent);
+  --sd-gap: clamp(12px, 4cqi, 42px);
+  line-height: 1.5;
+  font-size: 14px;
+  min-width: 0;
+}
+:root[data-theme='dark'] .scaleDiagram {
+  --sd-global: #c2afff;
+  --sd-block: var(--tone, var(--accent));
+  --sd-element: #93c3ff;
+}
+@media (prefers-color-scheme: dark) {
+  .sr-page .scaleDiagram {
+    --sd-global: #c2afff;
+    --sd-block: var(--tone, var(--accent));
+    --sd-element: #93c3ff;
+  }
+}
+.sdQ {
+  color: var(--sd-element);
+}
+.sdS {
+  color: var(--sd-block);
+}
+.sdG {
+  color: var(--sd-global);
+}
+.sdHeading,
+.sdCaption,
+.sdLayouts .fdTitle {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px;
+}
+.sdHeading {
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.sdHeading b,
+.sdLocal b,
+.sdGlobal b {
+  font-weight: 620;
+}
+.sdHeading > span {
+  color: var(--calm, var(--muted));
+}
+.sdHeading span b,
+.sdMath,
+.sdCode,
+.sdMicro {
+  font-family: var(--mono);
+}
+.sdGlobal,
+.sdLocal {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 9px 8px;
+  gap: 2px 18px;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 23%, transparent);
+  border-radius: 6px;
+}
+.sdGlobal {
+  color: var(--sd-global);
+}
+.sdLocal {
+  color: var(--sd-block);
+}
+.sdBranch {
+  padding-top: 9px;
+  position: relative;
+  margin: 0 3.125%;
+}
+.sdBranch::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 9px;
+  border-left: 1px solid var(--sd-wire);
+}
+.sdBranch::after {
+  content: '';
+  display: block;
+  height: 7px;
+  border: 1px solid var(--sd-wire);
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+  margin-bottom: 3px;
+}
+.sdBlock:has(.sdCell:nth-child(32)) .sdBranch {
+  margin-inline: 1.5625%;
+}
+.sdSplit {
+  margin: 0 calc(25% - var(--sd-gap) / 4);
+}
+.sdSplit::after {
+  margin-bottom: 0;
+  height: 9px;
+}
+.sdBlocks,
+.sdLayouts {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--sd-gap);
+}
+.sdCells,
+.sdMicros {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: clamp(1px, 0.33cqi, 3px);
+}
+.sdCell {
+  border-radius: 2px;
+  height: 22px;
+  background: color-mix(in srgb, var(--sd-element) 21%, transparent);
+}
+.sdCell:first-child {
+  background: var(--sd-element);
+}
+.sdSubgroups {
+  font-size: 13px;
+  margin: 9px 0;
+  text-align: center;
+}
+.sdMicros {
+  margin-top: 5px;
+}
+.sdMicro {
+  background: var(--wash, var(--soft));
+  border-radius: 3px;
+  border: 1px solid var(--hair, var(--line));
+}
+.sdMicro:first-child {
+  color: var(--sd-block);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  border-color: currentColor;
+}
+.sdCaption {
+  color: var(--calm, var(--muted));
+  margin-top: 7px;
+  font-size: 13px;
+}
+.sdMath {
+  text-align: center;
+  font-weight: 540;
+  font-size: 16px;
+  margin-top: 10px;
+}
+.sdValue {
+  font-weight: 680;
+}
+.sdLayouts {
+  border-top: 1px solid var(--hair, var(--line));
+  margin-top: 18px;
+  padding-top: 14px;
+}
+.sdLayouts .fdTitle span {
+  color: var(--calm, var(--muted));
+  font-weight: 400;
+}
+.sdLayouts .fdStrip {
+  gap: 1px;
+  height: 17px;
+  border-radius: 3px;
+}
+.sdLayouts .fdStrip span {
+  border-radius: 1px;
+}
+
+.sdLayouts figcaption {
+  font-size: 12px;
+  margin-top: 5px;
+}
+.sdLayouts .fdKeys {
+  gap: 4px clamp(8px, 1.4cqi, 14px);
+}
+.sdLayouts .fdKeys i {
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
+}
+.sdLayouts .fdOrder {
+  display: none;
+}
+.sdActions {
+  display: flow-root;
+  font-size: 13px;
+  margin-top: 12px;
+}
+.sdLab {
+  float: right;
+  padding: 6px 0;
+}
+.sdDetails {
+  color: var(--calm, var(--muted));
+}
+.sdDetails summary {
+  color: var(--sd-block);
+  width: fit-content;
+  cursor: pointer;
+  padding: 6px 0;
+}
+.sdDetails > div {
+  margin-top: 6px;
+  line-height: 1.7;
+}
+@container (max-width: 725px) {
+  .sdLayouts {
+    grid-auto-flow: row;
+    gap: 12px;
+  }
+  .sdLayouts figure {
+    display: grid;
+    grid-template-columns: 130px minmax(0, 1fr) 210px;
+    align-items: center;
+    gap: 16px;
+  }
+  .sdLayouts .fdTitle,
+  .sdLayouts figcaption {
+    margin: 0;
+  }
+  .sdLayouts .fdTitle span {
+    display: none;
+  }
+  .sdLayouts .fdKeys {
+    gap: 4px 9px;
+  }
+}
+@container (max-width: 575px) {
+  .sdLocal,
+  .sdCaption {
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .sdGlobal,
+  .sdLocal,
+  .sdCaption,
+  .sdHeading {
+    font-size: 13px;
+  }
+  .sdCaption {
+    flex-direction: column-reverse;
+  }
+  .sdCaption .sdQ {
+    font-size: clamp(11px, 3.5cqi, 13px);
+    white-space: nowrap;
+  }
+  .sdGlobal {
+    column-gap: 10px;
+  }
+  .sdCell {
+    height: 19px;
+    border-radius: 1px;
+  }
+  .sdCells {
+    gap: 1px;
+  }
+  .sdMath {
+    font-size: clamp(12px, 4cqi, 15px);
+    letter-spacing: -0.04em;
+    margin-top: 6px;
+    word-spacing: -0.16em;
+  }
+  .sdLayouts figure {
+    display: block;
+  }
+  .sdLayouts .fdTitle {
+    margin-bottom: 4px;
+  }
+  .sdLayouts .fdTitle span {
+    display: inline;
+  }
+  .sdLayouts .fdStrip {
+    height: 13px;
+  }
+  .sdLayouts figcaption {
+    margin-top: 4px;
+  }
+  .sdLayouts .fdKeys {
+    column-gap: 16px;
+  }
+}
+
+@container (max-width: 350px) {
+  .sdCaption .sdQ {
+    white-space: normal;
+    text-align: center;
+    letter-spacing: -0.04em;
+  }
+}

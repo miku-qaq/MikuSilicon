@@ -18,7 +18,8 @@ test('格式图逐位覆盖已收录编码，标量不包含外部尺度，文�
       schemes[f.id]?.elements ?? [f.id],
     )
     const html = renderToStaticMarkup(createElement(FormatDiagram, { format: f }))
-    assert.equal(html.match(/<figure /g)?.length, rows.length)
+    const scaleCount = f.id === 'nvfp4' ? 2 : schemes[f.id] ? 1 : 0
+    assert.equal(html.match(/<figure /g)?.length, rows.length + scaleCount)
     for (const row of rows) {
       assert(row.parts.every((p) => p.width > 0))
       assert.equal(

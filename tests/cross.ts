@@ -181,6 +181,34 @@ async function benchmarks(p: Page) {
   await layout(p)
 }
 
+async function scales(p: Page) {
+  await visit(p, '/formats/nvfp4?lab_mode=experimental&lab_width=4&lab_id=mxfp4#encoding')
+  const diagram = p.locator('#encoding .scaleDiagram')
+  await diagram.waitFor()
+  assert.deepEqual(await diagram.locator('.sdValue').allTextContents(), ['3', '336'])
+  await diagram.locator('summary').click()
+  await diagram.locator('.sdDetails[open]').waitFor()
+  assert.match(await diagram.innerText(), /72 位/)
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0)
+  await diagram.locator('.sdLab').click()
+  await p.locator('.pl-lab textarea').waitFor()
+  assert.equal(query(p, 'lab_mode'), null)
+  assert.equal(query(p, 'lab_index'), '0')
+  await p.locator('.pl-raw summary').click()
+  const rows = p.locator('.pl-raw tbody tr')
+  await rows.nth(31).waitFor()
+  assert.equal(await rows.count(), 32)
+  for (const [index, value] of [
+    [0, 3],
+    [16, 336],
+  ]) {
+    const cells = await rows.nth(index).locator('td').allTextContents()
+    assert.equal(cells[3], '0011')
+    assert.equal(Number(cells[4]), value)
+    assert.equal(Number(cells[5]), 0)
+  }
+  await layout(p)
+}
 async function tensor(p: Page) {
   await visit(p, '/tools')
   await p.locator('a[href*="study=tensor"]').first().click()
@@ -356,7 +384,15 @@ async function suite(b: Browser, mobile: boolean) {
     if (r.status() >= 400 && r.url().startsWith(base.origin + '/')) errors.push(r.status() + ' ' + r.url())
   })
   try {
-    for (const [title, run] of Object.entries({ home, compare, tensor, roofline, planner, benchmarks })) {
+    for (const [title, run] of Object.entries({
+      home,
+      compare,
+      scales,
+      tensor,
+      roofline,
+      planner,
+      benchmarks,
+    })) {
       const id = [name, viewport.width, title].join('-')
       errors.length = 0
       try {

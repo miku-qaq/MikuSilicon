@@ -1,4 +1,5 @@
 @import './precision/diagram.css';
+@import './precision/scaleDiagram.css';
 :root {
   --bg: #fff;
   --panel: #fff;
