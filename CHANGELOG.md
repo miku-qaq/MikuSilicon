@@ -1,3 +1,9 @@
+## MikuSilicon v2.0.5 · 2026-12-28
+
+[查看华为变体的 BF16、HiFloat8 和 NVFP4](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E5%8D%8E%E4%B8%BA&cols=bf16,hifloat8,nvfp4) · [本次差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.0.4...v2.0.5)
+
+精度支持矩阵新增“显示列”。默认情况下，筛选只改变硬件行，选列只改变展示的精度。先清空，再按单项或整组选中目标格式并应用。硬件变体列始终固定，不支持或待核实的行也会保留。重置筛选保留自选列，需要联动时可启用“跟随筛选”。旧的单格式直达链接仍聚焦对应精度。复制链接会带上所选列，CSV、Excel、LaTeX 中的混合精度项与选列一致。
+
 ## MikuSilicon v2.0.4 · 2026-12-28
 
 [查看 NVFP4 图解](https://mikusilicon.mirena125194847.chatgpt.site/formats/nvfp4#encoding) · [复算 MXFP8 示例](https://mikusilicon.mirena125194847.chatgpt.site/formats/mxfp8?tab=encoder&lab_peer=42) · [本次差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.0.3...v2.0.4)

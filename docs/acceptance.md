@@ -1,8 +1,14 @@
-# MikuSilicon v2.0.4 交付与验收
+# MikuSilicon v2.0.5 交付与验收
 
 2026-12-28，在 Apple Silicon macOS 本地验收。网站入口为[生产预览](http://127.0.0.1:4173)，服务停止后在项目目录执行 `npm run preview`。首次从源码运行见 [README](../README.md)。公开站点见 [ChatGPT Sites](https://mikusilicon.mirena125194847.chatgpt.site)，版本归档见 [GitHub Releases](https://github.com/miku-qaq/MikuSilicon/releases)。下文的浏览器检查和截图均来自本地生产预览。
 
 ## 本次更新
+
+[矩阵选列](precision.md#只看指定精度列)以华为的 19 个变体为例。默认筛选 MXFP8，检查硬件行减少而 25 个精度列不变。取消该条件，打开“显示列”，清空后逆序勾选 NVFP4、HiFloat8 和 BF16。核对硬件身份和顺序不变，三列仍按精度族排列。复制链接、刷新并解析 CSV、Excel、LaTeX 中的混合精度记录。叠加 MXFP8 能力条件后，只减少硬件行数，点击“跟随筛选”并应用后只显示 MXFP8。
+
+另外在 320、768、844 和 1280 像素宽度下检查了整组选列、取消、返回、全选、无效列名、重置筛选和切换视图。窄屏下弹窗的格式列表可单独滚动，应用按钮始终可见。
+
+## v2.0.4 缩放因子复核
 
 以 [MXFP8 编码器](https://mikusilicon.mirena125194847.chatgpt.site/formats/mxfp8?tab=encoder&lab_peer=42) 的 32 项块为例，首项为 1.375，第二项为 42，其余 30 项补零。E8M0 块级缩放因子为 0.125，首项编码为 `0x53`，精确还原为 1.375。将第二项改为 65536，首项还原为 1.5。检查了六种分块格式的首项计算、异常输入、图解和实验复现。
 
@@ -44,9 +50,9 @@
 
 - Node.js 24.14.1、npm 11.11.0。在干净目录从版本快照执行 `npm ci --offline`、`npm run db -- --check`、`npm test`、`SITE_URL=https://mikusilicon.mirena125194847.chatgpt.site npm run build`。构建包含 SQLite、搜索索引、TypeScript 检查、静态正文与 API。未缓存依赖时使用普通 `npm ci`。
 - `npm run check:pages -- --browser` 验证 217 个入口的 433 个 HTML 响应，覆盖有无尾斜线两种形式、[无脚本正文](pages-test.txt)、证据、内链、OG、JSON-LD 以及 215 条规范地址。检索结果和个人资料库不收入站点地图。
-- [73 组单元与数据测试](unit-test.txt) 覆盖位型往返、舍入、分块与敏感性、模型边界、原始样本、引用、硬件口径和 API。130 个 JSON 文件通过版本、摘要、主外键与缺页检查。
+- [79 组单元与数据测试](unit-test.txt) 覆盖位型往返、舍入、分块与敏感性、模型边界、原始样本、引用、硬件口径和 API。130 个 JSON 文件通过版本、摘要、主外键与缺页检查。
 - `npm run e2e` 在 Chrome 中执行[95 项交互、截图及全站巡检](browser-test.txt)，涵盖全部入口、站内链接、锚点和控制台异常。另以 320、768、1024、1200、1728、3840 像素宽度检查重点页面。
-- [三引擎回归](cross-test.txt) 覆盖 Chromium、Firefox、WebKit，各使用桌面和触控窄屏，核对搜索、导出、精度实验入口、缩放因子图解、张量、分层算子、训练规划、实测筛选等 48 组交互。具体环境见[脚本说明](cross.md)。
+- [三引擎回归](cross-test.txt) 覆盖 Chromium、Firefox、WebKit，各使用桌面和触控窄屏，核对搜索、导出、矩阵选列、精度实验入口、缩放因子图解、张量、分层算子、训练规划、实测筛选等 54 组交互。具体环境见[脚本说明](cross.md)。
 - 通过固定版本汇总表核查 240 行整机记录及其上游结果目录、提交代码和性能日志路径。CSV 读回核对 105 个 Metal 原始计时。独立复算 7B、四卡 RTX A6000 预设，模型每卡 39,274,289,152 B。保留完整梯度时还需额外显存，见[训练预算](planner.md)。
 - `npm run screens` 生成四组截图总览。原始截图保存在 [screens](screens/) 目录。
 

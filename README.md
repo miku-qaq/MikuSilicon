@@ -4,7 +4,7 @@
 
 [打开 ChatGPT Sites 站点](https://mikusilicon.mirena125194847.chatgpt.site) · [下载发布包](https://github.com/miku-qaq/MikuSilicon/releases) · [查看构建结果](https://github.com/miku-qaq/MikuSilicon/actions/workflows/ci.yml)
 
-**v2.0.4**　[版本变更](CHANGELOG.md) · [数据清单](https://mikusilicon.mirena125194847.chatgpt.site/api/v1/index.json) · [四卡训练规划](https://mikusilicon.mirena125194847.chatgpt.site/tools/planner?device=rtx-a6000) · [实测数据库](https://mikusilicon.mirena125194847.chatgpt.site/benchmarks)
+**v2.0.5**　[版本变更](CHANGELOG.md) · [数据清单](https://mikusilicon.mirena125194847.chatgpt.site/api/v1/index.json) · [四卡训练规划](https://mikusilicon.mirena125194847.chatgpt.site/tools/planner?device=rtx-a6000) · [实测数据库](https://mikusilicon.mirena125194847.chatgpt.site/benchmarks)
 
 公开站点与 GitHub 仓库分别管理权限。本版含 9 家厂商、121 个变体与规划项、44 个架构节点、25 种数值格式、1,274 条按操作记录的能力与状态及 274 份来源。硬件页峰值和训练工具计算值属于理论口径。另设独立实测库，保留 240 条 MLPerf Inference v5.0 整机记录与 105 个 Apple M5 矩阵乘法计时样本。
 
@@ -28,7 +28,7 @@ npm run dev
 
 1. 查阅 [FP64 位布局](https://mikusilicon.mirena125194847.chatgpt.site/formats/fp64#encoding)，每一格代表一位。打开 [B200](http://127.0.0.1:5190/hardware/b200)，从架构进入 Blackwell，跳转 [NVFP4 两级缩放图](https://mikusilicon.mirena125194847.chatgpt.site/formats/nvfp4#encoding)。点“复现实验”，查看两个块中同一码字的还原值。实验链接会包含手动数据，分享前确认内容可公开。
 2. 选择支持硬件，查看原生矩阵条件并添加两个或更多变体。对比页可改基准、顺序、版本和能效指标，复制 URL 或导出 CSV、Excel、LaTeX，在来源面板导出 BibTeX、RIS。打开共享对比链接会更新本地对比栏。
-3. 在 [硬件数据库](http://127.0.0.1:5190/hardware?formats=mxfp8,mxfp4,nvfp4&min=48&level=matrix) 切换任一或同时满足，点击入选依据，核实运算、指令、约束与来源。可切换表格、画廊和矩阵。表头右侧可拖拽或用方向键调整列宽。
+3. 在 [硬件数据库](http://127.0.0.1:5190/hardware?formats=mxfp8,mxfp4,nvfp4&min=48&level=matrix) 切换任一或同时满足，点击入选依据，核实运算、指令、约束与来源。可切换表格、画廊和矩阵。表头右侧可拖拽或用方向键调整列宽。打开[只看三列的华为矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E5%8D%8E%E4%B8%BA&cols=bf16,hifloat8,nvfp4)，点“显示列”可换成你关心的格式，默认独立于硬件筛选，点“跟随筛选”并应用可开启联动。
 4. 从硬件详情页底部带入科研工具。所有估算均为理论模型。输入对结果的影响和计算公式在工具下方。未知参数留空时不代表该项为零。
 5. 在 [技术百科](http://127.0.0.1:5190/wiki#index) 查芯片代号与指令族，在 [资料与更新](http://127.0.0.1:5190/about) 检索依据。官网不可达时正文、公式和内置资料仍可用。
 6. 在 [张量实验](http://127.0.0.1:5190/formats/nvfp4?tab=scaling&study=tensor) 导入 CSV、JSON 或 NPY。导入内容留在浏览器，按需下载实验文件。训练规划器可分别配置 TP、PP、CP、EP、ZeRO 与 MoE，估算每卡显存和单步通信开销。
@@ -72,7 +72,7 @@ npm run test:cross
 
 项目使用 React、TypeScript 与 Vite 生成静态站点。SQLite 快照位于 `.cache/catalog.sqlite`，检索快照位于 `.cache/search.json`，可随时从源记录重建。浏览器直接加载同源数据，按路由拆分代码，实验组件单独加载。生成文件无需提交，修改数据后重新构建即可发布。Node 24 的内置 SQLite 在部分环境会输出 ExperimentalWarning。
 
-主题、列设置、收藏、最近浏览和对比项保存在浏览器的 `ms:` 前缀存储项中。筛选、排序、实验和计算参数通过 URL 表达。网站没有后端同步或分析服务。访问外部资料时浏览器会离开站点。资料核验日期和适用条件见各条记录。
+主题、硬件表格列设置、列宽、收藏、最近浏览和对比项保存在浏览器的 `ms:` 前缀存储项中。筛选、排序、矩阵自选列、实验和计算参数通过 URL 表达。网站没有后端同步或分析服务。访问外部资料时浏览器会离开站点。资料核验日期和适用条件见各条记录。
 
 ## 进一步阅读
 

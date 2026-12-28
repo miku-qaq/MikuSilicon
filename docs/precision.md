@@ -8,6 +8,18 @@
 
 ![混合精度主页的数值分布标签，以 NVFP4 的 E2M1 原始取值为基准](precision-hub.png)
 
+## 只看指定精度列
+
+[查看华为变体的三列示例](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E5%8D%8E%E4%B8%BA&cols=bf16,hifloat8,nvfp4)。打开精度支持矩阵，在排序旁点“显示列” → “清空”，勾选 BF16、HiFloat8 和 NVFP4，点“应用”。仍然显示 19 个华为变体，含不支持和待核实的项。可勾选精度族整组，也可只留一个格式。硬件变体列始终固定在左侧。
+
+![在精度支持矩阵中选中 BF16、HiFloat8 和 NVFP4 三列](matrix-columns.png)
+
+“按精度筛选”决定保留哪些硬件行，“显示列”决定比较哪些精度。普通入口默认显示全部 25 列。更换厂商、修改精度条件或重置筛选都会保留自选列。例如，[筛选华为支持 MXFP8 的硬件，只看 BF16 和 HiFloat8](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E5%8D%8E%E4%B8%BA&formats=mxfp8&cols=bf16,hifloat8)。在 v2.0.5 的数据中，筛选后有 3 个变体。切换显示列时，这 3 个变体保持不变。
+
+如需让列随精度条件一起变化，选“跟随筛选”并应用（`cols=auto`）。点“全选”保留全部格式（`cols=all`）。已有的精度格式和指令直达链接未指定列时，仍聚焦相关格式。
+
+复制链接会保留精度列（`cols`）和精度条件（`formats`）。CSV、Excel 和 LaTeX 保留硬件规格，混合精度记录只包含选定的格式。点表头折叠只改变阅读布局，导出仍包含折叠组内已选的格式。
+
 ## 块内另一元素
 
 [打开 MXFP8 编码器](https://mikusilicon.mirena125194847.chatgpt.site/formats/mxfp8?tab=encoder&lab_peer=42)，首项为 1.375，元素编码选 E4M3FN。输入框里的“块内另一元素”是同一块内的第二个数，另外 30 项补零。编码器先按整块的最大绝对值确定共享缩放因子，再展示首项的编码和还原误差。
