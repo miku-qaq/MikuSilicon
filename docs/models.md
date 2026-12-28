@@ -1,6 +1,6 @@
 # 科研估算模型
 
-实现见 `src/math.ts` 和 `src/Toolkit.tsx`，固定参考值见 `tests/math.test.ts`。图表由输入值重新计算。选择不同硬件会清除覆盖的峰值、带宽和显存容量，其余模型假设保留。所有结果均为理论估计。
+实现见 `src/math.ts` 和 `src/Toolkit.tsx`，固定参考值见 `tests/math.test.ts`。图表由输入值重新计算。选择不同硬件会清除覆盖的峰值、带宽和显存容量，其余模型假设保留。计算结果为理论估计。分层算子点也可采用用户提供的计数与耗时，参阅[分层 Roofline](hierRoof.md)。多维并行、稀疏专家、注意力和同步假设见[训练规划](planner.md)。
 
 ## Roofline
 
@@ -22,4 +22,4 @@
 
 M 取聚合后的完整缓冲区，必要时补至 N 卡可均分的字节数。All-Gather 每卡输入 M/N、输出 M，Reduce-Scatter 相反。All-Reduce 与 All-to-All 输入输出都为 M。等量均匀交换中发送与接收各为 `(N−1)M/N`，All-Reduce 再乘二。环形每阶段 N−1 轮，递归减半 / 倍增要求 2 的幂次卡数，每阶段 log₂N 轮。All-to-All 用逐对交换。
 
-每阶段 `轮数 × 启动延迟 + 发送字节数 / 单向带宽`，全双工收发重叠，阶段串行。4 卡单机环形 All-Reduce、4000 B、单向 1 GB/s、2 μs 启动延迟，发送 6000 B、6 轮，合计 18 μs。跨机假设连续 rank 同机，递归算法按 XOR 伙伴切分，跨机环每轮按最慢链路计算。显示的是等效瓶颈阶段字节数。未计拥塞、路由不平衡、编解码、重新打包或计算重叠。选择低精度只对传输量建模，不保证该类型可直接执行规约。参阅 [NCCL 语义](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html) 和 [nccl-tests 的带宽定义](https://github.com/NVIDIA/nccl-tests/blob/master/doc/PERFORMANCE.md)。
+每阶段 `轮数 × 启动延迟 + 发送字节数 / 单向带宽`，全双工收发重叠，阶段串行。4 卡单机环形 All-Reduce、4000 B、单向 1 GB/s、2 μs 启动延迟，发送 6000 B、6 轮，合计 18 μs。跨机假设连续 rank 同机，递归算法按 XOR 伙伴切分，跨机环每轮按最慢链路计算。显示的是等效瓶颈阶段字节数。基础结果未计拥塞与重叠。共享链路模型按网卡数、竞争流数和空闲比例计算每流有效带宽，扣除计算窗口与可重叠时间的较小值。路由不平衡、编解码、重新打包仍未计入。选择低精度只对传输量建模，不保证该类型可直接执行规约。参阅 [NCCL 语义](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html) 和 [nccl-tests 的带宽定义](https://github.com/NVIDIA/nccl-tests/blob/master/doc/PERFORMANCE.md)。

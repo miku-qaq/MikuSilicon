@@ -68,3 +68,8 @@ SELECT name, href FROM search WHERE search MATCH '混合精度' LIMIT 8;
 ```
 
 导入程序能发现无效标识、重复型号与相同口径峰值、错误引用、证据指向空字段、日期与状态冲突、非法数值和显式单位冲突。纯数字误填为另一单位、章节无法支持某个论断或厂商撤回资料仍需人工审核。导入负例和临时建库测试在 `tests/database.test.ts`。
+
+
+## v2 的补充数据
+
+硬件新增后，构建会自动生成单卡 JSON。见[接口契约与校验](api.md)。用 `npm run audit:sources` 检查相对快照变化，核对原文后再更新证据，步骤见[维护说明](source-monitor.md)。整机测试按上游提交记录单独保存在 benchmarks 目录，不合并进理论峰值表。新增设备匹配需更新 `benchmarks/import.mjs` 的完整型号映射、`src/measurements.ts` 及相应测试，在固定汇总表上重跑导入。变更上游版本时重新核对规则、目录结构及单位。原始出处和实测复现见[实测说明](benchmarks.md)。

@@ -10,6 +10,7 @@
 通过 六款、未知、路线图、图片失败、亮暗主题与收藏持久化
 通过 互联否定条件、来源悬停与键盘、列宽、指令索引
 通过 跨页面保留表格位置，桌面和触屏自适应
+通过 整机实测筛选、分享、原始报告、样本导出与 API
 通过 截图 home light desktop
 通过 截图 hardware light desktop
 通过 截图 detail light desktop
@@ -21,6 +22,10 @@
 通过 截图 distribution light desktop
 通过 截图 scaling light desktop
 通过 截图 tools light desktop
+通过 截图 planner light desktop
+通过 截图 tensor light desktop
+通过 截图 benchmarks light desktop
+通过 截图 metal light desktop
 通过 截图 roofline light desktop
 通过 截图 memory light desktop
 通过 截图 storage light desktop
@@ -37,6 +42,10 @@
 通过 截图 distribution dark desktop
 通过 截图 scaling dark desktop
 通过 截图 tools dark desktop
+通过 截图 planner dark desktop
+通过 截图 tensor dark desktop
+通过 截图 benchmarks dark desktop
+通过 截图 metal dark desktop
 通过 截图 roofline dark desktop
 通过 截图 memory dark desktop
 通过 截图 storage dark desktop
@@ -53,6 +62,10 @@
 通过 截图 distribution light phone
 通过 截图 scaling light phone
 通过 截图 tools light phone
+通过 截图 planner light phone
+通过 截图 tensor light phone
+通过 截图 benchmarks light phone
+通过 截图 metal light phone
 通过 截图 roofline light phone
 通过 截图 memory light phone
 通过 截图 storage light phone
@@ -69,6 +82,10 @@
 通过 截图 distribution dark phone
 通过 截图 scaling dark phone
 通过 截图 tools dark phone
+通过 截图 planner dark phone
+通过 截图 tensor dark phone
+通过 截图 benchmarks dark phone
+通过 截图 metal dark phone
 通过 截图 roofline dark phone
 通过 截图 memory dark phone
 通过 截图 storage dark phone

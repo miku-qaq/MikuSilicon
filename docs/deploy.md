@@ -2,15 +2,15 @@
 
 ## 版本与发布
 
-[GitHub 仓库](https://github.com/miku-qaq/MikuSilicon) 的主分支为 `main`。每次合入主分支和提交 PR 都会执行依赖安装、单测、类型检查、生产构建和页面元数据验证。建议在功能分支修改，检视差异和 CI 结果后再合入。
+[GitHub 仓库](https://github.com/miku-qaq/MikuSilicon) 的主分支为 `main`。每次合入主分支和提交 PR 都会执行依赖安装、单测、类型检查、生产构建、无脚本阅读、API 校验和三引擎浏览器回归。建议在功能分支修改，检视差异和 CI 结果后再合入。
 
 正式发版时，先同步 `package.json` 与锁文件的版本号。确认目标提交通过 CI 后，为该提交创建形如 `v1.2.3` 的附注标签并单独推送该标签。标签必须与包版本一致。[工作流](../.github/workflows/ci.yml) 会重新验证并在 [GitHub Releases](https://github.com/miku-qaq/MikuSilicon/releases) 提供以下文件。
 
 | 文件 | 内容 |
 | --- | --- |
 | `MikuSilicon-source.zip` | 由标签对应的 Git 提交导出的源码、测试、文档和资源 |
-| `MikuSilicon-web.zip` | 解压即可部署到网站根目录的静态文件，不绑定域名 |
-| `MikuSilicon-data.zip` | 可重建的 SQLite 和 JSON 检索快照 |
+| `MikuSilicon-web.zip` | 公开站点的静态文件，含正式 canonical 与站点地图。迁移域名时按下文重建 |
+| `MikuSilicon-data.zip` | 可重建的 SQLite、JSON 检索快照与 api/v1 接口文件 |
 | `SHA256SUMS` | 下载到同一目录后运行 `shasum -a 256 -c SHA256SUMS` 校验 |
 
 [ChatGPT Sites](https://mikusilicon.mirena125194847.chatgpt.site) 独立部署。更新时选择已有站点，保留该站点的托管配置与访问范围，使用目标版本源码，以线上根地址设置 `SITE_URL` 后重新构建并发布 `dist/`。回滚时选取上个已验证标签重新构建和发布。推送 Git 标签不会自动改动线上站点。

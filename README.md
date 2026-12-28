@@ -4,7 +4,9 @@
 
 [打开 ChatGPT Sites 站点](https://mikusilicon.mirena125194847.chatgpt.site) · [下载发布包](https://github.com/miku-qaq/MikuSilicon/releases) · [查看构建结果](https://github.com/miku-qaq/MikuSilicon/actions/workflows/ci.yml)
 
-托管站点和代码仓库分别控制访问权限。本地运行无需登录。首版整理了 9 家厂商的 113 个硬件变体及规划项、44 个架构与代际节点、25 个数值格式。峰值和工具计算结果均为理论值，适用条件与来源可在条目中查看。
+**v2.0.0**　[版本变更](CHANGELOG.md) · [数据清单](https://mikusilicon.mirena125194847.chatgpt.site/api/v1/index.json) · [四卡训练规划](https://mikusilicon.mirena125194847.chatgpt.site/tools/planner?device=rtx-a6000) · [实测数据库](https://mikusilicon.mirena125194847.chatgpt.site/benchmarks)
+
+公开站点与 GitHub 仓库分别管理权限。本版含 9 家厂商、121 个变体与规划项、44 个架构节点、25 种数值格式、1,274 条按操作记录的能力与状态及 274 份来源。硬件页峰值和训练工具计算值属于理论口径。另设独立实测库，保留 240 条 MLPerf Inference v5.0 整机记录与 105 个 Apple M5 矩阵乘法计时样本。
 
 ![首页预览](docs/screens/home-light-desktop.png)
 
@@ -23,10 +25,12 @@ npm run dev
 ## 建议试用路径
 
 1. 打开 [B200](http://127.0.0.1:5190/hardware/b200)，从架构进入 Blackwell，跳转 NVFP4。在分块缩放实验中选择手动输入，在同一组元素上查看不同方案。实验链接会包含手动数据，分享前确认内容可公开。
-2. 选择支持硬件，查看原生矩阵条件并添加两个或更多变体。对比页可改基准、顺序、版本和能效指标，复制 URL 或导出 CSV。打开共享对比链接会更新本地对比栏。
+2. 选择支持硬件，查看原生矩阵条件并添加两个或更多变体。对比页可改基准、顺序、版本和能效指标，复制 URL 或导出 CSV、Excel、LaTeX，在来源面板导出 BibTeX、RIS。打开共享对比链接会更新本地对比栏。
 3. 在 [硬件数据库](http://127.0.0.1:5190/hardware?formats=mxfp8,mxfp4,nvfp4&min=48&level=matrix) 切换任一或同时满足，点击入选依据，核实运算、指令、约束与来源。可切换表格、画廊和矩阵。表头右侧可拖拽或用方向键调整列宽。
 4. 从硬件详情页底部带入科研工具。所有估算均为理论模型。输入对结果的影响和计算公式在工具下方。未知参数留空时不代表该项为零。
 5. 在 [技术百科](http://127.0.0.1:5190/wiki#index) 查芯片代号与指令族，在 [资料与更新](http://127.0.0.1:5190/about) 检索依据。官网不可达时正文、公式和内置资料仍可用。
+6. 在 [张量实验](http://127.0.0.1:5190/formats/nvfp4?tab=scaling&study=tensor) 导入 CSV、JSON 或 NPY。导入内容留在浏览器，按需下载实验文件。训练规划器可分别配置 TP、PP、CP、EP、ZeRO 与 MoE，估算每卡显存和单步通信开销。
+7. 在 [实测数据库](http://127.0.0.1:5190/benchmarks) 按工作负载、场景、卡数、型号和系统筛选。展开单行跳转原始测试日志，导出当前选择。脚本可直接读取 [本地 JSON API](http://127.0.0.1:5190/api/v1/index.json)。
 
 ## 测试与构建
 
@@ -44,9 +48,11 @@ npm run preview
 npm run check:pages
 npm run e2e
 npm run screens
+npx playwright install --only-shell chromium firefox webkit
+npm run test:cross
 ```
 
-也可以使用 Playwright 自带 Chromium，先执行 `npx playwright install chromium`，然后执行 `PW_BUNDLED=1 npm run e2e`。以 `BASE_URL` 覆盖被测站点，以 `QUICK=1` 仅测试核心交互。完整脚本重写 `docs/screens/`，汇总图另由 `npm run screens` 生成。运行测试前请用同一版本的资料重新构建站点。可选的 `npm run links` 需要 curl 和外网，详见[外链说明](docs/links.md)。
+也可以使用 Playwright 自带 Chromium，先执行 `npx playwright install chromium`，然后执行 `PW_BUNDLED=1 npm run e2e`。以 `BASE_URL` 覆盖被测站点，以 `QUICK=1` 仅测试核心交互。完整脚本重写 `docs/screens/`，汇总图另由 `npm run screens` 生成。运行测试前请用同一版本的资料重新构建站点。构建包含 JSON 文件生成和完整性校验。发布时用 SITE_URL 指定站点根地址。可选的 `npm run links` 需要 curl 和外网，详见[外链说明](docs/links.md)。
 
 ## 架构与资料
 
@@ -59,7 +65,7 @@ npm run screens
 | `src/main.tsx`、`src/ui.tsx`、`src/style.css` | 路由、键盘、主题、收藏、证据面板与视觉规范 |
 | `src/Directory.tsx`、`Article.tsx`、`Compare.tsx`、`Wiki.tsx`、`Relations.tsx` | 目录、矩阵、对比、正文与跨实体索引 |
 | `scripts/import.ts` | 数据校验、关系型 SQLite、FTS5、全文索引重建 |
-| `scripts/export.ts`、`scripts/notices.ts` | 生成各页元数据、无脚本摘要、站点地图、第三方声明 |
+| `scripts/export.ts`、`scripts/notices.ts` | 生成各页元数据、无脚本正文、站点地图、第三方声明 |
 | `tests/` | 数据负例、数值参考用例、浏览器场景与截图 |
 
 项目使用 React、TypeScript 与 Vite 生成静态站点。SQLite 快照位于 `.cache/catalog.sqlite`，检索快照位于 `.cache/search.json`，可随时从源记录重建。浏览器直接加载同源数据，按路由拆分代码，实验组件单独加载。生成文件无需提交，修改数据后重新构建即可发布。Node 24 的内置 SQLite 在部分环境会输出 ExperimentalWarning。
@@ -68,6 +74,9 @@ npm run screens
 
 ## 进一步阅读
 
+- [实测复现与口径](docs/benchmarks.md)、[JSON API](docs/api.md)、[来源变化复核](docs/source-monitor.md)
+- [对比与导出](docs/comparison.md)、[并行训练预算](docs/planner.md)、[分层 Roofline](docs/hierRoof.md)
+- [跨浏览器回归](docs/cross.md) 和 [无脚本阅读与索引](docs/seo.md)
 - [数据维护、证据纠错与重建索引](docs/data.md)
 - [NVIDIA 逐项调查](docs/nvidia.md) 与 [其他厂商逐项调查](docs/vendors.md)
 - [编码与实验的参考模型](docs/precision.md) 和 [科研估算模型](docs/models.md)
