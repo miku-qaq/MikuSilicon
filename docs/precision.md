@@ -1,5 +1,27 @@
 # 数值格式与实验
 
+## 两种进入方式
+
+[混合精度主页](https://mikusilicon.mirena125194847.chatgpt.site/formats)提供四个入口。进入[数值分布](https://mikusilicon.mirena125194847.chatgpt.site/formats?tab=distribution)可以选择基准格式，用同一根探针读出不同编码的舍入值。图下的“进入量化实验”会带入基准格式及可选元素编码。独立尺度 E8M0、E6M2 分别在 MXFP8、HiFloat4 中使用。[量化实验](https://mikusilicon.mirena125194847.chatgpt.site/formats?tab=scaling)包括分块缩放、真实张量、误差传播和逐层敏感性。
+
+每个格式词条仍有定义与编码、浮点编码器、数值分布、分块缩放实验和支持硬件五个标签。可以从 [NVFP4 分布](https://mikusilicon.mirena125194847.chatgpt.site/formats/nvfp4?tab=distribution)查看 E2M1 元素的原始取值，结合块与张量尺度才能得到还原值。
+
+![混合精度主页的数值分布标签，以 NVFP4 的 E2M1 原始取值为基准](precision-hub.png)
+
+## 块内另一元素
+
+[打开 MXFP8 编码器](https://mikusilicon.mirena125194847.chatgpt.site/formats/mxfp8?tab=encoder&lab_peer=42)，首项为 1.375，元素编码选 E4M3FN。输入框里的“块内另一元素”是同一块内的第二个数，另外 30 项补零。编码器先按整块的最大绝对值确定共享尺度，再展示首项的编码和还原误差。
+
+![首项为 1.375、第二项为 42 时，E8M0 共享尺度为 0.125，首项可精确还原](mxfp8-peer.png)
+
+| 第二项 | E8M0 共享尺度 | 首项位型 | 首项还原值 | 绝对误差 |
+| ---: | ---: | --- | ---: | ---: |
+| 0 | 1/256 | `01111011` | 1.375 | 0 |
+| 42 | 1/8 | `01010011` | 1.375 | 0 |
+| 65536 | 256 | `00000011` | 1.5 | 0.125 |
+
+[把第二项换成 65536](https://mikusilicon.mirena125194847.chatgpt.site/formats/mxfp8?tab=encoder&lab_peer=65536)，其他输入保持不变。首项除以 256 后得到 0.00537109375，舍入为 0.005859375，乘回 256 得到 1.5。翻转位型时尺度保持不变。
+
 ## 读懂位布局
 
 在 [FP64 的编码细节](https://mikusilicon.mirena125194847.chatgpt.site/formats/fp64#encoding) 中，从左至右依次是符号、指数、尾数。每格代表一个二进制位。正规数的隐含首位不另占空间。字段配色与浮点编码器一致，点击图例旁的来源图标可核对资料。

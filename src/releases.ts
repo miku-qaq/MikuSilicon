@@ -1,6 +1,11 @@
 export const repository = 'https://github.com/miku-qaq/MikuSilicon'
 export const releases = [
   [
+    '2.0.3',
+    '混合精度实验入口',
+    '混合精度主页可直接进入数值分布和量化实验。编码器显示同块输入如何影响首项的共享尺度与还原值。',
+  ],
+  [
     '2.0.2',
     '分块缩放图解',
     'NVFP4、HiFloat4 和四种 MX 格式展示尺度共享范围、位布局和还原示例，可带入实验复算。',
