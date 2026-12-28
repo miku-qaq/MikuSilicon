@@ -1,3 +1,5 @@
+import { measured } from './measurements'
+import { Activity } from 'lucide-react'
 import { useState } from 'react'
 import {
   ArrowRight,
@@ -56,6 +58,14 @@ export function ToolLinks({ device }: { device?: string }) {
           </a>
         )
       })}
+      <a href={'/benchmarks' + (device && measured.includes(device) ? '?device=' + device : '')}>
+        <Activity />
+        <strong>实测数据库</strong>
+        <small>
+          {device && measured.includes(device) ? '查阅相关整机推理成绩' : 'MLPerf 推理与 Metal 矩阵乘法'}
+        </small>
+        <ArrowUpRight />
+      </a>
     </div>
   )
 }

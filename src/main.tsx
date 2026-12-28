@@ -34,6 +34,7 @@ import {
 } from './catalog'
 import { AppCtx, Empty, Heading, Modal, get, list, navigate, patch, path, read, useApp, write } from './ui'
 import Home, { examples } from './Home'
+const Benchmarks = lazy(() => import('./Benchmarks'))
 const Directory = lazy(() => import('./Directory'))
 const Article = lazy(() => import('./Article'))
 const Compare = lazy(() => import('./Compare'))
@@ -45,6 +46,7 @@ const nav = [
   ['/architectures', '架构图谱'],
   ['/formats', '混合精度'],
   ['/tools', '科研工具'],
+  ['/benchmarks', '实测数据'],
   ['/wiki', '技术百科'],
 ]
 function Brand() {
@@ -333,6 +335,7 @@ function Content() {
   const [, section, id] = path().split('/')
   if (section === 'hardware' && D[id]) return <Article d={D[id]} />
   if (path() === '/hardware' || path() === '/matrix') return <Directory />
+  if (path() === '/benchmarks') return <Benchmarks />
   if (section === 'compare') return <Compare />
   if (section === 'tools' && (!id || tools.some((t) => t[0] === id))) return <Toolkit id={id} />
   if (
@@ -441,8 +444,7 @@ function App() {
         path().startsWith('/formats/') &&
         new URL(link.href).searchParams.has('tab')
       ) {
-        const tab = new URL(link.href).searchParams.get('tab')
-        patch({ tab }, false, false)
+        patch(Object.fromEntries(new URL(link.href).searchParams), false, false)
       } else navigate(link.href)
     }
     function message(e: Event) {

@@ -129,6 +129,15 @@ export const entries: Entry[] = [
     entry('数值格式', f.name, '/formats/' + f.id, f.family, f.summary, f, f.aliases, f.updated),
   ),
   ...terms.map((t) => entry('技术词条', t.name, '/wiki/' + t.id, t.kind, t.summary, t)),
+  entry(
+    '科研工具',
+    '实测数据库',
+    '/benchmarks',
+    'MLPerf Inference · Metal GEMM',
+    '筛选整机推理实测，核查设备数量、软件和原始记录。查看 Apple M5 的 FP32 矩阵乘法样本。',
+    ['Apple M5', 'Llama 2', 'Mixtral', '矩阵乘法', '系统吞吐量'],
+    ['MLCommons', '实测', '基准测试', 'MLPerf', 'benchmarks'],
+  ),
   ...tools.map(([id, n, s]) => entry('科研工具', n, '/tools/' + id, s, s, [id, s])),
 ]
 export function search(q: string, all = false) {

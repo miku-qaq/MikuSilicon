@@ -46,7 +46,10 @@ async function check(p: Page) {
   assert(!r.error, p.url())
   assert(r.wide <= 1, p.url() + ' 横向溢出 ' + r.wide)
   for (const [href, hash, broken] of r.invalid)
-    if ((!pages[String(href)] && !entries.some((e) => e.href === href)) || broken)
+    if (
+      (!pages[String(href)] && href !== '/api/v1/index.json' && !entries.some((e) => e.href === href)) ||
+      broken
+    )
       failures.push(p.url() + ' → ' + href + hash)
 }
 async function test(name: string, fn: () => Promise<void>) {
@@ -284,6 +287,38 @@ try {
     assert.equal(await p.locator('.scrollTable').evaluate((t) => t.scrollTop), 1100)
     await p.close()
   })
+  await test('整机实测筛选、分享、原始报告、样本导出与 API', async () => {
+    const p = page
+    await visit(p, '/hardware/b200')
+    await p.locator('.toolLinks a[href="/benchmarks?device=b200"]').click()
+    await p.locator('.benchFilters select').nth(3).selectOption('8')
+    await p.getByPlaceholder('提交编号、厂商、软件…').fill('5.0-0056')
+    await p.reload()
+    await expectText(p, '.benchIntro', /1 条整机记录/)
+    await p.locator('.measuredRow summary').click()
+    await expectText(p, '.benchDetail', /TensorRT 10.8/)
+    await expectText(p, '.measuredRow', /98,858/)
+    assert.match(
+      (await p.locator('.benchDetail a').nth(1).getAttribute('href'))!,
+      /results\/B200-SXM-180GBx8_TRT/,
+    )
+    const getCsv = async () => {
+      const file = p.waitForEvent('download')
+      await button(p, '导出 CSV').click()
+      const stream = await (await file).createReadStream()
+      const chunks = []
+      for await (const b of stream) chunks.push(b)
+      return Buffer.concat(chunks).toString().split('\r\n')
+    }
+    assert.equal((await getCsv()).length, 2)
+    await p.locator('.tabs a').last().click()
+    await p.locator('.measuredRow summary').last().click()
+    assert.equal(await p.locator('.measuredRow[open] .timings b').count(), 21)
+    assert.equal((await getCsv()).length, 106)
+    const api = await p.request.get(base + '/api/v1/index.json')
+    assert.equal((await api.json()).endpoints.devices.count, devices.length)
+    await check(p)
+  })
   await page.close()
   if (!process.env.QUICK) {
     const screens: Record<string, string> = {
@@ -298,6 +333,10 @@ try {
       distribution: '/formats/e4m3fn?tab=distribution',
       scaling: '/formats/nvfp4?tab=scaling',
       tools: '/tools',
+      planner: '/tools/planner?device=rtx-a6000',
+      tensor: '/formats/nvfp4?tab=scaling&study=tensor',
+      benchmarks: '/benchmarks',
+      metal: '/benchmarks?suite=metal',
       roofline: '/tools/roofline',
       memory: '/tools/memory',
       storage: '/tools/storage',

@@ -1,0 +1,67 @@
+# 静态 JSON API v1
+
+从站点根目录的 `/api/v1/index.json` 开始。所有响应都是 UTF-8 JSON 文件，支持普通 HTTP GET。无需 API 密钥。筛选和排序在客户端完成，服务端不解析查询参数。离线使用时保留完整的 `dist/api/v1` 目录。
+
+每份响应都提供 `apiVersion`、`dataVersion` 和 `checked`。它们分别表示接口主版本、站点发布版本与目录数据基准日。实际核验日期以单项资料的 `checked` 为准。入口还列出科研工具公式版本 `formulaVersion`、单位、支持级别、设备详情模板和各集合的 URL、条目数与 SHA-256 摘要。摘要覆盖发布的 JSON 文件原始字节，包含末尾换行。每个设备的摘要位于设备列表。
+
+## 可用文件
+
+| 相对 `/api/v1/` 的路径 | 取值位置    | 说明                                                           |
+| ---------------------- | ----------- | -------------------------------------------------------------- |
+| `index.json`           | `endpoints` | 集合 URL、数量、摘要与版本                                     |
+| `devices.json`         | `items`     | 按变体列出型号、状态、部分基本规格及详情地址 `detail`          |
+| `devices/{id}.json`    | 顶层对象    | 单个变体的规格、理论峰值、支持条件、证据和网页路径 `page`      |
+| `architectures.json`   | `items`     | 架构、前代关系和代际变化                                       |
+| `formats.json`         | `items`     | 数值格式、元素编码、分块与缩放等                               |
+| `sources.json`         | `items`     | 资料 ID、标题、机构、原文地址、版本、章节与人工核验日期        |
+| `terms.json`           | `items`     | 技术术语、解释和延伸阅读                                       |
+| `changes.json`         | `items`     | 各条目更正前后、原因和资料。这里的 id 是被更正的条目，可能重复 |
+| `mlperf.json`          | `rows`      | 冻结的 MLPerf 单节点整机推理记录，含上游提交与原始文件摘要     |
+| `metal.json`           | `rows`      | 本地 Metal FP32 方阵 GEMM 的尺寸、批次、耗时样本与抽样误差     |
+
+集合与实测文件都有 `count`。详情中的缺失字段表示资料不足，不能按零值或明确不支持处理。显存以 GB 表示，显存带宽和双向互联带宽以 GB/s 表示，标称功耗以 W 表示。
+
+## 从型号追溯到原文
+
+在已部署站点的浏览器开发者工具中运行以下示例。它通过清单读取 B200 的通用 FP32 峰值、换算过程和资料链接。
+
+```js
+async function read(path) {
+  const response = await fetch(path)
+  if (!response.ok) throw new Error(path + ' HTTP ' + response.status)
+  return response.json()
+}
+const api = await read('/api/v1/index.json')
+const [catalog, sourceList] = await Promise.all([
+  read(api.endpoints.devices.url),
+  read(api.endpoints.sources.url),
+])
+const device = await read(catalog.items.find((d) => d.id === 'b200').detail)
+const peak = device.peaks.find((p) => p.id === 'fp32.general.dense.na.na')
+const sources = new Map(sourceList.items.map((s) => [s.id, s]))
+console.log(device.name, peak.value, peak.unit, peak.formula)
+console.table(peak.refs.map((id) => sources.get(id)))
+```
+
+- 以设备 `id` 标识具体变体，不能只按型号名称连接。设备的 `arch` 关联架构 ID。
+- `peaks[].id` 与科研工具使用同一规则。按格式、计算单元、稀疏性、累加和输出生成。峰值修订或数组重排均不影响 ID。跨设备唯一键由变体 ID 和峰值 ID 共同组成。`na` 表示该条件没有列出，不能据此认定两个矩阵峰值可直接相比。
+- 峰值和精度支持按各自的 `refs` 查资料。标量字段优先使用 `evidence[字段名]`，未单列时回退到变体的 `refs`。其他事实记录优先使用自己的 `refs`，缺失时使用所属条目的共同来源。
+- `support` 区分原生矩阵、非矩阵、转换、存储、软件模拟、条件限制等，具体层级含义见入口的 `supportLevels`。同一格式允许多条适用条件。入口 `genericPeakFormats` 列出的 FP4、FP6、FP8 是厂商未细分的峰值族，不能推断具体编码支持。
+
+## 实测数据与复现
+
+MLPerf 使用 `device` 连接设备变体。提交 ID 可跨任务重复，用 `location` 区分原始记录。比较前核对模型、场景、精度、软件栈、机器配置、卡数及结果单位。保留整机原始分数，不能直接写成单卡峰值。`file`、`commit` 和 `sha` 对应 MLCommons 上游表，筛选条件见 [导入脚本](../benchmarks/import.mjs)。
+
+Metal 记录独立于设备目录。每个尺寸保存 `samplesMs`，每个值为该批 GPU 执行时间除以批量。计算速率时可按 `2*n**3/(sampleMs*1e9)` 换算为 TFLOP/s。`maxAbsError16` 是 16 个抽样位置的最大绝对误差。原始程序见 [MetalGemm.swift](../benchmarks/MetalGemm.swift)，可通过 `implementationSha256` 核验程序版本。
+
+## 构建与验收
+
+执行 `npm run build` 生成生产站点。单独重建或检查 JSON 可使用以下命令。
+
+```sh
+npx --no-install tsx scripts/api.ts
+npx --no-install tsx scripts/check-api.ts
+npm test
+```
+
+校验器逐份核对文件清单、版本、内容摘要和数量，再检查设备变体、架构、格式、逐字段来源、变更对象与实测关联。若跨站访问受部署端 CORS 限制，可使用同源请求或下载发布包离线读取。在科研记录中保存版本与摘要，避免混合不同发布批次的文件。

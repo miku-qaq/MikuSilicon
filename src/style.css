@@ -347,7 +347,7 @@ header {
 }
 .headerIn {
   height: 100%;
-  gap: clamp(24px, 4vw, 64px);
+  gap: clamp(16px, 2.6vw, 49px);
 }
 .brand {
   font-size: 22px;
@@ -362,7 +362,7 @@ header {
 .headerIn nav {
   display: flex;
   height: 100%;
-  gap: clamp(18px, 2.2vw, 39px);
+  gap: clamp(13px, 1.85vw, 32px);
 }
 .headerIn nav a {
   display: flex;
@@ -862,9 +862,6 @@ kbd {
 }
 .pairs small {
   font: 12px var(--mono);
-}
-.toolLinks {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .toolLinks a {
   padding: 24px;

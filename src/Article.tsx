@@ -310,7 +310,7 @@ export default function Article({ d }: { d: Device }) {
       </div>
       <section id="tools">
         <div className="section">
-          <h2>用 {d.name} 进行理论估算</h2>
+          <h2>{d.name} · 估算工具与实测资料</h2>
         </div>
         <ToolLinks device={d.id} />
       </section>
