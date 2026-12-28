@@ -1,6 +1,7 @@
 // Include the licenses with the published assets, not just in node_modules.
 import { readFileSync, writeFileSync } from 'node:fs'
 const notices = [
+  'fflate',
   'react',
   'react-dom',
   'scheduler',

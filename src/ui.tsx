@@ -22,6 +22,7 @@ import {
   X,
 } from 'lucide-react'
 import { A, S, devices, fmt, levels, supports, unique, variantOf } from './catalog'
+import { bibliography, saveText, referenceText } from './cite'
 import type { Device, Fact, Support } from './model'
 
 export const params = () => new URLSearchParams(location.search)
@@ -120,7 +121,7 @@ export function Modal({ title, close, children }: { title: string; close: () => 
     </dialog>
   )
 }
-export function CopyLink({ short = false }: { short?: boolean }) {
+export function CopyLink({ short = false, makeUrl }: { short?: boolean; makeUrl?: () => string }) {
   const { open } = useApp()
   return (
     <button
@@ -129,7 +130,7 @@ export function CopyLink({ short = false }: { short?: boolean }) {
       aria-label="复制链接"
       onClick={async () => {
         try {
-          await navigator.clipboard.writeText(location.href)
+          await navigator.clipboard.writeText(makeUrl?.() ?? location.href)
           notify('已复制当前链接')
         } catch {
           open(
@@ -138,7 +139,7 @@ export function CopyLink({ short = false }: { short?: boolean }) {
               style={{ width: '100%' }}
               readOnly
               onFocus={(e) => e.target.select()}
-              value={location.href}
+              value={makeUrl?.() ?? location.href}
             />,
           )
         }
@@ -208,11 +209,13 @@ export function Crumb({ items }: { items: [string, string?][] }) {
 }
 export function Heading({
   title,
+  makeUrl,
   description,
   children,
   parent,
 }: {
   title: string
+  makeUrl?: () => string
   description?: string
   children?: ReactNode
   parent?: [string, string]
@@ -227,7 +230,7 @@ export function Heading({
         </div>
         <div className="row">
           {children}
-          <CopyLink short />
+          <CopyLink short makeUrl={makeUrl} />
         </div>
       </div>
     </>
@@ -269,6 +272,49 @@ export function Empty({ text = '没有匹配的结果', children }: { text?: str
 export function References({ ids, context }: { ids: string[]; context?: string }) {
   return (
     <div className="sources">
+      {ids.length > 0 && (
+        <div className="row citeBtns">
+          <button
+            className="btn"
+            onClick={async () => {
+              const text = unique(ids)
+                .map((i) => S[i])
+                .filter(Boolean)
+                .map(referenceText)
+                .join('\n')
+              try {
+                await navigator.clipboard.writeText(text)
+                notify('已复制引用')
+              } catch {
+                saveText('MikuSilicon-引用.txt', text)
+              }
+            }}
+          >
+            <Copy />
+            复制引用
+          </button>
+          {(['bib', 'ris'] as const).map((ext) => (
+            <button
+              className="btn"
+              key={ext}
+              onClick={() =>
+                saveText(
+                  'MikuSilicon.' + ext,
+                  bibliography(
+                    unique(ids)
+                      .map((i) => S[i])
+                      .filter(Boolean),
+                    ext,
+                  ),
+                  ext === 'bib' ? 'application/x-bibtex' : 'application/x-research-info-systems',
+                )
+              }
+            >
+              {ext === 'bib' ? 'BibTeX' : 'RIS · Zotero'}
+            </button>
+          ))}
+        </div>
+      )}
       {context && <p>{context}</p>}
       {unique(ids)
         .map((id) => S[id])

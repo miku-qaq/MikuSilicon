@@ -179,7 +179,7 @@ try {
     await expectText(p, '.results', /800 TFLOP/)
     const path = () => p.locator('.plotRoof path').nth(1).getAttribute('d')
     const x = await path()
-    await p.getByLabel('计算精度与口径').selectOption('0')
+    await p.getByLabel('计算精度与口径').selectOption('fp32.general.dense.na.na')
     assert.notEqual(x, await path())
     await expectText(p, '.results', /9.375/)
     await p.getByLabel('硬件变体').selectOption('h100-sxm')

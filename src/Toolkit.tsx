@@ -5,6 +5,7 @@ import { FormatLinks, ToolLinks } from './Home'
 import { Scroller } from './Directory'
 import { peakRefs, sourceOf } from './Article'
 import { GiB, communication, memory, packed, roofline, type Op, type MemoryConfig } from './math'
+import { peakId, resolvePeak, snapshot, revision, formulaVersion } from './repro'
 import type { Device } from './model'
 import type { ReactNode } from 'react'
 const val = (k: string, n?: number) => Number(get(k, n?.toString() || ''))
@@ -25,6 +26,7 @@ function field(
       {label}
       <input
         aria-label={label}
+        data-snapshot={id}
         placeholder={def === undefined ? '待补充' : ''}
         type="number"
         min={0}
@@ -38,12 +40,13 @@ function field(
 }
 function select(label: string, id: string, options: (string | string[])[], def?: string, reset?: string[]) {
   const items = options.map((o) => (typeof o === 'string' ? [o, o] : o))
-  const key = get(id, def || items[0]?.[0])
+  const key = id === 'peak' ? def : get(id, def || items[0]?.[0])
   return (
     <label>
       {label}
       <select
         aria-label={label}
+        data-snapshot={id}
         value={key}
         onChange={(e) =>
           patch({ ...Object.fromEntries((reset || []).map((k) => [k, ''])), [id]: e.target.value })
@@ -160,9 +163,9 @@ function Plot({ peak, bw, intensity }: { peak: number; bw: number; intensity: nu
 }
 function Roof({ d }: { d: Device }) {
   const peaks = d.peaks.filter((p) => unit(p) === 'TFLOP/s')
-  const idx = peaks.findIndex((p) => p.format === 'fp16' && p.matrix && !p.sparse)
-  const key = peaks[+get('peak', '-1')] ? get('peak') : String(Math.max(0, idx)),
-    p = peaks[+key]
+  const p = resolvePeak(peaks, get('peak'))
+  if (get('peak') && !p) return <Empty text="该计算口径已失效，请复原示例或切换硬件" />
+  const key = p ? peakId(p) : ''
   const peak = val('p', p?.value),
     bw = val('bw', d.bandwidth),
     intensity = val('ai', 100)
@@ -174,7 +177,7 @@ function Roof({ d }: { d: Device }) {
             select(
               '计算精度与口径',
               'peak',
-              peaks.map((p, i) => [String(i), peakLabel(p)]),
+              peaks.map((p) => [peakId(p), peakLabel(p)]),
               key,
               ['p'],
             )
@@ -400,6 +403,7 @@ function Storage() {
           <label>
             张量形状
             <input
+              data-snapshot="shape"
               value={get('shape', '4096 × 4096')}
               onChange={(e) => patch({ shape: e.target.value || ' ', axis: '' })}
             />
@@ -580,7 +584,30 @@ function Comm({ d }: { d: Device }) {
   )
 }
 export default function Toolkit({ id }: { id: string }) {
-  const d = D[get('device')] || D.b200
+  const d = D[get('device', 'b200')]
+  if (
+    id &&
+    (!d ||
+      (get('format') && !F[get('format')]) ||
+      (get('ref') && !F[get('ref')]) ||
+      (get('formulaRev') && get('formulaRev') !== formulaVersion))
+  )
+    return (
+      <Empty text="链接中的硬件、格式或公式版本不可用">
+        <a className="btn" href={'/tools/' + id}>
+          按当前版本重新计算
+        </a>
+      </Empty>
+    )
+  const makeUrl = () =>
+    snapshot(
+      location.href,
+      d,
+      Array.from(
+        document.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-snapshot]'),
+        (el) => [el.dataset.snapshot!, el.value] as [string, string],
+      ),
+    )
   if (!id)
     return (
       <>
@@ -605,7 +632,12 @@ export default function Toolkit({ id }: { id: string }) {
   const t = tools.find((v) => v[0] === id)!
   return (
     <>
-      <Heading title={t[1]} description={t[2] + ' · 理论模型，非硬件实测'} parent={['科研工具', '/tools']}>
+      <Heading
+        makeUrl={makeUrl}
+        title={t[1]}
+        description={t[2] + ' · 理论模型，非硬件实测'}
+        parent={['科研工具', '/tools']}
+      >
         <a className="btn" href={'/tools/' + id}>
           <RotateCcw />
           复原示例
@@ -618,6 +650,13 @@ export default function Toolkit({ id }: { id: string }) {
           </a>
         ))}
       </nav>
+      {get('dataRev') && (
+        <p className="footnote">
+          已读取参数快照 · 数据 v{get('dataRev')} · 公式 {get('formulaRev')}。
+          {get('dataRev') !== revision ? '当前数据已更新，请核实差异。' : '复制链接可保存当前参数。'}
+        </p>
+      )}
+      {/^\d+$/.test(get('peak')) && <p className="warn">旧版链接按位置选择峰值，请检查口径后重新复制。</p>}
       <div className="toolDevice row">
         <strong>硬件变体</strong>
         <PickDevice
