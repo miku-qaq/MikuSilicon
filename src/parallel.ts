@@ -39,10 +39,7 @@ export function fabric(
   inter: number,
   innerRounds: number,
   outerRounds: number,
-  c: Pick<
-    Plan,
-    'bandwidth' | 'remote' | 'busy' | 'links' | 'latency' | 'interLatency' | 'compute' | 'overlap'
-  >,
+  c: Pick<Plan, 'bandwidth' | 'remote' | 'busy' | 'links' | 'latency' | 'interLatency' | 'compute' | 'overlap'>,
   streams = 1,
 ) {
   if (
@@ -51,11 +48,12 @@ export function fabric(
     ) ||
     c.busy >= 100 ||
     c.overlap > 100 ||
-    !Number.isInteger(c.links) ||
+    !Number.isSafeInteger(c.links) ||
     c.links < 1 ||
     !pos(c.bandwidth) ||
     !pos(c.remote) ||
-    !pos(streams)
+    !Number.isSafeInteger(streams) ||
+    streams < 1
   )
     throw new RangeError('请检查带宽、链路数、延迟、计算时间和比例')
   const effective = Math.min(c.bandwidth, c.remote * Math.min(1, c.links / streams) * (1 - c.busy / 100))
@@ -63,7 +61,7 @@ export function fabric(
   const outer = inter / effective / 1e6 + (outerRounds * Math.max(c.interLatency, c.latency)) / 1e3
   const time = inner + outer
   const hidden = Math.min((time * c.overlap) / 100, c.compute)
-  if (!Number.isFinite(time)) throw new RangeError('链路时间溢出')
+  if (!Number.isFinite(time) || !Number.isFinite(c.compute + time)) throw new RangeError('链路时间溢出')
   return { inner, outer, effective, time, hidden, exposed: time - hidden, step: c.compute + time - hidden }
 }
 export function plan(c: Plan) {
@@ -118,6 +116,9 @@ export function plan(c: Plan) {
   if (hidden % heads || heads % tp || layers % pp || seq % (cp * tp))
     throw new RangeError('请检查整除关系：隐藏维度 ÷ 头数、头数 ÷ TP、层数 ÷ PP、序列 ÷ (CP × TP)')
   if (c.reserve < 0 || !Number.isFinite(c.reserve)) throw new RangeError('额外预留不能为负')
+  // A single replica may have no transfer calls. Validate its compute and link
+  // inputs as well, before calculating overlap or serializing a snapshot.
+  fabric(0, 0, 0, 0, c)
   const x = expertPercent / 100,
     p = Math.round(c.paramsB * 1e9) / (tp * pp)
   // CP replicas are deliberately not used to further shard optimizer state.

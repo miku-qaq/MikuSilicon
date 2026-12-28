@@ -77,9 +77,12 @@ export function Planner({ d }: { d: Device }) {
     if (k === 'attention') c[k] = v
     else c[k] = v.trim() ? Number(v) : NaN
   }
-  const cap = Number(get('cap', String(d.memory || 0)))
+  const capacity = get('cap', String(d.memory || '')).trim()
+  const cap = Number(capacity)
   let result
   try {
+    if (capacity && (!(cap > 0) || !Number.isFinite(cap * 1e9)))
+      throw new RangeError('单卡容量须为正数，未知时请留空。')
     result = plan(c)
   } catch (e) {
     result = e instanceof Error ? e.message : '参数错误'
@@ -149,7 +152,7 @@ export function Planner({ d }: { d: Device }) {
                       step="any"
                       aria-label="单卡容量 · GB"
                       data-snapshot="cap"
-                      value={get('cap', String(d.memory || '')).trim()}
+                      value={capacity}
                       onChange={(e) => patch({ cap: e.target.value || ' ' })}
                     />
                   </label>
@@ -196,7 +199,18 @@ export function Planner({ d }: { d: Device }) {
               <h3>同配置下的分片选择</h3>
               <div className="strategy">
                 {[0, 1, 2, 3].map((zero) => {
-                  const q = plan({ ...c, zero })
+                  let q
+                  try {
+                    q = zero === c.zero ? p : plan({ ...c, zero })
+                  } catch (e) {
+                    if (!(e instanceof RangeError)) throw e
+                    return (
+                      <button key={zero} disabled title={e.message}>
+                        {zero ? 'ZeRO-' + zero : 'DDP'}
+                        <small>超出范围</small>
+                      </button>
+                    )
+                  }
                   return (
                     <button key={zero} aria-pressed={zero === c.zero} onClick={() => patch({ zero })}>
                       {zero ? 'ZeRO-' + zero : 'DDP'}
@@ -231,7 +245,8 @@ export function Planner({ d }: { d: Device }) {
               )}
               <p className="footnote">
                 带宽、延迟与占用率均为可编辑假设。CP 和 EP
-                会改变路由与通信，估算忽略流水线气泡、负载倾斜、额外重算通信和临时聚合峰值。
+                会改变路由与通信，估算忽略流水线气泡、负载倾斜、额外重算通信和临时聚合峰值。 ZeRO-2/3
+                只计分片梯度，未计全梯度累积缓冲。若实现先在每张卡累积完整梯度再分散，请额外预留显存。
               </p>
               <button
                 className="btn"
@@ -243,7 +258,7 @@ export function Planner({ d }: { d: Device }) {
                         revision,
                         formulaVersion,
                         device: d.id,
-                        capacityGB: cap,
+                        capacityGB: capacity ? cap : null,
                         inputs: c,
                         outputs: p,
                         units: 'bytes, ms',
@@ -270,8 +285,8 @@ export function Planner({ d }: { d: Device }) {
         </p>
         <p>
           每卡同时保留 min(梯度累积步数, PP) 个微批的激活。每层每个本地 token 按 (34h + 5as) / TP B
-          估算，h、a、s 为隐藏宽度、头数和完整序列。FlashAttention 近似去掉二次项，完整重算仅保留 2h / TP
-          B。MoE 额外计入一次 Top-K 分发缓冲。
+          估算，h、a、s 为隐藏宽度、头数和完整序列。FlashAttention 近似去掉二次项，完整重算仅保留 2h / TP B。MoE
+          额外计入一次 Top-K 分发缓冲。
         </p>
         <p>
           按 TP、CP、DP、PP

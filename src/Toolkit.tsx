@@ -18,12 +18,7 @@ const bytes = (n: number) =>
   n >= GiB ? number(n / GiB) + ' GiB' : n >= 1048576 ? number(n / 1048576) + ' MiB' : number(n) + ' B'
 const bits = formats.filter((f) => f.bits)
 const names = bits.map((f) => [f.id, f.name])
-function field(
-  label: string,
-  id: string,
-  def?: number,
-  opts?: { max?: number; min?: number; step?: number },
-) {
+function field(label: string, id: string, def?: number, opts?: { max?: number; min?: number; step?: number }) {
   return (
     <label>
       {label}
@@ -628,17 +623,18 @@ function Comm({ d }: { d: Device }) {
   )
 }
 export default function Toolkit({ id }: { id: string }) {
-  const d = D[get('device', 'b200')]
+  const deviceId = get('device', 'b200')
+  const d = D[deviceId]
   if (
     id &&
-    (!d ||
-      (get('format') && !F[get('format')]) ||
-      (get('ref') && !F[get('ref')]) ||
+    (!Object.hasOwn(D, deviceId) ||
+      (get('format') && !Object.hasOwn(F, get('format'))) ||
+      (get('ref') && !Object.hasOwn(F, get('ref'))) ||
       (get('formulaRev') && get('formulaRev') !== formulaVersion))
   )
     return (
       <Empty text="链接中的硬件、格式或公式版本不可用">
-        {['memory', 'communication'].includes(id) && (
+        {Object.hasOwn(D, deviceId) && ['memory', 'communication'].includes(id) && (
           <a className="btn" href={'/tools/planner?device=' + d.id}>
             多维并行估算
           </a>

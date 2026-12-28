@@ -51,3 +51,35 @@ test('每层每微批四次 TP All-Reduce，每次两阶段', () => {
   assert.equal(t.rounds, 32 * 16 * 4 * 2)
   assert.equal(t.bytes, 2048 * 4096 * 2 * 32 * 16 * 4)
 })
+test('单卡无通信时仍验证重叠、计算时间和链路，禁用非法快照', () => {
+  const one = { ...example, local: 1, dp: 1, compute: 8 }
+  assert.equal(plan(one).step, 8)
+  for (const patch of [
+    { compute: NaN },
+    { compute: -1 },
+    { busy: 100 },
+    { overlap: 101 },
+    { remote: 0 },
+    { links: 1.5 },
+  ])
+    assert.throws(() => plan({ ...one, ...patch }), RangeError)
+  assert.throws(() => fabric(0, 0, 0, 0, one, 1.5), RangeError)
+})
+test('四卡 A6000 示例的逐项总字节与时间', () => {
+  const p = plan(example)
+  assert.equal(p.total, 39274289152)
+  assert.equal(p.sent, 346500000000)
+  assert.equal(p.comm, 14437.896)
+})
+test('同一手算模型下 TP、CP、EP 的分组与流量独立', () => {
+  const p = plan({ ...example, tp: 2, cp: 2, ep: 2, experts: 8, topK: 2, expertPercent: 80 })
+  const transfer = (prefix: string) => p.transfers.find((t) => t.name.startsWith(prefix))!
+  assert.equal(p.n, 16)
+  // 8 MiB per local microbatch, 32 layers × 16 microbatches.
+  assert.equal(transfer('TP').bytes, 16 * 2 ** 30)
+  assert.equal(transfer('CP · K/V').bytes, 12 * 2 ** 30)
+  assert.equal(transfer('CP · 副本').bytes, 4.2e9)
+  assert.equal(transfer('EP').bytes, 8 * 2 ** 30)
+  assert.equal(transfer('CP · K/V').cross, false)
+  assert.equal(transfer('EP').cross, true)
+})
