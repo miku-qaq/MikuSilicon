@@ -16,6 +16,6 @@
 
 - CSV 使用带 BOM 的 UTF-8 文本，适用于 pandas 等工具。原始数值保留浮点精度，危险公式前缀按文本处理。
 - Excel 文件含「逐项数据」和「原始资料」两张工作表，支持首行筛选和冻结首列。
-- LaTeX 源文件使用 ctexart、Fandol、longtable 和 xurl。请在装有完整中文排版组件的环境中用 XeLaTeX 编译两次。长表中的来源编号对应文末原始资料清单。
+- LaTeX 源文件使用 ctexart、Fandol、Harano Aji Mincho（字形回退，含“昇”）、longtable 和 xurl。可用 Tectonic 0.17 编译，首次使用需联网下载排版资源。也可在安装中文组件及 haranoaji 的 TeX Live 环境中用 XeLaTeX 编译两次。长表中的来源编号对应文末原始资料清单。
 
 执行 `npm test` 复核同口径筛选、换算、缺项、代际排序和导出格式。逻辑位于 `src/comparison.ts` 和 `src/comparisonExport.ts`。

@@ -116,6 +116,8 @@ const tex = (value: unknown) =>
   String(value ?? '')
     .replace(/[\\{}%#&_$~^×÷≤≥→−]/g, (c) => texEscape[c])
     .replaceAll('\n', ' ')
+    // Permit a line break in long PTX names, while preserving digits after decimals.
+    .replace(/([a-zA-Z0-9])(\.|::)(?=[a-zA-Z])/g, '$1$2\\allowbreak{}')
 export function latex(entries: Entry[], base = '') {
   const ids = unique(entries.flatMap((e) => sources(e).map((s) => s.id)))
   const doc = [
@@ -123,6 +125,8 @@ export function latex(entries: Entry[], base = '') {
     '\\usepackage[margin=15mm,landscape]{geometry}',
     '\\usepackage{longtable,array,booktabs,xurl,hyperref}',
     '\\newcolumntype{L}[1]{>{\\raggedright\\arraybackslash}p{#1}}',
+    '\\xeCJKsetup{AutoFallBack=true}',
+    '\\setCJKfallbackfamilyfont{\\CJKrmdefault}{HaranoAjiMincho-Regular.otf}',
     '\\begin{document}',
     '\\section*{MikuSilicon 硬件参数与证据}',
     base ? '基准变体 ' + tex(base) + '。差值为当前值减去基准值，倍率为当前值除以基准值。' : '',
