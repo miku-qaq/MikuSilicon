@@ -1,5 +1,5 @@
 import { useLayoutEffect, type ReactNode } from 'react'
-import { ArrowLeft, ArrowRight, ChevronDown, ChevronRight, Download, Plus, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronDown, ChevronRight, Plus, X } from 'lucide-react'
 import type { Device } from './model'
 import {
   D,
@@ -11,7 +11,6 @@ import {
   peakLabel,
   supports,
   unique,
-  unit,
   variantOf,
   variants,
 } from './catalog'
@@ -24,7 +23,6 @@ import {
   Ref,
   Section,
   display,
-  download,
   get,
   list,
   params,
@@ -32,26 +30,58 @@ import {
   toggle,
   useApp,
 } from './ui'
-import { peakRefs, sourceOf, specsOf } from './Article'
+import { specsOf } from './Article'
+import {
+  comparisonSupport,
+  difference,
+  measure,
+  metricLabel,
+  peakTypes,
+  scalar,
+  sourcesFor,
+  type Evidence,
+  type Metric,
+  type Scalar,
+} from './comparison'
+import { ComparisonPanel } from './comparisonPanel'
+import { ExportButtons } from './comparisonButtons'
+import type { Entry } from './comparisonExport'
 import { Pairs } from './Home'
 import { Scroller } from './Directory'
 
-type Cell = { raw: string; node?: ReactNode }
+type Cell = { raw: string; node?: ReactNode; evidence?: Evidence[] }
 type Line = { group: string; key: string; cells: Cell[] }
 const tags = ['概览', '性能与能效', '混合精度', '基础规格', '计算架构', '存储系统', '互联与通信', '软件生态']
-const makeCell = (raw: string, node?: ReactNode): Cell => ({ raw, node })
+const makeCell = (raw: string, node?: ReactNode, evidence?: Evidence[]): Cell => ({ raw, node, evidence })
 const precisionKeys = (ds: Device[]) => unique(ds.flatMap((d) => d.peaks.map(peakLabel)))
 export default function Compare() {
   const { ids, setIds } = useApp()
   const selected = params().has('ids') ? unique(list('ids').filter((id) => D[id])).slice(0, 6) : ids
-  const rows = selected.map((id) => D[id])
+  const chosen = selected.map((id) => D[id])
   const base = selected.includes(get('base')) ? get('base') : selected[0]
+  const focusing = get('focus') === '1' && chosen.length > 2
+  const target =
+    chosen.find((d) => d.id === get('target') && d.id !== base) ?? chosen.find((d) => d.id !== base)
+  const rows = focusing ? [D[base], target!] : chosen
   const diff = get('diff') === '1',
     fold = list('fold')
   function update(a: string[], b = base) {
     const next = a.includes(b) ? b : a[0]
     setIds(a)
-    patch({ ids: a, base: next }, false)
+    const replacement = selected.findIndex((id) => id === target?.id)
+    const targetId =
+      a.length === selected.length && replacement >= 0 && !a.includes(target!.id)
+        ? a[replacement]
+        : get('target')
+    patch(
+      {
+        ids: a,
+        base: next,
+        target: a.includes(targetId) ? targetId : '',
+        focus: a.length > 2 ? get('focus') : '',
+      },
+      false,
+    )
   }
   useLayoutEffect(() => {
     if (selected.length && (!get('ids') || get('base') !== base)) patch({ ids: selected, base })
@@ -77,6 +107,21 @@ export default function Compare() {
   for (const [k, fn] of Object.entries(basic))
     add(tags[0], k, (d) => {
       const v = fn(d) || '待核实'
+      const refs =
+        k === '矩阵指令'
+          ? unique(d.support.filter((s) => s.level === 'matrix' && s.instruction).flatMap((s) => s.refs))
+          : sourcesFor(
+              d,
+              k === 'CUDA 计算能力'
+                ? 'cc'
+                : k === '架构'
+                  ? 'arch'
+                  : k === '状态'
+                    ? 'status'
+                    : k === '变体'
+                      ? 'variant'
+                      : 'vendor',
+            )
       return makeCell(
         v,
         <>
@@ -95,99 +140,52 @@ export default function Compare() {
           ) : (
             v
           )}
-          <Ref
-            ids={
-              k === '矩阵指令' ? d.support.filter((s) => s.level === 'matrix').flatMap((s) => s.refs) : d.refs
-            }
-            context={variantOf(d) + ' · ' + k}
-          />
+          <Ref ids={refs} context={variantOf(d) + ' · ' + k} />
         </>,
+        [{ value: v, refs: v === '待核实' ? [] : refs }],
       )
     })
-  function bars(
-    key: string,
-    u: string,
-    fn: (d: Device) => number | undefined,
-    info: (d: Device) => { note?: string; refs: string[] },
-    fair: (d: Device, b: Device) => boolean = () => true,
-  ) {
-    const high = Math.max(...rows.map((x) => fn(x) || 0)),
-      b = D[base],
-      den = b && fn(b)
-    add(tags[1], key, (d) => {
-      const n = fn(d)
-      if (n === undefined) return makeCell('待核实')
-      const m = info(d)
-      const ratio =
-        den && fair(d, b) ? (d.id === base ? '基准' : (n / den).toFixed(2) + '×') : '口径或基准待核'
-      const t = display(n, u)
-      return makeCell(
-        [t, ratio, m.note].filter(Boolean).join(' · '),
-        <>
-          <strong>{t}</strong>
-          <Ref ids={m.refs} context={[variantOf(d), key, t, m.note].filter(Boolean).join(' · ')} />
-          <div className="bar">
-            <i style={{ width: (n / high) * 100 + '%' }} />
-          </div>
-          <small>{ratio}</small>
-          {m.note && (
-            <details>
-              <summary>条件</summary>
-              {m.note}
-            </details>
-          )}
-        </>,
-      )
-    })
-  }
-  const comparable = (d: Device, b: Device) =>
-    ![d, b].some(
-      (v) =>
-        ['路线图', '待核实', '已公布', '已取消', '未发布'].includes(v.status) ||
-        /芯片上限|集群|整机/.test(v.variant),
-    ) || d.id === b.id
-  for (const [k, label, u] of [
-    ['memory', '显存容量', 'GB'],
-    ['bandwidth', '显存带宽', 'GB/s'],
-    ['power', '标称功耗', 'W'],
-    ['duplexGBs', '互联双向带宽', 'GB/s'],
-  ] as const)
-    bars(
-      label,
-      u,
-      (d) => d[k],
-      (d) => ({ refs: sourceOf(d, k), note: k === 'duplexGBs' ? d.link : undefined }),
-      k === 'duplexGBs' ? (d, b) => comparable(d, b) && d.link === b.link : comparable,
-    )
   const keys = precisionKeys(rows)
   const metric = keys.includes(get('metric'))
     ? get('metric')
     : keys.find((k) => k.startsWith('FP32 · 通用')) || keys[0]
-  for (const key of keys) {
-    const peak = (d: Device) => d.peaks.find((p) => peakLabel(p) === key)
-    const p = rows.map(peak).find(Boolean)!
-    const info = (d: Device) => ({
-      note: [peak(d)?.note, peak(d)?.formula].filter(Boolean).join(' · '),
-      refs: peakRefs(d, peak(d)!),
-    })
-    const fair = (d: Device, b: Device) =>
-      comparable(d, b) &&
-      (d.id === b.id ||
-        ((!p.matrix || (!!p.acc && !!p.output)) &&
-          !['fp8', 'fp6', 'fp4'].includes(p.format) &&
-          (!p.sparse || d.vendor === b.vendor)))
-    bars(key, unit(p), (d) => peak(d)?.value, info, fair)
-    if (metric === key)
-      bars(
-        key + ' / W',
-        unit(p) + '/W',
-        (d) => (d.power && peak(d) ? peak(d)!.value / d.power : undefined),
-        (d) => ({
-          refs: [...info(d).refs, ...sourceOf(d, 'power')],
-          note: '理论峰值 ÷ 标称功耗。' + info(d).note,
-        }),
-        fair,
+  function bars(m: Metric, efficiency = false) {
+    const key = metricLabel(m) + (efficiency ? ' / W' : '')
+    const values = rows.map((d) => measure(d, m, D[base], efficiency))
+    const eligible = values.filter((v) => v.ratio !== undefined)
+    const high = Math.max(0, ...eligible.map((v) => Number(v.value)))
+    add(tags[1], key, (d) => {
+      const info = values[rows.indexOf(d)]
+      if (typeof info.value !== 'number') return makeCell('待核实', undefined, [info])
+      const caption = display(info.value, info.unit)
+      const note = [info.conditions, info.formula].filter(Boolean).join(' · ')
+      const summary = info.issue || (d.id === base ? '基准' : difference(info))
+      return makeCell(
+        [info.value, info.issue, info.conditions, info.formula].join('|'),
+        <>
+          <strong>{caption}</strong>
+          <Ref ids={info.refs} context={[variantOf(d), key, caption, note].join(' · ')} />
+          {eligible.length > 1 && high > 0 && info.ratio !== undefined && (
+            <div className="bar">
+              <i style={{ width: (info.value / high) * 100 + '%' }} />
+            </div>
+          )}
+          <small className={'cmpReason' + (info.issue ? ' limited' : '')}>{summary}</small>
+          {note && (
+            <details>
+              <summary>条件与推导</summary>
+              {note}
+            </details>
+          )}
+        </>,
+        [info],
       )
+    })
+  }
+  for (const k of Object.keys(scalar) as Scalar[]) bars(k)
+  for (const p of peakTypes(rows)) {
+    bars(p)
+    if (peakLabel(p) === metric) bars(p, true)
   }
   for (const f of formats)
     add(tags[2], f.name, (d) => {
@@ -201,6 +199,7 @@ export default function Compare() {
           )
           .join(' / ') || '待核实',
         <Cap d={d} id={f.id} />,
+        comparisonSupport(found),
       )
     })
   const specs = rows.map(specsOf)
@@ -219,32 +218,41 @@ export default function Compare() {
                   context={variantOf(d) + ' · ' + k + ' · ' + text}
                 />
               </>,
+              f.map((x) => ({ value: x.value, refs: x.value === '待核实' ? [] : (x.refs ?? d.refs) })),
             )
           : makeCell('待核实')
       })
     }
   }
   const visible = lines.filter((l) => !diff || unique(l.cells.map((c) => c.raw)).length > 1)
-  const downloadRows = () =>
-    download('MikuSilicon-对比', [
-      ['章节', '参数', ...rows.map(variantOf)],
-      ['基准', base, ...selected],
-      ...visible.map((l) => [l.group, l.key, ...l.cells.map((c) => c.raw)]),
-    ])
+  function entries(): Entry[] {
+    return visible.flatMap((l) =>
+      l.cells.flatMap((c, i) =>
+        (c.evidence?.length ? c.evidence : [{ value: c.raw, refs: [] }]).map((e) => ({
+          ...e,
+          group: l.group,
+          key: l.key,
+          device: rows[i],
+        })),
+      ),
+    )
+  }
   return (
     <>
       <Heading
         title="硬件对比"
         description="链接包含变体、顺序、基准、能效指标与显示选项。打开链接将同步当前对比栏。"
       >
-        <button className="btn" disabled={rows.length < 2} onClick={downloadRows}>
-          <Download />
-          导出 CSV
-        </button>
+        <ExportButtons
+          entries={entries}
+          name="对比"
+          disabled={rows.length < 2 || !visible.length}
+          base={base}
+        />
       </Heading>
       <div className="compareControls row between">
         <div className="row">
-          {rows.length < 6 && (
+          {chosen.length < 6 && (
             <PickDevice
               label="增加型号"
               options={devices.filter((d) => !selected.includes(d.id))}
@@ -252,7 +260,7 @@ export default function Compare() {
               change={(v) => v && update([...selected, v])}
             />
           )}
-          <small>{rows.length} / 6</small>
+          <small>{chosen.length} / 6</small>
           {rows.length > 0 && (
             <button className="more" onClick={() => update([])}>
               清空
@@ -271,7 +279,16 @@ export default function Compare() {
         <>
           <div className="row toolbar">
             <strong>相对基准</strong>
-            <PickDevice label="指定基准" value={base} change={(v) => patch({ base: v })} options={rows} />
+            <PickDevice label="指定基准" value={base} change={(v) => patch({ base: v })} options={chosen} />
+            {chosen.length > 2 && (
+              <button
+                className={'btn' + (focusing ? ' on' : '')}
+                aria-pressed={focusing}
+                onClick={() => patch({ focus: focusing ? '' : '1' })}
+              >
+                {focusing ? '查看全部 ' + chosen.length + ' 款' : '双卡聚焦'}
+              </button>
+            )}
             {keys.length > 0 && (
               <>
                 <strong>能效指标</strong>
@@ -287,9 +304,12 @@ export default function Compare() {
               </>
             )}
           </div>
+          {chosen.length >= 2 && <ComparisonPanel rows={chosen} base={D[base]} />}
           <p className="footnote">
-            倍率 = 当前值 ÷
-            基准值。仅比较同口径的标称值。矩阵累加或输出不明、编码未细分及不同层级的产品不换算算力倍率。能效按标称功耗推算，不能代表实测训练吞吐或实际能耗。
+            差值＝当前值 − 基准，差异百分比＝差值 ÷ 基准，倍率＝当前值 ÷
+            基准。仅对同口径的标称值绘制柱形并计算差异。能效按标称功耗推算，不能代表实测吞吐或能耗。导出含
+            {focusing ? '聚焦的两款' : '当前选中型号'}
+            {diff ? '的差异项' : '的全部参数'}及逐项证据。
           </p>
         </>
       )}
@@ -308,7 +328,11 @@ export default function Compare() {
           <Pairs />
         </>
       ) : (
-        <Scroller id="compare" cls="compare">
+        <Scroller
+          id={focusing ? 'compare-focus' : 'compare'}
+          cls={'compare' + (rows.length === 2 ? ' cmpTwo' : '')}
+        >
+          {!visible.length && <p className="footnote">所选变体在当前参数中没有差异。</p>}
           <table className="dataTable">
             <thead>
               <tr>
@@ -316,8 +340,9 @@ export default function Compare() {
                 {rows.map((d, i) => {
                   const swap = (dx: number) => {
                     const a = [...selected]
-                    a.splice(i, 1)
-                    a.splice(i + dx, 0, d.id)
+                    const idx = a.indexOf(d.id)
+                    a.splice(idx, 1)
+                    a.splice(idx + dx, 0, d.id)
                     update(a)
                   }
                   return (
@@ -349,15 +374,19 @@ export default function Compare() {
                         <small>{d.variant}</small>
                       )}
                       <div className="row">
-                        <button aria-label="左移" disabled={i === 0} onClick={() => swap(-1)}>
+                        <button aria-label="左移" disabled={focusing || i === 0} onClick={() => swap(-1)}>
                           <ArrowLeft />
                         </button>
-                        <button aria-label="右移" disabled={i === rows.length - 1} onClick={() => swap(1)}>
+                        <button
+                          aria-label="右移"
+                          disabled={focusing || i === rows.length - 1}
+                          onClick={() => swap(1)}
+                        >
                           <ArrowRight />
                         </button>
                         <button
                           className={base === d.id ? 'accent' : ''}
-                          onClick={() => patch({ base: d.id })}
+                          onClick={() => patch({ base: d.id, target: focusing ? base : get('target') })}
                         >
                           {base === d.id ? '当前基准' : '设为基准'}
                         </button>

@@ -3,7 +3,6 @@ import {
   ArrowUpDown,
   ChevronDown,
   Columns3,
-  Download,
   Grid2x2,
   LayoutGrid,
   List,
@@ -27,7 +26,24 @@ import {
   vendors,
   variantOf,
 } from './catalog'
-import type { Device } from './model'
+import type { Device, Peak } from './model'
+import {
+  powerKind,
+  compareIssue,
+  comparisonSupport,
+  findPeak,
+  measure,
+  metricId,
+  peakIssue,
+  peakMatches,
+  peakTypes,
+  scopeIssue,
+  selectBasis,
+  sourcesFor,
+  type PeakQuery,
+} from './comparison'
+import { ExportButtons } from './comparisonButtons'
+import type { Entry } from './comparisonExport'
 import {
   Add,
   Cap,
@@ -37,7 +53,6 @@ import {
   Identity,
   Ref,
   Star,
-  download,
   get,
   list,
   params,
@@ -71,7 +86,8 @@ const labels: Record<string, string> = {
   level: '支持层级',
   link: '互联',
   software: '软件 / 版本关键字',
-  peak: '最低峰值 T/s',
+  peak: '最低理论峰值',
+  basis: '比较口径',
   precision: '峰值格式',
   kind: '计算单元',
   density: '稀疏性',
@@ -95,7 +111,7 @@ const columns: Record<string, string> = {
   peak: '理论峰值',
 }
 const defaults = ['arch', 'memory', 'memoryType', 'bandwidth', 'power', 'cc', 'date']
-const field = (d: Device, k: string) =>
+const field = (d: Device, k: string, candidate: (d: Device) => Peak | undefined) =>
   k === 'arch'
     ? A[d.arch].name
     : k === 'software'
@@ -103,16 +119,7 @@ const field = (d: Device, k: string) =>
       : k === 'peak'
         ? candidate(d)?.value
         : (d[k as keyof Device] as string | number | undefined)
-function candidate(d: Device) {
-  return d.peaks
-    .filter(
-      (p) =>
-        (!get('precision') || get('precision') === p.format) &&
-        (!get('kind') || p.matrix === (get('kind') === '矩阵')) &&
-        (!get('density') || !!p.sparse === (get('density') === '稀疏')),
-    )
-    .sort((a, b) => b.value - a.value)[0]
-}
+const peaks = peakTypes(devices)
 function filter(d: Device, ids: string[], stars: string[]) {
   if (get('chip') && get('chip') !== d.chip) return false
   if (get('instruction') && !d.support.some((s) => s.instruction === get('instruction'))) return false
@@ -154,10 +161,6 @@ function filter(d: Device, ids: string[], stars: string[]) {
       .every((part) => normalized(textOf(d.software)).includes(normalized(part)))
   )
     return false
-  if (['precision', 'kind', 'density', 'peak'].some((k) => get(k))) {
-    const p = candidate(d)
-    if (!p || p.value < +get('peak')) return false
-  }
   return matches(
     get('instruction') ? { ...d, support: d.support.filter((s) => s.instruction === get('instruction')) } : d,
     ids,
@@ -287,7 +290,15 @@ function selectField(key: string, options: string[], names: Record<string, strin
   return (
     <label key={key}>
       {labels[key]}
-      <select value={get(key)} onChange={(e) => patch({ [key]: e.target.value })}>
+      <select
+        value={get(key)}
+        onChange={(e) =>
+          patch({
+            [key]: e.target.value,
+            ...(['precision', 'kind', 'density'].includes(key) ? { basis: '' } : {}),
+          })
+        }
+      >
         <option value="">全部{labels[key]}</option>
         {unique(options.filter(Boolean)).map((o) => (
           <option key={o} value={o}>
@@ -326,7 +337,9 @@ export default function Directory() {
     view = get('view'),
     ids = list('formats')
   const [more, expand] = useState(() =>
-      ['software', 'status', 'precision', 'usage', 'year', 'link'].some((k) => get(k)),
+      ['software', 'status', 'precision', 'usage', 'year', 'link', 'kind', 'density', 'peak', 'basis'].some(
+        (k) => get(k),
+      ),
     ),
     [pick, setPick] = useState(false),
     [chooser, setChooser] = useState(false)
@@ -337,19 +350,43 @@ export default function Directory() {
   const byInstruction = (d: Device) => d.support.filter((s) => s.instruction === instruction)
   const sort = get('sort'),
     desc = get('dir') === 'desc'
-  const peakActive = ['kind', 'density', 'peak', 'precision'].some((k) => get(k))
+  const query: PeakQuery = { precision: get('precision'), kind: get('kind'), density: get('density') }
+  const ranking = sort === 'peak' || !!get('peak') || !!get('basis')
+  const peakActive = ranking || Object.values(query).some(Boolean)
+  const basisOptions = peaks.filter((p) => peakMatches(p, query) && !peakIssue(p) && !p.sparse)
+  const basis = ranking ? selectBasis(basisOptions, { ...query, basis: get('basis') }) : undefined
+  const candidate = (d: Device) =>
+    ranking ? (basis ? findPeak(d, basis) : undefined) : d.peaks.find((p) => peakMatches(p, query))
   const visible = unique([...fields, ...(get('chip') ? ['chip'] : []), ...(peakActive ? ['peak'] : [])])
-  const rows = devices.filter((d) => filter(d, ids, stars))
+  const rows = devices.filter((d) => {
+    if (!filter(d, ids, stars)) return false
+    if (peakActive) {
+      const p = candidate(d)
+      if (
+        !p ||
+        (ranking &&
+          (compareIssue(d, p) || p.value < Number(get('peak')) || !Number.isFinite(Number(get('peak')))))
+      )
+        return false
+    }
+    return true
+  })
+  const sortable = (d: Device) => {
+    if (['power', 'memory', 'bandwidth'].includes(sort) && scopeIssue(d)) return undefined
+    if (sort === 'power' && compareIssue(d, 'power')) return undefined
+    return field(d, sort, candidate)
+  }
   if (sort)
     rows.sort((a, b) => {
-      const x = field(a, sort),
-        y = field(b, sort)
+      const x = sortable(a),
+        y = sortable(b)
       if (x == null || y == null) return x == null ? (y == null ? 0 : 1) : -1
       return (
+        (sort === 'power' ? powerKind(a).localeCompare(powerKind(b)) : 0) ||
         (desc ? -1 : 1) *
-        (typeof x === 'number' && typeof y === 'number'
-          ? x - y
-          : String(x).localeCompare(String(y), 'zh-CN', { numeric: true }))
+          (typeof x === 'number' && typeof y === 'number'
+            ? x - y
+            : String(x).localeCompare(String(y), 'zh-CN', { numeric: true }))
       )
     })
   const subset = ids.length
@@ -359,31 +396,42 @@ export default function Directory() {
       : []
   const by = (k: string) => patch({ sort: k, dir: sort === k && !desc ? 'desc' : 'asc' })
   const cols = ['name', ...visible]
-  function exportData() {
-    download('MikuSilicon-' + rows.length, [
-      [
-        '型号',
-        '厂商',
-        '版本',
-        ...visible.map((k) => columns[k]),
-        '峰值口径',
-        ...(matrix ? formats.map((f) => f.name) : ids.map(fmt)),
-      ],
-      ...rows.map((d) => [
-        d.name,
-        d.vendor,
-        d.variant,
-        ...visible.map((k) => field(d, k)),
-        visible.includes('peak') && candidate(d) ? peakLabel(candidate(d)!) + ' ' + unit(candidate(d)!) : '',
-        ...(matrix ? formats.map((f) => f.id) : ids).map(
-          (id) =>
-            d.support
-              .filter((s) => s.format === id)
-              .map((s) => levels[s.level] + ' ' + s.detail)
-              .join(' / ') || '待核实',
-        ),
-      ]),
-    ])
+  function entries() {
+    const out: Entry[] = []
+    for (const d of rows) {
+      const group = '硬件规格',
+        device = d
+      for (const k of visible) {
+        const key = columns[k]
+        const p = candidate(d)
+        if (k === 'peak' && p) out.push({ group, device, key: peakLabel(p), ...measure(d, p) })
+        else if (k === 'memory' || k === 'bandwidth' || k === 'power')
+          out.push({ group, device, key, ...measure(d, k) })
+        else if (k === 'software' && d.software.length) {
+          for (const f of d.software)
+            out.push({ group, device, key: f.label, value: f.value, refs: f.refs ?? d.refs })
+        } else {
+          const value = field(d, k, candidate)
+          out.push({
+            group,
+            device,
+            key,
+            value: value ?? '待核实',
+            refs: value === undefined ? [] : sourcesFor(d, k as keyof Device),
+          })
+        }
+      }
+      for (const f of matrix ? (subset.length ? subset : formats.map((f) => f.id)) : ids) {
+        const supports = comparisonSupport(
+          (instruction ? byInstruction(d) : d.support).filter((v) => v.format === f),
+        )
+        if (!supports.length) supports.push({ value: '待核实', refs: [] })
+        for (const e of supports) out.push({ group: '混合精度', device, key: fmt(f), ...e })
+      }
+      if (!visible.length && !matrix && !ids.length)
+        out.push({ group, device, key: '硬件变体', value: variantOf(d), refs: d.refs })
+    }
+    return out
   }
   const formatOption = (id: string) => (
     <button
@@ -405,10 +453,11 @@ export default function Directory() {
             : '按硬件变体检索规格，选取 2–6 款加入对比。'
         }
       >
-        <button className="btn" disabled={!rows.length} onClick={exportData}>
-          <Download />
-          导出 CSV
-        </button>
+        <ExportButtons
+          name={(matrix ? '精度矩阵' : '硬件目录') + '-' + rows.length}
+          entries={entries}
+          disabled={!rows.length}
+        />
       </Heading>
       {matrix && <FormatNav matrix />}
       <section className="filters">
@@ -536,11 +585,15 @@ export default function Directory() {
                 {labels[k]}{' '}
                 {k === 'arch'
                   ? A[v]?.name
-                  : k === 'level'
-                    ? levels[v as keyof typeof levels]
-                    : k === 'stars'
-                      ? ''
-                      : v}
+                  : k === 'basis'
+                    ? basis
+                      ? peakLabel(basis)
+                      : '失效'
+                    : k === 'level'
+                      ? levels[v as keyof typeof levels]
+                      : k === 'stars'
+                        ? ''
+                        : v}
                 <X />
               </button>
             ))}
@@ -632,6 +685,46 @@ export default function Directory() {
           </div>
         </div>
       </div>
+      {(peakActive || visible.includes('peak')) && (
+        <div className="cmpBasis">
+          <label>
+            峰值比较口径
+            <select
+              aria-label="峰值比较口径"
+              value={get('basis') || (ranking && basis ? metricId(basis) : '')}
+              onChange={(e) => patch({ basis: e.target.value })}
+            >
+              <option value="">{ranking && !basis ? '无可比口径' : '自动选择'}</option>
+              {basisOptions.map((p) => (
+                <option key={metricId(p)} value={metricId(p)}>
+                  {peakLabel(p)} · {unit(p)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p>
+            {ranking
+              ? basis
+                ? '仅保留同口径、已发布的具体变体。最低峰值单位为 ' + unit(basis) + '。'
+                : '该条件下没有可排序的明确口径，请清除最低峰值或取消峰值排序，以查看原始披露。'
+              : '未指定口径时按资料顺序展示首项。指定门槛或排序后限定同一精度、计算单元、稀疏性、累加和输出。'}
+          </p>
+          {ranking && (
+            <button
+              className="more"
+              onClick={() => patch({ basis: '', peak: '', sort: sort === 'peak' ? '' : sort })}
+            >
+              取消峰值比较
+            </button>
+          )}
+        </div>
+      )}
+      {['power', 'memory', 'bandwidth'].includes(sort) && (
+        <p className="footnote">
+          只排列已发布具体变体的已知值。{sort === 'power' ? '按功耗定义分组，缺少定义的保留原顺序。' : ''}{' '}
+          口径不明的项目置于末尾。
+        </p>
+      )}
       {!rows.length ? (
         <Empty text="没有符合全部生效条件的硬件">
           <p>可移除上方条件，未知参数不会视作满足。</p>
@@ -708,7 +801,7 @@ export default function Directory() {
                       </td>
                     )}
                     {visible.map((k) => {
-                      const v = field(d, k)
+                      const v = field(d, k, candidate)
                       return (
                         <td
                           className={typeof v === 'number' ? 'mono' : ''}
@@ -720,11 +813,25 @@ export default function Directory() {
                           ) : (
                             (v ?? <small>待核实</small>)
                           )}
+                          {k === sort && sortable(d) === undefined && v !== undefined && (
+                            <small className="cmpReason limited">不参与排序</small>
+                          )}
                           {k === 'peak' && v && (
                             <small>
                               {' ' + unit(candidate(d)!)}
                               <br />
                               {peakLabel(candidate(d)!)}
+                              <Ref
+                                ids={measure(d, candidate(d)!).refs}
+                                context={[
+                                  variantOf(d),
+                                  peakLabel(candidate(d)!),
+                                  measure(d, candidate(d)!).conditions,
+                                  candidate(d)!.formula,
+                                ]
+                                  .filter(Boolean)
+                                  .join(' · ')}
+                              />
                             </small>
                           )}
                         </td>
@@ -741,11 +848,7 @@ export default function Directory() {
               </tbody>
             </table>
           </Scroller>
-          <p className="footnote">
-            拖动表头右边缘调整列宽。带宽按十进制 GB/s 计。
-            {visible.includes('peak') &&
-              '峰值列显示符合条件的最大单项值，单位与累加条件可能不同，不能据此排名。'}
-          </p>
+          <p className="footnote">拖动表头右边缘调整列宽。带宽按十进制 GB/s 计。</p>
         </>
       )}
     </>
