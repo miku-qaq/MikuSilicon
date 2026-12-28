@@ -5,6 +5,8 @@ const vendor = 'Intel',
   family = 'Gaudi'
 const pdf = 'https://cdrdv2-public.intel.com/'
 const docs = 'https://docs.habana.ai/en/latest/'
+const bridge =
+  'https://github.com/HabanaAI/gaudi-pytorch-bridge/blob/648445a904451aa3725189d760a91fbeede2a6bf/'
 export const intelSources = [
   src(
     'g2launch',
@@ -83,6 +85,46 @@ export const intelSources = [
     '开发者文档',
   ),
   src(
+    'gaudi-inc-fp8',
+    vendor,
+    'Intel Neural Compressor · FP8 quantization',
+    'https://github.com/intel/neural-compressor/blob/4d473034e79ad0607a54552fc84c6fe14f73b8a5/neural_compressor/torch/algorithms/fp8_quant/_core/fp_utils.py',
+    '4d473034e79a',
+    'EXP_BIAS_SETS、MAX_RANGE、get_fullscale、cast_to_fp8_fcn',
+    'Gaudi 2 与 3 在 torch.float8_e4m3fn 下采用不同的幅值上限',
+    '官方源码',
+  ),
+  src(
+    'gaudi-fp8-test',
+    vendor,
+    'Gaudi PyTorch Bridge · FP8 test utilities',
+    bridge + 'tests/pytest_working/fp8_utils.py',
+    'v1.24.3 · 648445a90445',
+    'maxFp8Val',
+    'FP8 测试参考值按设备代际区分，未据此认定所有特殊位型一致',
+    '官方源码',
+  ),
+  src(
+    'gaudi-int4',
+    vendor,
+    'Gaudi PyTorch Bridge · ConvertFromInt4',
+    bridge + 'hpu_ops/backend/convert_from_int4_gen.cpp',
+    'v1.24.3 · 648445a90445',
+    'GetUnpackedShape、分组反量化约束及 ConvertFromInt4MetaCommon',
+    '打包宽度、分组索引、缩放因子与输出类型',
+    '官方源码',
+  ),
+  src(
+    'gaudi-int4-test',
+    vendor,
+    'Gaudi PyTorch Bridge · HPU INT4 conversion tests',
+    bridge + 'tests/pytest_working/any_mode/test_hpu_convert_from_int4.py',
+    'v1.24.3 · 648445a90445',
+    'convert_from_int4_common、test_convert_from_int4_group_index、test_convert_from_int4_clipping',
+    '有符号 INT4 与 UINT4 分开测试，包含 Gaudi 2 的特殊值分支',
+    '官方源码',
+  ),
+  src(
     'gaudi-inc',
     vendor,
     'Run Inference Using FP8',
@@ -130,13 +172,12 @@ function gaudiCaps(gen: 2 | 3): Support[] {
   const source = gen === 2 ? 'g2' : 'g3'
   return [
     ...['fp32', 'tf32', 'bf16', 'fp16', 'e5m2'].map((f) =>
-      cap(
-        f,
-        'matrix',
-        '白皮书列为 MME 运算类型，累加器统一使用 FP32。具体写回类型视算子而定。',
-        [source],
-        { operation: 'GEMM', instruction: 'MME', input: f.toUpperCase(), acc: 'FP32' },
-      ),
+      cap(f, 'matrix', '白皮书列为 MME 运算类型，累加器统一使用 FP32。具体写回类型视算子而定。', [source], {
+        operation: 'GEMM',
+        instruction: 'MME',
+        input: f.toUpperCase(),
+        acc: 'FP32',
+      }),
     ),
     ...['fp32', 'bf16', 'fp16', 'e5m2', 'int8'].map((f) =>
       cap(f, 'native', '可编程 TPC 的 SIMD 运算类型，按 256 B 向量宽度组织。', [source], {
@@ -144,6 +185,20 @@ function gaudiCaps(gen: 2 | 3): Support[] {
         instruction: 'TPC',
         software: 'TPC-C',
       }),
+    ),
+    cap(
+      'int4',
+      'conditional',
+      'HPU 算子可将有符号 INT4 权重反量化。带分组索引时，输入和缩放因子必须是二维张量，输出仅限 BF16。不能据此认定 MME 直接计算 INT4。',
+      ['gaudi-int4', 'gaudi-int4-test'],
+      {
+        operation: '分组权重反量化',
+        software: 'Gaudi PyTorch Bridge 1.24.3 · torch.ops.hpu.convert_from_int4',
+        input: '打包的有符号 INT4',
+        output: 'BF16',
+        layout: '沿最后一维，每个 INT32 打包 8 个 INT4',
+        scale: '由分组索引选择缩放因子，可提供零点',
+      },
     ),
     gen === 2
       ? cap(
@@ -155,9 +210,14 @@ function gaudiCaps(gen: 2 | 3): Support[] {
         )
       : cap(
           'e4m3fn',
-          'unknown',
-          'MME 已确认支持 E4M3。当前引用段落没有给出全套特殊值编码，FN 语义还需独立核实。',
-          ['g3'],
+          'conditional',
+          'Gaudi 3 的 INC 量化路径使用 torch.float8_e4m3fn，默认指数偏置为 7 时按最大有限值 448 计算缩放因子。软件证据未逐位验证 MME 的所有特殊值。',
+          ['g3', 'gaudi-inc', 'gaudi-inc-fp8', 'gaudi-fp8-test'],
+          {
+            operation: 'FP8 推理量化',
+            software: 'Intel Neural Compressor · torch.ops.hpu.cast_to_fp8_v2',
+            output: 'torch.float8_e4m3fn',
+          },
         ),
     ...(gen === 2
       ? [
@@ -217,12 +277,7 @@ export const intelDevices: Device[] = [
     compute: [fact('计算单元', '2 MME、24 TPC，另有 DMA 和转置引擎。', 'g2')],
     storage: [fact('片上 SRAM', '48 MB，读写分别 6.4 / 6.4 TB/s。', 'g3')],
     network: [
-      fact(
-        '带宽方向',
-        '片上网络 24 口合计单向 2.4 Tb/s，双向 600 GB/s。主机接口双向 64 GB/s。',
-        'g2',
-        'g3',
-      ),
+      fact('带宽方向', '片上网络 24 口合计单向 2.4 Tb/s，双向 600 GB/s。主机接口双向 64 GB/s。', 'g2', 'g3'),
     ],
     notes: [
       fact(
@@ -334,6 +389,22 @@ export const intelDevices: Device[] = [
   },
 ]
 export const intelChanges: Change[] = [
+  {
+    id: 'gaudi3',
+    date: verified,
+    before: 'E4M3FN 的具体支持路径待核实',
+    after: 'OAM 和 PCIe 两版均记录 INC 的 E4M3FN 量化路径',
+    reason: 'INC 根据代际选择最大有限值，PyTorch Bridge 的参考实现也将 Gaudi 2 的上限单独处理。',
+    refs: refs('gaudi-inc', 'gaudi-inc-fp8', 'gaudi-fp8-test'),
+  },
+  {
+    id: 'gaudi2',
+    date: verified,
+    before: 'INT4 的算子支持待核实',
+    after: 'Gaudi 2 和 Gaudi 3 均补充分组 INT4 权重反量化，限制输出为 BF16',
+    reason: 'PyTorch Bridge 实现与测试区分有符号和无符号输入。该算子不能用来证明原生矩阵能力。',
+    refs: refs('gaudi-int4', 'gaudi-int4-test'),
+  },
   {
     id: 'gaudi2',
     date: verified,

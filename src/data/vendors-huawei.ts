@@ -3,6 +3,8 @@ import { src, refs, fact, peak, cap, verified } from './vendors-shared'
 
 const vendor = '华为'
 const cann = 'https://www.hiascend.com/'
+const cann91 = cann + 'document/detail/en/CANNCommunityEdition/910/API/'
+const ascendC91 = cann91 + 'ascendcopapi/docs/en/api/SIMD-API/basic_api/'
 const huawei = 'https://www.huawei.com/cn/news/'
 const orig = 'https://www-file.huawei.com/admin/asset/v1/pro/view/'
 export const huaweiSources = [
@@ -106,6 +108,106 @@ export const huaweiSources = [
     'CANN 社区版 9.1.0 beta2',
     '功能说明、表 4–9、约束',
     'Atlas 各系列及 950PR / 950DT 的操作数类型、结果与缩放约束',
+    'API 文档',
+  ),
+  src(
+    'asc-hf32',
+    vendor,
+    'Ascend C · SetHF32Mode',
+    ascendC91 + 'cube_compute_ISASI/mmad_compute_aux_config/SetHF32Mode.md',
+    'CANN 社区版 9.1.X',
+    'Applicable Products / Parameters · HF32Mode',
+    '950、Atlas A2 / A3 和 200I / 500 A2 的 Mmad 常规 FP32 与 HF32 舍入模式',
+    'API 文档',
+  ),
+  src(
+    'asc-add',
+    vendor,
+    'Ascend C · Add',
+    ascendC91 + 'memory_vector_compute/basic_arithmetic/Add.md',
+    'CANN 社区版 9.1.X',
+    'Applicable Products / Parameters · T',
+    '向量加法的 float 支持范围，区分 Atlas 推理系列的 AI Core 与 Vector Core',
+    'API 文档',
+  ),
+  src(
+    'asc-aclnn-add',
+    vendor,
+    '算子加速库 · aclnnAdd 与 aclnnInplaceAdd',
+    cann91 + 'aolapi/context/ops-math/aclnnAdd%26aclnnInplaceAdd.md',
+    'CANN 社区版 9.1.X',
+    'Applicable Products / aclnnAddGetWorkspaceSize · 参数表及产品限制',
+    'DOUBLE 输入与输出类型，以及初代 Atlas 训练产品的 BFLOAT16 限制',
+    'API 文档',
+  ),
+  src(
+    'asc-cast',
+    vendor,
+    'nnopbase · Cast',
+    cann91 + 'aolapi/atlasascendc_api_07_1194.html',
+    'CANN 社区版 9.1.X',
+    'Applicable Products / Parameters · self、dstDtype',
+    'Atlas 推理系列和 200I / 500 A2 在 ND 张量类型转换接口中支持 DOUBLE',
+    'API 文档',
+  ),
+  src(
+    'asc-weight',
+    vendor,
+    '算子加速库 · aclnnWeightQuantBatchMatmulV2',
+    cann91 + 'aolapi/context/ops-nn/aclnnWeightQuantBatchMatmulV2.md',
+    'CANN 社区版 9.1.X',
+    'Ascend 950PR / 950DT · A16W4 Scenario Constraints',
+    'INT4 权重反量化、E2M1 分组与 MX 量化所需的缩放因子类型和布局',
+    'API 文档',
+  ),
+  src(
+    'cann-soc',
+    'CANN Bench',
+    '算子评测用例贡献指南 · SoC 数据类型限制',
+    'https://github.com/hicann/cann-bench/blob/master/docs/guide/contributing.md',
+    'master · 2026-12 快照',
+    '§1.5 数据类型表及 SoC dtype 红线',
+    '910B / 910C 上的 FP8、HiFloat8、MX、E8M0、FP4 算子输入限制和量化输出例外',
+    '开源项目文档',
+  ),
+  src(
+    'asc-block',
+    vendor,
+    '算子加速库 · aclnnDynamicBlockQuant',
+    cann91 + 'aolapi/context/ops-nn/aclnnDynamicBlockQuant.md',
+    'CANN 社区版 9.1.X',
+    'aclnnDynamicBlockQuantGetWorkspaceSize · 产品限制、dstType、yOut',
+    'A2 / A3 的分块量化输出限 INT8，950 的 HiFloat8 和 FP8 舍入模式分列',
+    'API 文档',
+  ),
+  src(
+    'asc-amct',
+    vendor,
+    'AMCT · 模型压缩基本概念',
+    cann + 'doc_center/source/zh/CANNCommunityEdition/910beta1/devaids/amct/atlasamct_16_0004.html',
+    'CANN 社区版 9.1.0 beta1',
+    '量化数据类型与表 1',
+    'AMCT 的 Atlas 系列量化目标限制，分别定义 FP4_E2M1、FP4_E1M2',
+    '开发者资料',
+  ),
+  src(
+    'asc-sgl-mx',
+    'SGLang',
+    'Quantization on Ascend NPUs',
+    'https://github.com/sgl-project/sglang/blob/main/docs/docs/hardware-platforms/ascend-npus/optimization/quantization.mdx',
+    'main · 2026-12 快照',
+    'ModelSlim on Ascend support · Linear 与 MoE',
+    '按 A2、A3 和 950 分列的 MXFP8、MXFP4 量化推理兼容性',
+    '开源项目文档',
+  ),
+  src(
+    'asc-ms310',
+    'MindSpore',
+    '推理常见问题 · 昇腾 310',
+    'https://www.mindspore.cn/docs/zh-CN/r2.0/faq/inference.html',
+    'MindSpore 2.0',
+    '昇腾 310 高精度与高性能模式',
+    'Ascend310DeviceInfo 的 FP16 推理模式，限该版本软件路径',
     'API 文档',
   ),
   src(
@@ -299,14 +401,173 @@ function tensor(format: string, group: 'A2' | '310P' | '950', input?: string): S
     },
   )
 }
-const cardA2 = ['fp16', 'bf16', 'int8', 'int4'].map((id) => tensor(id, 'A2'))
+const aclnn = 'CANN 9.1.X · aclnn'
+const fp32Add = cap(
+  'fp32',
+  'native',
+  'Ascend C 的 Add 支持 float 逐元素加法。Atlas 推理系列限 AI Core，单独的 Vector Core 不适用。',
+  ['asc-add', 'atlas'],
+  {
+    software: 'Ascend C · CANN 9.1.X',
+    operation: '向量加法',
+    instruction: 'Add',
+    input: 'FP32 + FP32',
+    output: 'FP32',
+  },
+)
+const doubleAdd = cap(
+  'fp64',
+  'conditional',
+  '算子接口允许 DOUBLE 输入和输出。内部计算精度及执行单元未说明，无法据此推算双精度吞吐。',
+  ['asc-aclnn-add'],
+  {
+    operation: '逐元素加法',
+    software: aclnn,
+    instruction: 'aclnnAdd',
+    input: 'DOUBLE + DOUBLE，alpha = 1',
+    output: 'DOUBLE',
+    layout: 'ND，最多 8 维',
+  },
+)
+const doubleCast = cap(
+  'fp64',
+  'conditional',
+  'nnopbase 的 Cast 接受 DOUBLE 张量，也允许将 DOUBLE 设为目标类型。只确认软件类型转换接口，舍入规则与硬件实现未披露。',
+  ['asc-cast'],
+  { software: 'CANN 9.1.X · nnopbase', operation: '张量类型转换', instruction: 'Cast', layout: 'ND' },
+)
+function fp32Cube(group: 'A2' | '950'): Support {
+  const support = tensor('fp32', group)
+  return {
+    ...support,
+    detail:
+      '关闭 HF32 模式后，Mmad 对 float 输入执行常规 FP32 矩阵乘。开启该模式会在乘法前将两侧输入舍入到 HF32。',
+    instruction: 'SetHF32Mode(HF32Mode::DISABLE) → Mmad',
+    software: 'Ascend C · Mmad 9.1.0 beta2 / SetHF32Mode 9.1.X',
+    refs: [...support.refs, ...refs('asc-hf32')],
+  }
+}
+const cardA2 = [...['fp16', 'bf16', 'int8', 'int4'].map((id) => tensor(id, 'A2')), fp32Cube('A2')]
+// CANN Bench explicitly names 910B / 910C. Do not extend these exclusions to the 200I A2.
+const limits910 = [
+  ...['e4m3fn', 'e5m2', 'hifloat8'].map((format) =>
+    cap(
+      format,
+      'no',
+      '910B / 910C 的 CANN Bench 规则明确排除此算子输入类型。A2 / A3 的动态分块量化也只能输出 INT8。离线模型转换与软件模拟另计。',
+      ['cann-soc', 'asc-block', 'mmad'],
+      { software: 'CANN Bench · CANN 9.1.X', operation: '原生算子输入', input: symbols[format] },
+    ),
+  ),
+  ...['mxfp8', 'mxfp4'].map((format) =>
+    cap(
+      format,
+      'no',
+      'CANN Bench 明确排除 910B / 910C 的该分块格式。带缩放的 Mmad 限 950PR / DT，SGLang 也将 A2 / A3 的 ModelSlim 线性层标为不支持。',
+      ['cann-soc', 'mmad', 'asc-sgl-mx'],
+      { software: api, operation: '分块缩放矩阵乘', instruction: 'Mmad', input: format.toUpperCase() },
+    ),
+  ),
+  ...['e2m1', 'e1m2'].map((format) =>
+    cap(
+      format,
+      'no',
+      'CANN Bench 排除 910B / 910C 的 FP4 算子输入。AMCT 也区分这两种 FP4 编码与 INT4，4 位整数矩阵乘不能用于证明 FP4 支持。',
+      ['cann-soc', 'asc-amct', 'mmad'],
+      { software: api, operation: 'FP4 矩阵乘', instruction: 'Mmad', input: format.toUpperCase() },
+    ),
+  ),
+  cap(
+    'e8m0',
+    'no',
+    '910B / 910C 的 CANN Bench 规则明确排除以 E8M0 作为 MX 缩放因子的输入。仅指计算路径，未限制按字节保存数据。',
+    ['cann-soc', 'mmad'],
+    { software: api, operation: '分块缩放矩阵乘', instruction: 'Mmad', scale: 'E8M0' },
+  ),
+]
+const a16w4 = {
+  operation: '权重反量化与矩阵乘',
+  software: aclnn,
+  instruction: 'aclnnWeightQuantBatchMatmulV2',
+  output: '与激活类型相同',
+  layout: '权重按 ND 排布，末维为偶数',
+}
+function dynamicBlock(format: 'int8' | 'e4m3fn' | 'e5m2' | 'hifloat8'): Support {
+  const int = format === 'int8'
+  const mode = format === 'hifloat8' ? 'round' : 'rint'
+  return cap(
+    format,
+    'conditional',
+    (int ? 'Atlas A2 / A3 的此接口只输出 INT8。' : '950 的此接口输出 8 位浮点数。') +
+      '舍入参数设为 ' +
+      mode +
+      '，每块另存 FP32 缩放因子。',
+    ['asc-block'],
+    {
+      software: aclnn,
+      operation: '动态分块量化',
+      instruction: 'aclnnDynamicBlockQuant',
+      input: 'FP16 或 BF16',
+      output: symbols[format],
+      layout: int ? 'ND，2 或 3 维' : 'ND，2 维',
+      scale: int ? '固定 1 × 128 分块' : '块高 1、128、256 或 512，块宽 64、128、192 或 256',
+    },
+  )
+}
 const fp8pair = 'E4M3FN 或 E5M2，两侧可交叉组合'
+const mx4 = tensor('mxfp4', '950', 'E2M1 × E2M1（另列 E1M2 组合）')
 const da3: Support[] = [
+  doubleAdd,
+  fp32Cube('950'),
   ...['fp16', 'bf16', 'int8', 'hifloat8'].map((id) => tensor(id, '950')),
+  ...(['e4m3fn', 'e5m2', 'hifloat8'] as const).map(dynamicBlock),
   tensor('e4m3fn', '950', fp8pair),
   tensor('e5m2', '950', fp8pair),
   tensor('mxfp8', '950', 'MX E4M3 或 MX E5M2，两侧可交叉组合'),
-  tensor('mxfp4', '950', 'E2M1 × E2M1（另列 E1M2 组合）'),
+  mx4,
+  ...['e1m2', 'e2m1'].map((format) =>
+    cap(
+      format,
+      'conditional',
+      'Mmad 表 7、9 允许两侧分别选择 E1M2 或 E2M1，必须同时载入两侧的 E8M0 缩放因子。可选 FP32 偏置。该元素输入路径不能证明支持 HiFloat4 或无缩放矩阵乘。',
+      ['mmad', 'da3'],
+      {
+        operation: '带缩放矩阵乘的元素输入',
+        instruction: 'LoadData2DMX → Mmad',
+        software: api,
+        input: 'fp4x2_' + format + '_t，可在左侧或右侧，另一侧为 E1M2 或 E2M1',
+        scale: mx4.scale,
+        layout: mx4.layout,
+        acc: 'FP32',
+        output: 'FP32',
+      },
+    ),
+  ),
+  cap(
+    'int4',
+    'conditional',
+    'A16W4 将 INT4 权重反量化后参与矩阵乘。这里取整张量量化的配置，不能当作 INT4 × INT4 的矩阵指令。',
+    ['asc-weight'],
+    {
+      ...a16w4,
+      input: 'FP16 或 BF16 激活 × INT4 权重',
+      scale: '每张量一个缩放因子，与激活同类型，antiquantGroupSize = 0',
+    },
+  ),
+  cap(
+    'e8m0',
+    'conditional',
+    '在 A16W4 的 MX 路径中，FLOAT8_E8M0 用于反量化权重。该参数仅携带缩放因子，不充当矩阵元素。',
+    ['asc-weight'],
+    { ...a16w4, input: 'FP16 或 BF16 激活 × E2M1 权重', scale: '沿 K 轴每 32 个权重共用一个 E8M0 缩放因子' },
+  ),
+  cap(
+    'e1m2',
+    'no',
+    '仅指无缩放矩阵乘。Mmad 表 7、9 要求 fp4x2_e1m2_t 配合缩放因子使用，另一侧可为 E1M2 或 E2M1。不能据此确认 HiFloat4 方案。',
+    ['mmad'],
+    { instruction: 'Mmad', software: api, operation: '无缩放矩阵乘' },
+  ),
   cap(
     'e2m1',
     'no',
@@ -343,8 +604,8 @@ const da3: Support[] = [
   cap(
     'fp32',
     'native',
-    '白皮书按 Vector 核列出 FP32 峰值。Mmad 支持 float 操作数，内部有效精度需另查工作模式。',
-    ['da3', 'mmad'],
+    '白皮书按 Vector 核列出 FP32 峰值，Ascend C 的 Add 支持 float 向量加法。',
+    ['da3', 'asc-add'],
     { operation: 'Vector 计算' },
   ),
 ]
@@ -679,7 +940,7 @@ const bVariants: Device[] = bInfo.map(([ref, work, blurb], idx) => {
         : []),
     ],
     research: [fact(work, blurb, ref)],
-    support: cardA2,
+    support: [...cardA2, fp32Add, doubleAdd, dynamicBlock('int8'), ...limits910],
     network:
       idx === 3
         ? [
@@ -727,11 +988,15 @@ const edge: Device[] = [
     bus: 'PCIe Gen3 · 可配置',
     specs: [fact('形态', 'Atlas 200I A2 加速模块，接口按板级 SerDes 配置复用。')],
     storage: [fact('ECC', '支持')],
-    support: cardA2.map((c) => ({
-      ...c,
-      detail: '限 Atlas 200I A2，Mmad 表 6 的无偏置路径。',
-      refs: refs('mmad', 'a200doc'),
-    })),
+    support: [
+      ...cardA2.map((c) => ({
+        ...c,
+        detail: '限 Atlas 200I A2，Mmad 表 6 的无偏置路径。' + (c.format === 'fp32' ? c.detail : ''),
+        refs: [...c.refs.filter((r) => r !== 'v-a2map'), ...refs('a200doc')],
+      })),
+      fp32Add,
+      doubleCast,
+    ],
     software: [fact('Ascend C', api + '，按 200I / 500 A2 推理产品查表。', 'mmad')],
     peaks: [spec('int8', tops), spec('fp16', tops / 2)],
     refs: refs('a200', 'a200doc', 'atlas'),
@@ -793,7 +1058,13 @@ export const huaweiDevices: Device[] = [
       ),
       hccl,
     ],
-    support: cardA2.map((s) => ({ ...s, refs: refs('mmad', 'a2map', 'cm1') })),
+    support: [
+      ...cardA2.map((s) => ({ ...s, refs: [...s.refs, ...refs('cm1')] })),
+      fp32Add,
+      doubleAdd,
+      dynamicBlock('int8'),
+      ...limits910,
+    ],
     research: [
       fact('DeepSeek-R1', 'CloudMatrix-Infer 使用分离的预填充与解码，利用专家并行跨 Die 分布模型。', 'cm1'),
     ],
@@ -856,15 +1127,19 @@ export const huaweiDevices: Device[] = [
       peak('fp16', 256, true, 'da1', '初代单芯片，图 20 每核 Cube 8 TFLOPS。'),
       peak('int8', 512, true, 'da1', '初代单芯片标称值。'),
     ],
-    support: ['fp16', 'int8'].map((format) =>
-      cap(
-        format,
-        'matrix',
-        '初代 910 的 Ascend-Max Cube，芯片指标未详列该路径的累加精度。',
-        ['da1', 'hy19'],
-        { operation: 'Cube 矩阵计算' },
+    support: [
+      ...['fp16', 'int8'].map((format) =>
+        cap(
+          format,
+          'matrix',
+          '初代 910 的 Ascend-Max Cube，芯片指标未详列该路径的累加精度。',
+          ['da1', 'hy19'],
+          { operation: 'Cube 矩阵计算' },
+        ),
       ),
-    ),
+      fp32Add,
+      doubleAdd,
+    ],
     refs: refs('da1', 'hc25', 'hy19'),
   },
   {
@@ -883,7 +1158,20 @@ export const huaweiDevices: Device[] = [
     summary: '首批达芬奇架构推理芯片。华为披露 INT8 算力 16 TOPS 和 8 W 芯片功耗，整卡可能搭载多颗芯片。',
     power: 8,
     software: [fact('Atlas', '推理产品可作为模块或 PCIe 卡使用，实际运行模式取决于具体产品。', 'atlas')],
-    support: [cap('int8', 'conditional', '芯片级 INT8 推理规格明确，未据此锁定具体指令组合。', ['h83'])],
+    support: [
+      cap('int8', 'conditional', '芯片级 INT8 推理规格明确，未据此锁定具体指令组合。', ['h83']),
+      cap(
+        'fp16',
+        'conditional',
+        '初代 310 在该版 MindSpore 的默认高性能推理模式为 force_fp16。算子是否保留原始精度需单独核对。',
+        ['asc-ms310'],
+        {
+          software: 'MindSpore 2.0',
+          operation: '模型推理',
+          instruction: 'Ascend310DeviceInfo::SetPrecisionMode',
+        },
+      ),
+    ],
     compute: [fact('INT8', '16 TOPS，未细分矩阵和非矩阵。')],
     peaks: [],
     refs: refs('h83', 'da1', 'hc25'),
@@ -914,7 +1202,7 @@ export const huaweiDevices: Device[] = [
       peak('int8', 140, true, 'a300', '单卡 AI 标称值，未另列累加精度。'),
       peak('fp16', 70, true, 'a300', '单卡 AI 标称值，未另列累加精度。'),
     ],
-    support: ['fp16', 'int8', 'int4'].map((id) => tensor(id, '310P')),
+    support: [...['fp16', 'int8', 'int4'].map((id) => tensor(id, '310P')), fp32Add, doubleCast],
     refs: refs('a300', 'atlas'),
   },
   ...edge,
@@ -1044,6 +1332,22 @@ export const huaweiArches: Arch[] = [
   })),
 ]
 export const huaweiChanges: Change[] = [
+  {
+    date: verified,
+    id: 'ascend-910c',
+    before: 'FP8、FP4 和 MX 输入类型待核实',
+    after: '标明 910B / 910C 的原生算子类型限制，另列 FP32 常规矩阵乘',
+    reason: '按 CANN Bench 明确的芯片与数据类型限制，对照 Mmad 以及动态量化和框架支持表。未外推至 200I A2。',
+    refs: refs('cann-soc', 'mmad', 'asc-block', 'asc-sgl-mx', 'asc-hf32'),
+  },
+  {
+    date: verified,
+    id: 'ascend-950pr',
+    before: 'FP32 仅列向量，INT4 与 E8M0 未分项核对',
+    after: '补充关闭 HF32 后的 FP32 矩阵乘，以及 A16W4 的 INT4 权重和 MX 缩放因子',
+    reason: 'Mmad 与 SetHF32Mode 分别限定输入类型和乘法模式。反量化算子的权重和缩放因子另列为软件条件。',
+    refs: refs('mmad', 'asc-hf32', 'asc-weight'),
+  },
   {
     date: verified,
     id: 'ascend-960dt',

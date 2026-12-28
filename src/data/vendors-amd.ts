@@ -259,9 +259,70 @@ export const amdSources = [
     'Data types and precision support',
     rocm + 'reference/precision-support.html',
     'ROCm 10.2.0',
-    'Matrix core operations、FP8 FNUZ 注释',
+    'HIP C++ type implementation、Compute units、Matrix core support、FP8 FNUZ 注释',
     '区分向量、矩阵和原子操作；未列 CDNA 5',
     '开发者文档',
+  ),
+  src(
+    'amd-workload',
+    vendor,
+    'AMD Instinct MI300 Series / MI350 Series workload optimization',
+    'https://rocm.docs.amd.com/en/docs-7.2.4/how-to/rocm-for-ai/inference-optimization/workload.html',
+    'ROCm 7.2.4',
+    'Data type support',
+    '仅 MI300X、MI325X、MI350X 及 MI355X 的 MX 格式与 TF32 执行方式',
+    '开发者文档',
+  ),
+  src(
+    'amd-quark-kimi',
+    vendor,
+    'Further Accelerating Kimi-K2.5 on AMD Instinct MI325X · W4A8 & W8A8 Quantization with AMD Quark',
+    'https://rocm.blogs.amd.com/artificial-intelligence/kimi-k2.5-w4a8/README.html',
+    '2026-05-14',
+    'Int4PerChannelSpec、File-to-File Quantization、Runtime Pipeline',
+    'MI300X 与 MI325X 的有符号 INT4 权重再量化。INT8 MFMA 推理流程只涉及 MI325X。',
+    '厂商技术博客',
+  ),
+  src(
+    'amd-low-fp',
+    vendor,
+    'Low precision floating point types',
+    'https://rocm.docs.amd.com/projects/HIP/en/docs-7.1.0/reference/low_fp_types.html',
+    'HIP · ROCm 7.1.0',
+    'FP4、FP6、FP8、BF16 的 Device Compatibility 表与 Microscaling 扩展',
+    '各元素编码的硬件加速范围、BF16 设备函数和 gfx950 的 E8M0 缩放因子',
+    '开发者文档',
+  ),
+  src(
+    'vega-isa',
+    vendor,
+    'Vega 7nm Instruction Set Architecture',
+    'https://docs.amd.com/api/khub/documents/QCer_iui4EP~tr~Xlf4VGA/content#page=164',
+    '2020-01-27',
+    'VOP3P · Opcode 40、42',
+    'Vega 7 nm 的有符号 INT8、INT4 向量点积',
+    '指令集手册',
+  ),
+  ...[
+    ['RDNA_Shader_ISA_25September2020', '2020-09-25', 'V_ADD_F64 · Opcode 356'],
+    ['rdna2-shader-instruction-set-architecture', '2020-11-30', 'V_ADD_F64、V_DOT4_I32_I8、V_DOT8_I32_I4'],
+    [
+      'rdna3-shader-instruction-set-architecture-feb-2023',
+      '2023-08-15',
+      'V_ADD_F64、V_WMMA_F32_16X16X16_BF16',
+    ],
+    ['rdna4-instruction-set-architecture', '2025-04-07', 'V_ADD_F64、V_WMMA_F32_16X16X16_BF16'],
+  ].map(([file, date, section], i) =>
+    src(
+      'rdna-isa' + (i + 1),
+      vendor,
+      'RDNA ' + (i + 1) + ' Instruction Set Architecture',
+      'https://gpuopen.com/download/' + file + '.pdf',
+      date,
+      section,
+      '仅对应代际的 ISA 指令，未推算吞吐量',
+      '指令集手册',
+    ),
   ),
   src(
     'amd-hip',
@@ -299,7 +360,7 @@ export const amdSources = [
         ? 'VOP2 · V_DOT8C_I32_I4、MFMA'
         : i === 2
           ? '§7.1 MFMA，XF32 及 FP8 / BF8 指令表'
-          : '§7.1.5 及 §7.1.5.1 的 FP4 通道布局、附录指令编码 45，ABID 与 CBSZ / BLGP',
+          : '§6.7.1 Packed Convert、§7.1.5 及 §7.1.5.1、Converts with Scale、附录指令编码 45',
       family(i + 1),
       '指令集手册',
     ),
@@ -375,7 +436,7 @@ export const amdSources = [
     ir +
       '859/amd-unveils-worlds-first-7nm-datacenter-gpus----powering-the-next-era-of-artificial-intelligence-cloud-computing-and-high-performance-computing-hpc',
     '2018-11-06',
-    'MI60 与脚注 1',
+    'Optimized Deep Learning Operations、MI60 与脚注 1',
     'Vega 7 nm 峰值、功耗、面积及计数方法',
   ),
   src(
@@ -416,9 +477,96 @@ export const amdSources = [
   ),
 ]
 
+// Only the explicit "No" cells in HIP's device compatibility tables.
+// A missing architecture (including RDNA 1 and CDNA 5) conveys no result.
+const fp4And6 = ['e2m1', 'e2m3', 'e3m2']
+const fnuz = ['e4m3fnuz', 'e5m2fnuz']
+const ocp = ['e4m3fn', 'e5m2']
+const noLowFp: Record<string, string[]> = {
+  'cdna-1': [...fp4And6, ...fnuz, ...ocp],
+  'cdna-2': [...fp4And6, ...fnuz, ...ocp],
+  'cdna-3': [...fp4And6, ...ocp],
+  'cdna-4': fnuz,
+  'rdna-2': [...fp4And6, ...fnuz, ...ocp],
+  'rdna-3': [...fp4And6, ...fnuz, ...ocp],
+  'rdna-4': [...fp4And6, ...fnuz],
+}
+
+function hardwareExclusions(archId: string, product: string): Support[] {
+  const refs = [product, archId === 'rdna-2' ? 'rx6' : 'amd-specs', 'amd-prec']
+  const label = archId.toUpperCase().replace('-', ' ')
+  const result = (noLowFp[archId] ?? []).map((format) => {
+    const encoding = fnuz.includes(format)
+      ? 'FNUZ FP8'
+      : ocp.includes(format)
+        ? 'OCP FP8'
+        : format.toUpperCase()
+    return cap(
+      format,
+      'no',
+      'HIP 的设备兼容表明确标出 ' +
+        label +
+        ' 不提供 ' +
+        encoding +
+        ' 硬件加速。此结论仅限原生路径，软件解码需单独核实。',
+      ['amd-low-fp', ...refs],
+      { operation: '原生 ' + encoding + ' 加速' },
+    )
+  })
+  if (['cdna-1', 'cdna-2', 'rdna-2', 'rdna-3', 'rdna-4'].includes(archId)) {
+    result.push(
+      cap(
+        'tf32',
+        'no',
+        'ROCm 的计算单元和矩阵核心两张表均标明 ' +
+          label +
+          ' 不支持原生 TF32。此处不评估用 FP32 实现的软件近似。',
+        refs,
+        { operation: '原生 TF32 运算' },
+      ),
+    )
+  }
+  return result
+}
+
+function signedDotProducts(product: string, instructionSet: string): Support[] {
+  return [8, 4].map((bits) => {
+    const count = 32 / bits
+    const input = 'INT' + bits
+    return cap(
+      'int' + bits,
+      'native',
+      '每个 32 位源操作数打包 ' + count + ' 个有符号整数，点积结果与 INT32 相加。',
+      [product, instructionSet],
+      {
+        operation: '向量点积',
+        instruction: 'V_DOT' + count + '_I32_I' + bits,
+        input: input + ' × ' + input,
+        acc: 'INT32',
+        output: 'INT32',
+      },
+    )
+  })
+}
+
+function rdnaDouble(g: number, source: string): Support {
+  return cap(
+    'fp64',
+    'native',
+    'RDNA ' + g + ' 指令集定义了双精度向量加法。该指令不代表矩阵单元支持双精度。',
+    [source, 'rdna-isa' + g],
+    {
+      operation: '向量加法',
+      instruction: 'V_ADD_F64',
+      input: 'FP64 + FP64',
+      output: 'FP64',
+    },
+  )
+}
+
 function cdnaCaps(g: number, id: string): Support[] {
   const references = [id, 'cdna', ...(g <= 4 ? ['amd-prec', isa(g)] : [])]
-  const result: Support[] = []
+  const result = hardwareExclusions(arch(g), id)
   for (const format of ['fp16', 'bf16', 'fp32', 'fp64', 'int8']) {
     const output = format === 'int8' ? 'INT32' : format === 'fp64' ? 'FP64' : 'FP32'
     const matrix = format !== 'fp64' || g !== 1
@@ -463,6 +611,34 @@ function cdnaCaps(g: number, id: string): Support[] {
     )
   }
   if (g === 3) {
+    if (id === 'mi300x' || id === 'mi325x') {
+      for (const format of ['mxfp4', 'mxfp6', 'mxfp8']) {
+        result.push(
+          cap(
+            format,
+            'no',
+            'ROCm 工作负载指南将 MI300X 与 MI325X 的原生 OCP MX 支持标为否。软件先解包再计算的方案需要单独核实。',
+            [id, 'amd-workload'],
+            { operation: '原生 OCP MX 块级缩放计算' },
+          ),
+        )
+      }
+      result.push(
+        cap(
+          'int4',
+          'conditional',
+          'AMD Quark 可对 Kimi-K2.5 权重做两阶段再量化，先用 FP8 限定幅值，再按输出通道对称量化成有符号 INT4。此处只记录权重处理。' +
+            (id === 'mi325x' ? '文中的 AITER 推理示例将 INT4 解包为 INT8 后再执行 MFMA。' : ''),
+          [id, 'amd-quark-kimi'],
+          {
+            operation: '权重再量化',
+            software: 'AMD Quark · ProgressiveSpec / Int4PerChannelSpec',
+            output: '有符号 INT4',
+            scale: '第二级为每个输出通道一个 FP32 缩放因子',
+          },
+        ),
+      )
+    }
     result.push(
       cap(
         'tf32',
@@ -489,24 +665,54 @@ function cdnaCaps(g: number, id: string): Support[] {
           },
         ),
       )
-    for (const format of ['e4m3fn', 'e5m2'])
-      result.push(
-        cap(
-          format,
-          'no',
-          '限 gfx942 的原生 OCP FP8 计算。HIP 的架构表仅列 FNUZ，不能据此否定软件转换能力。',
-          ['amd-hip', 'amd-prec', 'amd-specs'],
-          { operation: '原生 OCP FP8' },
-        ),
-      )
   }
   if (g === 4) {
     result.push(
       cap(
+        'e8m0',
+        'conditional',
+        '缩放版 MFMA 在 ABID[0] 为 1 时读取 E8M0。它只调节输入块的指数，不能当作独立的矩阵元素。',
+        [id, 'amd-specs', isa(g), 'amd-low-fp'],
+        {
+          operation: '矩阵输入的块级缩放',
+          instruction: 'V_MFMA_SCALE_F32_16X16X128_F8F6F4',
+          input: 'FP4、FP6 或 FP8 元素与 E8M0 缩放因子',
+          acc: 'FP32',
+          output: 'FP32',
+          scale: '每 32 个元素共享一个 E8M0 缩放因子',
+        },
+      ),
+    )
+    for (const [format, suffix] of [
+      ['e2m1', 'FP4'],
+      ['e2m3', 'FP6'],
+      ['e3m2', 'BF6'],
+    ]) {
+      result.push(
+        cap(
+          format,
+          'convert',
+          'SR 变体使用寄存器提供的随机数做随机舍入。舍入后超出范围时保留符号并饱和到最大幅值，低于最小非正规幅值时归零。',
+          [id, 'amd-specs', isa(g)],
+          {
+            operation: '带缩放因子的打包转换',
+            instruction: 'CVT_SCALE_SR_PK_' + suffix + '_F32',
+            input: 'FP32',
+            output: format.toUpperCase(),
+            scale: 'E8M0，指数偏置 127',
+          },
+        ),
+      )
+    }
+    const hasBf16Path = id === 'mi350x' || id === 'mi355x'
+    result.push(
+      cap(
         'tf32',
         'emulate',
-        'AMD 架构页脚注明示 TF32 由软件模拟。ROCm 支持矩阵虽列出该类型，仍不标为原生。实际计算路径取决于库。',
-        ['cdna', 'amd-prec'],
+        hasBf16Path
+          ? 'ROCm 工作负载指南明确列出通过 BF16 软件模拟 TF32。支持表中的 TF32 可用性不代表原生指令。'
+          : 'AMD 架构页脚注明示 TF32 由软件模拟。实际计算路径取决于库。',
+        ['cdna', 'amd-prec', ...(hasBf16Path ? ['amd-workload'] : [])],
         { operation: '矩阵计算' },
       ),
     )
@@ -849,11 +1055,14 @@ const vega: Device = {
     peak('fp32', 14.8, false, 'vega', '每流处理器每周期 2 运算。'),
     peak('fp64', 7.4, false, 'vega', '脚注 1 理论值。'),
   ],
-  support: ['fp16', 'fp32', 'fp64'].map((f) =>
-    cap(f, 'native', '首发资料脚注按流处理器的向量吞吐计算。', ['vega'], {
-      operation: '流处理器计算',
-    }),
-  ),
+  support: [
+    ...['fp16', 'fp32', 'fp64'].map((f) =>
+      cap(f, 'native', '首发资料脚注按流处理器的向量吞吐计算。', ['vega'], {
+        operation: '流处理器计算',
+      }),
+    ),
+    ...signedDotProducts('vega', 'vega-isa'),
+  ],
   refs: refs('vega', 'amd-specs'),
 }
 const graphics: Device[] = [
@@ -880,11 +1089,14 @@ const graphics: Device[] = [
     specs: [fact('功耗口径', '桌面板卡典型功耗 225 W。', 'rx57-spec')],
     bandwidth: 448,
     power: 225,
-    support: ['fp16', 'fp32'].map((fmt) =>
-      cap(fmt, 'native', '标准版的 GPU 规格明确列出半精度、单精度向量运算。', ['rx57-spec'], {
-        operation: '向量运算',
-      }),
-    ),
+    support: [
+      ...['fp16', 'fp32'].map((fmt) =>
+        cap(fmt, 'native', '标准版的 GPU 规格明确列出半精度、单精度向量运算。', ['rx57-spec'], {
+          operation: '向量运算',
+        }),
+      ),
+      rdnaDouble(1, 'rx57'),
+    ],
     software: [],
     peaks: [
       peak('fp16', 19.51, false, 'rx57-spec', '半精度向量理论峰值。'),
@@ -990,6 +1202,41 @@ for (const [
   }
   add('fp32', fp32, false)
   add('fp16', fp16, false)
+  support.push(rdnaDouble(g, source), ...hardwareExclusions(archId, source))
+  if (g === 2) {
+    support.push(
+      ...signedDotProducts('rx6', 'rdna-isa2'),
+      cap(
+        'bf16',
+        'conditional',
+        'HIP 提供设备端 BF16 加法，由编译器和设备库实现。需确认该卡的驱动与编译目标，不能据类型表推定原生矩阵指令。',
+        ['rx6', 'amd-low-fp', 'amd-prec'],
+        {
+          software: 'HIP · ROCm 7.1.0',
+          operation: '设备端逐元素加法',
+          input: 'BF16 + BF16',
+          output: 'BF16',
+        },
+      ),
+    )
+  } else {
+    support.push(
+      cap(
+        'bf16',
+        'matrix',
+        'WMMA 使用两个 16×16 的 BF16 输入块，累加和写回均为 FP32。数据按波前协同分布。',
+        [source, 'amd-specs', 'rdna-isa' + g],
+        {
+          instruction: 'V_WMMA_F32_16X16X16_BF16',
+          operation: '波前矩阵乘加',
+          input: 'BF16 × BF16',
+          acc: 'FP32',
+          output: 'FP32',
+          layout: '16×16×16',
+        },
+      ),
+    )
+  }
   if (g === 3) {
     add('fp16', 123, true)
     add('int8', 123, true)
@@ -1319,6 +1566,22 @@ export const amdArches: Arch[] = [
   },
 ]
 export const amdChanges: Change[] = [
+  {
+    id: 'mi350x',
+    date: verified,
+    before: '只在 MX 格式内描述 E8M0，未拆分浮点转换与计算',
+    after: '列出缩放版 MFMA 的 E8M0 输入，以及 FP32 转 E2M1、E2M3、E3M2 的随机舍入指令',
+    reason: 'CDNA 4 手册给出了缩放因子来源、打包指令和饱和规则。E8M0 仅限缩放用途。',
+    refs: refs('cdna-isa4', 'amd-low-fp', 'amd-specs'),
+  },
+  {
+    id: 'rx-7900-xtx',
+    date: verified,
+    before: 'BF16、FP64 与多种低精度编码待核实',
+    after: '补入 BF16 波前矩阵乘加和 FP64 向量加法，按兼容表标明缺少原生加速的编码',
+    reason: '区分指令、HIP 类型和软件能力。架构表明确否定的硬件路径才登记为不支持。',
+    refs: refs('rdna-isa3', 'amd-low-fp', 'amd-prec', 'amd-specs'),
+  },
   {
     id: 'rx-5700-xt',
     date: verified,

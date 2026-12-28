@@ -3,6 +3,61 @@ import { checked } from './nvidiaSources'
 import { refs } from './nvidiaCapabilities'
 
 export const changes: Change[] = [
+  ...[
+    'a800-sxm-80',
+    'a800-pcie-80',
+    'a800-active',
+    'h800-pcie',
+    'h800-sxm',
+    'h800-nvl',
+    'h20-141',
+    'rtx-pro-5000-laptop',
+  ].map((id) => ({
+    date: checked,
+    id,
+    before: '未取得具体变体的计算能力对照',
+    after: '从设备 ID 确认芯片，按芯片的计算能力核实指令目标',
+    reason: '驱动设备标识与 GPU Admin Tools 对应，MIG 表仅用于交叉核对芯片的 CC。未移用其他板卡的峰值。',
+    refs: refs(
+      'linux-ids',
+      'pci-chip',
+      'mig',
+      ...(['h800-pcie', 'h800-sxm', 'h20-141'].includes(id) ? ['pci-slot'] : []),
+      ...(id === 'h20-141' ? ['h20-id', 'h20-nim'] : []),
+    ),
+  })),
+  {
+    id: 'v100-sxm-32',
+    date: checked,
+    before: 'V100 四个变体的 INT2、INT4 和多种异构编码缺少按操作划分的结论',
+    after: '核对 CUTLASS 子字节存储，并列出 PTX 矩阵指令无法直接读取的 FP8、FP4 和分块格式',
+    reason: 'V100 对应 sm_70，整数矩阵乘加至少需要 sm_75。CUTLASS 的打包数组可以在设备端独立读写。',
+    refs: refs('legacy', 'ptx', 'ptx-block', 'cut-target', 'cut-integer', 'cut-array'),
+  },
+  {
+    id: 'h100-sxm',
+    date: checked,
+    before: '两种 FNUZ 的原生矩阵输入待核实',
+    after: 'PTX 9.5 的 .e4m3 和 .e5m2 矩阵输入均不兼容对应的 FNUZ 位型',
+    reason: 'FNUZ 使用不同的指数偏置，且把 0x80 解释为 NaN。两种编码即使字段等宽也需转码。',
+    refs: [...refs('mig', 'ptx'), 'fmt-onnx'],
+  },
+  {
+    id: 'b200',
+    date: checked,
+    before: 'E8M0、MXINT8 数据转换待核实',
+    after: '分别列出 UE8M0 缩放因子转换和 S2F6 双元素定点转换',
+    reason: '对照 OCP MX 规范与 PTX 9.5，分步转换可以构造 MXINT8，原生分块矩阵指令只接受规定的浮点乘数。',
+    refs: [...refs('mig', 'ptx-pack', 'ptx-block', 'blas-block'), 'fmt-mx'],
+  },
+  {
+    id: 'rubin-gpu',
+    date: checked,
+    before: 'INT8 运算待核实',
+    after: '确认非矩阵四路整数点积，累加到 INT32',
+    reason: '机器指令表明确包含 IDP4A。单独记录这条路径，保留 Tensor Core 输入限制。',
+    refs: refs('rubcc', 'regs', 'ptx', 'sass'),
+  },
   {
     id: 'b100',
     date: checked,

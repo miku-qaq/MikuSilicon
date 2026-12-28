@@ -1,10 +1,64 @@
 import type { Device, Arch, Change } from '../model'
 import { src, refs, fact, cap, peak, verified } from './vendors-shared'
 
+const mate = 'https://github.com/MooreThreads/mate/blob/1039abeac4ba08098eb3650b567ad852dc446ada/'
+const mateBuild = 'MATE 1039abe · 驱动 ≥ 3.3.5 · TorchMUSA ≥ 2.7'
+const mateFA = ['mate', 'mate-fa']
+const mateMoE = ['mate', 'mate-w4a8', 'torchada-mp31']
 const cn = 'https://static.cninfo.com.cn/finalpage/'
 const mtDocs = 'https://docs.mthreads.com/'
 const cam = 'https://www.cambricon.com/index.php?a=lists&c=index&catid='
 export const extraSources = [
+  src(
+    'mate',
+    '摩尔线程',
+    'MATE · Requirements',
+    mate + 'README.md',
+    '1039abe · 2026-12-24',
+    'Features、Requirements',
+    'S5000、驱动和 TorchMUSA 最低版本',
+    '厂商源代码文档',
+  ),
+  src(
+    'mate-fa',
+    '摩尔线程',
+    'MATE · FlashAttention',
+    mate + 'docs/flash_attention.md',
+    '1039abe · 2026-12-24',
+    'Dtype、Head-Dimension Alignment、TF32 on MP31、Notes',
+    '前向输入、缩放因子形状与 TF32 编译约束',
+    '厂商源代码文档',
+  ),
+  src(
+    'mate-w4a8',
+    '摩尔线程',
+    'MATE · DeepGEMM 分组 W4A8 适配器',
+    mate + 'wrappers/DeepGEMM/deep_gemm/utils/w4a8.py',
+    '1039abe · 2026-12-24',
+    '_prepare_m_grouped_w4a8_operands、_ceil_to_ue8m0_code',
+    'E4M3FN、打包 E2M1 和按组生成的 UE8M0 缩放因子',
+    '厂商源代码',
+  ),
+  src(
+    'torchada-mp31',
+    '摩尔线程',
+    'torchada · MUSA 架构与算子兼容性',
+    'https://github.com/MooreThreads/torchada/blob/2bbb8b76d939352e444a151c155cf678c342590b/README.md',
+    '2bbb8b7',
+    'Requirements、out_dtype、musa_arch.ARCHS',
+    'S5000 对应 mp_31，FP32 输出及 FP4 原生路径的限制',
+    '厂商源代码文档',
+  ),
+  src(
+    'gcu-awq',
+    '燧原科技',
+    'vLLM-GCU · AWQ 权重重排',
+    'https://github.com/EnflameTechnology/vllm-gcu/blob/76250756d39b23a40f7300f073cd9a83338bddd8/vllm_gcu/kernels/quantization/awq.py',
+    'v0.11.0 · 7625075',
+    'process_weights_after_loading',
+    'AWQ 使用无符号 4 位权重及零点',
+    '厂商源代码',
+  ),
   src(
     'gcu-t2',
     '燧原科技',
@@ -486,6 +540,12 @@ const enflame: Device[] = [
       ...(s60
         ? [
             fact(
+              'W4A16 AWQ',
+              'S60 可加载部分 AWQ 模型。该实现重排无符号 4 位权重并使用零点，不能据此确认有符号 INT4 运算。',
+              source,
+              'gcu-awq',
+            ),
+            fact(
               'vLLM-GCU 0.11.0',
               '要求 TopsRider i3x 3.6 或更新版。示例镜像基于 TR 3.7.107，启动时选择 GCU 设备。',
               source,
@@ -596,6 +656,14 @@ const enflame: Device[] = [
 })
 
 export const extraChanges: Change[] = [
+  {
+    date: verified,
+    id: 'mtt-s5000',
+    before: '推理配方只标注 FP8 大类',
+    after: '核实两种 FP8 前向输入、FP16、FP32 输入输出、TF32 乘法及 W4A8 权重与缩放因子',
+    reason: '按 MATE 接口和 torchada 架构表限定算子。打包 FP4 权重不代表原生 FP4 矩阵乘。',
+    refs: refs('mate', 'mate-fa', 'mate-w4a8', 'torchada-mp31'),
+  },
   ...['yunsui-t20', 'yunsui-t21'].map((id) => ({
     date: verified,
     id,
@@ -736,8 +804,65 @@ const mt: Device[] = [
         { software: 'vLLM-MUSA 0.28.0', operation: '推理' },
       ),
       cap('fp64', 'conditional', '平湖 PH100 产品页列出 FP64，具体算子及峰值待核。', ['s5000']),
+      ...['fp16', 'bf16'].map((f) =>
+        cap(
+          f,
+          'conditional',
+          'FlashAttention 前向允许该输入。无 qv 时 Q/K 和 V 的头维需为偶数，使用 qv 时需为 8 的倍数，并满足内核资源约束。',
+          mateFA,
+          { operation: 'FlashAttention 前向', input: f.toUpperCase(), software: mateBuild },
+        ),
+      ),
       ...['e4m3fn', 'e5m2'].map((f) =>
-        cap(f, 'unknown', '芯片和部分推理配方声明 FP8。未说明该种编码的矩阵路径。', ['s5000', 's5000-vllm']),
+        cap(
+          f,
+          'conditional',
+          '前向输入已核实。无 qv 时头维为 4 的倍数，有 qv 时为 8 的倍数。此接口没有给出 FP8 反向或对应的矩阵指令。',
+          mateFA,
+          {
+            operation: 'FlashAttention 前向',
+            input: 'torch.float8_' + f,
+            scale: '可选 q_descale、k_descale、v_descale，形状为 [批量, KV 头数]',
+            software: mateBuild,
+          },
+        ),
+      ),
+      ...['fp32', 'tf32'].map((f) =>
+        cap(
+          f,
+          'conditional',
+          'MP31 上向 FlashAttention-3 传入 FP32 张量时，QK 和 PV 两次乘法使用 TF32。前向输出与 LSE 为 FP32。',
+          [...mateFA, 'torchada-mp31'],
+          {
+            operation: f === 'fp32' ? '注意力输入与输出' : '注意力乘法',
+            input: 'Q、K、V 为 FP32',
+            output: 'FP32',
+            software: mateBuild + ' · 需要 JIT 编译',
+          },
+        ),
+      ),
+      cap(
+        'e2m1',
+        'conditional',
+        'DeepGEMM 适配器读取打包的 E2M1 权重。torchada 的 mp_31 能力表明确没有原生 FP4 转换与矩阵乘指令。',
+        mateMoE,
+        {
+          operation: '分组 W4A8 权重',
+          input: 'E4M3FN 激活 × E2M1 权重',
+          layout: '每字节打包两个值，使用 torch.int8 容器',
+          software: mateBuild,
+        },
+      ),
+      cap(
+        'e8m0',
+        'convert',
+        '适配器把 FP32 权重缩放因子向上取到 2 的幂，以 UE8M0 指数码保存，编码限于 1–254。仅用于缩放。',
+        mateMoE,
+        {
+          operation: '分组 W4A8 缩放因子转换',
+          scale: 'B 每 32 个权重一组。适配 DeepGEMM 的 A 每 128 个元素一组时要求 K = 128。',
+          software: mateBuild,
+        },
       ),
     ],
     refs: refs('mt-report', 'mt-driver', 's5000', 's5000-bridge'),

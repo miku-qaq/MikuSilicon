@@ -21,6 +21,135 @@ const limits: Record<string, [number, number, number]> = {
   '12.0': [128, 100, 99],
 }
 
+// Only invoke for an identified CUDA target. An exclusion concerns one PTX
+// operation and comes from its closed set of legal operands, not a vendor SKU list.
+function encodingPaths(code: number, hw: string[], block: boolean): Support[] {
+  const paths: Support[] = []
+  const exclude = (
+    format: string,
+    reason: string,
+    spec: string,
+    role: 'element' | 'block' | 'scale' = 'element',
+  ) => {
+    paths.push({
+      format,
+      level: 'no',
+      operation: {
+        element: '原生 PTX 矩阵输入',
+        block: '原生 PTX 分块矩阵乘加',
+        scale: '原生 PTX 分块矩阵缩放因子',
+      }[role],
+      detail: reason + ' 仅限原生矩阵指令，软件转码或模拟另计。',
+      refs: [...hw, spec, ...(role === 'element' ? [] : refs('ptx-block'))],
+    })
+  }
+  const fp8 =
+    code < 89 ? '此目标低于 PTX FP8 矩阵输入要求的 sm_89。' : 'PTX 9.5 的 FP8 矩阵乘数限于 .e4m3 和 .e5m2。'
+  for (const [format, bias, original] of [
+    ['e4m3fnuz', 8, 7],
+    ['e5m2fnuz', 16, 15],
+  ] as const)
+    exclude(
+      format,
+      fp8 +
+        'FNUZ 的指数偏置为 ' +
+        bias +
+        '，0x80 表示 NaN。对应的 NVIDIA 编码偏置为 ' +
+        original +
+        '，0x80 表示负零，无法直接复用位型。',
+      'fmt-onnx',
+    )
+  exclude(
+    'hifloat8',
+    fp8 + 'HiFloat8 的尾数随指数变化，固定字段的 E4M3、E5M2 无法直接解释其位型。',
+    'fmt-hi8',
+  )
+  const fp4 = block ? 'PTX 9.5 的浮点 4 位矩阵乘数固定为 E2M1。' : '此目标不满足 PTX 的 FP4 矩阵指令要求。'
+  exclude('e1m2', fp4 + 'S1P2（E1M2）采用符号和定点幅值，不能按 E2M1 读取。', 'fmt-hi4')
+  exclude(
+    'hifloat4',
+    fp4 + 'HiFloat4 每 64 个 S1P2 元素共享 E6M2，组内还有两级微指数，和 PTX 表 45、69 的分块组合不兼容。',
+    'fmt-hi4',
+    'block',
+  )
+  exclude(
+    'e6m2',
+    block
+      ? 'PTX 分块矩阵指令只接受 UE8M0、UE4M3 或特定目标上的 UE5M3，均不能直接读取 HiFloat4 的 E6M2 缩放因子。'
+      : '此目标没有 PTX 分块矩阵指令，无法把 E6M2 作为指令内的缩放因子。',
+    'fmt-hi4',
+    'scale',
+  )
+  if (block) {
+    paths.push(
+      {
+        format: 'e8m0',
+        level: 'convert',
+        operation: '缩放因子转换与打包',
+        instruction: 'cvt.rp.satfinite.ue8m0x2.f32',
+        input: '2 × FP32',
+        output: '2 × UE8M0',
+        detail:
+          '将两个正缩放因子向上舍入到 2 的整数次幂，溢出时饱和到最大有限值。UE8M0 在 MX 矩阵乘加中用作共享缩放因子，不能当作矩阵乘数。',
+        software:
+          'PTX 8.8 起可用 ' +
+          (code === 120 ? 'sm_120f' : 'sm_100f') +
+          ' 家族目标。cuBLASLt 的 FP8 分块路径使用 VEC32_UE8M0。',
+        refs: [...hw, ...refs('ptx-pack', 'ptx-block', 'blas-block'), 'fmt-mx'],
+      },
+      {
+        format: 'mxint8',
+        level: 'convert',
+        operation: 'MXINT8 块内元素转换',
+        instruction: 'cvt.rn.satfinite.scaled::n2::ue8m0.s2f6x2.f32',
+        input: '2 × FP32 和两个相同的 UE8M0 缩放因子',
+        output: '2 × S2F6',
+        scale: '每 32 个元素共享一个 E8M0，由软件选取并复制给每对元素。',
+        detail:
+          '每次将两个输入除以缩放因子，按最近偶数舍入并饱和，输出补码定点值 q × 2⁻⁶。需执行 16 次并另存缩放因子才能形成一块。硬件转换不含求块最大值，也不提供原生 MXINT8 分块乘加。',
+        software: 'PTX 9.1 引入 S2F6 转换。此处使用 PTX 9.5 的 sm_' + code + 'a 目标。',
+        refs: [...hw, ...refs('ptx-pack', 'ptx-block', 'blas-block'), 'fmt-mx'],
+      },
+    )
+  } else {
+    exclude(
+      'mxint8',
+      '此目标没有 PTX 分块矩阵指令。普通 INT8 运算不能直接对 32 个定点元素应用共享的 E8M0 缩放因子。',
+      'fmt-mx',
+      'block',
+    )
+    exclude(
+      'e8m0',
+      '此目标没有 PTX 分块矩阵指令，无法在乘加时直接读取 MX 每 32 个元素共享的 E8M0 缩放因子。',
+      'fmt-mx',
+      'scale',
+    )
+  }
+  if (code < 70) {
+    for (const format of ['int2', 'int4'])
+      exclude(format, 'Pascal 没有 Tensor Core，PTX 的整数矩阵乘加至少需要 sm_75。', 'fmt-int')
+  } else {
+    // The generic sub-byte array has a device implementation and no MMA
+    // requirement. Keep the stronger matrix path on targets with S4 MMA.
+    for (const bits of code === 70 || code >= 90 ? [2, 4] : [2]) {
+      const count = 8 / bits
+      paths.push({
+        format: 'int' + bits,
+        level: 'store',
+        operation: '有符号整数紧凑打包',
+        software: 'CUTLASS 4.8.1 · C++17 · 选用支持 sm_' + code + ' 的 CUDA 工具链',
+        layout: 'cutlass::Array<cutlass::int' + bits + 'b_t, ' + count + '>，每字节 ' + count + ' 个值',
+        detail:
+          '设备端按位掩码读写紧凑数组。计算前须解包或转成算子支持的类型。此条只证明打包存储能力，不代表 INT' +
+          bits +
+          ' 矩阵加速。',
+        refs: [...hw, ...refs('cut-target', 'cut-integer', 'cut-array')],
+      })
+    }
+  }
+  return paths
+}
+
 function scaled(cc: string, evidence: string[]): Support[] {
   const consumer = cc === '12.0'
   const target = consumer ? 'sm_120a' : cc === '10.0' ? 'sm_100a' : cc === '10.3' ? 'sm_103a' : 'sm_107a'
@@ -119,14 +248,18 @@ function scaled(cc: string, evidence: string[]): Support[] {
       layout: layout(64) + '，紧凑双元素打包',
       scale: '沿 K 每 16 个值共享一个非负 E4M3（UE4M3）缩放因子，整张量另有一个 FP32 缩放因子',
       detail:
-        target + ' 的 mxf4nvf4 在 K=64 时使用四组块级缩放因子，张量级缩放因子由软件处理。算子若输出 BF16，还需写回转换。',
+        target +
+        ' 的 mxf4nvf4 在 K=64 时使用四组块级缩放因子，张量级缩放因子由软件处理。算子若输出 BF16，还需写回转换。',
       software: api + '。' + te,
       refs: [...hw, ...refs('nvfp', 'te', 'cut')],
     },
   ]
 }
 
-export function cuda(cc: string, ...evidence: string[]): Pick<Device, 'cc' | 'compute' | 'software' | 'support'> {
+export function cuda(
+  cc: string,
+  ...evidence: string[]
+): Pick<Device, 'cc' | 'compute' | 'software' | 'support'> {
   const code = Number(cc.replace('.', ''))
   const aid = code < 75 ? 'legacy' : 'cc'
   if (!evidence.length) evidence.push(aid)
@@ -239,7 +372,9 @@ export function cuda(cc: string, ...evidence: string[]): Pick<Device, 'cc' | 'co
       ...extra,
     })
   const no = (formats: string[], detail: string) =>
-    formats.forEach((format) => support.push({ format, level: 'no', operation: '原生矩阵乘加', detail, refs: hw }))
+    formats.forEach((format) =>
+      support.push({ format, level: 'no', operation: '原生矩阵乘加', detail, refs: hw }),
+    )
   native('fp32', 'fma.rn.f32', '常规 FP32 乘加。Tensor Core 使用 TF32 作为乘数时会先降低有效精度。')
   if ([80, 90, 100, 107].includes(code))
     matrix(
@@ -265,8 +400,30 @@ export function cuda(cc: string, ...evidence: string[]): Pick<Device, 'cc' | 'co
       ? 'Pascal 支持打包半精度运算，执行速率随芯片不同。没有 Tensor Core。'
       : '双元素 SIMD 半精度融合乘加。实际吞吐独立于矩阵运算。',
   )
+  if (code === 60)
+    support.push({
+      format: 'int8',
+      level: 'no',
+      operation: '原生 PTX 四路点积与矩阵乘加',
+      detail:
+        'P100 的 sm_60 低于 dp4a 所需的 sm_61 和整数矩阵乘加所需的 sm_75。仅排除这两类指令，软件扩位计算另计。',
+      refs: hw,
+    })
   if (code === 61 || code === 70)
     native('int8', 'dp4a.s32.s32', '4 对有符号 INT8 元素做点积，累加至 INT32。非 Tensor Core。')
+  if (code === 107)
+    support.push({
+      format: 'int8',
+      level: 'native',
+      operation: '四路整数点积',
+      instruction: 'dp4a.s32.s32',
+      input: '4 对有符号 INT8',
+      acc: 'INT32',
+      output: 'INT32',
+      detail:
+        'Rubin 的机器指令表列出 IDP4A。此处核实的是整数点积，不能据此认定 Tensor Core 可直接接受 INT8。',
+      refs: [...hw, ...refs('sass')],
+    })
   if (code >= 75 && code !== 107)
     matrix(
       'int8',
@@ -298,7 +455,11 @@ export function cuda(cc: string, ...evidence: string[]): Pick<Device, 'cc' | 'co
       'mma.sync.aligned.m16n8k16',
       'BF16 乘数、FP32 累加。框架张量类型与指令输出寄存器的类型可不同。',
     )
-    native('bf16', 'fma.rn.bf16x2', '双元素 SIMD、BF16 乘数与结果。该变体从 PTX 7.0 起要求 sm_80 或更高目标。')
+    native(
+      'bf16',
+      'fma.rn.bf16x2',
+      '双元素 SIMD、BF16 乘数与结果。该变体从 PTX 7.0 起要求 sm_80 或更高目标。',
+    )
   } else no(['tf32', 'bf16'], '对应的 Tensor Core mma 至少需要 sm_80。仅限定原生矩阵乘法，不排除软件模拟。')
   if (code >= 89) {
     for (const format of ['e4m3fn', 'e5m2'])
@@ -313,14 +474,15 @@ export function cuda(cc: string, ...evidence: string[]): Pick<Device, 'cc' | 'co
         { software: 'PTX ISA 8.4 起的 mma 形式，列示 FP32 累加路径。' },
       )
   } else no(['e4m3fn', 'e5m2'], 'PTX 的 .e4m3 / .e5m2 mma 至少需要 sm_89，当前目标没有这两种原生矩阵入口。')
-  if ([100, 103, 107, 120].includes(code)) support.push(...scaled(cc, evidence))
+  const block = [100, 103, 107, 120].includes(code)
+  if (block) support.push(...scaled(cc, evidence))
   else
     no(
       ['e2m1', 'e2m3', 'e3m2', 'mxfp8', 'mxfp6', 'mxfp4', 'nvfp4'],
       '此目标没有 PTX 中对应的 f8f6f4 或带块级缩放因子的矩阵指令。软件先反量化再做乘法不计入此项。',
     )
   if (code >= 89) {
-    const encodings = ['e4m3', 'e5m2', ...([100, 103, 107, 120].includes(code) ? ['e2m1', 'e2m3', 'e3m2'] : [])]
+    const encodings = ['e4m3', 'e5m2', ...(block ? ['e2m1', 'e2m3', 'e3m2'] : [])]
     for (const encoding of encodings)
       support.push({
         format: encoding === 'e4m3' ? 'e4m3fn' : encoding,
@@ -329,7 +491,8 @@ export function cuda(cc: string, ...evidence: string[]): Pick<Device, 'cc' | 'co
         instruction: 'cvt.rn.satfinite.' + encoding + 'x2.f32',
         input: '2 × FP32',
         output: encoding.toUpperCase() + ' × 2',
-        detail: '最近偶数舍入，超出范围的有限输入饱和至带符号有限边界。此指令仅打包两个元素，未应用张量级或块级缩放因子。',
+        detail:
+          '最近偶数舍入，超出范围的有限输入饱和至带符号有限边界。此指令仅打包两个元素，未应用张量级或块级缩放因子。',
         software:
           encoding === 'e4m3' || encoding === 'e5m2'
             ? '目标至少为 sm_89。'
@@ -337,5 +500,6 @@ export function cuda(cc: string, ...evidence: string[]): Pick<Device, 'cc' | 'co
         refs: hw,
       })
   }
+  support.push(...encodingPaths(code, hw, block))
   return { cc, compute, software, support }
 }

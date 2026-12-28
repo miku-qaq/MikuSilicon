@@ -30,7 +30,9 @@ test('海光实验路径绑定环境和独立用例，不继承到同名前缀�
     assert.match(r.software!, /26\.04/)
     assert.equal(S[r.refs[0]].kind, '社区实验记录')
   }
-  assert(!matches(z, ['e4m3fn', 'e5m2', 'e4m3fnuz'], false, ''))
+  assert(matches(z, ['e4m3fn', 'e5m2'], true, 'emulate'))
+  assert(!matches(z, ['e4m3fnuz'], false, ''))
+  assert(!matches(z, ['e4m3fn', 'e5m2'], false, 'matrix'))
   assert(!matches(z, ['fp16', 'int8', 'bf16'], false, 'matrix'))
   assert.equal(supports(D.bw150, 'bf16')[0].operation, '语音合成 · Code2Wav')
   assert(!matches(D.bw150, ['bf16'], true, 'matrix'))

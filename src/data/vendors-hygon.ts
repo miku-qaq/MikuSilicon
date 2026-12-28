@@ -8,6 +8,7 @@ const sf = '光合开发者社区'
 const dev = 'https://developer.sourcefind.cn/'
 const release = dev + 'category/dynamics/detail?post_id='
 const cookbook = 'https://github.com/HYGON-AI/inference-cookbook-das/blob/main/docs/model-deployment/vllm/'
+const z100lRepo = 'https://github.com/sibadaaa/z100-vllm/blob/93c65b1263b767750a04b54a25d6b905a0ca43b0/'
 export const hygonSources = [
   src(
     'hytlass',
@@ -22,11 +23,31 @@ export const hygonSources = [
     'z100l-exp',
     'sibadaaa',
     'z100-vLLM · 四张 Z100L 推理实验',
-    'https://github.com/sibadaaa/z100-vllm/blob/93c65b1263b767750a04b54a25d6b905a0ca43b0/README.md',
+    z100lRepo + 'README.md',
     '93c65b1 · 2026-12-11',
     '硬件与软件环境、当前性能、W8A16 与 S99 / S100a 配置',
     '作者记录的 DTK 26.04 实验路径，不作为官方硬件规格或本站实测',
     '社区实验记录',
+  ),
+  src(
+    'z100l-kernel',
+    'sibadaaa',
+    'z100-vLLM · gfx906 FP8 模拟内核',
+    z100lRepo + 'csrc/rocm/fp8_emu_gemm.cu',
+    '93c65b1',
+    'Emulation strategy / Layout contract / VLLM_GEMV_W_ALU',
+    '查表展开与点积累加的数据类型，另区分只适用 E4M3FN 的 ALU 分支',
+    '开源实现',
+  ),
+  src(
+    'z100l-tests',
+    'sibadaaa',
+    'z100-vLLM · gfx906 FP8 模拟测试代码',
+    z100lRepo + 'tests/kernels/quantization/test_gfx906_fp8_emu.py',
+    '93c65b1',
+    'test_lut_is_lossless_for_every_code / test_gemv_matches_fp32_reference',
+    'E4M3FN 与 E5M2 查表测试定义，以及 E4M3FN 的矩阵向量乘对照用例。未在本站复跑',
+    '开源测试代码',
   ),
   src(
     'bw150-exp',
@@ -184,7 +205,7 @@ export const hygonSources = [
     'Qwen3 on vLLM',
     cookbook + 'qwen3.md',
     'main · 2026-12 快照',
-    'Qwen3-0.6B 部署表',
+    'Qwen3-0.6B 与 Qwen3-Next-80B-A3B-Instruct 部署表',
     'K100_AI、BW100、BW1000 64G 与 BW1100 96G / 144G 条目，部署容量不代表全系列',
     '厂商部署资料',
   ),
@@ -195,7 +216,17 @@ export const hygonSources = [
     cookbook + 'deepseek-v4.md',
     'main · 2026-12 快照',
     'DeepSeek-V4-Flash 部署表',
-    'FP8 W8A8 与 INT8 W8A8 的不同部署组合',
+    'FP8 W8A8、INT8 W8A8 与 0731 版 INT4 W4A8 的部署组合',
+    '厂商部署资料',
+  ),
+  src(
+    'h-r1',
+    'HYGON-AI',
+    'DeepSeek-R1 on vLLM',
+    cookbook + 'deepseek-r1.md',
+    'main · 2026-12 快照',
+    'DeepSeek-R1-W4A8-V2_6 · K100_AI 64G 8x TP8EP8 mlx',
+    '八卡 INT4 W4A8 推理命令和模型精度配置',
     '厂商部署资料',
   ),
   src(
@@ -448,6 +479,13 @@ const kAi: Device = {
   support: [
     ...declared(['fp32', 'tf32', 'fp16', 'int8'], '光合社区 K100-AI 介绍', 'dcu-products'),
     deployment('K100_AI', 64),
+    cap(
+      'int4',
+      'conditional',
+      'DeepSeek-R1-W4A8-V2_6 的量化层采用 INT4 权重。启动命令另设 --dtype bfloat16，不能将模型中所有层都算作 INT4 运算。',
+      ['h-r1'],
+      { operation: '模型推理', input: 'INT4 权重，8 位激活', software: 'vLLM 0.28.1 · 8 卡 TP8EP8 · mlx' },
+    ),
   ],
   refs: refs('juzhou', 'dcu-products', 'h-qwen'),
   evidence: {
@@ -474,6 +512,18 @@ const bw = (name: string, memory: number): Device => {
     'DeepSeek-V4-Flash Channel INT8 W8A8 使用 8 卡，TP8EP8 配置。仅确认软件路径。',
     ['h-dsv4'],
     { operation: '模型推理', software: 'vLLM 0.28.1' },
+  )
+  const int4 = cap(
+    'int4',
+    'conditional',
+    'DeepSeek-V4-Flash-0731 采用 W4A8，注意力层另用 INT8 W8A8。该八卡部署只确认模型量化配方，未披露 INT4 矩阵指令或累加类型。',
+    ['h-dsv4'],
+    {
+      operation: '模型推理',
+      software: 'vLLM 0.28.1 · 8 卡 ' + (upgrade ? 'DP8EP8' : 'TP8EP8') + ' · mlx',
+      input: 'INT4 权重，8 位激活',
+      scale: '按通道量化',
+    },
   )
   const numeric = upgrade
     ? ['fp16', 'fp32', 'tf32', ...(intExample ? [] : ['int8'])].map((format) =>
@@ -518,6 +568,18 @@ const bw = (name: string, memory: number): Device => {
     peaks: [],
     support: [
       deployment(name, memory),
+      int4,
+      ...(small
+        ? [
+            cap(
+              'fp16',
+              'conditional',
+              'Qwen3-Next-80B-A3B-Instruct 在 BW100 64 GB 的四卡配置中采用 FP16。该记录只覆盖推理部署。',
+              ['h-qwen'],
+              { operation: '模型推理', input: 'FP16', software: 'vLLM 0.28.1 · 4 卡 TP4 · mlx' },
+            ),
+          ]
+        : []),
       ...numeric,
       ...(first ? declared(['fp64', 'fp32', 'fp16', 'tf32'], 'BW1000 集群上线资料', 'bw1000') : []),
       ...(intExample ? [int8] : []),
@@ -567,6 +629,28 @@ function deploymentCases(name: string): Support[] {
         '作者在该实现中报告 BF16 通过软件模拟运算。未据此推定其他软件栈或判定整卡不支持。',
         ['z100l-exp'],
         { operation: '软件模拟', software: z100lStack },
+      ),
+      ...['e4m3fn', 'e5m2'].map((format) =>
+        cap(
+          format,
+          'emulate',
+          'gfx906 模拟内核用 256 项查找表将 FP8 展开成 FP16，再用向量点积累加。' +
+            (format === 'e5m2'
+              ? 'E5M2 仅确认查表实现和查表测试定义，不能使用 E4M3FN 专用的 ALU 分支。'
+              : '仓库提供 E4M3FN 的矩阵向量乘对照用例。') +
+            '本站未在实卡复跑。',
+          ['z100l-exp', 'z100l-kernel', 'z100l-tests'],
+          {
+            software: z100lStack + ' · z100-vLLM 93c65b1',
+            operation: 'FP8 点积模拟',
+            instruction: 'LUT → v_dot2_f32_f16',
+            input: format.toUpperCase() + ' → FP16',
+            acc: 'FP32',
+            ...(format === 'e4m3fn' ? { output: 'FP16 或 FP32（GEMV 用例）' } : {}),
+            layout: '激活 [M, K]，权重 [N, K]，沿 K 连续',
+            scale: 'FP32 缩放因子，激活按 token 或张量，权重按通道或张量',
+          },
+        ),
       ),
     ]
   if (name === 'BW150')
@@ -767,12 +851,20 @@ export const hygonArches: Arch[] = [
 ]
 export const hygonChanges: Change[] = [
   {
+    id: 'bw100',
+    date: verified,
+    before: '部署表仅收录 BF16 和 INT8',
+    after: '补充 Qwen3-Next 四卡 FP16 与 DeepSeek-V4-Flash-0731 八卡 INT4 W4A8 推理',
+    reason: 'HYGON-AI 分别列出 BW100 和 BW1000。按具体卡型、容量、模型与软件版本确认部署条件。',
+    refs: refs('h-qwen', 'h-dsv4'),
+  },
+  {
     id: 'z100l',
     date: verified,
     before: '仅确认光合开发指南中的型号名',
-    after: '按四卡实验记录 FP16、INT8 及 BF16 软件模拟',
-    reason: '社区作者列出型号、环境和内核路径。证据仅限 DTK 26.04，与厂商指令规格分开。',
-    refs: refs('dcu-guide', 'z100l-exp'),
+    after: '按四卡实验记录 FP16、INT8、BF16 软件模拟，按内核区分 E4M3FN 和 E5M2 查表模拟',
+    reason: '社区作者列出型号、环境和内核路径，查表测试逐项指定了两种具体 FP8 编码。未据此推断硬件原生支持。',
+    refs: refs('dcu-guide', 'z100l-exp', 'z100l-kernel', 'z100l-tests'),
   },
   {
     id: 'bw150',

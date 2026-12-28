@@ -47,7 +47,7 @@
 
 ### 海光实验记录的适用条件
 
-- [Z100L 四卡实验](https://github.com/sibadaaa/z100-vllm/blob/93c65b1263b767750a04b54a25d6b905a0ca43b0/README.md) 使用 DTK 26.04、带定制补丁的 Triton 与 TP4。只按该配置登记 FP16 解码与预填充、两种 INT8 用例和 BF16 模拟，未把模型名 FP8 当成硬件原生计算。
+- [Z100L 四卡实验](https://github.com/sibadaaa/z100-vllm/blob/93c65b1263b767750a04b54a25d6b905a0ca43b0/README.md) 使用 DTK 26.04、带定制补丁的 Triton 与 TP4。按该配置登记 FP16 解码与预填充、两种 INT8 用例和 BF16 模拟。[附带内核](https://github.com/sibadaaa/z100-vllm/blob/93c65b1263b767750a04b54a25d6b905a0ca43b0/csrc/rocm/fp8_emu_gemm.cu)另有 E4M3FN 与 E5M2 查表模拟，仅限 Z100L。
 - [BW150 语音合成实验](https://github.com/gugugu-b/gugugu-b/blob/254fb190463c2aae59127794c9a721f6cdbb17ee/docs/model-optimization.md) 明确是单卡的 Code2Wav 路径。vLLM-Omni 未标具体版本，BF16 仅记为条件支持。[TileLang Hygon](https://github.com/tile-ai/tilelang-hygon/blob/5ad9e91683e6b016b527c2d8b304d05dde88b216/README.md) 单独列出受测型号，未按该清单推断算子能力。
 - [HYTLASS 0.1.0](https://developer.sourcefind.cn/category/dynamics/detail?post_id=3a601e58-d59b-11f0-ae81-0242ac150003) 提供矩阵加载、乘加原语以及尾声融合和调度示例。未据此填充 BW10 的精度记录。
 

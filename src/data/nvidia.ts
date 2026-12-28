@@ -62,10 +62,49 @@ type RecordInput = Omit<
   'vendor' | 'updated' | 'status' | 'software' | 'uses' | 'support' | 'compute'
 > &
   Partial<Pick<Device, 'status' | 'software' | 'uses' | 'support' | 'compute'>>
+// SKU-specific NVIDIA driver IDs, not a fallback from an architecture name.
+// Match the device ID to the die in GPU Admin Tools, then to the die's CC.
+const pciTargets: Record<string, [string, 'GA100' | 'GH100' | 'GB203', ...string[]]> = {
+  'a800-sxm-80': ['20F3', 'GA100'],
+  'a800-pcie-80': ['20F5 / 1799', 'GA100'],
+  'a800-active': ['20F6', 'GA100'],
+  'h800-pcie': ['2322 / 17A4', 'GH100', 'pci-slot'],
+  'h800-sxm': ['2324 / 17A6、17A8', 'GH100', 'pci-slot'],
+  'h800-nvl': ['233A / 183A', 'GH100'],
+  'h20-141': ['232C / 2063', 'GH100', 'pci-slot', 'h20-id'],
+  'rtx-pro-5000-laptop': ['2C38', 'GB203'],
+}
 function record(d: RecordInput, cc?: string, ccSource?: string): Device {
-  const spec = cc ? cuda(cc, ...(ccSource ? [ccSource] : [])) : undefined
   const evidence = { ...d.evidence }
-  if (cc) evidence.cc = refs(ccSource ?? (Number(cc) < 7.5 ? 'legacy' : 'cc'))
+  const target = pciTargets[d.id]
+  let proof = ccSource ? [ccSource] : []
+  if (target) {
+    const [pci, chip, ...extra] = target
+    cc = { GA100: '8.0', GH100: '9.0', GB203: '12.0' }[chip]
+    proof = ['linux-ids', 'pci-chip', ...extra, 'mig']
+    evidence.chip = refs(...proof)
+    d = {
+      ...d,
+      chip,
+      compute: [
+        f(
+          '计算能力推导',
+          '驱动 PCI ID ' +
+            pci +
+            ' → ' +
+            chip +
+            ' → CC ' +
+            cc +
+            '。按芯片对照表推导指令目标。其他产品的峰值、MIG 实例数及软件认证不随之继承。',
+          ...proof,
+        ),
+        ...(d.compute ?? []),
+      ],
+    }
+  }
+  if (cc && !proof.length) proof = [Number(cc) < 7.5 ? 'legacy' : 'cc']
+  const spec = cc ? cuda(cc, ...proof) : undefined
+  if (cc) evidence.cc = refs(...proof)
   // Only fill D when the chosen MMA path mandates it. No epilogue type
   // or hidden internal accumulator width is inferred from a peak number.
   const peaks = d.peaks.map((p) => {
@@ -75,7 +114,7 @@ function record(d: RecordInput, cc?: string, ccSource?: string): Device {
       ...p,
       acc: rate.acc,
       output: rate.output,
-      refs: [...new Set([...(p.refs ?? evidence.peaks ?? d.refs), ...refs('ptx')])],
+      refs: [...new Set([...(p.refs ?? evidence.peaks ?? d.refs), ...refs(...proof, 'ptx')])],
       note: [p.note, '输出按 PTX 矩阵指令的 D 操作数列示，不含后续类型转换。'].filter(Boolean).join(' '),
     }
   })
@@ -436,9 +475,6 @@ const laptop = record({
   compute: [...cores(10496), f('Tensor Core', '第五代')],
   storage: [f('显存接口', '256 bit，ECC 仅覆盖直接访问 DRAM。')],
   peaks: [s('fp32', 49.8), sp('fp4', 1824, { note: p4 })],
-  support: [
-    { format: 'fp32', level: 'native', detail: '移动 GPU 对照页单列了单精度峰值。', refs: refs('prol') },
-  ],
   refs: refs('prol', 'd5'),
 })
 const server = record(
@@ -840,7 +876,7 @@ const h800s = record({
   bandwidth: 3350,
   link: 'NVLink 4',
   peaks: [],
-  compute: [f('Tensor Core', '第三方资料列 528 个第四代单元。计算能力的官方型号对照仍待补证。', 'h8xtra')],
+  compute: [f('Tensor Core', '第三方资料列 528 个第四代单元。', 'h8xtra')],
   network: [
     f(
       'NVLink',
@@ -850,12 +886,6 @@ const h800s = record({
     ),
   ],
   software: [switchedVGPU('H800XM-80C')],
-  support: ['fp16', 'bf16', 'tf32', 'int8'].map((format) => ({
-    format,
-    level: 'conditional',
-    detail: '第三方板卡库列为支持。尚未核实该 SKU 的具体矩阵指令和累加条件。',
-    refs: refs('h8xtra'),
-  })),
   research: [researchH800],
   notes: [f('FP8 证据', '论文证明 H800 集群使用 E4M3，不能据此断言每个变体与每个 FP8 编码都可用。', 'ds')],
   refs: refs('ha', 'seck', 'h8xtra', 'ds'),
@@ -898,7 +928,6 @@ function h800(nvl: boolean) {
     ...nv(400),
     specs: [f('Lenovo 选件', nvl ? '4X67A89326，资料已标撤售。' : '4X67A86451，资料已标撤售。', 'h8s')],
     peaks: peaks.map((p) => ({ ...p, refs: refs('h8s', 'nxw') })),
-    support: byPeaks(peaks, 'h8s'),
     research: [researchH800],
     refs: refs('h8s', 'ha', 'seck', 'nxw'),
   })
@@ -959,37 +988,24 @@ const h20xl = record({
   variant: 'SXM5 · 141 GB',
   status: '已公布',
   summary:
-    'NVIDIA AI Enterprise 的 vGPU 支持列表独立列出 H20 SXM5 141 GB。这里只确认变体存在，未查明具体交付时间。相同容量的 H200 不能作为规格替身。',
+    'NVIDIA AI Enterprise 的 vGPU 支持列表独立列出 H20 SXM5 141 GB。NIM 支持表将 141 GB 的 H20-3e 对应到 232C，具体交付时间待核。相同容量的 H200 不能作为规格替身。',
   memory: 141,
   peaks: [],
+  aliases: ['H20-3e'],
   software: [switchedVGPU('H20X-141C')],
+  support: [
+    {
+      format: 'bf16',
+      level: 'conditional',
+      operation: 'Qwen3.8-Flash-Next 推理',
+      software: 'NIM for VLM 2.1.1 · vLLM',
+      detail:
+        'H20-3e 141 GB 的四卡 TP4 配置，BF16 权重与 BF16 计算类型，最大上下文 262,144。另一项 FP8 配置没有说明具体元素编码。',
+      refs: refs('h20-nim', 'h20-id', 'pci-slot', 'linux-ids'),
+    },
+  ],
   refs: refs('ha', 'h20l'),
 })
-
-// Only classify a named path that the product sheet actually identifies. In
-// particular, a generic FP8 peak cannot prove the availability of either code.
-function byPeaks(peaks: Peak[], source: string): Support[] {
-  const seen = new Map<string, Support>()
-  for (const p of peaks) {
-    const key = p.format + (p.matrix ? '-matrix' : '-native')
-    if (p.format === 'fp8' || seen.has(key)) continue
-    // Lenovo explicitly labels both FP64 rows. The other sparse peaks
-    // confirm a calculation, but not the encoding and MMA type constraints.
-    const uncertain = p.matrix && p.format !== 'fp64'
-    seen.set(key, {
-      format: p.format,
-      level: uncertain ? 'conditional' : p.matrix ? 'matrix' : 'native',
-      operation: uncertain ? '产品规格表列示的运算' : p.matrix ? 'Tensor Core 乘加' : '通用运算',
-      detail: uncertain
-        ? '整机规格表明确列出启用结构化稀疏时的峰值，尚未逐项核实该变体的输入组合及原生指令。'
-        : '该型号的规格表单独列出该精度的' +
-          (p.matrix ? 'Tensor Core' : '通用') +
-          '理论峰值。指令形态及软件路径仍需核实。',
-      refs: refs(source),
-    })
-  }
-  return [...seen.values()]
-}
 
 const r4090 = record(
   {
@@ -1259,7 +1275,6 @@ function a800(pcieBoard: boolean) {
       f('显存代际', 'Lenovo 正文写 HBM2E，表 2 写 HBM2。两处冲突，暂不据此筛选具体类型。', 'a8s'),
     ],
     peaks: peaks.map((p) => ({ ...p, refs: refs('a8s') })),
-    support: byPeaks(peaks, 'a8s'),
     notes: [
       f(
         '供货范围',
@@ -1300,7 +1315,6 @@ function a800active() {
     compute: [...cores(6912, 432), f('MIG', '最多 7 个 5 GB 实例。', 'a800')],
     software: [f('NVIDIA AI Enterprise', '产品表记载随卡三年订阅。实际权益以具体订单为准。', 'a800')],
     peaks,
-    support: byPeaks(peaks, 'a800'),
     notes: [f('Tensor 峰值', '数据表列 623.8 TFLOP/s，未在该行标明输入与稀疏口径。', 'a800')],
     refs: refs('a800', 'ha'),
   })
