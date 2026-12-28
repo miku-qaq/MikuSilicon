@@ -1,0 +1,78 @@
+通过 01 搜索 RTX PRO 5000 工作站，跨页加入 B200，查看指令和比较基准
+通过 02 任一 / 同时、显存、原生矩阵、证据、无结果与视图恢复
+通过 03 昇腾 950PR → 产品系列 → 950DT，核对后缀与存储
+通过 04 海光 DCU 矩阵、条件与证据
+通过 05 B200 → Blackwell → NVFP4，同输入六方案、反查并加入对比
+通过 06 Roofline 强度、峰值、转折点与硬件切换
+通过 07 桌面 搜索、筛选、加入、复制、返回与刷新
+通过 07 手机 搜索、筛选、加入、复制、返回与刷新
+通过 小张量、单卡显存、跨机通信与边界输入
+通过 六款、未知、路线图、图片失败、亮暗主题与收藏持久化
+通过 互联否定条件、来源悬停与键盘、列宽、指令索引
+通过 跨页面保留表格位置，桌面和触屏自适应
+通过 截图 home light desktop
+通过 截图 hardware light desktop
+通过 截图 detail light desktop
+通过 截图 architecture light desktop
+通过 截图 timeline light desktop
+通过 截图 format light desktop
+通过 截图 matrix light desktop
+通过 截图 encoder light desktop
+通过 截图 distribution light desktop
+通过 截图 scaling light desktop
+通过 截图 tools light desktop
+通过 截图 roofline light desktop
+通过 截图 memory light desktop
+通过 截图 storage light desktop
+通过 截图 communication light desktop
+通过 截图 compare light desktop
+通过 截图 home dark desktop
+通过 截图 hardware dark desktop
+通过 截图 detail dark desktop
+通过 截图 architecture dark desktop
+通过 截图 timeline dark desktop
+通过 截图 format dark desktop
+通过 截图 matrix dark desktop
+通过 截图 encoder dark desktop
+通过 截图 distribution dark desktop
+通过 截图 scaling dark desktop
+通过 截图 tools dark desktop
+通过 截图 roofline dark desktop
+通过 截图 memory dark desktop
+通过 截图 storage dark desktop
+通过 截图 communication dark desktop
+通过 截图 compare dark desktop
+通过 截图 home light phone
+通过 截图 hardware light phone
+通过 截图 detail light phone
+通过 截图 architecture light phone
+通过 截图 timeline light phone
+通过 截图 format light phone
+通过 截图 matrix light phone
+通过 截图 encoder light phone
+通过 截图 distribution light phone
+通过 截图 scaling light phone
+通过 截图 tools light phone
+通过 截图 roofline light phone
+通过 截图 memory light phone
+通过 截图 storage light phone
+通过 截图 communication light phone
+通过 截图 compare light phone
+通过 截图 home dark phone
+通过 截图 hardware dark phone
+通过 截图 detail dark phone
+通过 截图 architecture dark phone
+通过 截图 timeline dark phone
+通过 截图 format dark phone
+通过 截图 matrix dark phone
+通过 截图 encoder dark phone
+通过 截图 distribution dark phone
+通过 截图 scaling dark phone
+通过 截图 tools dark phone
+通过 截图 roofline dark phone
+通过 截图 memory dark phone
+通过 截图 storage dark phone
+通过 截图 communication dark phone
+通过 截图 compare dark phone
+通过 平板、窄屏、4K 与表头、精度依据列布局
+通过 全站词条、静态地址、内部链接与锚点

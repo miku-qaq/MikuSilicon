@@ -1,0 +1,78 @@
+# MikuSilicon
+
+面向 AI 系统研究的中文硬件百科。按硬件变体记录规格、数值格式、指令与软件条件。数据与计算在本地运行，无需密钥、账号或数据库服务。
+
+[打开 ChatGPT Sites 站点](https://mikusilicon.mirena125194847.chatgpt.site) · [下载发布包](https://github.com/miku-qaq/MikuSilicon/releases) · [查看构建结果](https://github.com/miku-qaq/MikuSilicon/actions/workflows/ci.yml)
+
+托管站点和代码仓库分别控制访问权限。本地运行无需登录。首版整理了 9 家厂商的 113 个硬件变体及规划项、44 个架构与代际节点、25 个数值格式。峰值和工具计算结果均为理论值，适用条件与来源可在条目中查看。
+
+![首页预览](docs/screens/home-light-desktop.png)
+
+## 本地启动
+
+使用 Node.js 24.14 或更新的 24.x 和 npm 11。在项目根目录执行以下命令。
+
+```sh
+npm ci
+npm run db
+npm run dev
+```
+
+打开 [本地开发站](http://127.0.0.1:5190)。开发服务仅监听回环地址。端口占用时以终端输出为准。按 Command + K 或 Ctrl + K 打开搜索，按方向键、回车或 Esc 操作。首页精选项由人工挑选，未收集浏览统计。
+
+## 建议试用路径
+
+1. 打开 [B200](http://127.0.0.1:5190/hardware/b200)，从架构进入 Blackwell，跳转 NVFP4。在分块缩放实验中选择手动输入，在同一组元素上查看不同方案。实验链接会包含手动数据，分享前确认内容可公开。
+2. 选择支持硬件，查看原生矩阵条件并添加两个或更多变体。对比页可改基准、顺序、版本和能效指标，复制 URL 或导出 CSV。打开共享对比链接会更新本地对比栏。
+3. 在 [硬件数据库](http://127.0.0.1:5190/hardware?formats=mxfp8,mxfp4,nvfp4&min=48&level=matrix) 切换任一或同时满足，点击入选依据，核实运算、指令、约束与来源。可切换表格、画廊和矩阵。表头右侧可拖拽或用方向键调整列宽。
+4. 从硬件详情页底部带入科研工具。所有估算均为理论模型。输入对结果的影响和计算公式在工具下方。未知参数留空时不代表该项为零。
+5. 在 [技术百科](http://127.0.0.1:5190/wiki#index) 查芯片代号与指令族，在 [资料与更新](http://127.0.0.1:5190/about) 检索依据。官网不可达时正文、公式和内置资料仍可用。
+
+## 测试与构建
+
+```sh
+npm run db -- --check
+npm run check
+npm test
+npm run build
+npm run preview
+```
+
+打开 [生产预览](http://127.0.0.1:4173)。另一个终端执行以下命令。端到端测试默认启动本机 Chrome，使用独立临时浏览器上下文。
+
+```sh
+npm run check:pages
+npm run e2e
+npm run screens
+```
+
+也可以使用 Playwright 自带 Chromium，先执行 `npx playwright install chromium`，然后执行 `PW_BUNDLED=1 npm run e2e`。以 `BASE_URL` 覆盖被测站点，以 `QUICK=1` 仅测试核心交互。完整脚本重写 `docs/screens/`，汇总图另由 `npm run screens` 生成。运行测试前请用同一版本的资料重新构建站点。可选的 `npm run links` 需要 curl 和外网，详见[外链说明](docs/links.md)。
+
+## 架构与资料
+
+| 路径 | 用途 |
+| --- | --- |
+| `src/model.ts`、`src/data/` | 数据结构、资料、硬件、架构、技术词条与变更记录 |
+| `src/precision/` | 具体编码、复合缩放、实验交互、格式词条与规范证据 |
+| `src/catalog.ts` | 统一关系查询、内存索引、精度匹配与单位 |
+| `src/math.ts`、`src/Toolkit.tsx` | 可单测的估算函数和参数界面 |
+| `src/main.tsx`、`src/ui.tsx`、`src/style.css` | 路由、键盘、主题、收藏、证据面板与视觉规范 |
+| `src/Directory.tsx`、`Article.tsx`、`Compare.tsx`、`Wiki.tsx`、`Relations.tsx` | 目录、矩阵、对比、正文与跨实体索引 |
+| `scripts/import.ts` | 数据校验、关系型 SQLite、FTS5、全文索引重建 |
+| `scripts/export.ts`、`scripts/notices.ts` | 生成各页元数据、无脚本摘要、站点地图、第三方声明 |
+| `tests/` | 数据负例、数值参考用例、浏览器场景与截图 |
+
+项目使用 React、TypeScript 与 Vite 生成静态站点。SQLite 快照位于 `.cache/catalog.sqlite`，检索快照位于 `.cache/search.json`，可随时从源记录重建。浏览器直接加载同源数据，按路由拆分代码，实验组件单独加载。生成文件无需提交，修改数据后重新构建即可发布。Node 24 的内置 SQLite 在部分环境会输出 ExperimentalWarning。
+
+主题、列设置、收藏、最近浏览和对比项保存在浏览器的 `ms:` 前缀存储项中。筛选、排序、实验和计算参数通过 URL 表达。网站没有后端同步或分析服务。访问外部资料时浏览器会离开站点。资料核验日期和适用条件见各条记录。
+
+## 进一步阅读
+
+- [数据维护、证据纠错与重建索引](docs/data.md)
+- [NVIDIA 逐项调查](docs/nvidia.md) 与 [其他厂商逐项调查](docs/vendors.md)
+- [编码与实验的参考模型](docs/precision.md) 和 [科研估算模型](docs/models.md)
+- [原创示意图、生成方式与提示词](docs/illustrations.md)
+- [静态服务器部署与回滚](docs/deploy.md)
+- [实测记录、截图和交付边界](docs/acceptance.md)
+
+本站采用原创 M 标志与文字厂商名称。硬件图用于辨别外形类别，仅作概念示意。第三方字体、图标库和运行时代码随构建附带许可证。引用的外部资料仍归相应作者和机构所有。

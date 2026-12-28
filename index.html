@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/mark.svg" />
+    <title>AI 硬件百科 · MikuSilicon</title>
+    <meta
+      name="description"
+      content="中文 AI 计算硬件数据库，检索与对比 GPU、NPU、DCU，查阅架构、混合精度矩阵与研究工具。"
+    />
+    <script>
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('ms:theme') || 'system'
+      } catch {}
+    </script>
+  </head>
+  <body style="margin: 0">
+    <div id="root"><p style="text-align: center; padding: 12vh">正在载入 MikuSilicon…</p></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

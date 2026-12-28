@@ -1,0 +1,17 @@
+node_modules
+dist
+.DS_Store
+*.log
+.env*
+!.env.example
+.cache
+
+release/
+
+# Local requirements, deployment metadata and credentials
+/SPEC.md
+/.openai/
+*.pem
+*.key
+*.p12
+*.pfx

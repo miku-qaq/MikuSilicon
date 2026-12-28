@@ -1,0 +1,40 @@
+{
+  "name": "mikusilicon",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "test": "tsx --test tests/*.test.ts",
+    "check": "tsc --noEmit",
+    "build": "npm run db && npm run check && vite build && tsx scripts/export.ts && tsx scripts/notices.ts",
+    "preview": "vite preview",
+    "db": "tsx scripts/import.ts",
+    "e2e": "tsx tests/browser.ts",
+    "links": "tsx scripts/check-links.ts",
+    "screens": "tsx scripts/contact.ts",
+    "check:pages": "tsx scripts/check-pages.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "sharp": "^0.35.6",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "engines": {
+    "node": ">=24.14.0"
+  }
+}

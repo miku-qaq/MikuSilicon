@@ -1,0 +1,70 @@
+# 资料维护与导入
+
+## 数据源和生成物
+
+编辑 `src/data/` 与 `src/precision/` 中的 TypeScript 记录，结构约束见 `src/model.ts`。浏览器的 `src/catalog.ts` 负责拼接目录与检索条目。页面从这些模块读取内容，即使外部资料链接临时不可用，站内正文和计算仍然可用。
+
+在项目根目录使用 Node.js 24 和锁文件对应的依赖。
+
+```sh
+npm ci
+npm run db -- --check
+npm run db
+npm run check
+npm test
+npm run build
+```
+
+- `--check` 执行数据关系校验，不写文件。导入不依赖公网。来源检查覆盖标识、URL 语法和元数据，不能替代人工逐条复核原文、适用版本、网页可访问性及证据强度。
+- `npm run db` 在独立临时目录内创建 SQLite，使用事务、外键与完整性检查。验证成功后分别替换 `.cache/catalog.sqlite` 与 `.cache/search.json`。校验或建表失败时保留旧文件。两个文件分别原子重命名，如果系统恰在二者之间中止，重新执行即可。
+- `search.json` 与浏览器使用相同的 `entries` 数组。网页启动时在本地构建数组，直接从内存按规范化别名、拆词、模糊序列和正文检索。无需额外请求 JSON 或启动 SQL 服务。SQLite 的 `search` 表另提供 FTS5 trigram 查询，长度不到三个字符时改用 `LIKE`。
+- 发布新数据时重建前端并更新部署产物。仅重建数据库不会改变已发布网页。SQLite 和 JSON 均是可重建快照，直接改动会在下次导入时丢失。SQLite 内置模块在部分 Node.js 24 版本会显示 `ExperimentalWarning`，不影响执行。
+
+## 新增一个型号或变体
+
+1. 查需要的第一方证据。将 `Source` 写入已有厂商资料模块，记录唯一 `id`、标题、机构、URL、原文版本或日期、核验日 `checked`，以及可用的章节、页码、资料类型和适用范围。重复引用使用同一 ID。相同 URL 的不同版本或不同章节可分条。仅在实际复核后更新核验日。新一批核验日期晚于仓库基准日时，同步修改 `src/data/terms.ts` 的 `checked`。
+2. 已有架构复用其 `id`。新架构填写厂商、名称、技术概述、单元、指令、内存、互联、代际变化和证据。上一代存在时提供 `previous`，避免跨厂商或成环。全新厂商模块在 `src/data/vendors.ts` 合并到对应导出数组。
+3. 以 `src/data/nvidia.ts` 的 `b200` 或 `src/data/vendors-huawei.ts` 的 `ascend-950pr` 为例，向 `devices` 写入一条具有永久 `id` 的 `Device`。同一厂商的同名产品共用 `name`，不同散热、接口、容量或功耗条件写到不同 `variant` 和 `id`。不要按产品家族复制未知能力。芯片名不确定时省略 `chip`。
+4. `date` 表示公开发布，`launch` 表示上市，`supply` 表示实际供货，`expected` 记录官方预期与时间粒度。前三者按可核实精度使用 `YYYY`、`YYYY-MM` 或 `YYYY-MM-DD`。只知道年份时不补月份。路线图保留公布时间和预计时间，实际上市与供货留空。
+5. 容量 `memory` 统一 GB，`bandwidth` 和 `duplexGBs` 分别为显存和双向互联 GB/s，`power` 为 W。无可靠数据时省略可选字段。原始规格、单位与适用条件写入对应的 `specs`、`storage`、`network`、`notes` 等事实记录。每个事实可用 `refs` 覆盖条目共同来源，数值字段可用 `evidence.memory` 等指向更精确的证据。
+6. `peaks` 仅收同变体的理论峰值。浮点为 TFLOP/s，整数为 TOPS。明确 `matrix`、`sparse`、输入格式、可核实的 `acc`、`output` 和限制。系统总量、单位或稀疏换算应记录 `formula` 和 `note`，包含原始输入、公式及假设。厂商只写 FP8 等精度族时，可在峰值使用 `fp8`、`fp6`、`fp4`，禁止由此推导具体元素的支持结论。
+7. 新增或修改 `support` 后补充变更记录。运行上面的检查、导入、测试与构建，打开 `/hardware/<id>`、检索相近名称、切换变体并验证对比与计算工具。无需单独修改列表页面。
+
+## 修正精度结论
+
+先固定具体变体、输入、输出、累加、操作、缩放、布局、指令与软件。对照目标芯片的指令表与版本条件，并保存出处。检查同一条记录是否由共享辅助函数生成，避免一个变体的纠错错误影响其他型号。
+
+- `matrix` 指原生矩阵运算，`native` 指非矩阵，`convert` 指硬件转换，`store` 指存储，`emulate` 指其他精度模拟，`conditional` 需要写清条件。每个不同操作可单独建一条记录。
+- `no` 需要有限定范围的否定证据。`unknown` 写明待核实问题和已查资料。资料不充分时也可省略关联，默认未获证实。不得把可存储、可转换或有 API 写成原生矩阵。支持记录必须有自己的 `refs`。
+- 例如发现某库支持 E2M1 打包时，只能据实写入 `store`、对应版本和打包条件。已有 `nvfp4` 的矩阵结论需保留为独立的带缩放记录。两个结论的操作或条件应明确区分。
+- 更正时在 `changes` 追加含 `id`、`date`、`before`、`after`、`reason` 和 `refs` 的记录，更新受影响词条的 `updated`。同一条件下修正结论应替换旧记录，历史写入变更表。再检查格式反查、矩阵弹层和“同时满足”的硬件筛选。
+
+新增格式时，先区分独立编码与分块方案。见 [数值实验说明](precision.md)。位型、缩放元数据和模拟算法应一起维护，通过枚举和边界测试后再纳入交互选项。论文或厂商仅披露名称时，先记录到相关硬件的待核实说明，避免构造虚假编码。
+
+## 数据库结构与查询
+
+当前 `PRAGMA user_version` 为 1。升级结构时修改 `scripts/import.ts` 的 schema、导入映射和测试，递增版本并全量重建。没有用户私有数据迁移步骤，收藏与最近记录仅保留在浏览器本地。升级时维持公开 URL 和实体 ID。
+
+- `vendor → product → variant` 组织厂商、产品和变体。`architecture` 自连接上一代，`chip` 连接已核实芯片。芯片缺失的变体仍有独立的架构引用。
+- `format`、`scaling` 和 `scheme_element` 分别存储格式、分块方案与候选元素。方案与格式共享 ID。MXFP8 可有两种元素，默认元素通过 `is_default` 指明。
+- `support` 联接变体、格式、指令与软件约束。具名软件及条件原文记录在 `software`，版本和限制保留原始文字。`variant_software` 保存变体的软件生态说明。未确认具体指令时，允许指令外键为空。
+- `peak` 中仅有精度族的行保留 `precision_label`，`format_id` 为空。`variant`、`architecture`、`format` 中保留完整 `document` JSON，便于核对原始说明、术语和细节。`term` 为技术词条。
+- `source` 为资料主表。`evidence` 使用 `kind + entity_id + field` 标识证据上下文，`*` 表示条目共同来源。坐标如 `software.0` 对应 JSON 中编号从 0 开始的原始事实。`revision` 存储变更前后内容与理由。更正历史不随当前值回写。
+- 对外实体使用显式 ID。厂商、产品、芯片、软件、指令、运算条件和变更等内部关系通过固定的键字段生成确定性 ID，不依赖数组顺序。修正支持状态或解释文字不改变同一操作条件的 ID。修改产品名或条件本身会生成新的内部键，公开变体 ID 不应变动。
+
+可用 SQLite 客户端打开 `.cache/catalog.sqlite` 复核一条结论。
+
+```sql
+SELECT v.id, s.level, i.name AS instruction, s.detail,
+       r.title, r.version, r.section, r.url
+FROM support s
+JOIN variant v ON v.id = s.variant_id
+LEFT JOIN instruction i ON i.id = s.instruction_id
+JOIN evidence e ON e.kind = 'support' AND e.entity_id = s.id
+JOIN source r ON r.id = e.source_id
+WHERE v.id = 'b200' AND s.format_id = 'nvfp4';
+
+SELECT name, href FROM search WHERE search MATCH '混合精度' LIMIT 8;
+```
+
+导入程序能发现无效标识、重复型号与相同口径峰值、错误引用、证据指向空字段、日期与状态冲突、非法数值和显式单位冲突。纯数字误填为另一单位、章节无法支持某个论断或厂商撤回资料仍需人工审核。导入负例和临时建库测试在 `tests/database.test.ts`。

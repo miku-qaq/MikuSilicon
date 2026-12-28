@@ -1,0 +1,1286 @@
+import type { Arch, Device, Peak, Support, Change } from '../model'
+import { src, refs, fact, cap, peak, verified } from './vendors-shared'
+
+const vendor = 'AMD'
+const root = 'https://www.amd.com/'
+const compute = root + 'en/products/accelerators/instinct/'
+const docs = root + 'content/dam/amd/en/documents/instinct-tech-docs/'
+const ir = 'https://ir.amd.com/news-events/press-releases/detail/'
+const rocm = 'https://rocm.docs.amd.com/en/latest/'
+const radeon = root + 'en/products/graphics/desktops/radeon/'
+const instData = [
+  [
+    'mi100',
+    1,
+    'PCIe',
+    '2020-11-16',
+    32,
+    'HBM2',
+    1200,
+    300,
+    1502,
+    120,
+    7680,
+    undefined,
+    undefined,
+    '首代 CDNA 计算卡引入专用矩阵运算。FP64 走向量，不能把 FP32 的矩阵倍率迁移到 FP64。',
+  ],
+  [
+    'mi250x',
+    2,
+    'OAM',
+    '2021-11-08',
+    128,
+    'HBM2E',
+    3200,
+    500,
+    1700,
+    220,
+    14080,
+    undefined,
+    undefined,
+    '双 GCD OAM 加速器，双精度也有独立矩阵峰值。单个 GCD 的带宽与整封装的聚合带宽不同。',
+  ],
+  [
+    'mi300a',
+    3,
+    'SH5 · APU',
+    '2023-12-06',
+    128,
+    'HBM3',
+    5300,
+    550,
+    2100,
+    228,
+    14592,
+    912,
+    146,
+    '将 24 核 Zen 4 CPU 和 CDNA 3 GPU 集成于同一 APU。这里记录 GPU 计算峰值和共享存储配置，功耗针对整个 APU。',
+  ],
+  [
+    'mi300x',
+    3,
+    'OAM',
+    '2023-12-06',
+    192,
+    'HBM3',
+    5300,
+    750,
+    2100,
+    304,
+    19456,
+    1216,
+    153,
+    '面向大模型与高性能计算的 CDNA 3 模组。FP8 原生矩阵使用 FNUZ 编码，直接拷贝另一种 E4M3 位流可能改变零、NaN 和指数解释。',
+  ],
+  [
+    'mi325x',
+    3,
+    'OAM',
+    '2024-10-10',
+    256,
+    'HBM3E',
+    6000,
+    1000,
+    2100,
+    304,
+    19456,
+    1216,
+    153,
+    '在 304 个 CU 与 MI300X 相同的情况下，显存升级到 256 GB HBM3E，峰值带宽升至 6 TB/s。两者都使用 gfx942。',
+  ],
+  [
+    'mi350x',
+    4,
+    'OAM',
+    '2025-06-12',
+    288,
+    'HBM3E',
+    8000,
+    1000,
+    2200,
+    256,
+    16384,
+    1024,
+    185,
+    '面向 AI 服务器的 CDNA 4 模组，支持 MX 微缩放矩阵运算。与 MI355X 同为 288 GB，标称频率和功耗档不同。',
+  ],
+  [
+    'mi355x',
+    4,
+    'OAM',
+    '2025-06-12',
+    288,
+    'HBM3E',
+    8000,
+    1400,
+    2400,
+    256,
+    16384,
+    1024,
+    185,
+    '采用 2.4 GHz 峰值引擎频率的 CDNA 4 模组。ISA 同时规定不带尺度的 FP4 与带尺度的 MXFP4 路径，框架能否选中需独立验证。',
+  ],
+  [
+    'mi350p',
+    4,
+    'PCIe',
+    '2026-05-07',
+    144,
+    'HBM3E',
+    4000,
+    600,
+    2200,
+    128,
+    8192,
+    512,
+    73,
+    '面向既有 PCIe 服务器部署的双槽卡。128 个 CU 和 4 TB/s 带宽均为本卡规格，不能套用同代 OAM 的峰值。',
+  ],
+  [
+    'mi455x',
+    5,
+    'EAM',
+    '2026-07-23',
+    432,
+    'HBM4',
+    23300,
+    undefined,
+    2400,
+    256,
+    undefined,
+    undefined,
+    320,
+    'Helios 机架的液冷 EAM。单个模组包含 12 组 HBM4，侧重训练和高吞吐推理。WGP 是工作组处理器，不能和上一代 CU 按数量直接比较。',
+  ],
+  [
+    'mi450x',
+    5,
+    'EAM',
+    '2026-11-12',
+    288,
+    'HBM4',
+    23300,
+    undefined,
+    2400,
+    256,
+    undefined,
+    undefined,
+    320,
+    'Helios 架构下的 8 组 HBM4 配置，容量为 288 GB。官方峰值与 432 GB 的 MI455X 接近，容量限制会影响模型并发与缓存预算。',
+  ],
+] as const
+const series = ['', 'MI100', 'MI200', 'MI300', 'MI350', 'MI400']
+const target = ['', 'gfx908', 'gfx90a', 'gfx942', 'gfx950']
+const process = ['', '7 nm', '6 nm', '5 nm + 6 nm', '3 nm + 6 nm', '2 nm + 3 nm']
+const family = (g: number) => 'Instinct ' + series[g]
+const isa = (g: number) => 'cdna-isa' + g
+const skuUrl = (id: string, g: number) =>
+  compute + (g > 1 ? series[g].toLowerCase() + '/' : '') + id + '.html'
+const arch = (g: number) => 'cdna-' + g
+const gpuSource = (id: string, title: string, url: string) =>
+  src(
+    id,
+    vendor,
+    title,
+    url,
+    '2026-12 页面',
+    'GPU / Memory / Board Specifications',
+    '单加速器标称参数，稀疏按 Structured Sparsity 单列',
+  )
+const platform = ['mi300x', 'mi325x', 'mi350x', 'mi355x']
+export const amdSources = [
+  ...instData.map(([id, g]) => gpuSource(id, 'Instinct ' + id.toUpperCase(), skuUrl(id, g))),
+  ...platform.map((id) =>
+    src(
+      'platform-' + id,
+      vendor,
+      'Instinct ' + id.toUpperCase() + ' Platform',
+      compute +
+        (id.startsWith('mi35') ? 'mi350/' : 'mi300/') +
+        (id === 'mi300x' ? '' : id + '/') +
+        'platform.html',
+      '2026-12 页面',
+      'Total Aggregate Bi-directional I/O Bandwidth',
+      '八卡平台的单卡聚合接口口径',
+    ),
+  ),
+  src(
+    'amd-if',
+    vendor,
+    'AMD Instinct MI350X Platform',
+    docs + 'product-briefs/amd-instinct-mi350x-platform-brochure.pdf',
+    'MI350X 产品简报',
+    'p.1',
+    '七条卡间双向链路及一路 PCIe 上行',
+  ),
+  src(
+    'cdna',
+    vendor,
+    'AMD CDNA Architecture',
+    root + 'en/technologies/cdna.html',
+    '2026-12 页面',
+    'CDNA 1–5 架构表及脚注、各代技术概述',
+    'CDNA4 TF32 模拟、CDNA5 负载定位及 MI430X 计划',
+  ),
+  src(
+    'amd-specs',
+    vendor,
+    'AMD GPU specifications',
+    rocm + 'reference/gpu-specs.html',
+    'ROCm 10.2.0',
+    'Instinct / Radeon GPU 表',
+    'LLVM 目标、LDS、Cache 与 VGPR 容量；容量以产品规格为准',
+    '开发者文档',
+  ),
+  src(
+    'amd-prec',
+    vendor,
+    'Data types and precision support',
+    rocm + 'reference/precision-support.html',
+    'ROCm 10.2.0',
+    'Matrix core operations、FP8 FNUZ 注释',
+    '区分向量、矩阵和原子操作；未列 CDNA 5',
+    '开发者文档',
+  ),
+  src(
+    'amd-hip',
+    vendor,
+    'FP8 Numbers',
+    'https://rocm.docs.amd.com/projects/HIP/en/docs-6.3.1/reference/fp8_numbers.html',
+    'HIP · ROCm 6.3.1',
+    'FP8 类型与架构表',
+    'gfx942、gfx1201 的 OCP 和 FNUZ 格式差异',
+    '开发者文档',
+  ),
+  src(
+    'rocm',
+    vendor,
+    'ROCm compatibility matrix',
+    rocm + 'compatibility/compatibility-matrix.html',
+    '10.2.0',
+    'GPU series、通信库与框架版本',
+    'Linux MI100 至 MI350，驱动和系统版本须联合核对',
+    '兼容性表',
+  ),
+  ...[
+    'instinct-mi100-cdna1-shader',
+    'instinct-mi200-cdna2',
+    'amd-instinct-mi300-cdna3',
+    'amd-instinct-cdna4',
+  ].map((base, i) =>
+    src(
+      isa(i + 1),
+      vendor,
+      'CDNA ' + (i + 1) + ' Instruction Set Architecture',
+      docs + 'instruction-set-architectures/' + base + '-instruction-set-architecture.pdf',
+      ['2020-12-14', '2022-02-04', '2025-08-05', '2025-08-05'][i],
+      i < 2
+        ? 'VOP2 · V_DOT8C_I32_I4、MFMA'
+        : i === 2
+          ? '§7.1 MFMA，XF32 及 FP8 / BF8 指令表'
+          : '§7.1.5、附录指令编码 45，ABID 与 CBSZ / BLGP',
+      family(i + 1),
+      '指令集手册',
+    ),
+  ),
+  src(
+    'mi350p-date',
+    vendor,
+    'AMD Instinct MI350P PCIe GPUs',
+    root + 'en/blogs/2026/amd-instinct-mi350p-pcie-gpus-run-enterprise-ai-on-your.html',
+    '2026-05-07',
+    '企业 PCIe 部署',
+    '该卡公开介绍的日期，未指定首批交付',
+  ),
+  src(
+    'mi430-ann',
+    vendor,
+    'AMD Powers U.S. Sovereign AI Factory Supercomputers',
+    ir +
+      '1264/amd-powers-u-s-sovereign-ai-factory-supercomputers-accelerating-an-open-american-ai-stack',
+    '2025-10-27',
+    'Discovery 超算',
+    'MI430X 已明确公布用于 ORNL 科学计算系统',
+  ),
+  src(
+    'mi400-update',
+    vendor,
+    'AMD Advances the Instinct MI400 Series for AI',
+    'https://newsroom.amd.com/news/amd-advances-instinct-mi400-series-ai-scientific-computing/',
+    '2026-11-12',
+    'MI430X、MI455X、MI450X 分节及脚注 1',
+    'Helios 上的 DeepSeek-R1 测试范围及 MI450X 容量区别',
+  ),
+  src(
+    'amd-mlperf',
+    vendor,
+    'AMD Instinct GPUs · MLPerf Training 6.0',
+    root + 'en/blogs/2026/amd-delivers-breakthrough-mlperf-training-6-0-results.html',
+    '2026-06-16',
+    'Core LLM Training Workloads、Primus',
+    'MI355X 的 MXFP4 训练任务与软件条件',
+    '厂商技术文章',
+  ),
+  src(
+    'ces26',
+    vendor,
+    'AMD at CES 2026',
+    ir + '1272/amd-and-its-partners-share-their-vision-for-ai-everywhere-for-everyone-at-ces-2026',
+    '2026-01-05',
+    'Instinct 系列与 Helios',
+    'MI440X 公开定位与 MI500 初步计划',
+  ),
+  src(
+    'aai26',
+    vendor,
+    'AMD Launches Instinct MI400 Series GPUs for Frontier AI, HPC',
+    'https://newsroom.amd.com/news/aai-2026-mi400-instinct-update/',
+    '2026-07-23',
+    'Advancing AI 2026',
+    'MI455X 与 MI430X 的产品定位',
+  ),
+  src(
+    'mi430x',
+    vendor,
+    'Instinct MI430X',
+    skuUrl('mi430x', 5),
+    '2026-12 页面',
+    '技术概览与脚注 1、3',
+    '工程预估，非量产实测',
+  ),
+  src(
+    'vega',
+    vendor,
+    'AMD Unveils 7nm Datacenter GPUs',
+    ir +
+      '859/amd-unveils-worlds-first-7nm-datacenter-gpus----powering-the-next-era-of-artificial-intelligence-cloud-computing-and-high-performance-computing-hpc',
+    '2018-11-06',
+    'MI60 与脚注 1',
+    'Vega 7 nm 峰值、功耗、面积及计数方法',
+  ),
+  src(
+    'rx57',
+    vendor,
+    'Worldwide Availability of Radeon RX 5700 Series',
+    ir +
+      '899/amd-unleashes-ultimate-pc-gaming-platform-with-worldwide-availability-of-amd-radeon-rx-5700-series-graphics-cards-and-amd-ryzen-3000-series-desktop-processors',
+    '2019-07-07',
+    'Radeon RX 5700 系列规格表',
+    '标准 XT 卡，排除周年版本',
+  ),
+  src(
+    'rx6',
+    vendor,
+    'Radeon RX 6000 Series',
+    ir +
+      '978/amd-unveils-next-generation-pc-gaming-with-amd-radeon-rx-6000-series-bringing-leadership-4k-resolution-performance-to-aaa-gaming',
+    '2020-10-28',
+    'RDNA 2、RX 6900 XT',
+    '架构归属与首次公告',
+  ),
+  gpuSource('rx69', 'Radeon RX 6900 XT', radeon + '6000-series/amd-radeon-rx-6900-xt.html'),
+  gpuSource('rx79', 'Radeon RX 7900 XTX', radeon + '7000-series/amd-radeon-rx-7900xtx.html'),
+  gpuSource(
+    'r9700',
+    'Radeon AI PRO R9700',
+    root +
+      'en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html',
+  ),
+  src(
+    'computex',
+    vendor,
+    'New Radeon Graphics Cards at COMPUTEX 2025',
+    ir +
+      '1253/amd-introduces-new-radeon-graphics-cards-and-ryzen-threadripper-processors-at-computex-2025',
+    '2025-05-20',
+    'Radeon AI PRO',
+    'R9700 公开发布',
+  ),
+]
+
+function cdnaCaps(g: number, id: string): Support[] {
+  const references = [id, 'cdna', ...(g <= 4 ? ['amd-prec', isa(g)] : [])]
+  const result: Support[] = []
+  for (const format of ['fp16', 'bf16', 'fp32', 'fp64', 'int8']) {
+    const output = format === 'int8' ? 'INT32' : format === 'fp64' ? 'FP64' : 'FP32'
+    const matrix = format !== 'fp64' || g !== 1
+    result.push(
+      cap(
+        format,
+        matrix ? 'matrix' : 'native',
+        matrix
+          ? '单加速器规格，精确指令随矩阵形状和目标架构变化。'
+          : 'MI100 支持向量 FP64，ROCm 矩阵能力表未列原生 FP64 矩阵。',
+        references,
+        {
+          operation: matrix ? '矩阵计算' : '向量计算',
+          ...(g <= 4 && matrix
+            ? {
+                instruction: 'MFMA',
+                input: format.toUpperCase() + ' × ' + format.toUpperCase(),
+                acc: output,
+                output,
+              }
+            : {}),
+        },
+      ),
+    )
+  }
+  for (const f of ['fp32', ...(g > 1 ? ['fp64'] : []), ...(g >= 3 ? ['fp16'] : [])]) {
+    result.push(
+      cap(f, 'native', '官方规格将向量单元与矩阵路径区分。此处只计通用向量运算。', references, {
+        operation: '向量计算',
+      }),
+    )
+  }
+  if (g <= 2) {
+    result.push(
+      cap('int4', 'native', '8 对打包的有符号 4 位整数点积，累加为 32 位整数。', references, {
+        instruction: 'V_DOT8C_I32_I4',
+        operation: '向量点积',
+        input: 'INT4 × INT4',
+        acc: 'INT32',
+        output: 'INT32',
+      }),
+    )
+  }
+  if (g === 3) {
+    result.push(
+      cap(
+        'tf32',
+        'matrix',
+        'AMD 产品页称 TF32。ISA 使用 XF32，接收 FP32 并将尾数舍入至 10 位后做低精度乘法。',
+        references,
+        { instruction: 'V_MFMA_F32_*_XF32', input: 'FP32 × FP32', acc: 'FP32', output: 'FP32' },
+      ),
+    )
+    for (const format of ['e4m3fnuz', 'e5m2fnuz'])
+      result.push(
+        cap(
+          format,
+          'matrix',
+          'gfx942 原生 FP8 使用 FNUZ。负零位型表示 NaN，不能和 OCP FP8 直接按位互换。',
+          references,
+          {
+            instruction: format.startsWith('e4')
+              ? 'V_MFMA_F32_16X16X32_FP8_FP8'
+              : 'V_MFMA_F32_16X16X32_BF8_BF8',
+            input: format.toUpperCase() + ' × ' + format.toUpperCase(),
+            acc: 'FP32',
+            output: 'FP32',
+          },
+        ),
+      )
+    for (const format of ['e4m3fn', 'e5m2'])
+      result.push(
+        cap(
+          format,
+          'no',
+          '限 gfx942 的原生 OCP FP8 计算。HIP 的架构表仅列 FNUZ，不能据此否定软件转换能力。',
+          ['amd-hip', 'amd-prec', 'amd-specs'],
+          { operation: '原生 OCP FP8' },
+        ),
+      )
+  }
+  if (g === 4) {
+    result.push(
+      cap(
+        'tf32',
+        'emulate',
+        'AMD 架构页脚注明示 TF32 由软件模拟。ROCm 支持矩阵虽列出该类型，仍不标为原生。实际计算路径取决于库。',
+        ['cdna', 'amd-prec'],
+        { operation: '矩阵计算' },
+      ),
+    )
+    const types: Record<string, string> = {
+      mxfp4: 'E2M1',
+      mxfp6: 'E2M3 或 E3M2',
+      mxfp8: 'E4M3FN 或 E5M2',
+      e2m1: 'E2M1',
+      e2m3: 'E2M3',
+      e3m2: 'E3M2',
+      e4m3fn: 'E4M3FN',
+      e5m2: 'E5M2',
+    }
+    for (const [format, element] of Object.entries(types)) {
+      const scaled = format.startsWith('mx')
+      result.push(
+        cap(
+          format,
+          'matrix',
+          (scaled
+            ? 'ABID[0] 置 1，显式读取 E8M0 分块尺度。'
+            : '不带 SCALE 的 MFMA 路径令 ABID[0] 为 0，内部尺度固定为 1，不载入尺度源。') +
+            '两侧可分别用 CBSZ 和 BLGP 选取元素格式。',
+          references,
+          {
+            instruction: scaled
+              ? 'V_MFMA_SCALE_F32_16X16X128_F8F6F4'
+              : 'V_MFMA_F32_16X16X128_F8F6F4',
+            input: element + '，可混合',
+            acc: 'FP32',
+            output: 'FP32',
+            scale: scaled ? '每 32 个元素共享 E8M0' : '无外部尺度',
+            layout: '16×16×128，VGPR 源和目标按偶数对齐',
+            operation: 'MFMA',
+          },
+        ),
+      )
+    }
+  }
+  if (g === 5) {
+    for (const format of ['mxfp4', 'mxfp6', 'mxfp8', 'e4m3fn', 'e5m2'])
+      result.push(
+        cap(
+          format,
+          'matrix',
+          '具体 GPU 公布 OCP 峰值，CDNA 5 架构资料列出增强矩阵核。分数缩放和 16 / 32 分块能力不足以单独证明 NVFP4 端到端可用。',
+          references,
+          { operation: 'OCP 矩阵计算' },
+        ),
+      )
+  }
+  return result
+}
+
+// Every value is transcribed individually. Sparse rates can be rounded differently.
+function rates(g: number, id: string, clock: number): Peak[] {
+  const data: Peak[] = []
+  const put = (format: string, value: number, matrix = true, sparse = false) => {
+    const unit = format.startsWith('int') ? 'OPS' : 'FLOPS'
+    const display = value >= 1000 ? value / 1000 + ' P' + unit : value + ' T' + unit
+    data.push(
+      peak(
+        format,
+        value,
+        matrix,
+        id,
+        '规格表 ' +
+          display +
+          ' · 峰值引擎 ' +
+          clock +
+          ' MHz · ' +
+          (sparse ? 'Structured Sparsity 列，需匹配稀疏布局' : '未计结构化稀疏加成'),
+        { sparse },
+      ),
+    )
+  }
+  const pair = (format: string, a: number, b: number) => {
+    put(format, a)
+    put(format, b, true, true)
+  }
+  const both = (format: string, scalar: number, mat: number) => {
+    put(format, scalar, false)
+    put(format, mat)
+  }
+  if (g <= 2) {
+    const first = g === 1
+    put('fp16', first ? 184.6 : 383)
+    put('bf16', first ? 92.3 : 383)
+    put('int8', first ? 92.3 : 383)
+    put('int4', first ? 92.3 : 383, false)
+    both('fp32', first ? 23.1 : 47.9, first ? 46.1 : 95.7)
+    if (first) put('fp64', 11.5, false)
+    else both('fp64', 47.9, 95.7)
+  } else if (g === 3) {
+    const apu = id === 'mi300a'
+    for (const format of ['fp16', 'bf16']) pair(format, apu ? 980.6 : 1300, apu ? 1960 : 2610)
+    pair('fp8', apu ? 1960 : 2610, apu ? 3920 : 5220)
+    pair('int8', apu ? 1960 : 2600, apu ? 3920 : 5220)
+    pair('tf32', apu ? 490.3 : 653.7, apu ? 980.6 : 1300)
+    both('fp32', apu ? 122.6 : 163.4, apu ? 122.6 : 163.4)
+    both('fp64', apu ? 61.3 : 81.7, apu ? 122.6 : 163.4)
+  } else if (g === 4) {
+    const [four, eight, half, v, f64] =
+      id === 'mi350p'
+        ? [4600, 2300, 1150, 72, 36]
+        : id === 'mi355x'
+          ? [10100, 5000, 2500, 157.3, 78.6]
+          : [9200, 4600, 2300, 144.2, 72.1]
+    put('mxfp4', four)
+    put('mxfp6', four)
+    put('mxfp8', eight)
+    for (const format of ['fp16', 'bf16']) pair(format, half, eight)
+    for (const format of ['int8', 'fp8']) pair(format, eight, four)
+    put('fp16', v, false)
+    both('fp32', v, v)
+    both('fp64', f64, f64)
+  } else {
+    put('mxfp4', 40300)
+    for (const format of ['mxfp6', 'mxfp8', 'fp8']) put(format, 20100)
+    for (const format of ['fp16', 'bf16', 'int8']) pair(format, 5000, 10100)
+    put('fp16', 315, false)
+    both('fp32', 315, 315)
+    both('fp64', 5, 5)
+  }
+  return data
+}
+
+const instinct: Device[] = instData.map(
+  ([
+    id,
+    g,
+    form,
+    date,
+    memory,
+    memoryType,
+    bandwidth,
+    power,
+    clock,
+    cu,
+    sp,
+    mc,
+    trans,
+    summary,
+  ]) => {
+    const plat = platform.includes(id)
+    const link = g === 5 ? 'UALoE / UALink' : id === 'mi350p' ? undefined : 'Infinity Fabric'
+    const cover = g === 5 ? undefined : target[g]
+    const bw = id === 'mi100' ? 92 : id === 'mi250x' ? 100 : g === 3 ? 128 : 144
+    const apu = id === 'mi300a'
+    const memoryNotes =
+      g === 5
+        ? '192 MB L2，' + (id === 'mi450x' ? 8 : 12) + ' 组 HBM4。'
+        : 'LDS ' +
+          (g === 4 ? 160 : 64) +
+          ' KiB，L1 向量缓存 ' +
+          (g <= 2 ? 16 : 32) +
+          ' KiB，L2 合计 ' +
+          (g === 1 ? 8 : g === 2 || id === 'mi350p' ? 16 : apu ? 24 : 32) +
+          ' MiB。'
+    return {
+      id,
+      vendor,
+      name: 'Instinct ' + id.toUpperCase(),
+      family: family(g),
+      arch: arch(g),
+      variant: form + ' · ' + memory + ' GB',
+      aliases: ['AMD ' + id.toUpperCase(), id.toUpperCase(), ...(cover ? [cover] : [])],
+      date,
+      status: '已发布',
+      role: apu || g < 3 ? '高性能计算' : '数据中心 AI',
+      uses: id === 'mi350p' ? ['推理'] : ['训练', '推理', '科学计算'],
+      summary,
+      memory,
+      memoryType,
+      bandwidth,
+      power,
+      bus: g === 5 ? undefined : g >= 3 ? 'PCIe 5.0 ×16' : 'PCIe 4.0 ×16',
+      link,
+      duplexGBs: plat ? (g === 4 ? 1008 : 896) : g === 5 ? 3600 : undefined,
+      specs: [
+        fact('工艺', 'TSMC ' + process[g] + ' FinFET'),
+        ...(trans ? [fact('晶体管', trans + ' B')] : []),
+        fact(
+          '功耗与散热',
+          g === 5
+            ? '直接液冷。所查产品页未列功耗。'
+            : apu
+              ? 'APU TDP 550 W，峰值 760 W。'
+              : id === 'mi250x'
+                ? 'TDP 500 W，峰值 560 W。'
+                : id === 'mi350p'
+                  ? 'TBP 最大 600 W，可配置 450 W。功耗下调后的峰值未给出。'
+                  : (g === 4 ? 'TBP ' : '峰值 ') +
+                    power +
+                    ' W，' +
+                    (id === 'mi355x' ? '主动或被动散热。' : '被动散热。'),
+        ),
+        ...(id === 'mi455x'
+          ? [
+              fact(
+                '首次预览',
+                '2026-01-05 CES 预告的 Helios 机架中已提到 MI455X。时间列使用产品页标注的正式发布日期。',
+                'ces26',
+              ),
+            ]
+          : []),
+        ...(id === 'mi350p'
+          ? [fact('时间口径', '产品规格表未列 Launch Date，按 AMD 公开介绍日记录。', 'mi350p-date')]
+          : []),
+      ],
+      compute: [
+        fact(
+          '计算单元',
+          cu +
+            (g === 5 ? ' WGP，Wave32' : ' CU，' + sp + ' 个流处理器') +
+            (mc ? '，' + mc + ' 个 Matrix Core' : ''),
+        ),
+        fact('最高引擎频率', clock + ' MHz'),
+        ...(cover
+          ? [
+              fact('LLVM 目标', cover + ' · Wave64', 'amd-specs'),
+              fact(
+                '向量寄存器',
+                g === 1 ? '256 KiB VGPR + 256 KiB AccVGPR' : '512 KiB VGPR File',
+                'amd-specs',
+              ),
+            ]
+          : []),
+      ],
+      storage: [
+        fact('缓存层次', memoryNotes, g === 5 ? id : 'amd-specs'),
+        fact(
+          '显存',
+          '峰值 ' +
+            bandwidth / 1000 +
+            ' TB/s，支持 ECC。' +
+            (apu ? '容量由 CPU 和 GPU 共享。' : ''),
+        ),
+      ],
+      network:
+        g === 5
+          ? [
+              fact(
+                '双向带宽',
+                'Helios scale-up UALoE 为 3.6 TB/s。规格表另列 scale-out UALink 600 GB/s，两个方向的层级不可相加。',
+              ),
+            ]
+          : link
+            ? [
+                fact('单链路', '产品页列 Infinity Fabric 链路峰值 ' + bw + ' GB/s。'),
+                ...(plat
+                  ? [
+                      g === 3
+                        ? fact(
+                            '八卡平台',
+                            '按平台页 P2P 聚合双向 896 GB/s。不能将设备上列出的 8 路全部计作对等卡间链路。',
+                            'platform-' + id,
+                          )
+                        : fact(
+                            'Scale-up 与总 I/O',
+                            '7 × 144 = 1008 GB/s 为卡间双向聚合。平台页列 1136 GB/s，差额与另一路 128 GB/s 相符，卡间估算只计 7 路。',
+                            id,
+                            'platform-' + id,
+                            'amd-if',
+                          ),
+                    ]
+                  : []),
+              ]
+            : [],
+      software:
+        g === 5
+          ? [
+              fact(
+                'ROCm / HIP',
+                '产品页列 PyTorch、Triton、JAX、SGLang 等，所查 ROCm 10.2 兼容表未单列 CDNA 5，安装版本按平台确认。',
+                id,
+                'rocm',
+              ),
+            ]
+          : [
+              fact(
+                'ROCm 10.2.0',
+                'Linux 兼容表列 ' +
+                  family(g) +
+                  ' 系列，LLVM 目标 ' +
+                  cover +
+                  '。驱动与固件需配套。',
+                'rocm',
+              ),
+              fact(
+                '框架与通信',
+                '该版兼容表列 RCCL 2.32.3 与 PyTorch 2.14.0 / 2.15.0，具体模型和低精度内核另受架构限制。',
+                'rocm',
+              ),
+            ],
+      research:
+        id === 'mi355x'
+          ? [
+              fact(
+                'MLPerf Training 6.0',
+                'AMD 在 Llama 2 70B 微调及 Llama 3.1 8B 预训练中使用 MXFP4，提交涉及 Primus 编排。不同模型的收敛需要重新验证。',
+                'amd-mlperf',
+              ),
+            ]
+          : id === 'mi455x'
+            ? [
+                fact(
+                  'DeepSeek-R1',
+                  'AMD 于 2026 年 10 月在 Helios 平台测试 MLPerf Inference Offline 配置。厂商自测与 MLCommons 正式提交分开处理。',
+                  'mi400-update',
+                ),
+              ]
+            : undefined,
+      peaks: rates(g, id, clock),
+      support: cdnaCaps(g, id),
+      refs: refs(
+        id,
+        'cdna',
+        ...(cover ? ['amd-specs'] : []),
+        ...(id === 'mi350p' ? ['mi350p-date'] : g === 5 ? ['mi400-update'] : []),
+      ),
+      evidence: {
+        date: refs(id === 'mi350p' ? 'mi350p-date' : id),
+        ...(plat ? { duplexGBs: refs(id, 'platform-' + id, ...(g === 4 ? ['amd-if'] : [])) } : {}),
+      },
+    }
+  },
+)
+
+const vega: Device = {
+  id: 'mi60',
+  vendor,
+  name: 'Radeon Instinct MI60',
+  arch: 'gcn',
+  family: 'Radeon Instinct',
+  variant: 'PCIe · 32 GB',
+  aliases: ['MI60', 'gfx906'],
+  date: '2018-11-06',
+  status: '已发布',
+  role: '高性能计算',
+  uses: ['训练', '推理', '科学计算'],
+  summary:
+    '7 nm Vega 数据中心卡，使用流处理器进行半、单和双精度运算。AMD 按最高 DPM 状态和每时钟操作数计算理论值。',
+  memory: 32,
+  memoryType: 'HBM2',
+  power: 300,
+  bandwidth: 1000,
+  bus: 'PCIe 4.0',
+  link: 'Infinity Fabric',
+  specs: [fact('芯片', '7 nm FinFET，132 亿晶体管，331.46 mm²。')],
+  compute: [fact('计算单元', '64 CU，gfx906，Wave64。', 'amd-specs')],
+  storage: [fact('缓存', 'LDS 64 KiB，L2 4 MiB。', 'amd-specs')],
+  network: [fact('P2P', '两条 Infinity Fabric 链路合计最高 200 GB/s，最多四卡环形。')],
+  software: [
+    fact(
+      'ROCm',
+      '现行规格索引仍列出 gfx906，10.2 兼容矩阵的 Instinct 产品表未列 MI60。',
+      'amd-specs',
+      'rocm',
+    ),
+  ],
+  peaks: [
+    peak('fp16', 29.5, false, 'vega', '每流处理器每周期 4 运算。'),
+    peak('fp32', 14.8, false, 'vega', '每流处理器每周期 2 运算。'),
+    peak('fp64', 7.4, false, 'vega', '脚注 1 理论值。'),
+  ],
+  support: ['fp16', 'fp32', 'fp64'].map((f) =>
+    cap(f, 'native', '首发资料脚注按流处理器的向量吞吐计算。', ['vega'], {
+      operation: '流处理器计算',
+    }),
+  ),
+  refs: refs('vega', 'amd-specs'),
+}
+const graphics: Device[] = [
+  {
+    id: 'rx-5700-xt',
+    vendor,
+    name: 'Radeon RX 5700 XT',
+    family: 'Radeon RX 5000',
+    arch: 'rdna',
+    variant: '标准版 · 8 GB',
+    date: '2019-07-07',
+    status: '已上市',
+    role: '桌面图形',
+    uses: ['图形'],
+    memory: 8,
+    memoryType: 'GDDR6',
+    bus: 'PCIe 4.0',
+    summary: '首批 RDNA 游戏卡。标准版与周年版同为 40 CU，频率不同，这里列标准 XT 版本。',
+    compute: [
+      fact('核心与时钟', '2560 个流处理器，游戏频率 1755 MHz，Boost 最高 1905 MHz。'),
+      fact('厂商标称', '发布表列最高 9.75 TFLOPS，未在表头细分精度。'),
+    ],
+    support: [],
+    software: [],
+    peaks: [],
+    refs: refs('rx57'),
+  },
+]
+const gfxRows = [
+  [
+    'rx-6900-xt',
+    'Radeon RX 6900 XT',
+    'Radeon RX 6000',
+    'rx69',
+    '2020-12-08',
+    2,
+    80,
+    5120,
+    16,
+    512,
+    300,
+    23.04,
+    46.08,
+    128,
+  ],
+  [
+    'rx-7900-xtx',
+    'Radeon RX 7900 XTX',
+    'Radeon RX 7000',
+    'rx79',
+    '2022-12-13',
+    3,
+    96,
+    6144,
+    24,
+    960,
+    355,
+    61.4,
+    61.4,
+    96,
+  ],
+  [
+    'r9700',
+    'Radeon AI PRO R9700',
+    'Radeon AI PRO R9000',
+    'r9700',
+    '2025-05-20',
+    4,
+    64,
+    4096,
+    32,
+    640,
+    300,
+    47.8,
+    47.8,
+    64,
+  ],
+] as const
+for (const [
+  id,
+  name,
+  line,
+  source,
+  date,
+  g,
+  cu,
+  sp,
+  memory,
+  bandwidth,
+  power,
+  fp32,
+  fp16,
+  cache,
+] of gfxRows) {
+  const pro = g === 4
+  const archId = 'rdna-' + g
+  const rates: Peak[] = []
+  const support: Support[] = []
+  const add = (fmt: string, value: number, matrix: boolean, sparse?: number) => {
+    rates.push(
+      peak(fmt, value, matrix, source, '单卡理论峰值，' + (matrix ? '矩阵' : '向量') + '路径。'),
+    )
+    if (sparse)
+      rates.push(
+        peak(fmt, sparse, matrix, source, 'Structured Sparsity 规格，要求结构化稀疏输入。', {
+          sparse: true,
+        }),
+      )
+    for (const format of fmt === 'fp8' ? ['e4m3fn', 'e5m2'] : [fmt]) {
+      support.push(
+        cap(
+          format,
+          matrix ? 'matrix' : 'native',
+          fmt === 'fp8'
+            ? 'R9700 产品页明确给出两种 FP8 的矩阵吞吐，gfx1201 对应 HIP 的 OCP 类型。'
+            : matrix
+              ? '产品表列出独立矩阵峰值。'
+              : '产品规格列出独立向量峰值。',
+          [source, ...(fmt === 'fp8' ? ['amd-specs', 'amd-hip'] : [])],
+          { operation: matrix ? '矩阵计算' : '向量计算' },
+        ),
+      )
+    }
+  }
+  add('fp32', fp32, false)
+  add('fp16', fp16, false)
+  if (g === 3) {
+    add('fp16', 123, true)
+    add('int8', 123, true)
+    add('int4', 246, true)
+  }
+  if (pro) {
+    add('fp16', 191, true, 383)
+    add('fp8', 383, true, 766)
+    add('int8', 383, true, 766)
+    add('int4', 766, true, 1531)
+  }
+  graphics.push({
+    id,
+    vendor,
+    name,
+    family: line,
+    arch: archId,
+    variant: '桌面版 · ' + memory + ' GB',
+    date,
+    status: '已发布',
+    role: pro ? '工作站 AI' : '桌面图形',
+    uses: pro ? ['图形', '推理'] : ['图形'],
+    summary: pro
+      ? '面向本地 AI 的 32 GB 工作站显卡，FP8、INT8 等矩阵路径与向量路径分列，ECC 受操作系统限制。'
+      : g === 3
+        ? 'RDNA 3 旗舰桌面卡，带 192 个 AI 加速单元。带宽使用外部 GDDR6 峰值，排除引入缓存命中的等效带宽。'
+        : 'RDNA 2 桌面显卡，带 80 个光线追踪加速单元。FP16、FP32 使用产品页列出的向量口径。',
+    memory,
+    memoryType: 'GDDR6',
+    power,
+    bandwidth,
+    bus: pro ? 'PCIe 5.0 ×16' : undefined,
+    compute: [
+      fact(
+        '计算资源',
+        cu + ' CU，' + sp + ' 个流处理器。' + (g >= 3 ? 2 * cu + ' 个 AI 加速单元。' : ''),
+      ),
+    ],
+    storage: [fact('Infinity Cache', cache + ' MB。' + (pro ? 'ECC 仅限 Linux。' : ''))],
+    software: pro
+      ? [
+          fact(
+            'HIP',
+            'gfx1201 目标。HIP 6.3.1 的 FP8 类型表列 OCP，不列 FNUZ。该版本号仅标识类型文档。',
+            'amd-hip',
+            'amd-specs',
+          ),
+        ]
+      : [fact('操作系统', '官方产品表列有 Windows 与 Linux x86-64。深度学习框架兼容性需另查。')],
+    support,
+    peaks: rates,
+    refs: refs(source, ...(g === 2 ? ['rx6'] : ['amd-specs']), ...(pro ? ['computex'] : [])),
+    evidence: { date: refs(pro ? 'computex' : source) },
+  })
+}
+
+const previews: Device[] = [
+  {
+    id: 'mi430x',
+    vendor,
+    name: 'Instinct MI430X',
+    family: 'Instinct MI400',
+    arch: 'cdna-5',
+    variant: 'HPC · 预告',
+    date: '2025-10-27',
+    status: '已公布',
+    expected: '2027 年计划',
+    role: '科学计算',
+    uses: ['科学计算', '训练', '推理'],
+    summary:
+      '2025 年 10 月已公布用于 ORNL Discovery 超算的科学计算型号。与 MI455X 的设计取向不同，AMD 架构页将正式推出时间列为 2027 年。',
+    compute: [
+      fact(
+        '工程预估',
+        '厂商预估 FP64 Vector 最高 288 TFLOPS，FP4 / MXFP4 最高 9.2 PFLOPS。暂不参与已发布产品排名。',
+        'mi430x',
+      ),
+    ],
+    storage: [fact('工程预估', '最高 432 GB HBM4、23.3 TB/s，待量产规格确认。', 'mi430x')],
+    software: [],
+    support: [],
+    peaks: [],
+    refs: refs('mi430x', 'aai26', 'cdna', 'mi430-ann', 'mi400-update'),
+    evidence: { date: refs('mi430-ann') },
+  },
+  {
+    id: 'mi440x',
+    vendor,
+    name: 'Instinct MI440X',
+    family: 'Instinct MI400',
+    arch: 'cdna-5',
+    variant: '企业平台预告',
+    date: '2026-01-05',
+    status: '已公布',
+    role: '企业 AI',
+    uses: ['训练', '推理'],
+    summary:
+      'CES 2026 的企业本地部署方案，面向紧凑八卡服务器。缺少本型号的最终单模组规格，未套用 Helios 的峰值。',
+    software: [],
+    support: [],
+    peaks: [],
+    refs: refs('ces26', 'cdna'),
+  },
+  {
+    id: 'mi500',
+    vendor,
+    name: 'Instinct MI500',
+    family: 'Instinct MI500',
+    arch: 'cdna-6',
+    variant: '系列规划',
+    date: '2026-01-05',
+    status: '路线图',
+    expected: '2027 年计划',
+    role: '数据中心 AI',
+    uses: [],
+    summary:
+      'CES 2026 预览的下一代 Instinct 系列。性能目标并未明确限定相同精度及硬件规模，不作单卡比较。',
+    software: [],
+    support: [],
+    peaks: [],
+    refs: refs('ces26'),
+  },
+]
+
+export const amdDevices: Device[] = [...instinct, vega, ...graphics, ...previews]
+export const amdArches: Arch[] = [
+  {
+    id: 'gcn',
+    vendor,
+    name: 'GCN · Vega',
+    date: '2018-11-06',
+    aliases: ['Graphics Core Next', 'GCN 5.1'],
+    summary:
+      '本条以 Vega 7 nm 对应的 GCN 5.1 为例，时间为 MI60 公开日。面向并行计算，向量吞吐按每个流处理器计算。',
+    units: 'CU · Wave64',
+    isa: 'gfx906 · FP16 / FP32 / FP64',
+    memory: 'MI60 使用 HBM2 与 4 MiB L2。',
+    link: 'PCIe 4.0、Infinity Fabric',
+    change: '相对 MI25，MI60 工艺升级至 7 nm，并显著提高双精度吞吐。',
+    refs: refs('vega', 'amd-specs'),
+  },
+  ...(
+    [
+      [
+        '2020-11-16',
+        '通用 GPU 从图形路线中分出面向计算的架构，MI100 以矩阵运算补充向量流水线。',
+        '相对 GCN 的 MI60，增加独立 FP32 矩阵吞吐指标。',
+        '120 CU · Wave64',
+        'HBM2、8 MiB L2',
+        'MI100 · 3 路 Infinity Fabric',
+        'mi100',
+      ],
+      [
+        '2021-11-08',
+        'MI250X 采用两个 GCD，每个 GCD 启用 110 CU。应用分布决定能否同时利用两个计算分区。',
+        '相对 MI100，MFMA 新增原生 FP64 矩阵路径。',
+        '双 GCD · 220 CU',
+        'HBM2E，双 GCD 各 8 MiB L2',
+        'MI250X · 8 路 Infinity Fabric',
+        'mi250x',
+      ],
+      [
+        '2023-12-06',
+        '使用多 XCD 扩展计算密度，产品覆盖 GPU 和整合 CPU 的 APU。MI300 与 MI325 系列采用 FNUZ 版本 FP8。',
+        '相对 CDNA 2 新增 XF32、FP8 与稀疏矩阵路径。',
+        'MI300X · 304 CU、1216 Matrix Core',
+        '每 XCD 4 MiB L2，Infinity Cache 256 MiB。',
+        'PCIe 5.0 与 Infinity Fabric',
+        'mi300x',
+      ],
+      [
+        '2025-06-12',
+        'MFMA 在低位宽矩阵中加入显式尺度，两个输入可选择不同格式。支持 E2M1 的无缩放路径，也支持读取 E8M0 的分块计算。',
+        '相对 CDNA 3 增加 MXFP4、MXFP6、MXFP8，并转为 OCP FP8。AMD 特别说明 TF32 为软件模拟。',
+        'OAM 版 256 CU，PCIe 版 128 CU',
+        '每 CU 的 LDS 扩至 160 KiB，外部为 HBM3E。',
+        'MI350X 的七链路卡间互联，另有 PCIe。',
+        'mi350x',
+      ],
+      [
+        '2026-07-23',
+        '以 MI455X 正式发布日为时间锚点。面向机架级 AI 与科学计算，矩阵核引入 16 / 32 分块与分数尺度能力。不同产品的 FP64 设计目标差异明显。',
+        '相对 CDNA 4，改用 WGP 和 Wave32 执行模型。',
+        'MI455X · 8 XCD、256 WGP',
+        'HBM4、192 MB L2',
+        'Helios · UALoE / UALink',
+        'mi455x',
+      ],
+    ] as const
+  ).map(([date, summary, change, units, memory, link, id], i) => ({
+    id: arch(i + 1),
+    vendor,
+    name: 'CDNA' + (i ? ' ' + (i + 1) : ''),
+    date,
+    previous: i ? arch(i) : 'gcn',
+    summary,
+    change,
+    units,
+    isa: i < 4 ? target[i + 1] + ' · MFMA' : 'Wave32 · Matrix Core',
+    memory,
+    link,
+    refs: refs(
+      id,
+      'cdna',
+      ...(i < 4 ? ['amd-specs', 'amd-prec', isa(i + 1)] : []),
+      ...(i === 3 ? ['amd-if', 'mi350p'] : []),
+    ),
+  })),
+  {
+    id: 'cdna-6',
+    vendor,
+    name: 'CDNA 6 · 路线图',
+    date: '2026-01-05',
+    previous: 'cdna-5',
+    summary: 'AMD 对 MI500 的架构预告，最终产品配置和指令路径尚待核验。',
+    change: '规划 HBM4E 和 2 nm 工艺，不换算为量产加速比。',
+    units: '待披露',
+    isa: '待核实',
+    memory: 'HBM4E 规划',
+    link: '待披露',
+    refs: refs('ces26'),
+  },
+  {
+    id: 'rdna',
+    vendor,
+    name: 'RDNA',
+    date: '2019-07-07',
+    previous: 'gcn',
+    summary: '以 RX 5700 系列为代表的图形分支，日期按公开上市事件记录。',
+    change: '相较 GCN，使用新一代游戏图形架构，支持 GDDR6 与 PCIe 4.0。',
+    units: 'RX 5700 XT · 40 CU',
+    isa: '流处理器向量路径',
+    memory: '8 GB GDDR6',
+    link: 'PCIe 4.0',
+    refs: refs('rx57'),
+  },
+  {
+    id: 'rdna-2',
+    vendor,
+    name: 'RDNA 2',
+    date: '2020-10-28',
+    previous: 'rdna',
+    summary: 'RX 6000 系列将光线追踪与大容量缓存带入游戏图形路径。',
+    change: '相较初代 RDNA 的 RX 5700 XT，6900 XT 的计算单元数量由 40 提升至 80。',
+    units: 'CU 与光追加速器',
+    isa: 'FP16 / FP32 向量',
+    memory: '6900 XT 配 128 MB Infinity Cache。',
+    link: '主机接口依具体板卡而定。',
+    refs: refs('rx57', 'rx6', 'rx69'),
+  },
+  {
+    id: 'rdna-3',
+    vendor,
+    name: 'RDNA 3',
+    date: '2022-12-13',
+    previous: 'rdna-2',
+    summary: '以 RX 7900 XTX 的产品发布为时间锚点，图形与 AI 加速器并存。',
+    change: '与 6900 XT 相比，7900 XTX 另列矩阵吞吐与 AI 加速器数量。',
+    units: '96 CU、192 个 AI 加速器',
+    isa: 'gfx1100 · FP16 / INT8 / INT4 矩阵',
+    memory: 'GDDR6，96 MB Infinity Cache。',
+    link: '卡间拓扑由主机平台决定。',
+    refs: refs('rx69', 'rx79', 'amd-specs'),
+  },
+  {
+    id: 'rdna-4',
+    vendor,
+    name: 'RDNA 4',
+    date: '2025-05-20',
+    previous: 'rdna-3',
+    summary: '以 R9700 的公布日和工作站配置为参照，重点关注本地 AI 推理的矩阵计算和带宽约束。',
+    change: '与 RDNA 3 相比，ROCm 矩阵表增加 E4M3 与 E5M2。',
+    units: 'R9700 · 64 CU、128 个 AI 加速器',
+    isa: 'gfx1201 · OCP FP8',
+    memory: '32 GB GDDR6，64 MB Infinity Cache。',
+    link: 'R9700 · PCIe 5.0 ×16',
+    refs: refs('r9700', 'amd-prec', 'amd-specs', 'amd-hip', 'computex'),
+  },
+]
+export const amdChanges: Change[] = [
+  {
+    id: 'mi355x',
+    date: verified,
+    before: 'ROCm 类型表显示 CDNA 4 可用 TF32',
+    after: '支持层级记录为模拟',
+    reason: 'CDNA 架构脚注明确由软件实现，不能从框架或类型支持直接推断原生指令。',
+    refs: refs('amd-prec', 'cdna'),
+  },
+  {
+    id: 'mi300x',
+    date: verified,
+    before: '产品页统称 E4M3 / E5M2',
+    after: '细分为 E4M3FNUZ / E5M2FNUZ',
+    reason: 'HIP 文档和 ROCm 类型表均对 gfx942 的具体编码作出限定。',
+    refs: refs('mi300x', 'amd-prec', 'amd-hip'),
+  },
+]

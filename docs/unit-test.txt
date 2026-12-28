@@ -1,0 +1,35 @@
+
+> mikusilicon@1.0.0 test
+> tsx --test tests/*.test.ts
+
+✔ 精确型号、别名、搜索规范化、格式与同名变体 (4.180875ms)
+✔ 负面、未知与软件模拟不可提升为原生矩阵 (4.088ms)
+✔ 整数与浮点单位分离，原生 NVFP4 指令按变体区分 (0.204125ms)
+(node:41532) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 当前资料通过关系、日期、单位与证据检查 (12.553667ms)
+✔ 重复实体、无效关联与资料缺项被阻止 (78.649209ms)
+✔ 不完整日期按已知粒度比较，状态、日期和单位冲突有明确诊断 (54.5555ms)
+✔ 未细分 FP8、重复结论、指向缺失资料的证据及缩放定义错误不会入库 (68.083542ms)
+✔ 独立目录连续重建，检查 SQLite 外键、全文查询和坏输入保护 (208.219458ms)
+✔ 峰值 TFLOP/s，带宽 GB/s，强度 FLOP/B (1.359875ms)
+✔ 2 × 17 NVFP4，按行 4 块，列方向 17 块，FP32 二级缩放 (0.374333ms)
+✔ ZeRO + Transformer 层激活、缺项 (0.512041ms)
+✔ 4 卡环，递归算法，跨机与等分 (0.768125ms)
+✔ 低位宽与 16 位格式逐位型往返，包括有符号零和特殊值 (65.933958ms)
+✔ FP4、FP6 与 ONNX FP8 的原始码字 (0.536125ms)
+✔ HiFloat8 按表 2–4 解码，TA 中点远离零 (0.078416ms)
+✔ RNE 邻间中点、下溢、上溢、负零与 NaN (0.245458ms)
+✔ MX 参考取幂、TE 尺度、边界、对称 MXINT8 与分块隔离 (0.572ms)
+✔ NVFP4 两级尺度与 HiFloat4 三级阈值可手算复验 (0.282416ms)
+✔ 同一输入可复现，Token、通道、张量与自定义块有独立尺度 (2.051542ms)
+✔ 元数据与存储估算器共享定义，含末块填充和全局量 (0.195958ms)
+✔ FP16 每一对相邻正有限值的中点与两侧均匹配 Node 24 原生 f16round (50.560875ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 688.241167

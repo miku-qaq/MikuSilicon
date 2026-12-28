@@ -1,0 +1,341 @@
+// A product is assigned a CUDA profile only when its CC has a named source.
+// PTX instruction availability and a framework recipe are separate questions.
+import type { Fact, Support, Device } from '../model'
+
+export const refs = (...ids: string[]) => ids.map((id) => 'nv-' + id)
+export const f = (label: string, value: string, ...ids: string[]): Fact => ({
+  label,
+  value,
+  ...(ids.length ? { refs: refs(...ids) } : {}),
+})
+const limits: Record<string, [number, number, number]> = {
+  // Unified L1 pool, SM maximum, opt-in thread block maximum, all KB.
+  '7.5': [96, 64, 64],
+  '8.0': [192, 164, 163],
+  '8.6': [128, 100, 99],
+  '8.9': [128, 100, 99],
+  '9.0': [256, 228, 227],
+  '10.0': [256, 228, 227],
+  '10.3': [256, 228, 227],
+  '10.7': [336, 328, 327],
+  '12.0': [128, 100, 99],
+}
+
+function scaled(cc: string, evidence: string[]): Support[] {
+  const consumer = cc === '12.0'
+  const target = consumer ? 'sm_120a' : cc === '10.0' ? 'sm_100a' : cc === '10.3' ? 'sm_103a' : 'sm_107a'
+  const inst = (kind: string, k: number, scale = '') =>
+    consumer
+      ? 'mma.sync.aligned.m16n8k' +
+        k +
+        '.row.col.kind::' +
+        kind +
+        (scale ? '.block_scale.scale_vec::' + scale : '')
+      : 'tcgen05.mma.cta_group::1.kind::' +
+        kind +
+        (scale ? '.block_scale.' + (scale === '4X' ? 'block16' : 'block32') : '')
+  const hw = refs(...evidence, 'regs', 'ptx')
+  const layout = (k: number) =>
+    consumer
+      ? 'warp · 16×8×' + k + '，A 行主序、B 列主序'
+      : '示例 128×128×' + k + '，A/B 可用 SMEM 描述符，D 写入 TMEM'
+  const te =
+    cc === '10.7'
+      ? '未在 TE 2.22 的产品分组中单列 Rubin，需按版本复核。'
+      : consumer
+        ? 'TE 2.22 支持前向。训练须关闭随机 Hadamard 变换与随机舍入。'
+        : 'TE 2.22 的 NVFP4BlockScaling 支持完整训练配方。'
+  const api = consumer
+    ? 'CUTLASS 3.9 的 SM120 实例'
+    : cc === '10.0'
+      ? 'CUTLASS 3.8 的 SM100 实例'
+      : cc === '10.3'
+        ? 'CUTLASS 的 SM103 内核'
+        : '需复核具体库的 SM107 内核'
+  const block = { level: 'matrix' as const, operation: '分块缩放矩阵乘加', acc: 'FP32', output: 'FP32' }
+  return [
+    ...['e2m1', 'e2m3', 'e3m2'].map((format): Support => {
+      const name = format.toUpperCase()
+      return {
+        format,
+        level: 'matrix',
+        operation: '无块尺度矩阵乘加',
+        input: name + ' × ' + name,
+        acc: 'FP32 或 FP16',
+        output: 'FP32 或 FP16',
+        instruction: inst('f8f6f4', 32),
+        scale: '无内联块尺度',
+        layout:
+          layout(32) +
+          (consumer
+            ? format === 'e2m1'
+              ? '，每字节中间 4 位有效'
+              : '，每字节低 6 位有效'
+            : '，按 PTX §9.7.18.10.4 打包'),
+        detail:
+          target +
+          ' 的 f8f6f4 明列此输入，直接依据无缩放形态判定。只证明指定矩阵操作，不能据此认定标量算术或套用 FP4 宣传峰值。',
+        refs: hw,
+      }
+    }),
+    ...['mxfp8', 'mxfp6'].map((format): Support => ({
+      ...block,
+      format,
+      instruction: inst('mxf8f6f4', 32, '1X'),
+      input: format === 'mxfp8' ? 'E4M3 或 E5M2' : 'E2M3 或 E3M2',
+      scale: '沿 K 每 32 个值共享 UE8M0',
+      layout: layout(32) + (consumer && format === 'mxfp6' ? '，元素补齐到 8 bit' : ''),
+      detail: target + ' 可直接消费两侧块尺度。普通逐张量 FP8 内核不能替代这条路径。',
+      software:
+        api +
+        (format === 'mxfp8'
+          ? consumer
+            ? '。TE 2.22 暂不支持 SM120 的 MXFP8 配方。'
+            : cc === '10.7'
+              ? '。TE 的 Rubin 支持待核。'
+              : '。TE 2.22 支持 MXFP8BlockScaling。'
+          : '。训练路径须另核具体算子。'),
+      refs: [...hw, ...refs('cut', 'te')],
+    })),
+    {
+      ...block,
+      format: 'mxfp4',
+      instruction: inst('mxf4', 64, '2X'),
+      input: 'E2M1 × E2M1',
+      layout: layout(64) + '，紧凑双元素打包',
+      scale: '沿 K 每 32 个值共享 UE8M0',
+      software:
+        cc === '10.7'
+          ? 'cuBLASLt 13.5 Update 1 提供 CUBLASLT_MATMUL_MATRIX_SCALE_VEC32_UE8M0。'
+          : api + '。具体矩阵形状与库的实例化列表须分别核对。',
+      detail: target + ' 的 mxf4 路径在 K=64 时使用两组尺度。与 NVFP4 的尺度精度和粒度均不同。',
+      refs: [...hw, ...refs('cut')],
+    },
+    {
+      ...block,
+      format: 'nvfp4',
+      instruction: inst('mxf4nvf4', 64, '4X'),
+      input: 'E2M1 × E2M1',
+      layout: layout(64) + '，紧凑双元素打包',
+      scale: '沿 K 每 16 个值一份非负 E4M3（UE4M3），张量另有 FP32 尺度',
+      detail:
+        target + ' 的 mxf4nvf4 取 K=64 的四组块尺度。外层张量因子由软件处理。算子若输出 BF16，还需写回转换。',
+      software: api + '。' + te,
+      refs: [...hw, ...refs('nvfp', 'te', 'cut')],
+    },
+  ]
+}
+
+export function cuda(cc: string, ...evidence: string[]): Pick<Device, 'cc' | 'compute' | 'software' | 'support'> {
+  const code = Number(cc.replace('.', ''))
+  const aid = code < 75 ? 'legacy' : 'cc'
+  if (!evidence.length) evidence.push(aid)
+  const hw = refs(...evidence, 'ptx', ...(code >= 75 ? ['regs'] : []))
+  const compute: Fact[] = [
+    f('编译目标', 'sm_' + code + ' 基础目标。架构专属指令另核 a / f 后缀。', ...evidence, 'ptx'),
+  ]
+  const software: Fact[] = []
+  const support: Support[] = []
+  if (limits[cc]) {
+    const [pool, total, local] = limits[cc]
+    compute.push(
+      f('寄存器文件', '每 SM 64 K 个 32 位寄存器，单线程上限 255 个。', 'regs'),
+      f(
+        'L1 与共享内存',
+        '每 SM 统一池 ' +
+          pool +
+          ' KB，共享内存上限 ' +
+          total +
+          ' KB，单线程块最多 ' +
+          local +
+          ' KB。超过 48 KB 需动态申请并显式启用。' +
+          (cc === '10.7' ? '328 KB 配置需另开超大共享内存模式。' : ''),
+        'regs',
+        ...evidence,
+      ),
+    )
+  }
+  if (code < 75)
+    software.push(
+      f(
+        'CUDA Toolkit',
+        '重新编译请保留 CUDA 12.x 或更早的兼容工具链。CUDA 13.0 已移除 Pascal 和 Volta 的离线编译和库支持。',
+        'ptg',
+      ),
+    )
+  else
+    software.push(
+      f(
+        'CUDA / PTX',
+        '按 CC ' + cc + ' 选择工具链和目标。框架预编译包须含该目标或可用的 PTX，部署前另核驱动版本。',
+        ...evidence,
+        'ptx',
+      ),
+    )
+  if (code >= 80 && code !== 107)
+    software.push(
+      f(
+        'Transformer Engine 2.22',
+        code < 89
+          ? '支持 BF16，未开放 FP8 训练配方。'
+          : code === 89
+            ? '逐张量 FP8 还要求 cuBLASLt 12.1.3.x 或更高版本。'
+            : code === 90
+              ? '支持逐张量 FP8。FP8 分块配方还要求 CUDA 12.9 或更新版本，和 MXFP8 是两种策略。'
+              : code === 120
+                ? '逐张量 FP8 可用。MXFP8 配方未开放，NVFP4 训练要求关闭 RHT 与随机舍入。'
+                : '支持 MXFP8BlockScaling 及 NVFP4BlockScaling。库默认配方和用户显式选择可能不同。',
+        'te',
+      ),
+    )
+  if ([100, 120].includes(code))
+    software.push(
+      f(
+        'PyTorch 2.7',
+        '提供 CUDA 12.8 的 Blackwell 构建。使用 Triton 或自定义 CUDA 扩展时仍需检查目标架构和数据布局。',
+        'torch',
+      ),
+    )
+  if ([100, 103, 120].includes(code))
+    software.push(
+      f(
+        'CUTLASS',
+        code === 120
+          ? '3.9.0 含 SM120 的分块缩放 GEMM 和稀疏示例。'
+          : code === 100
+            ? '3.8.0 含 SM100 的 FP4、FP6、FP8 及块尺度变体。'
+            : '使用明确列出 SM103 的版本和内核，核对数据布局。',
+        'cut',
+      ),
+    )
+  software.push(
+    f(
+      'NCCL',
+      '多卡集合通信依赖拓扑。先核查 nvidia-smi topo -p2p p，跨机 GPUDirect RDMA 还需兼容的网卡和驱动。',
+      'nccl',
+      'nccl2',
+    ),
+  )
+  const native = (format: string, op: string, detail: string) =>
+    support.push({ format, level: 'native', operation: '非矩阵算术', instruction: op, detail, refs: hw })
+  const matrix = (
+    format: string,
+    input: string,
+    acc: string,
+    instruction: string,
+    detail: string,
+    extra: Partial<Support> = {},
+  ) =>
+    support.push({
+      format,
+      level: 'matrix',
+      input,
+      acc,
+      output: acc,
+      instruction,
+      detail,
+      operation: '矩阵乘加',
+      refs: hw,
+      ...extra,
+    })
+  const no = (formats: string[], detail: string) =>
+    formats.forEach((format) => support.push({ format, level: 'no', operation: '原生矩阵乘加', detail, refs: hw }))
+  native('fp32', 'fma.rn.f32', '常规 FP32 乘加。Tensor Core 使用 TF32 作为乘数时会先降低有效精度。')
+  if ([80, 90, 100, 107].includes(code))
+    matrix(
+      'fp64',
+      'FP64 × FP64',
+      'FP64',
+      'mma.sync.aligned.m8n8k4',
+      'CUDA 编程指南表 36 确认 FP64 Tensor Core 输入。通用、矩阵与软件仿真峰值须分别读表。',
+    )
+  native('fp64', 'fma.rn.f64', '常规双精度运算。此条不对双精度矩阵吞吐作推断。')
+  if (code >= 70)
+    matrix(
+      'fp16',
+      'FP16 × FP16',
+      'FP16 或 FP32',
+      'mma.sync.aligned.' + (code === 70 ? 'm8n8k4' : code === 75 ? 'm16n8k8' : 'm16n8k16'),
+      '选择 FP16 或 FP32 累加器时须分别核对吞吐。矩阵写回可以另做类型转换。',
+    )
+  native(
+    'fp16',
+    'fma.rn.f16x2',
+    code < 70
+      ? 'Pascal 支持打包半精度运算，执行速率随芯片不同。没有 Tensor Core。'
+      : '双元素 SIMD 半精度融合乘加。实际吞吐独立于矩阵运算。',
+  )
+  if (code === 61 || code === 70)
+    native('int8', 'dp4a.s32.s32', '4 对有符号 INT8 元素做点积，累加至 INT32。非 Tensor Core。')
+  if (code >= 75 && code !== 107)
+    matrix(
+      'int8',
+      'S8 / U8',
+      'INT32',
+      'mma.sync.aligned.m8n8k16',
+      '支持整数乘加。量化零点、尺度与反量化由算子处理。',
+    )
+  if ([75, 80, 86, 89].includes(code))
+    matrix(
+      'int4',
+      'S4 / U4',
+      'INT32',
+      'mma.sync.aligned.m8n8k32',
+      '整数矩阵路径。低比特权重解码后执行浮点乘法是另一条路径。',
+    )
+  if (code >= 80) {
+    matrix(
+      'tf32',
+      'TF32 × TF32',
+      'FP32',
+      'mma.sync.aligned.m16n8k8',
+      'FP32 输入需先转为 TF32 操作数。框架可禁止使用 TF32。',
+    )
+    matrix(
+      'bf16',
+      'BF16 × BF16',
+      'FP32',
+      'mma.sync.aligned.m16n8k16',
+      'BF16 乘数、FP32 累加。框架张量类型与指令输出寄存器的类型可不同。',
+    )
+    native('bf16', 'fma.rn.bf16x2', '双元素 SIMD、BF16 乘数与结果。该变体从 PTX 7.0 起要求 sm_80 或更高目标。')
+  } else no(['tf32', 'bf16'], '对应的 Tensor Core mma 至少需要 sm_80。仅限定原生矩阵乘法，不排除软件模拟。')
+  if (code >= 89) {
+    for (const format of ['e4m3fn', 'e5m2'])
+      matrix(
+        format,
+        format === 'e4m3fn' ? 'E4M3 × E4M3' : 'E5M2 × E5M2',
+        'FP32',
+        'mma.sync.aligned.m16n8k32',
+        'PTX .' +
+          (format === 'e4m3fn' ? 'e4m3 对应有符号零和有限最大值 448' : 'e5m2 可表示无穷') +
+          '。不能将该路径外推到 FNUZ 编码。',
+        { software: 'PTX ISA 8.4 起的 mma 形式，列示 FP32 累加路径。' },
+      )
+  } else no(['e4m3fn', 'e5m2'], 'PTX 的 .e4m3 / .e5m2 mma 至少需要 sm_89，当前目标没有这两种原生矩阵入口。')
+  if ([100, 103, 107, 120].includes(code)) support.push(...scaled(cc, evidence))
+  else
+    no(
+      ['e2m1', 'e2m3', 'e3m2', 'mxfp8', 'mxfp6', 'mxfp4', 'nvfp4'],
+      '此目标没有 PTX 中对应的 f8f6f4 或块尺度矩阵指令。软件先反量化再做乘法不计入此项。',
+    )
+  if (code >= 89) {
+    const encodings = ['e4m3', 'e5m2', ...([100, 103, 107, 120].includes(code) ? ['e2m1', 'e2m3', 'e3m2'] : [])]
+    for (const encoding of encodings)
+      support.push({
+        format: encoding === 'e4m3' ? 'e4m3fn' : encoding,
+        level: 'convert',
+        operation: '数据转换与双元素打包',
+        instruction: 'cvt.rn.satfinite.' + encoding + 'x2.f32',
+        input: '2 × FP32',
+        output: encoding.toUpperCase() + ' × 2',
+        detail: '最近偶数舍入，超出范围的有限输入饱和至带符号有限边界。此指令仅打包两个元素，未应用张量或块尺度。',
+        software:
+          encoding === 'e4m3' || encoding === 'e5m2'
+            ? '目标至少为 sm_89。'
+            : 'PTX 8.6 引入该变体，编译时还须选用对应的架构专属或家族目标。',
+        refs: hw,
+      })
+  }
+  return { cc, compute, software, support }
+}

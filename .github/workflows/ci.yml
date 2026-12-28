@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24.x
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Check production pages
+        timeout-minutes: 3
+        shell: bash
+        env:
+          PORT: '4173'
+        run: |
+          export BASE_URL="http://127.0.0.1:$PORT"
+          node_modules/.bin/vite preview --host 127.0.0.1 --port "$PORT" --strictPort &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+
+          for attempt in {1..30}; do
+            kill -0 "$server"
+            if curl --fail --silent --max-time 2 "$BASE_URL/" > /dev/null; then
+              npm run check:pages
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Preview did not become ready at $BASE_URL" >&2
+          exit 1
+      - name: Prepare versioned archives
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+          mkdir -p release
+          git archive --format=zip --prefix=MikuSilicon/ -o release/MikuSilicon-source.zip HEAD
+          (cd dist && zip -q -r ../release/MikuSilicon-web.zip .)
+          (cd .cache && zip -q ../release/MikuSilicon-data.zip catalog.sqlite search.json)
+          cd release
+          sha256sum *.zip > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: github.ref_type == 'tag'
+        with:
+          name: release
+          path: release/
+          if-no-files-found: error
+          retention-days: 3
+
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release
+          path: release
+      - name: Publish GitHub Release
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum --check SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "MikuSilicon $GITHUB_REF_NAME" \
+            --notes "中文 AI 硬件百科。web 包用于静态网站根目录，data 包包含 SQLite 数据库和检索索引，source 包提供可重建源码和验收记录。下载后可用 SHA256SUMS 校验文件。" \
+            MikuSilicon-{web,data,source}.zip SHA256SUMS

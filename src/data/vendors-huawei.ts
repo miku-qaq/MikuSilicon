@@ -1,0 +1,1087 @@
+import type { Device, Arch, Support, Change } from '../model'
+import { src, refs, fact, peak, cap, verified } from './vendors-shared'
+
+const vendor = '华为'
+const cann = 'https://www.hiascend.com/'
+const huawei = 'https://www.huawei.com/cn/news/'
+const orig = 'https://www-file.huawei.com/admin/asset/v1/pro/view/'
+export const huaweiSources = [
+  src(
+    'hc25',
+    vendor,
+    '以开创的超节点互联技术，引领 AI 基础设施新范式',
+    huawei + '2025/9/hc-xu-keynote-speech',
+    '2025-09-18',
+    '芯片路标、超节点、灵衢',
+    '310 / 910 代际回顾，950 共用 Die 与场景定位，960、970 早期规划',
+  ),
+  src(
+    'hc25en',
+    vendor,
+    'Groundbreaking SuperPoD Interconnect',
+    'https://www.huawei.com/en/news/2025/9/hc-xu-keynote-speech',
+    '2025-09-18',
+    'The Ascend 950 series',
+    '英文演讲将 prefill / recommendation、decode / training 分别列为应用场景',
+  ),
+  src(
+    'dt-live',
+    '华为企业业务',
+    '龙岗区城投集团昇腾 950DT 千卡集群正式点亮',
+    'https://e.huawei.com/cn/news/2026/solutions/computing/longgang-district-urban-investment-group',
+    '2026-12-25',
+    '深圳市龙岗区 AI 算力公共服务平台',
+    '950DT 规模部署事件，未说明单芯片容量、首批交货日',
+  ),
+  src(
+    'cann925',
+    vendor,
+    'CANN 9.2.5 版本发布',
+    cann + 'productbulletins/detail/838',
+    '2026-12-14',
+    '问题修复',
+    '950PR / 950DT 多线程及跨超节点问题修复',
+    '版本说明',
+  ),
+  src(
+    'hc26',
+    vendor,
+    '智启新未来，打造智能世界的硅基黑土地',
+    huawei + '2026/9/hc-wang-keynote',
+    '2026-09-17',
+    '昇腾 960 芯片与超节点',
+    '960DT、960PR 分开披露就绪时间，970、980 仅有规划',
+  ),
+  src(
+    'da3',
+    vendor,
+    '昇腾 950 NPU 架构白皮书',
+    'https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf',
+    '2026 版',
+    '§3 表 3-1，§4.1，§4.3 表 4-2',
+    '950PR / DT 单芯片；Cube 与 Vector 分项、不同核数和容量档',
+  ),
+  src(
+    'pr',
+    vendor,
+    '昇腾 NPU 处理器 · Ascend 950PR',
+    cann + 'zh/hardware/processor',
+    '2026-12 页面',
+    '产品特性、技术白皮书',
+    'PR 上限及适用负载',
+  ),
+  src(
+    'pod',
+    vendor,
+    '昇腾超节点系统创新，加速 Agentic AI 跃迁',
+    cann + 'activities/dynamic-news/20260918-2',
+    '2026-09-18',
+    '昇腾 950 超节点正式上市',
+    '950DT 及 950PR 在超节点的场景分工，上市事件属于整机',
+  ),
+  src(
+    'a350',
+    vendor,
+    'Atlas 350 加速卡',
+    cann + 'zh/hardware/accelerator-card',
+    '2026-12 页面',
+    'Atlas 350 技术规格',
+    '112 GB PCIe 卡，区分 2 卡与 4 卡互联带宽',
+  ),
+  src(
+    'a350launch',
+    vendor,
+    '昇腾人工智能伙伴峰会 2026',
+    cann + 'activities/dynamic-news/20260320-3',
+    '2026-03-20',
+    '新品发布',
+    'Atlas 350 上市，搭载昇腾 950PR',
+  ),
+  src(
+    'mmad',
+    vendor,
+    'Ascend C · Mmad',
+    cann +
+      'doc_center/source/zh/CANNCommunityEdition/910beta2/API/ascendcopapi/atlasascendc_api_07_0249.html',
+    'CANN 社区版 9.1.0 beta2',
+    '功能说明、表 4–9、约束',
+    'Atlas 各系列及 950PR / 950DT 的操作数类型、结果与缩放约束',
+    'API 文档',
+  ),
+  src(
+    'hccl',
+    vendor,
+    'HCCL · HcclGetHcclBufferCleared',
+    cann +
+      'document/detail/en/CANNCommunityEdition/910/commlib/commopdev/docs/en/api_ref/comm_opdev/control_plane_api/comms_domain_resource_mgmt/HcclGetHcclBufferCleared.md',
+    'CANN 社区版 9.1.X',
+    'Supported Products',
+    '通信域缓冲区接口的适用产品列表',
+    'API 文档',
+  ),
+  src(
+    'atlas',
+    vendor,
+    '昇腾 AI 产品形态',
+    cann + 'doc_center/source/zh/mindx-dl/60rc2/description/productform/hardwaredesc_0001.html',
+    'MindX DL 6.0 RC2',
+    '表 1、表 2',
+    '310P 与 Atlas 推理系列产品，Atlas 训练产品分组',
+  ),
+  src(
+    'a2map',
+    'Ascend',
+    'npu-smi · Device Queries',
+    'https://github.com/Ascend/agent-skills/blob/master/skills/npu-smi/references/device-queries.md',
+    'master · 2026-12 快照',
+    'Chip Name / Atlas',
+    '芯片名不能单独证明 A2 或 A3 整机配置',
+    '开发者资料',
+  ),
+  src(
+    'a300',
+    vendor,
+    'Atlas 300I Pro 推理卡',
+    'https://e.huawei.com/cn/products/computing/ascend/atlas-300-ai',
+    '2026-12 页面',
+    '技术规格',
+    '单张半高半长 PCIe 卡',
+  ),
+  src(
+    'a200',
+    vendor,
+    'Atlas 200I A2 加速模块',
+    cann + 'zh/hardware/accelerator-module-A2',
+    '2026-12 页面',
+    '技术规格',
+    '20 和 8 TOPS 两种算力档；功耗为典型值',
+  ),
+  src(
+    'a200doc',
+    '全爱科技',
+    'ATLAS200I DK A2-V2 技术白皮书',
+    cann + 's/ascendstatic/lst/files/pdf/All_Love_Technology_Atlas200I_Technical_White_Paper.pdf',
+    'A2-V2',
+    'PDF p.5',
+    '套件中的 Atlas 200I A2 模块集成 310B',
+    '整机商文档',
+  ),
+  src(
+    'da1',
+    vendor,
+    'Communications of Huawei Research · Ascend',
+    orig + '6ca306adab0a4852bacffce25f5573ec.pdf',
+    '2022-06',
+    '表 5、§4.1、图 18–20、量产回顾',
+    '首版 910 封装、互联及 TDP；310 推理定位与年份',
+    '厂商论文',
+  ),
+  src(
+    'h83',
+    vendor,
+    '华为技术 · 第 83 期',
+    orig + '16e454a6db99405383c30ddabe33e534.pdf',
+    '第 83 期',
+    'PDF p.10',
+    '初代昇腾 310 的 INT8 规格与 8 W 功耗',
+  ),
+  src(
+    'hy19',
+    vendor,
+    '华为 2019 年年度报告',
+    'https://www-file.huawei.com/dam/asset/view/73ae04576aa24d37bc9977418506f265.pdf',
+    '2019 年报',
+    'PDF p.36',
+    '初代 910 达到规格算力时的功耗',
+  ),
+  src(
+    'cm1',
+    '华为云',
+    'Serving Large Language Models on Huawei CloudMatrix384',
+    'https://arxiv.org/pdf/2506.12708v1',
+    'arXiv:2506.12708v1',
+    '§3.3.1、图 3、表 1',
+    'CloudMatrix384 所用双 Die 910C 配置；部分数字仅见于 v1',
+    '原始论文',
+  ),
+  src(
+    'cm',
+    '华为云',
+    'Serving Large Language Models on Huawei CloudMatrix384 · 修订稿',
+    'https://arxiv.org/pdf/2506.12708',
+    'arXiv:2506.12708 · 2026-12 快照',
+    '§3.3.1、图 3',
+    '修订稿使用 910 统称，保留双 Die 结构与精度说明',
+    '原始论文',
+  ),
+  src(
+    'adapt',
+    'Zhou 等',
+    'Adaptive Matrix Multiplication for Dynamic Shapes on Ascend NPUs',
+    'https://arxiv.org/pdf/2608.10803',
+    'arXiv:2608.10803',
+    'PDF p.8 · Hardware、Software',
+    '24 AI Core 910B，未写明具体后缀；GM→L1 为近似值',
+    '原始论文',
+  ),
+  src(
+    'b2',
+    'npj Heritage Science',
+    'TongGuOCR: a layout-aware and token-augmented OCR framework for Chinese historical documents',
+    'https://www.nature.com/articles/s40494-026-03097-z_reference.pdf',
+    '2026 · DOI 10.1038/s40494-026-03097-z',
+    '实验环境 8 × 910B2',
+    '单卡 64 GB HBM 与 PyTorch 版本',
+    '原始论文',
+  ),
+  src(
+    'b4',
+    'OpenReview',
+    'Parallel Scan on Ascend AI Accelerators',
+    'https://openreview.net/pdf?id=wPepcNWMhs',
+    'OpenReview wPepcNWMhs',
+    '图 1、MCScan 实验',
+    '910B 架构与 910B4 的 20 AI Core 配置',
+    '原始论文',
+  ),
+]
+
+const hccl = fact(
+  'HCCL · CANN 9.1.X',
+  '通信域资源管理接口覆盖 Atlas A2、A3 与 950PR / DT。集合通信还要匹配驱动、网络和拓扑。',
+  'hccl',
+)
+const api = 'Ascend C · CANN 9.1.0 beta2'
+const symbols: Record<string, string> = {
+  fp16: 'FP16',
+  bf16: 'BF16',
+  int8: 'INT8',
+  int4: 'INT4',
+  fp32: 'FP32',
+  hifloat8: 'HiF8',
+  e4m3fn: 'E4M3FN',
+  e5m2: 'E5M2',
+}
+function tensor(format: string, group: 'A2' | '310P' | '950', input?: string): Support {
+  const mx = format.startsWith('mx')
+  const int = format.startsWith('int')
+  const output = int ? 'INT32' : 'FP32'
+  const symbol = symbols[format]
+  const subject =
+    group === '950'
+      ? '950PR / DT'
+      : group === '310P'
+        ? 'Atlas 推理系列 AI Core'
+        : 'Atlas A2 / A3 或 200I A2'
+  const detail = mx
+    ? '硬件块缩放乘加。两侧尺度由 LoadData2DMX 载入，E2M1 与 E1M2 的组合需另查表 7。'
+    : group === '950'
+      ? '表 7 列出无缩放操作。矩阵写回后可以再经 Fixpipe 做格式转换。'
+      : '限该系列 AI Core 的无偏置 Mmad，取 CANN 精度组合表中的一种路径。'
+  return cap(
+    format,
+    'matrix',
+    subject + ' · ' + detail,
+    group === '950' ? ['mmad', 'da3'] : group === '310P' ? ['mmad', 'atlas'] : ['mmad', 'a2map'],
+    {
+      operation: '矩阵乘加',
+      instruction: 'Mmad',
+      software: api,
+      input: input ?? symbol + ' × ' + symbol,
+      output,
+      acc: output,
+      ...(mx
+        ? {
+            scale: 'A / B 分别使用 E8M0，沿 K 每 32 元素共享一个尺度',
+            layout:
+              'ScaleA 为 16×2（ZZ），ScaleB 为 2×16（NN）。A2 / B2 起址按 512 B 对齐，CO1 按 256 元素对齐',
+          }
+        : {
+            layout:
+              'A2 / B2 起址按 512 B 对齐，CO1 按 256 元素对齐。M=1 默认 GEMV，左矩阵按 ND 排布，通常路径为 ZZ',
+          }),
+    },
+  )
+}
+const cardA2 = ['fp16', 'bf16', 'int8', 'int4'].map((id) => tensor(id, 'A2'))
+const fp8pair = 'E4M3FN 或 E5M2，两侧可交叉组合'
+const da3: Support[] = [
+  ...['fp16', 'bf16', 'int8', 'hifloat8'].map((id) => tensor(id, '950')),
+  tensor('e4m3fn', '950', fp8pair),
+  tensor('e5m2', '950', fp8pair),
+  tensor('mxfp8', '950', 'MX E4M3 或 MX E5M2，两侧可交叉组合'),
+  tensor('mxfp4', '950', 'E2M1 × E2M1（另列 E1M2 组合）'),
+  cap(
+    'e2m1',
+    'no',
+    '仅指独立无缩放 FP4 矩阵乘。表 7、9 中的 fp4x2_e2m1_t 限带缩放路径，不排除存储或转换。',
+    ['mmad'],
+    { instruction: 'Mmad', software: api, operation: '无缩放矩阵乘' },
+  ),
+  cap(
+    'tf32',
+    'matrix',
+    '白皮书表 3-1 单列 TF32 Cube 峰值。未把它当作独立的 API 输入类型，也未断言与其他厂商舍入逐位等价。',
+    ['da3'],
+    { operation: 'Cube 矩阵计算' },
+  ),
+  ...['fp16', 'bf16', 'int8'].map((f) =>
+    cap(
+      f,
+      'native',
+      '白皮书表 3-1 单列向量引擎算力，不能将 Cube 与 Vector 总量视为纯矩阵峰值。',
+      ['da3'],
+      { operation: 'Vector 计算' },
+    ),
+  ),
+  cap(
+    'fp32',
+    'native',
+    '白皮书按 Vector 核列出 FP32 峰值。Mmad 支持 float 操作数，内部有效精度需另查工作模式。',
+    ['da3', 'mmad'],
+    { operation: 'Vector 计算' },
+  ),
+]
+const da3soft = [
+  fact(
+    'CANN · Ascend C',
+    '9.1.0 beta2 的 Mmad 表 7 和表 9 分列无偏置与带偏置组合。编译目标应匹配 950，逐算子核对支持表。',
+    'mmad',
+  ),
+  hccl,
+  fact(
+    'CANN 9.2.5',
+    '公告列出 950PR / DT 多线程与 NDR 模式跨超节点通信问题的修复。Mmad 操作数组合仍按上列独立版本核对。',
+    'cann925',
+  ),
+]
+const soc = 'Ascend 950 Die'
+const family = '昇腾 950'
+const intro = '英文演讲明确了应用场景，所查一手资料没有逐字定义缩写的英文全称。'
+const high = (dt: boolean): Device => {
+  const suffix = dt ? '950DT' : '950PR'
+  const reach = dt
+    ? 'Decode（解码）与 Training（训练），也覆盖预填充'
+    : 'Prefill（预填充）与 Recommendation（推荐推理）'
+  const [n, mx4, fp8, fp16, tf32, vec16, vec32] = dt
+    ? [36, 1946, 973, 486, 243, 60, 30]
+    : [32, 1730, 865, 432, 216, 54, 27]
+  const core = (format: string, value: number, mat = true) =>
+    peak(
+      format,
+      value,
+      mat,
+      'da3',
+      '表 3-1 · 单芯片 ' +
+        (mat ? n + ' Cube' : n * 2 + ' Vector') +
+        ' 档；未叠加其他单元，未计稀疏增益。',
+    )
+  return {
+    id: 'ascend-' + suffix.toLowerCase(),
+    name: '昇腾 ' + suffix,
+    vendor,
+    family,
+    arch: 'davinci-3',
+    chip: soc,
+    variant: (dt ? '144' : '128') + ' GB · 芯片上限',
+    aliases: ['Ascend ' + suffix],
+    role: dt ? '大模型训练与推理' : '预填充与推荐',
+    uses: dt ? ['训练', '推理'] : ['推理'],
+    status: '已发布',
+    date: '2025-09-18',
+    summary:
+      (dt
+        ? '950DT 用 HiZQ 2.0 提升容量和访存带宽，面向逐词解码的 KV Cache 读取及模型训练。'
+        : '950PR 采用 HiBL 1.0，面向并行处理长提示词和推荐负载。上市的 Atlas 350 使用其中的 112 GB 档。') +
+      '两者共用 950 Die。此处展示白皮书单芯片上限，各项最大值不保证在同一张板卡同时实现。',
+    memory: dt ? 144 : 128,
+    memoryType: dt ? 'HBM · HiZQ 2.0' : 'HBM · HiBL 1.0',
+    bandwidth: dt ? 4000 : 1600,
+    bus: 'PCIe 5.0 ×16',
+    link: '灵衢 UB 2.0',
+    duplexGBs: 2016,
+    specs: [
+      fact('命名证据', suffix.slice(3) + ' 聚焦 ' + reach + '。' + intro, 'hc25', 'hc25en', 'da3'),
+      fact('封装', '双 Die Chiplet，UMA 地址空间，存在局部亲和性。', 'da3'),
+      fact('首次公布', '2025-09-18 公布 950PR 与 950DT 规划。', 'hc25'),
+      dt
+        ? fact(
+            '时间口径',
+            '2026-09-17 对应搭载 950DT 的超节点上市活动。2026-12-25 深圳龙岗 950DT 千卡集群上线。单颗芯片首批交货时间未确认。',
+            'pod',
+            'dt-live',
+          )
+        : fact(
+            '时间口径',
+            '2026-03-20 对应首批 Atlas 350 标卡上市。未据此推断 128 GB 具体板卡上市日。',
+            'a350launch',
+          ),
+    ],
+    compute: [
+      fact(
+        '计算单元',
+        dt ? '36 / 32 / 28 Cube，各配 72 / 64 / 56 Vector' : '32 / 28 Cube，分别配 64 / 56 Vector',
+      ),
+      fact(
+        'AI CPU',
+        dt
+          ? 'Linx816，列有 8 核 16 线程与 6 核 12 线程两档。'
+          : 'Linx816，列有 8 核 16 线程、6 核 12 线程和 4 核 8 线程三档。',
+        'da3',
+      ),
+      fact(
+        'MXFP4 口径',
+        dt
+          ? '36 核档 Cube 1946 TFLOPS，计入 Vector 后为 2007 TFLOPS。'
+          : '32 核档 Cube 1730 TFLOPS，计入 Vector 后为 1784 TFLOPS。',
+      ),
+      fact(
+        'MXFP8 口径',
+        dt
+          ? 'Cube 973 TFLOPS，Cube + Vector 为 1034 TFLOPS。'
+          : 'Cube 865 TFLOPS，Cube + Vector 为 919 TFLOPS。',
+      ),
+    ],
+    storage: [
+      fact(
+        '容量和带宽档',
+        dt
+          ? '144 / 96 GB，白皮书列带宽 4 TB/s。容量档与三种核数未逐一对应。'
+          : '128 / 112 GB，带宽 1.6 / 1.4 TB/s。',
+      ),
+      fact(
+        '片上缓冲',
+        '每 AI Core 的 L1 与 Unified Buffer 各 512 KB，L0A / L0B 各 64 KB，L0C 为 256 KB。',
+      ),
+      fact('L2', dt ? '128 MB' : '128 / 112 MB'),
+      fact('ECC', '在线纠错、巡检和行隔离'),
+    ],
+    network: [
+      fact(
+        '灵衢带宽',
+        '18 个 ×4 端口，单 lane 112 Gb/s。表列聚合双向 2016 GB/s，出框受光模块限制。',
+      ),
+      fact(
+        '复用',
+        'PCIe 双向 128 GB/s 与 UB 复用 4 个端口，UBoE 2 × 400 Gb/s 另复用 2 个端口，不宜相加。',
+      ),
+    ],
+    peaks: [
+      core('mxfp4', mx4),
+      ...['mxfp8', 'hifloat8', 'fp8', 'int8'].map((id) => core(id, fp8)),
+      core('fp16', fp16),
+      core('bf16', fp16),
+      core('tf32', tf32),
+      core('fp32', vec32, false),
+      core('fp16', vec16, false),
+      core('bf16', vec16, false),
+      core('int8', vec16, false),
+    ],
+    support: da3,
+    software: da3soft,
+    refs: refs(
+      'da3',
+      'hc25',
+      dt ? 'pod' : 'pr',
+      dt ? 'hc26' : 'a350launch',
+      ...(dt ? ['dt-live'] : []),
+    ),
+    evidence: {
+      date: refs('hc25'),
+      memory: refs('da3'),
+      bandwidth: refs('da3'),
+      memoryType: refs('hc25'),
+      duplexGBs: refs('da3'),
+    },
+  }
+}
+
+const atlas350: Device = {
+  id: 'atlas-350',
+  vendor,
+  name: '昇腾 950PR',
+  variant: 'Atlas 350 · 112 GB',
+  family,
+  arch: 'davinci-3',
+  chip: soc,
+  aliases: ['Atlas 350 加速卡', 'Ascend 950PR'],
+  role: '数据中心推理',
+  uses: ['推理'],
+  status: '已上市',
+  date: '2026-03-20',
+  launch: '2026-03-20',
+  summary:
+    '搭载昇腾 950PR 的双宽 PCIe 标卡，用于推荐与多模态推理。PR 对应预填充与推荐场景，官方未逐字展开缩写。卡间带宽随互联拓扑变化。',
+  memory: 112,
+  memoryType: 'HBM',
+  bandwidth: 1400,
+  power: 600,
+  bus: 'PCIe 5.0 ×16',
+  link: '灵衢 UB',
+  duplexGBs: 424,
+  specs: [fact('板型', '扩高、全长、双宽，最大功耗 ≤600 W')],
+  storage: [fact('内存', '112 GB HBM，1.4 TB/s，支持 ECC')],
+  network: [
+    fact('双向聚合', '2 卡互联每卡 4 × x4，424 GB/s。4 卡全互联每卡 3 × x4，318 GB/s。'),
+    fact('主机接口', 'PCIe 5.0 ×16 双向 128 GB/s'),
+  ],
+  compute: [
+    fact(
+      '整卡峰值',
+      'MXFP4 1561 TFLOPS，MXFP8 / HiF8 804 TFLOPS，FP16 / BF16 425 TFLOPS。对应白皮书 Cube + Vector 总量，未录为独立矩阵峰值。',
+      'a350',
+      'da3',
+    ),
+  ],
+  software: da3soft,
+  peaks: [],
+  support: [
+    ...da3,
+    cap(
+      'mxfp6',
+      'conditional',
+      '标卡技术规格列出 mxFP6，所查 Mmad 类型表未明确对应的元素编码、指令和布局。仅采纳该卡产品级声明。',
+      ['a350', 'mmad'],
+      { operation: '整卡规格' },
+    ),
+  ],
+  refs: refs('a350', 'a350launch', 'da3', 'hc25'),
+}
+
+const future: Device[] = (['960DT', '960PR', '970', '980'] as const).map((suffix, i) => ({
+  id: 'ascend-' + suffix.toLowerCase(),
+  name: '昇腾 ' + suffix,
+  vendor,
+  aliases: ['Ascend ' + suffix],
+  family: '昇腾 ' + suffix.slice(0, 3),
+  variant: '芯片规划',
+  arch: i < 2 ? 'ascend-960' : 'ascend-' + suffix,
+  status: '路线图',
+  date: i === 2 ? '2025-09-18' : '2026-09-17',
+  expected: ['2027 Q1 就绪', '2027 Q3 就绪', '2028 年规划', '2029 年规划'][i],
+  role: '数据中心 AI',
+  uses: [],
+  summary:
+    i < 2
+      ? '960 系列在 2026 年路标中已拆分为 DT 与 PR。就绪时间属于规划，尚不能证明发售或规模部署，也不能据此分摊 4096 卡超节点的规格。'
+      : '华为在 2026 年大会公布的后续芯片计划。年度目标可能调整，尚无足够依据为确切 SKU 赋予单卡数值。',
+  support:
+    i < 2
+      ? [
+          cap(
+            'hifloat4',
+            'unknown',
+            '2025 规划提及 960 系列将支持 HiF4，未据此推断该变体已有可用矩阵指令。',
+            ['hc25', 'hc26'],
+          ),
+        ]
+      : [],
+  peaks: [],
+  software: [],
+  refs: refs('hc26', ...(i < 3 ? ['hc25'] : [])),
+}))
+
+const paper = (key: string, title: string, id: string, section: string, scope: string) =>
+  src(
+    key,
+    'arXiv · 作者原文',
+    title,
+    'https://arxiv.org/pdf/' + id,
+    'arXiv:' + id,
+    section,
+    scope,
+    '原始论文',
+  )
+huaweiSources.push(
+  paper(
+    'turbo',
+    'TurboGR: An Accelerated Training System for Large-Scale Generative Recommendation',
+    '2605.13433',
+    '表 1、附录 A',
+    '910B1 64 GB 实验集群',
+  ),
+  paper(
+    'b12',
+    'SWE-Critix: Post-Training Generalist Verifiers for Assessing Coding-Agent Trajectories',
+    '2610.13356',
+    'PDF pp.2–3',
+    'A2 节点中的 910B1 / B2',
+  ),
+  paper(
+    'dual',
+    'DualMap: Enabling Both Cache Affinity and Load Balancing for Distributed LLM Serving',
+    '2602.06502',
+    'PDF p.8',
+    '910B3 与 910B4 实验显存及部署精度',
+  ),
+  paper(
+    'spmm',
+    'AscSpMM: Efficient SpMM on Ascend NPUs via Pipelined Vector-Cube Collaboration',
+    '2611.11823',
+    'PDF pp.6–7',
+    '910B3 与 A100-SXM4 的配置表',
+  ),
+  paper(
+    'mc',
+    'Exploiting Multicast for Accelerating Collective Communication',
+    '2605.22428',
+    'PDF p.9',
+    '双机 8 卡 910B4 组网环境',
+  ),
+)
+const bInfo = [
+  ['turbo', 'TurboGR', '基于 32–128 颗 910B1 训练生成式推荐模型，研究 HSTU 和 FuXi 的可扩展性。'],
+  [
+    'b2',
+    'TongGuOCR',
+    '研究古籍 OCR 微调。论文记录了 8 颗 910B2、Python 3.11.13 与 PyTorch 2.7.1 的 NPU 环境。',
+  ],
+  ['dual', 'DualMap', '用 64 GB 910B3 部署 FP16 的 Qwen2.5-14B，每实例占一颗 NPU。'],
+  ['dual', 'DualMap', '用 32 GB 910B4 部署 FP16 的 Qwen2.5-7B，每实例占一颗 NPU。'],
+]
+const bVariants: Device[] = bInfo.map(([ref, work, blurb], idx) => {
+  const part = '910B' + (idx + 1)
+  const mem = idx === 3 ? 32 : 64
+  const scope = 'CANN 文档以整机产品组为条件。'
+  return {
+    id: 'ascend-' + part.toLowerCase(),
+    name: '昇腾 910B',
+    vendor,
+    variant: part + ' · ' + mem + ' GB',
+    aliases: ['Ascend ' + part, '昇腾 ' + part, 'Ascend 910B'],
+    family: '昇腾 910',
+    arch: 'davinci-b',
+    chip: 'Ascend ' + part,
+    role: '数据中心训练与推理',
+    uses: ['训练', '推理'],
+    status: '已发布',
+    summary:
+      part +
+      ' 在论文中的配置为 ' +
+      mem +
+      ' GB。' +
+      blurb +
+      ' 910B 各后缀的核数和带宽有差异，比较时请核对具体后缀。',
+    memory: mem,
+    memoryType: idx === 0 ? undefined : 'HBM',
+    bandwidth: idx === 2 ? 1600 : undefined,
+    link: idx === 3 ? 'HCCS' : undefined,
+    compute: [
+      fact(
+        'AI Core',
+        idx === 3
+          ? 'MCScan 使用 20 个 AI Core，矩阵及向量工作分别由 AIC 与 AIV 完成。'
+          : 'AIC 负责矩阵，AIV 负责向量运算。不同于早期耦合核，两者交换数据需要经过全局存储。',
+        'b4',
+      ),
+    ],
+    software: [
+      fact(
+        'Ascend C',
+        scope +
+          '在 Atlas A2 / A3 上使用 CANN 9.1.0 beta2 时可对照 Mmad 表 6。npu-smi 的芯片名不能替代平台型号。',
+        'mmad',
+        'a2map',
+        ...(idx < 2 ? ['b12'] : []),
+      ),
+      hccl,
+      ...(idx === 2
+        ? [
+            fact(
+              'AscSpMM 实验栈',
+              'CANN 8.5.0、CCE clang 15.0.5、torch_npu 2.9.0、MindSpore 2.7.2。',
+              'spmm',
+            ),
+          ]
+        : []),
+    ],
+    research: [fact(work, blurb, ref)],
+    support: cardA2,
+    network:
+      idx === 3
+        ? [
+            fact(
+              '双机实验',
+              '每机 8 颗 NPU，HCCS 全互联，每链路 56 GB/s（原文未说明方向）。跨机经 RoCE，每端口发送带宽 200 Gb/s。',
+              'mc',
+            ),
+          ]
+        : [],
+    peaks:
+      idx === 2
+        ? [peak('fp16', 313, true, 'spmm', 'AscSpMM 所列 910B3 单卡 FP16 峰值；无稀疏加成说明。')]
+        : [],
+    refs: refs(ref, 'hc25', 'b4', ...(idx < 2 ? ['b12'] : idx === 2 ? ['spmm'] : ['mc'])),
+    evidence: { memory: refs(ref), ...(idx === 2 ? { bandwidth: refs('spmm') } : {}) },
+  }
+})
+
+const edge: Device[] = [
+  [12, 20],
+  [8, 20],
+  [4, 20],
+  [4, 8],
+].map(([memory, tops]) => {
+  const spec = (format: string, value: number) =>
+    peak(format, value, true, 'a200', '单模块 AI 算力标称值，未分列累加类型或疏密。')
+  return {
+    id: 'ascend-310b-' + memory + 'g-' + tops + 't',
+    vendor,
+    name: '昇腾 310B',
+    aliases: ['Atlas 200I A2', 'Ascend 310B'],
+    family: '昇腾 310',
+    chip: 'Ascend 310B',
+    arch: 'davinci-edge',
+    variant: '200I A2 · ' + memory + ' GB · ' + tops + ' TOPS',
+    status: '已发布',
+    role: '边缘推理',
+    uses: ['推理'],
+    summary:
+      'Atlas 200I A2 加速模块内置 310B，面向机器视觉和边缘设备。4 GB 有两种算力档，功耗均为整个模块的典型值。',
+    memory,
+    memoryType: 'LPDDR4X',
+    power: tops === 20 ? 25 : 21,
+    bus: 'PCIe Gen3 · 可配置',
+    specs: [fact('形态', 'Atlas 200I A2 加速模块，接口按板级 SerDes 配置复用。')],
+    storage: [fact('ECC', '支持')],
+    support: cardA2.map((c) => ({
+      ...c,
+      detail: '限 Atlas 200I A2，Mmad 表 6 的无偏置路径。',
+      refs: refs('mmad', 'a200doc'),
+    })),
+    software: [fact('Ascend C', api + '，按 200I / 500 A2 推理产品查表。', 'mmad')],
+    peaks: [spec('int8', tops), spec('fp16', tops / 2)],
+    refs: refs('a200', 'a200doc', 'atlas'),
+  }
+})
+const cmNote = 'CloudMatrix384 论文 v1 §3.3.1，单封装双 Die 稠密吞吐近似值。修订稿省略此数。'
+export const huaweiDevices: Device[] = [
+  high(false),
+  high(true),
+  atlas350,
+  {
+    id: 'ascend-910c',
+    name: '昇腾 910C',
+    vendor,
+    variant: 'CloudMatrix384 · 128 GB',
+    aliases: ['Ascend 910C', 'Atlas 900 A3'],
+    arch: 'davinci-c',
+    family: '昇腾 910',
+    chip: 'Ascend 910C',
+    status: '已发布',
+    supply: '2025-03',
+    role: '数据中心训练与推理',
+    uses: ['训练', '推理'],
+    summary:
+      'CloudMatrix384 将 384 个双 Die 910C 通过灵衢互联，单个封装有独立的跨 Die 通路。这里采用论文 v1 中明确写出型号及数值的配置。后续修订稿用 910 统称，并略去多项数字，规格仅限该实验系统。',
+    memory: 128,
+    memoryType: '片上堆叠内存',
+    bandwidth: 3200,
+    link: '灵衢 UB 1.0',
+    duplexGBs: 784,
+    specs: [
+      fact(
+        '交付口径',
+        '2025 年 3 月起交付的是 Atlas 900 超节点。此处不据此推算裸芯片零售日。',
+        'hc25',
+      ),
+    ],
+    compute: [
+      fact(
+        '双 Die',
+        '每 Die 含 24 个 Cube 和 48 个 Vector，封装合计 48 个 Cube 和 96 个 Vector。',
+        'cm1',
+        'cm',
+      ),
+    ],
+    storage: [
+      fact(
+        '本地带宽',
+        '单 Die 配 64 GB、1.6 TB/s。128 GB 为 8 × 16 GB，3.2 TB/s 为双 Die 加总。',
+        'cm1',
+      ),
+    ],
+    network: [
+      fact('跨 Die', '单向 270 GB/s，双向 540 GB/s，区别于外部网络。', 'cm1'),
+      fact(
+        '卡间与跨域',
+        '每 Die 的 UB 平面单向 196 GB/s，双 Die 全双工线速合计 2 × 2 × 196 = 784 GB/s。RDMA 平面单 Die 单向 200 Gb/s。',
+        'cm1',
+      ),
+    ],
+    software: [
+      fact(
+        'Ascend C',
+        'Atlas A3 上 Mmad 表 6 提供整型与浮点矩阵输入。INT8 量化路径不能作为原生 FP8 证据。',
+        'mmad',
+        'cm',
+      ),
+      hccl,
+    ],
+    support: cardA2.map((s) => ({ ...s, refs: refs('mmad', 'a2map', 'cm1') })),
+    research: [
+      fact(
+        'DeepSeek-R1',
+        'CloudMatrix-Infer 使用分离的预填充与解码，利用专家并行跨 Die 分布模型。',
+        'cm1',
+      ),
+    ],
+    peaks: ['fp16', 'bf16'].map((id) =>
+      peak(id, 752, true, 'cm1', cmNote, { formula: '376 TFLOPS/Die × 2 Die' }),
+    ),
+    refs: refs('cm1', 'cm', 'hc25'),
+    evidence: {
+      memory: refs('cm1'),
+      bandwidth: refs('cm1'),
+      duplexGBs: refs('cm1'),
+      supply: refs('hc25'),
+    },
+  },
+  ...bVariants,
+  {
+    id: 'ascend-910',
+    name: '昇腾 910',
+    variant: '初代 · SoC',
+    chip: 'Vitruvian + Nimbus',
+    aliases: ['Ascend 910', '910A', 'Ascend 910A', '昇腾 910A'],
+    vendor,
+    family: '昇腾 910',
+    arch: 'davinci',
+    date: '2019',
+    status: '已发布',
+    role: '数据中心训练',
+    uses: ['训练'],
+    summary:
+      '面向神经网络训练的初代昇腾 910，计算芯粒、I/O 芯粒与四组 HBM 合封。910A 作为常见检索别名保留，官方回顾使用 Ascend 910。',
+    memoryType: 'HBM2',
+    bandwidth: 1200,
+    power: 300,
+    specs: [
+      fact('工艺', '7+ nm EUV', 'da1'),
+      fact(
+        '功耗口径',
+        '厂商架构论文给出 TDP 300 W。2019 年报另称达到规格算力时功耗 310 W，两种口径分列。',
+        'da1',
+        'hy19',
+      ),
+    ],
+    compute: [fact('计算单元', '32 个 Ascend-Max Core，集成 16 个 Armv8 CPU 核心。', 'da1')],
+    network: [
+      fact(
+        '片上 NoC',
+        '4 × 6 二维 Mesh，相邻节点链路 2 GHz、1024 bit，理论 256 GB/s。不可用于卡间通信估算。',
+        'da1',
+      ),
+    ],
+    software: [
+      fact(
+        'MindSpore',
+        '2019 年报将初代训练芯片和 MindSpore 一并列入全栈方案。现代版本支持情况需另核对。',
+        'hy19',
+      ),
+    ],
+    research: [
+      fact('ResNet-50', '架构论文讨论由 256 颗初代 910 进行的 ImageNet2012 集群训练。', 'da1'),
+    ],
+    peaks: [
+      peak('fp16', 256, true, 'da1', '初代单芯片，图 20 每核 Cube 8 TFLOPS。'),
+      peak('int8', 512, true, 'da1', '初代单芯片标称值。'),
+    ],
+    support: ['fp16', 'int8'].map((format) =>
+      cap(
+        format,
+        'matrix',
+        '初代 910 的 Ascend-Max Cube，芯片指标未详列该路径的累加精度。',
+        ['da1', 'hy19'],
+        { operation: 'Cube 矩阵计算' },
+      ),
+    ),
+    refs: refs('da1', 'hc25', 'hy19'),
+  },
+  {
+    id: 'ascend-310',
+    vendor,
+    name: '昇腾 310',
+    variant: '初代 · 推理 SoC',
+    chip: 'Ascend 310',
+    aliases: ['Ascend 310'],
+    arch: 'davinci',
+    family: '昇腾 310',
+    date: '2018',
+    status: '已发布',
+    role: '低功耗推理',
+    uses: ['推理'],
+    summary:
+      '首批达芬奇架构推理芯片。华为披露 INT8 算力 16 TOPS 和 8 W 芯片功耗，整卡可能搭载多颗芯片。',
+    power: 8,
+    software: [
+      fact('Atlas', '推理产品可作为模块或 PCIe 卡使用，实际运行模式取决于具体产品。', 'atlas'),
+    ],
+    support: [
+      cap('int8', 'conditional', '芯片级 INT8 推理规格明确，未据此锁定具体指令组合。', ['h83']),
+    ],
+    compute: [fact('INT8', '16 TOPS，未细分矩阵和非矩阵。')],
+    peaks: [],
+    refs: refs('h83', 'da1', 'hc25'),
+  },
+  {
+    id: 'ascend-310p',
+    name: '昇腾 310P',
+    vendor,
+    variant: 'Atlas 300I Pro · 24 GB',
+    aliases: ['Ascend 310P', 'Atlas 300I Pro'],
+    family: '昇腾 310',
+    arch: 'davinci-edge',
+    chip: 'Ascend 310P',
+    status: '已发布',
+    role: '数据中心推理',
+    uses: ['推理'],
+    summary:
+      'Atlas 300I Pro 是采用 310P 的半高半长 PCIe 推理卡。提供视频和图像编解码能力，显存带宽按整卡列示。',
+    memory: 24,
+    memoryType: 'LPDDR4X',
+    bandwidth: 204.8,
+    power: 72,
+    bus: 'PCIe 4.0 ×16',
+    specs: [fact('尺寸与环境', '169.5 × 68.9 mm，工作温度 0–55°C，最大功耗 72 W。')],
+    compute: [fact('CPU', '8 核，1.9 GHz')],
+    software: [fact('Ascend C', api + '，Atlas 推理系列 AI Core 路径。', 'mmad', 'atlas')],
+    peaks: [
+      peak('int8', 140, true, 'a300', '单卡 AI 标称值，未另列累加精度。'),
+      peak('fp16', 70, true, 'a300', '单卡 AI 标称值，未另列累加精度。'),
+    ],
+    support: ['fp16', 'int8', 'int4'].map((id) => tensor(id, '310P')),
+    refs: refs('a300', 'atlas'),
+  },
+  ...edge,
+  ...future,
+]
+
+export const huaweiArches: Arch[] = [
+  {
+    id: 'davinci',
+    vendor,
+    name: '达芬奇',
+    aliases: ['Da Vinci', 'DaVinci'],
+    date: '2018',
+    summary:
+      '针对深度神经网络的可扩展计算架构。Cube、Vector 和标量流水线分别处理矩阵、逐元素和控制流，按边缘与数据中心场景选择核心配置。',
+    change: '初代 310 侧重功耗，910 扩展至 32 个 Ascend-Max 核。两者属于同一架构下的不同设计点。',
+    units: 'Ascend Core · Cube / Vector',
+    isa: 'Cube 分形矩阵乘与向量操作',
+    memory: '片外内存 → LLC → L1 → L0，具体带宽按芯片区分。',
+    link: '910 计算芯粒中使用二维 Mesh NoC。',
+    refs: refs('da1', 'h83', 'hc25'),
+  },
+  {
+    id: 'davinci-edge',
+    vendor,
+    name: '达芬奇 · 310 系列演进',
+    previous: 'davinci',
+    summary:
+      '本页按推理产品线组织 310P 与 310B。CANN 分别使用 Atlas 推理系列及 200I / 500 A2 分组，不能仅凭数字后缀认定微架构等同。',
+    change: '310P 推理卡和 200I A2 模块的 Mmad 类型表不同，后者列明 BF16。',
+    units: 'AI Core',
+    isa: 'Mmad · 表 5、6',
+    memory: '所列板卡、模块配 LPDDR4X',
+    link: '300I Pro 提供 PCIe 4.0，200I A2 按接口复用配置。',
+    refs: refs('mmad', 'atlas', 'a200doc', 'a200', 'a300'),
+  },
+  {
+    id: 'davinci-b',
+    vendor,
+    name: '达芬奇 · 910B',
+    previous: 'davinci',
+    summary:
+      '910B 将 Cube 与 Vector 拆为独立的 AIC、AIV。矩阵与向量可以并发工作，跨核心的数据交换也带来额外搬运。',
+    change: '与初代耦合核相比，调度需同时考虑独立计算引擎和全局存储流量。',
+    units: 'AI Core · AIC 与 AIV',
+    isa: 'Ascend C · Mmad、向量与 MTE 数据搬运',
+    memory: 'HBM → L2 → 各核局部缓冲区',
+    link: '910B4 论文配置为 HCCS 全互联与跨机 RoCE。',
+    notes: [
+      fact(
+        '峰值差异',
+        'AdaptCore 使用 24 核 910B，论文给出 FP16 376 TFLOPS、GM→L1 约 1.6 TB/s。未标明后缀，因此不覆盖 910B3 配置表。',
+        'adapt',
+        'spmm',
+      ),
+    ],
+    refs: refs('b4', 'mc', 'adapt', 'mmad'),
+  },
+  {
+    id: 'davinci-c',
+    vendor,
+    name: '达芬奇 · 910C',
+    previous: 'davinci-b',
+    summary:
+      'CloudMatrix384 的双 Die 910C 在封装内连接计算芯粒，在封装外分别接入超节点和跨域网络。',
+    change:
+      '相较论文中的单颗 24 核 910B，所列 910C 封装包含两组 24 个 Cube；跨 Die 访问效率随放置变化。',
+    units: '每 Die 24 AIC + 48 AIV',
+    isa: 'Cube 支持 FP16 / BF16、INT8，软件路径查 A3 类型表。',
+    memory: '双 Die 分区，每侧 64 GB',
+    link: '封装内 270 GB/s 单向；封装外 UB 与 RDMA 分平面。',
+    refs: refs('cm1', 'cm', 'adapt', 'mmad'),
+  },
+  {
+    id: 'davinci-3',
+    name: '第三代达芬奇',
+    vendor,
+    aliases: ['DaVinci 3', 'Ascend 950', 'DaVinciCore'],
+    date: '2025-09-18',
+    previous: 'davinci-c',
+    summary:
+      '950 系列用同一计算 Die 配合不同片上内存，PR 侧重并行预填充和推荐，DT 侧重解码与训练。Cube 在矩阵乘法中直接使用分块尺度。',
+    change:
+      '相对 910C 增加 HiF8、FP8、MXFP8、MXFP4 张量路径。Vector 支持 SIMD 与 SIMT 混编，Cube L1 和向量缓冲区之间新增直通路径。',
+    units: 'Cube Core 与 Vector Core · 1∶2',
+    isa: 'Mmad、LoadData2DMX、NDDMA',
+    memory: '双 Die UMA，L2 最大 128 MB；每 AI Core 配 512 KB L1 与 512 KB UB。',
+    link: 'Unified Bus 2.0、PCIe 5.0 和 UBoE 共用部分物理端口。',
+    refs: refs('da3', 'hc25', 'mmad', 'cm1'),
+  },
+  ...['960', '970', '980'].map((num, i) => ({
+    id: 'ascend-' + num,
+    vendor,
+    name: '昇腾 ' + num + ' · 路线图',
+    date: i === 2 ? '2026-09-17' : '2025-09-18',
+    previous: ['davinci-3', 'ascend-960', 'ascend-970'][i],
+    summary: '按官方芯片路线图归档。公开的系统设计、性能方向和产品代际尚不足以确定最终微架构。',
+    change:
+      i === 0
+        ? '相较 950，960 规划引入 HiF4，超节点采用近封装光学 NPO。2026 年公布了 DT 和 PR 的不同就绪时间。'
+        : '华为提出提升算力与存储、互联能力的目标。尚无同条件量产规格对照。',
+    units: '核心组织待披露',
+    isa: '正式指令与编译目标待核实',
+    memory: '容量与带宽依具体变体而定',
+    link: i === 0 ? '960 超节点规划采用 NPO。' : '板级拓扑待披露',
+    refs: refs('hc25', 'hc26'),
+  })),
+]
+export const huaweiChanges: Change[] = [
+  {
+    date: verified,
+    id: 'ascend-960dt',
+    before: '早期计划为 960 系列于 2027 Q4 推出',
+    after: '960DT 计划 2027 Q1 就绪，960PR 计划 Q3 就绪',
+    reason: '采用更新的细分路线图，并区分就绪和上市。',
+    refs: refs('hc25', 'hc26'),
+  },
+  {
+    date: verified,
+    id: 'ascend-950dt',
+    before: '2025 年路标预计 2026 Q4 推出',
+    after: '2026 年 9 月超节点上市，12 月 25 日龙岗 950DT 千卡集群上线',
+    reason: '平台上市与客户部署分开记载。独立芯片上市与首批供货日期仍留空。',
+    refs: refs('hc25', 'pod', 'dt-live'),
+  },
+  {
+    date: verified,
+    id: 'ascend-910',
+    before: '2019 年报列达规格功耗 310 W',
+    after: 'TDP 单列为 300 W，保留 310 W 原文口径',
+    reason: '2022 年华为架构论文指定了额定热设计功耗。',
+    refs: refs('hy19', 'da1'),
+  },
+]
