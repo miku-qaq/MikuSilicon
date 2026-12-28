@@ -1,3 +1,11 @@
+## MikuSilicon v2.1.0 · 2026-12-28
+
+[查看精度支持矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix) · [核实口径和分厂商变化](https://github.com/miku-qaq/MikuSilicon/blob/v2.1.0/docs/precision.md#核实情况与支持范围) · [本次差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.0.6...v2.1.0)
+
+- 核对 121 个硬件变体与 25 种格式。2,000 个待核实组合中，210 个找到具体路径，567 个确认不支持某项操作，剩余 1,223 个仍缺证据。另为 3 个原先仅列无缩放限制的组合补充带缩放的可用路径。
+- 矩阵的“核实情况”按筛选结果和所选列统计，可只显示至少一个变体有路径的列。点标签查看指令、条件和来源。矩阵乘限制与软件转换、模拟、存储分开记录。
+- 主页、页面标题、图解、筛选、变体展开、弹窗和对比栏加入短动画，遵循系统的减少动态效果设置。分离 React 运行时，数据更新时可复用运行时缓存。
+
 ## MikuSilicon v2.0.6 · 2026-12-28
 
 [查看 V100 合并行](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=NVIDIA&q=V100&cols=fp64,fp32,tf32,fp16,bf16) · [分别查看四款](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=NVIDIA&q=V100&cols=fp64,fp32,tf32,fp16,bf16&expanded=all) · [本次差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.0.5...v2.0.6)

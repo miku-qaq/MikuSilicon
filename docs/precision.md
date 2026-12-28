@@ -8,6 +8,41 @@
 
 ![混合精度主页的数值分布标签，以 NVFP4 的 E2M1 原始取值为基准](precision-hub.png)
 
+## 核实情况与支持范围
+
+在[精度支持矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix)点击变体数量旁的“核实情况”。统计以筛选后的变体数乘所选格式数，折叠列组和合并变体不改变分母。有指令条件时仅计算指定指令。按以下顺序归类，每个组合只计一次。
+
+1. **有路径**包括原生、条件、转换、存储和模拟。有多条记录时可点开核对。只查直接矩阵计算时，另用“原生矩阵”筛选。
+2. **明确排除**表示仅确认某种操作不能用该编码。矩阵 × 只排除指明的矩阵操作，原生 × 只排除指明的原生路径。
+3. **线索待核**有现成来源，但具体编码、操作或设备适用性仍不确定。
+4. **暂无记录**缺少对应记录。与线索待核一起算作待核实，不参与支持筛选。
+
+例如[四款 V100](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=NVIDIA&q=V100&cols=fp16,e4m3fn,int2) 的 INT2 只有打包存储路径。“只显示有路径的列”保留当前可见列中至少一个变体有路径的格式，不会减少硬件行。结果写入链接和导出列，可在“显示列”中恢复。
+
+![NVIDIA 精度核实面板，列示 56 个变体的路径、排除与资料缺口](matrix-coverage.png)
+
+### v2.1.0 与 v2.0.6 的逐格差异
+
+| 厂商 | 组合数 | 原有结论 | 当前有结论 | 仍待核实 |
+| --- | ---: | ---: | ---: | ---: |
+| NVIDIA | 1400 | 725 | 1332 | 68 |
+| 华为 | 475 | 76 | 151 | 324 |
+| 海光 | 350 | 41 | 49 | 301 |
+| AMD | 450 | 123 | 198 | 252 |
+| Intel | 75 | 19 | 24 | 51 |
+| 寒武纪 | 50 | 10 | 10 | 40 |
+| 壁仞 | 50 | 5 | 5 | 45 |
+| 燧原 | 125 | 18 | 18 | 107 |
+| 摩尔线程 | 50 | 8 | 15 | 35 |
+| 合计 | 3025 | 1025 | 1802 | 1223 |
+
+原先 2000 个待核实组合中，210 个找到路径，567 个能明确排除特定操作。另有 3 个原先只排除无缩放操作的组合补充了带缩放的可用路径。当前有路径 917 个，仅确认排除 885 个，线索待核 18 个，暂无记录 1205 个。源数据见各版本的 JSON 离线包，统计函数和边界测试分别见 [coverageCounts.ts](../src/coverageCounts.ts) 与 [coverage.test.ts](../tests/coverage.test.ts)。
+
+- [NVIDIA 变体与 PTX](nvidia.md) 单列了设备 ID 到 CC 的推导和适用条件。
+- [华为 Mmad 表 7、9](https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/910beta2/API/ascendcopapi/atlasascendc_api_07_0249.html) 的带缩放 E1M2/E2M1 路径和无缩放限制分别呈现。
+- [AMD HIP 编码表](https://rocm.docs.amd.com/projects/HIP/en/docs-7.1.0/reference/low_fp_types.html)将 FNUZ 和 OCP 分开，软件模拟另查 [ROCm 工作负载表](https://rocm.docs.amd.com/en/docs-7.2.4/how-to/rocm-for-ai/inference-optimization/workload.html)。
+- [S5000 前向输入](https://github.com/MooreThreads/mate/blob/1039abeac4ba08098eb3650b567ad852dc446ada/docs/flash_attention.md)明确区分 E4M3FN 和 E5M2。[S60 的 AWQ 实现](https://github.com/EnflameTechnology/vllm-gcu/blob/76250756d39b23a40f7300f073cd9a83338bddd8/vllm_gcu/kernels/quantization/awq.py)涉及无符号权重，仍保留有符号 INT4 的待核实状态。
+
 ## 同型号变体合并显示
 
 [V100 的四个版本](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=NVIDIA&q=V100&cols=fp64,fp32,tf32,fp16,bf16)在精度支持矩阵里共用一行。点“4 款”查看 [SXM2 和 PCIe 各自的 16 GB、32 GB 版本](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=NVIDIA&q=V100&cols=fp64,fp32,tf32,fp16,bf16&expanded=all)，选择具体硬件加入对比。直接点合并行的精度标签，可以查看共同的操作条件、来源和全部变体链接。
