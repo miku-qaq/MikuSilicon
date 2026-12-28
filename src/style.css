@@ -2895,3 +2895,31 @@ dialog::backdrop {
     width: 94%;
   }
 }
+.healthLine {
+  display: block;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.releaseActions {
+  margin-bottom: 18px;
+}
+.versionItem {
+  padding: 17px 0;
+  border-bottom: 1px solid var(--line);
+}
+.versionItem h3,
+.versionItem p {
+  margin: 0;
+}
+.versionItem h3 a {
+  font: 600 14px var(--mono);
+  color: var(--accent);
+}
+.versionItem .row > a {
+  font-size: 13px;
+  color: var(--accent);
+}
+.versionItem p {
+  margin-top: 7px;
+  color: var(--muted);
+}

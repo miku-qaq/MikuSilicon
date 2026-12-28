@@ -1,0 +1,39 @@
+name: 更正硬件数据或精度结论
+description: 提供可追溯的原始证据，便于核对具体型号、变体与计算条件。
+title: '[数据更正] '
+body:
+  - type: markdown
+    attributes:
+      value: 请只填写可公开的信息。请勿上传内部规格表、受限文档、访问凭证或含个人信息的截图。
+  - type: input
+    id: target
+    attributes:
+      label: 条目路径与具体变体
+      description: 贴出词条或对比链接，并指明版本、容量、接口或部署形态。
+      placeholder: /hardware/b200，SXM6 180 GB
+    validations:
+      required: true
+  - type: textarea
+    id: claim
+    attributes:
+      label: 现有值、建议值与原因
+      description: 写明字段、数值、单位、版本与冲突原因。依据不足时可建议标记为待核实。
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 公开原始资料
+      description: 提供厂商规格表、指令文档或论文链接、页码、表号、版本和访问日期。失效链接也请标出旧地址。
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: 适用条件与复核步骤
+      description: 区分单卡与整机、稠密与稀疏、通用计算与矩阵指令。涉及低精度请注明输入、累加、输出、缩放粒度和软件版本。
+  - type: textarea
+    id: formula
+    attributes:
+      label: 推导或可复现样例
+      description: 如涉及换算或计算器，请列出原始数值、公式、可分享的输入和预期结果。

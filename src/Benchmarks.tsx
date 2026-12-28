@@ -94,6 +94,16 @@ function Trial({ row: r, max }: { row: RecordRow; max: number }) {
           >
             平台目录 <ExternalLink />
           </a>
+          <a
+            href={
+              reportLink(ml.commit, r.location).replace('/tree/', '/blob/') +
+              '/performance/run_1/mlperf_log_summary.txt'
+            }
+            target="_blank"
+            rel="noreferrer"
+          >
+            性能日志 <ExternalLink />
+          </a>
           <a href={r.code} target="_blank" rel="noreferrer">
             提交代码 <ExternalLink />
           </a>

@@ -33,6 +33,8 @@ import {
   type Entry,
 } from './catalog'
 import { AppCtx, Empty, Heading, Modal, get, list, navigate, patch, path, read, useApp, write } from './ui'
+import { revision } from './repro'
+import { repository } from './releases'
 import Home, { examples } from './Home'
 const Benchmarks = lazy(() => import('./Benchmarks'))
 const Directory = lazy(() => import('./Directory'))
@@ -162,7 +164,9 @@ function Footer() {
         <small>
           {devices.length} 个硬件变体　/　{arches.length} 个架构条目　/　{formats.length} 种格式
         </small>
+        <a href="/about#versions">v{revision}</a>
         <a href="/about">数据来源与更新</a>
+        <a href={repository}>GitHub ↗</a>
         <a href="/about#images">插图说明</a>
       </div>
     </footer>

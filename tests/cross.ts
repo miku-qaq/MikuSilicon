@@ -1,0 +1,387 @@
+// Production smoke tests. Every case uses actual UI controls and browser downloads.
+import assert from 'node:assert/strict'
+import { mkdir, readFile } from 'node:fs/promises'
+import { chromium, firefox, webkit, type Page, type Browser, type BrowserType } from 'playwright'
+import { unzipSync, strFromU8 } from 'fflate'
+
+const base = new URL(process.env.BASE_URL || 'http://127.0.0.1:4173')
+const artifacts = '.cache/cross'
+await mkdir(artifacts, { recursive: true })
+const button = (p: Page, name: string) => p.getByRole('button', { name, exact: true })
+const field = (p: Page, name: string) => p.getByLabel(name, { exact: true })
+const query = (p: Page, k: string) => new URL(p.url()).searchParams.get(k)
+const engine = (p: Page) => p.context().browser()!.browserType().name()
+async function layout(p: Page) {
+  const info = await p.evaluate(async () => {
+    await document.fonts.ready
+    return {
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      text: document.querySelector('main')?.innerText || '',
+    }
+  })
+  assert(info.overflow <= 1, p.url() + ' 页面横向溢出 ' + info.overflow + ' px')
+  assert.doesNotMatch(info.text, /内容未能载入|此词条不存在|\bNaN\b|\bundefined\b/)
+}
+async function visit(p: Page, path: string) {
+  const url = new URL(path, base)
+  assert.equal(url.origin, base.origin)
+  const response = await p.goto(url.href, { waitUntil: 'domcontentloaded' })
+  // Firefox may report 304 for an already cached SPA shell.
+  assert(response && [200, 304].includes(response.status()), path + ' HTTP ' + response?.status())
+  await p.locator('main h1').first().waitFor()
+}
+async function download(p: Page, name: string, extension: string) {
+  const [file] = await Promise.all([p.waitForEvent('download'), button(p, name).click()])
+  assert.equal(await file.failure(), null)
+  assert.ok(file.suggestedFilename().endsWith('.' + extension), file.suggestedFilename())
+  const bytes = await readFile(await file.path())
+  assert(bytes.byteLength > 30, '下载文件为空')
+  return bytes
+}
+async function json(p: Page, name: string) {
+  return JSON.parse((await download(p, name, 'json')).toString())
+}
+async function upload(p: Page, control: string, name: string, text: string) {
+  const [chooser] = await Promise.all([p.waitForEvent('filechooser'), button(p, control).click()])
+  await chooser.setFiles({
+    name,
+    mimeType: name.endsWith('.csv') ? 'text/csv' : 'application/json',
+    buffer: Buffer.from(text),
+  })
+}
+async function copy(p: Page) {
+  await button(p, '复制链接').click()
+  let url: string
+  if (engine(p) === 'chromium') {
+    await p.getByText('已复制当前链接', { exact: true }).waitFor()
+    url = await p.evaluate(() => navigator.clipboard.readText())
+  } else {
+    // Exercise the real permission-unavailable path. No mock link is provided.
+    const modal = p.getByRole('dialog', { name: '复制当前链接' })
+    url = await modal.locator('input[readonly]').inputValue()
+    await modal.getByRole('button', { name: '关闭' }).click()
+  }
+  const result = new URL(url)
+  assert.equal(result.origin, base.origin)
+  return result
+}
+async function restoreTool(p: Page) {
+  const url = await copy(p)
+  for (const key of ['device', 'formulaRev', 'dataRev']) assert.ok(url.searchParams.get(key), key)
+  await visit(p, url.href)
+  await p.getByText(/已读取参数快照/).waitFor()
+  return url.searchParams
+}
+
+async function home(p: Page) {
+  await visit(p, '/')
+  await p.locator('.heroFigure img').evaluate((image: HTMLImageElement) => image.decode())
+  await button(p, '最新发布').click()
+  await p.locator('.home .more[href*="sort=date"]').waitFor()
+  assert.equal(await p.locator('.home .cards .card').count(), 4)
+  await button(p, '精选硬件').click()
+  await p.locator('.home .cards a[href="/hardware/b200"]').first().waitFor()
+  await layout(p)
+  await p.locator('.bigsearch').click()
+  await p.getByLabel('搜索型号').fill('B200')
+  await p.locator('#hit0').filter({ hasText: 'B200' }).click()
+  await p.locator('.product').waitFor()
+  assert.equal(new URL(p.url()).pathname, '/hardware/b200')
+  const mobile = p.viewportSize()!.width < 500
+  if (mobile) await button(p, '导航菜单').tap()
+  await p.locator('header nav a[href="/tools"]').click()
+  await p.locator('.toolLinks a[href="/tools/planner"]').waitFor()
+  assert.equal(await p.locator('header nav.open').count(), 0)
+  await button(p, '切换外观').click()
+  const mode = mobile ? '浅色' : '深色'
+  await button(p, mode).click()
+  await p.reload()
+  await p.locator('.toolLinks').waitFor()
+  assert.equal(await p.locator('html').getAttribute('data-theme'), mobile ? 'light' : 'dark')
+  await layout(p)
+}
+
+async function compare(p: Page) {
+  await visit(p, '/')
+  await p.locator('.pairs a[href*="b200,h100-sxm"]').click()
+  await field(p, '增加型号').selectOption('ascend-950pr')
+  await field(p, '指定基准').selectOption('h100-sxm')
+  await field(p, '摘要对照型号').selectOption('b200')
+  await button(p, '混合精度研究').click()
+  await p.locator('.cmpStats').getByText('NVFP4', { exact: true }).waitFor()
+  await p.locator('.cmpTrend summary').click()
+  await field(p, '代际曲线指标').selectOption('memory')
+  await p.locator('.cmpPlot svg[role=img]').waitFor()
+  assert.equal(await p.locator('.cmpPlot circle').count(), 2)
+  await button(p, '双卡聚焦').click()
+  await button(p, '仅显示差异').click()
+  const link = await copy(p)
+  for (const [key, value] of Object.entries({
+    base: 'h100-sxm',
+    target: 'b200',
+    focus: '1',
+    diff: '1',
+    scene: 'mixed',
+    chart: '1',
+    trend: 'memory',
+  }))
+    assert.equal(link.searchParams.get(key), value, key)
+  await visit(p, link.href)
+  await p.locator('.cmpPlot svg[role=img]').waitFor()
+  assert.equal(await p.locator('.compare thead th').count(), 3)
+  assert.equal(await field(p, '指定基准').inputValue(), 'h100-sxm')
+  const csv = (await download(p, '导出 CSV', 'csv')).toString()
+  for (const text of ['"b200"', '"h100-sxm"', '"原文 URL"', '"核验日期"', 'https://'])
+    assert(csv.includes(text), text)
+  assert(!csv.includes('"ascend-950pr"'))
+  const file = unzipSync(await download(p, '导出 Excel', 'xlsx'))
+  const table = strFromU8(file['xl/worksheets/sheet1.xml'])
+  assert.match(table, />h100-sxm</)
+  assert.match(table, />b200</)
+  assert.doesNotMatch(table, />ascend-950pr</)
+  assert.match(strFromU8(file['xl/worksheets/sheet2.xml']), /https:\/\//)
+  const latex = (await download(p, '导出 LaTeX', 'tex')).toString()
+  assert.match(latex, /基准变体 h100-sxm/)
+  assert.match(latex, /\\url\{https:\/\//)
+  assert.match(latex, /\\end\{document\}/)
+  await layout(p)
+}
+
+async function benchmarks(p: Page) {
+  await visit(p, '/')
+  await p.locator('.toolLinks a[href="/benchmarks"]').click()
+  await p.getByLabel('场景').selectOption('Server')
+  await p.getByLabel('加速卡').selectOption('b200')
+  await p.getByLabel('单机卡数').selectOption('1')
+  const search = p.getByLabel('查找系统')
+  await search.fill('no_such_entry')
+  await p.locator('.benchmark .empty').waitFor()
+  assert(await button(p, '导出 CSV').isDisabled())
+  await search.fill('5.0-0055')
+  const row = p.locator('.measuredRow')
+  await row.locator('summary').click()
+  assert.match(await row.locator('.benchDetail').innerText(), /TensorRT/)
+  const link = await row.locator('a').filter({ hasText: '原始结果' }).getAttribute('href')
+  assert(link?.includes('mlcommons/inference_results_v5.0'))
+  const csv = (await download(p, '导出 CSV', 'csv')).toString()
+  for (const text of ['5.0-0055', 'b200', '12078.4', 'Server', 'sha256', link!])
+    assert(csv.includes(text), text)
+  await layout(p)
+  await visit(p, (await copy(p)).href)
+  await row.first().waitFor()
+  assert.equal(await row.count(), 1)
+  assert.equal(await search.inputValue(), '5.0-0055')
+  await p.locator('a[href="/benchmarks?suite=metal"]').click()
+  await row.first().locator('summary').click()
+  assert.equal(await row.first().locator('.timings b').count(), 21)
+  assert.match(await row.first().locator('.benchDetail').innerText(), /P10.*P90/)
+  const samples = (await download(p, '导出 CSV', 'csv')).toString().trim().split(/\r?\n/)
+  assert.equal(samples.length, 1 + 21 * (await row.count()))
+  assert.match(samples[0], /maxAbsError16/)
+  await layout(p)
+}
+
+async function tensor(p: Page) {
+  await visit(p, '/tools')
+  await p.locator('a[href*="study=tensor"]').first().click()
+  await p.locator('.ps-bins').waitFor()
+  const send = (name: string, text: string) => upload(p, '导入张量 / 快照', name, text)
+  await send('matrix.csv', '1.25,3.25,4.25\n0.75,2.25,3.75')
+  await p.locator('.ps-data code').filter({ hasText: '2 × 3' }).waitFor()
+  await button(p, '定位元素 2').click()
+  assert.equal(await field(p, '查看张量元素').inputValue(), '2')
+  await send('bad.csv', '1,2\n3')
+  await p.locator('.pl-lab [role=alert]').filter({ hasText: '保留' }).waitFor()
+  assert.equal(await p.locator('.ps-data code').innerText(), '2 × 3')
+  await send(
+    'layers.json',
+    JSON.stringify({
+      input: [[1.25]],
+      layers: [
+        { name: 'private-A', weight: [[1]] },
+        { name: 'private-B', weight: [[1.5]] },
+      ],
+    }),
+  )
+  await p.getByText(/导入 2 层权重/).waitFor()
+  await p.getByLabel('实验精度').selectOption('e2m1')
+  await button(p, '误差传播').click()
+  await p.getByLabel('单次注入层').selectOption('2')
+  await button(p, '查看第 2 层误差').click()
+  const propagation = await json(p, '下载结果')
+  assert.equal(propagation.results.stages[1].single.rmse, 0.125)
+  assert.equal(propagation.results.stages[1].chain.rmse, 0.375)
+  await button(p, '逐层敏感性').click()
+  await p.locator('.ps-layers input').first().check()
+  const report = await json(p, '下载结果')
+  assert(!report.sample && !JSON.stringify(report).includes('private-A'))
+  assert.equal(report.results.stages[1].mixed.rmse, 0.125)
+  assert.deepEqual(report.config.protect, [1])
+  const snapshot = await json(p, '下载快照')
+  assert.deepEqual(snapshot.sample.input.data, [1.25])
+  assert(!decodeURIComponent(p.url()).includes('private-A') && !p.url().includes('1.25'))
+  await p.reload()
+  await p.locator('.ps-badge').filter({ hasText: '内置样本' }).waitFor()
+  snapshot.results.stages[1].mixed.rmse = 99
+  await send('replay.json', JSON.stringify(snapshot))
+  await p.getByText(/导入 2 层权重/).waitFor()
+  const replay = await json(p, '下载结果')
+  assert.deepEqual(replay.results, report.results)
+  await layout(p)
+}
+
+async function roofline(p: Page) {
+  await visit(p, '/tools/roofline?device=b200')
+  await p.locator('.hr-summary').filter({ hasText: '600 TFLOP/s' }).waitFor()
+  await field(p, 'L1 强度 · FLOP/B').fill('8')
+  await field(p, 'L2 带宽 · GB/s').fill('18000')
+  assert.match(await p.locator('.hr-summary').innerText(), /480 TFLOP\/s/)
+  const template = await json(p, 'JSON 模板')
+  assert.equal(template.device, 'b200')
+  const uploadBundle = (bundle: unknown) => upload(p, '导入算子 JSON', 'ops.json', JSON.stringify(bundle))
+  await uploadBundle({ ...template, device: 'other' })
+  await p.locator('.hr-study [role="alert"]').filter({ hasText: '不匹配' }).waitFor()
+  assert.equal(await p.locator('.hr-table').count(), 0)
+  await uploadBundle(template)
+  const rows = p.locator('.hr-table tbody tr')
+  await rows.first().waitFor()
+  assert.deepEqual(
+    await rows
+      .first()
+      .locator('td')
+      .allTextContents()
+      .then((c) => c.slice(0, 7)),
+    ['100', '10', '100', '20', '10', '360', 'L2'],
+  )
+  await p.locator('.hr-editor summary').click()
+  for (const [k, v] of Object.entries({
+    算子名: '手算',
+    测试环境与来源: '演示记录',
+    '算子总 FLOP': '1000000000',
+    '耗时 · μs': '200',
+    '显存 读取 · B': '200000000',
+    '显存 写入 · B': '0',
+  }))
+    await field(p, k).fill(v)
+  await p.locator('[data-snapshot="hrKind"]').selectOption('example')
+  await button(p, '添加算子点').click()
+  await rows.nth(1).waitFor()
+  assert.match(await rows.nth(1).innerText(), /40（部分）/)
+  assert.equal(await p.locator('.hr-chart svg rect').count(), 4)
+  const bundle = await json(p, '导出当前算子 JSON')
+  assert.equal(bundle.operators[1].dramWrite, 0)
+  const params = await restoreTool(p)
+  for (const [k, v] of Object.entries({ device: 'b200', peak: template.metric, l2bw: '18000', l1ai: '8' }))
+    assert.equal(params.get(k), v)
+  assert(params.has('hrPoints'))
+  await rows.nth(1).waitFor()
+  assert.deepEqual(await json(p, '导出当前算子 JSON'), bundle)
+  await layout(p)
+  await field(p, '计算精度与口径').selectOption('fp32.general.dense.na.na')
+  await p.locator('.hr-study [role=alert]').filter({ hasText: '隔离' }).waitFor()
+  assert.equal(await rows.count(), 0)
+  await field(p, '计算精度与口径').selectOption(template.metric)
+  await rows.nth(1).waitFor()
+  await field(p, '硬件变体').selectOption('h100-sxm')
+  await p.locator('.hr-study [role=alert]').filter({ hasText: '隔离' }).waitFor()
+  assert.equal(await rows.count(), 0)
+  await button(p, '清空算子').click()
+  assert.equal(query(p, 'hrPoints'), null)
+}
+async function planner(p: Page) {
+  await visit(p, '/tools')
+  await p.locator('a[href="/tools/planner?device=rtx-a6000"]').first().click()
+  const result = p.locator('.planResult .results')
+  await result.filter({ hasText: '4 卡 · 1 机' }).waitFor()
+  await button(p, '8K 长序列 · 16 卡').click()
+  await result.filter({ hasText: '16 卡 · 4 机' }).waitFor()
+  for (const axis of ['TP', 'CP', 'PP'])
+    await p
+      .locator('.planTransfer')
+      .filter({ hasText: axis + ' ·' })
+      .first()
+      .waitFor()
+  await button(p, '8 专家 · Top 2').click()
+  await p.locator('.planTransfer').filter({ hasText: 'EP ·' }).waitFor()
+  await field(p, 'EP 专家').fill('3')
+  await p.locator('.planResult .empty').filter({ hasText: 'EP' }).waitFor()
+  await field(p, 'EP 专家').fill('4')
+  await p.locator('.strategy button').filter({ hasText: 'ZeRO-2' }).click()
+  await p.locator('.planner summary').filter({ hasText: '拓扑与重叠' }).click()
+  await field(p, '每步计算 ms').fill('80')
+  await field(p, '可重叠比例 %').fill('65')
+  await p
+    .locator('.planResult')
+    .getByText(/计算与通信合计/)
+    .waitFor()
+  const before = await json(p, '导出参数与结果')
+  assert.equal(before.outputs.n, 16)
+  assert.equal(before.inputs.zero, 2)
+  assert.equal(before.inputs.ep, 4)
+  assert.equal(before.inputs.overlap, 65)
+  assert.equal(before.outputs.hiddenMs, Math.min(80, before.outputs.comm * 0.65))
+  const params = await restoreTool(p)
+  assert.equal(params.get('dataRev'), before.revision)
+  assert.equal(params.get('formulaRev'), before.formulaVersion)
+  assert.equal(await field(p, '数据分片').inputValue(), '2')
+  const after = await json(p, '导出参数与结果')
+  assert.deepEqual(after, before)
+  await layout(p)
+}
+
+let failed = 0,
+  passed = 0
+async function suite(b: Browser, mobile: boolean) {
+  const name = b.browserType().name()
+  const viewport = mobile ? { width: 360, height: 800 } : { width: 1366, height: 900 }
+  const p = await b.newPage({
+    viewport,
+    locale: 'zh-CN',
+    acceptDownloads: true,
+    hasTouch: mobile,
+    ...(name !== 'firefox' ? { isMobile: mobile } : {}),
+    ...(name === 'chromium' ? { permissions: ['clipboard-read', 'clipboard-write'] } : {}),
+    colorScheme: mobile ? 'dark' : 'light',
+    reducedMotion: 'reduce',
+  })
+  if (name !== 'chromium')
+    await p.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
+  p.setDefaultTimeout(9000)
+  const errors: string[] = []
+  p.on('pageerror', (e) => errors.push(e.message))
+  p.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text().slice(0, 200))
+  })
+  p.on('response', (r) => {
+    if (r.status() >= 400 && r.url().startsWith(base.origin + '/')) errors.push(r.status() + ' ' + r.url())
+  })
+  try {
+    for (const [title, run] of Object.entries({ home, compare, tensor, roofline, planner, benchmarks })) {
+      const id = [name, viewport.width, title].join('-')
+      errors.length = 0
+      try {
+        await run(p)
+        assert.equal(errors.length, 0, errors.join('\n'))
+        console.log('✓ ' + id)
+        passed++
+      } catch (e) {
+        failed++
+        console.error('✗ ' + id, p.url(), e, errors)
+        await p.screenshot({ path: artifacts + '/' + id + '.png', timeout: 3000 }).catch(() => {})
+      }
+    }
+  } finally {
+    await p.context().close()
+  }
+}
+for (const type of [chromium, firefox, webkit] as BrowserType[]) {
+  const b = await type.launch()
+  try {
+    console.log(type.name(), b.version())
+    for (const mobile of [false, true]) await suite(b, mobile)
+  } finally {
+    await b.close()
+  }
+}
+console.log('浏览器回归通过 ' + passed + ' 组，失败 ' + failed + ' 组')
+if (failed) process.exitCode = 1

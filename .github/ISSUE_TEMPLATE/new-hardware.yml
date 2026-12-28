@@ -1,0 +1,53 @@
+name: 新增硬件或产品变体
+description: 补充首发产品、独立板卡配置、芯片或路线图条目。
+title: '[新增硬件] '
+body:
+  - type: markdown
+    attributes:
+      value: 请先检索已有型号和同名变体。仅提交可公开核验的信息，缺失项可留空。
+  - type: input
+    id: product
+    attributes:
+      label: 厂商、型号、架构与变体
+      placeholder: 厂商、产品名、架构、封装、显存容量或功耗版本
+    validations:
+      required: true
+  - type: dropdown
+    id: lifecycle
+    attributes:
+      label: 已核实的产品状态
+      options:
+        - 已上市或实际供货
+        - 正式发布
+        - 已公布或路线图
+        - 暂未核实
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: 数据描述的硬件层级
+      options:
+        - 单块板卡或模组
+        - 单个芯片或封装上限
+        - 整机、机架或集群
+        - 系列或其他
+    validations:
+      required: true
+  - type: textarea
+    id: identity
+    attributes:
+      label: 与现有条目的区别
+      description: 如存在同名产品，说明变体、代号、散热、总线或容量差异。标明发布、供货日期和依据。
+  - type: textarea
+    id: specs
+    attributes:
+      label: 已知规格与限制
+      description: 按原始单位列出显存、带宽、互联、功耗定义和峰值口径。精度请注明编码、稀疏性、实际指令、累加与输出。
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 公开原始资料与适用范围
+      description: 逐项给出厂商规格表、新闻稿、指令文档或论文 URL、版本、具体页码、表号、核验日期。请勿上传非公开文件。
+    validations:
+      required: true

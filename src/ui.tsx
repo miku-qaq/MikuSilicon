@@ -270,6 +270,18 @@ export function Empty({ text = '没有匹配的结果', children }: { text?: str
   )
 }
 export function References({ ids, context }: { ids: string[]; context?: string }) {
+  const [health, setHealth] = useState<typeof import('./sourceHealth')>()
+  useEffect(() => {
+    let active = true
+    import('./sourceHealth')
+      .then((mod) => {
+        if (active) setHealth(mod)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
   return (
     <div className="sources">
       {ids.length > 0 && (
@@ -329,6 +341,7 @@ export function References({ ids, context }: { ids: string[]; context?: string }
             </div>
             <div>{[s.section, s.scope].filter(Boolean).join(' / ')}</div>
             <small>核验于 {s.checked}</small>
+            {health?.sourceHealth(s.id) && <small className="healthLine">{health.sourceHealth(s.id)}</small>}
           </article>
         ))}
     </div>

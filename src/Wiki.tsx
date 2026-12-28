@@ -1,3 +1,5 @@
+import { repository, releases } from './releases'
+import { revision } from './repro'
 import { ArchitectureMap, CrossIndex } from './Relations'
 import { lazy, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Layers } from 'lucide-react'
@@ -454,6 +456,7 @@ function About() {
           items={Object.entries({
             method: '核验方法',
             images: '插图说明',
+            versions: '版本历史',
             changes: '变更记录',
             sources: '资料索引',
           })}
@@ -477,10 +480,40 @@ function About() {
               图像生成工具创作的形态示意，同类产品可共用插图。外观、裸片排布与尺寸均不作为型号识别或规格证据。架构图按已核实的功能分层绘制。
             </p>
           </section>
+          <section id="versions">
+            <h2>版本历史</h2>
+            <div className="row releaseActions">
+              <a className="btn" href={repository + '/releases/tag/v' + revision}>
+                下载 v{revision} ↗
+              </a>
+              <a className="btn" href="/api/v1/index.json" target="_blank" rel="noreferrer">
+                JSON API ↗
+              </a>
+              <a className="btn" href={repository + '/issues/new?template=correction.yml'}>
+                提交纠错 ↗
+              </a>
+              <a className="btn" href={repository + '/issues/new?template=new-hardware.yml'}>
+                补充硬件 ↗
+              </a>
+            </div>
+            {releases.map(([version, title, desc], i) => (
+              <article key={version} className="versionItem">
+                <div className="row between">
+                  <h3>
+                    <a href={repository + '/releases/tag/v' + version}>v{version}</a>　{title}
+                  </h3>
+                  {i + 1 < releases.length && (
+                    <a href={repository + '/compare/v' + releases[i + 1][0] + '...v' + version}>查看差异 ↗</a>
+                  )}
+                </div>
+                <p>{desc}</p>
+              </article>
+            ))}
+          </section>
           <section id="changes">
             <h2>变更记录</h2>
             <p>
-              {checked}　首批导入 {devices.length} 个变体、{arches.length} 个架构条目和 {formats.length}{' '}
+              {checked}　当前收录 {devices.length} 个变体、{arches.length} 个架构条目和 {formats.length}{' '}
               个格式。
             </p>
             {changes.map((c, i) => (
@@ -500,6 +533,10 @@ function About() {
           </section>
           <section id="sources">
             <h2>资料索引</h2>
+            <p>
+              核验日期对应资料整理时间。自动检查记录发布前的链接访问情况，访问受限或超时的条目仍需人工复核。
+              <a href={repository + '/actions/workflows/sources.yml'}>每周检查报告 ↗</a>
+            </p>
             <input
               aria-label="检索资料"
               placeholder="标题、厂商、版本或适用范围"
