@@ -1,8 +1,14 @@
-# MikuSilicon v2.0.5 交付与验收
+# MikuSilicon v2.0.6 交付与验收
 
 2026-12-28，在 Apple Silicon macOS 本地验收。网站入口为[生产预览](http://127.0.0.1:4173)，服务停止后在项目目录执行 `npm run preview`。首次从源码运行见 [README](../README.md)。公开站点见 [ChatGPT Sites](https://mikusilicon.mirena125194847.chatgpt.site)，版本归档见 [GitHub Releases](https://github.com/miku-qaq/MikuSilicon/releases)。下文的浏览器检查和截图均来自本地生产预览。
 
 ## 本次更新
+
+[精度矩阵合并行](precision.md#同型号变体合并显示)在默认视图将 121 个变体显示为 107 行，共 7 组。NVIDIA 56 个变体显示为 46 行，华为 19 个显示为 16 行，Intel 3 个显示为 2 行。全部展开后仍有 121 个不同的变体链接。
+
+以 V100 验证 4 个版本的共用依据、链接、逐款对比、最低显存筛选和 CSV 展开。按显存排序时，16 GB 和 32 GB 分开显示。P100 未列出不存在的 SXM2 12 GB 组合。隐藏精度差异列后，支持记录不同的昇腾 950PR 仍分开显示。
+
+## v2.0.5 独立选列复核
 
 [矩阵选列](precision.md#只看指定精度列)以华为的 19 个变体为例。默认筛选 MXFP8，检查硬件行减少而 25 个精度列不变。取消该条件，打开“显示列”，清空后逆序勾选 NVFP4、HiFloat8 和 BF16。核对硬件身份和顺序不变，三列仍按精度族排列。复制链接、刷新并解析 CSV、Excel、LaTeX 中的混合精度记录。叠加 MXFP8 能力条件后，只减少硬件行数，点击“跟随筛选”并应用后只显示 MXFP8。
 
@@ -50,9 +56,9 @@
 
 - Node.js 24.14.1、npm 11.11.0。在干净目录从版本快照执行 `npm ci --offline`、`npm run db -- --check`、`npm test`、`SITE_URL=https://mikusilicon.mirena125194847.chatgpt.site npm run build`。构建包含 SQLite、搜索索引、TypeScript 检查、静态正文与 API。未缓存依赖时使用普通 `npm ci`。
 - `npm run check:pages -- --browser` 验证 217 个入口的 433 个 HTML 响应，覆盖有无尾斜线两种形式、[无脚本正文](pages-test.txt)、证据、内链、OG、JSON-LD 以及 215 条规范地址。检索结果和个人资料库不收入站点地图。
-- [79 组单元与数据测试](unit-test.txt) 覆盖位型往返、舍入、分块与敏感性、模型边界、原始样本、引用、硬件口径和 API。130 个 JSON 文件通过版本、摘要、主外键与缺页检查。
+- [85 组单元与数据测试](unit-test.txt) 覆盖位型往返、舍入、分块与敏感性、模型边界、原始样本、引用、硬件口径和 API。130 个 JSON 文件通过版本、摘要、主外键与缺页检查。
 - `npm run e2e` 在 Chrome 中执行[95 项交互、截图及全站巡检](browser-test.txt)，涵盖全部入口、站内链接、锚点和控制台异常。另以 320、768、1024、1200、1728、3840 像素宽度检查重点页面。
-- [三引擎回归](cross-test.txt) 覆盖 Chromium、Firefox、WebKit，各使用桌面和触控窄屏，核对搜索、导出、矩阵选列、精度实验入口、缩放因子图解、张量、分层算子、训练规划、实测筛选等 54 组交互。具体环境见[脚本说明](cross.md)。
+- [三引擎回归](cross-test.txt) 覆盖 Chromium、Firefox、WebKit，各使用桌面和触控窄屏，核对搜索、导出、矩阵选列与变体合并、精度实验入口、缩放因子图解、张量、分层算子、训练规划、实测筛选等 60 组交互。具体环境见[脚本说明](cross.md)。
 - 通过固定版本汇总表核查 240 行整机记录及其上游结果目录、提交代码和性能日志路径。CSV 读回核对 105 个 Metal 原始计时。独立复算 7B、四卡 RTX A6000 预设，模型每卡 39,274,289,152 B。保留完整梯度时还需额外显存，见[训练预算](planner.md)。
 - `npm run screens` 生成四组截图总览。原始截图保存在 [screens](screens/) 目录。
 

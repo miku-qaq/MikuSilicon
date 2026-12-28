@@ -8,6 +8,16 @@
 
 ![混合精度主页的数值分布标签，以 NVFP4 的 E2M1 原始取值为基准](precision-hub.png)
 
+## 同型号变体合并显示
+
+[V100 的四个版本](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=NVIDIA&q=V100&cols=fp64,fp32,tf32,fp16,bf16)在精度支持矩阵里共用一行。点“4 款”查看 [SXM2 和 PCIe 各自的 16 GB、32 GB 版本](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=NVIDIA&q=V100&cols=fp64,fp32,tf32,fp16,bf16&expanded=all)，选择具体硬件加入对比。直接点合并行的精度标签，可以查看共同的操作条件、来源和全部变体链接。
+
+![V100 四个版本在矩阵里共用一行，点右侧的“4 款”可展开](matrix-v100.png)
+
+- 先筛选硬件，再比较同一厂商、系列、型号、架构、芯片、计算能力和发布状态下的完整记录。至少需要一项有依据的明确状态，操作、指令、支持层级、软件条件、限制与引用均须一致。只隐藏不同的列无法合并两个型号。
+- [最低显存设为 32 GB](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=NVIDIA&q=V100&cols=fp64,fp32,tf32,fp16,bf16&min=32) 后只剩两款 32 GB 版本。按显存排序时，不同容量分行，保持排序顺序。
+- “全部展开”和“全部收起”控制整张矩阵。复制链接保留展开状态。硬件数据库、对比和导出仍使用原始变体及各自的规格。分组只说明精度支持记录相同，实际带宽、功耗和峰值可能不同。
+
 ## 只看指定精度列
 
 [查看华为变体的三列示例](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E5%8D%8E%E4%B8%BA&cols=bf16,hifloat8,nvfp4)。打开精度支持矩阵，在排序旁点“显示列” → “清空”，勾选 BF16、HiFloat8 和 NVFP4，点“应用”。仍然显示 19 个华为变体，含不支持和待核实的项。可勾选精度族整组，也可只留一个格式。硬件变体列始终固定在左侧。

@@ -1,3 +1,9 @@
+## MikuSilicon v2.0.6 · 2026-12-28
+
+[查看 V100 合并行](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=NVIDIA&q=V100&cols=fp64,fp32,tf32,fp16,bf16) · [分别查看四款](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=NVIDIA&q=V100&cols=fp64,fp32,tf32,fp16,bf16&expanded=all) · [本次差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.0.5...v2.0.6)
+
+矩阵将完整精度记录和软件条件一致的同型号变体合并显示。默认视图由 121 个变体整理为 107 行。点型号展开具体版本，点精度标签查看共同依据和全部详情链接。显存筛选先于合并，按规格排序时排序值不同的版本分开显示。硬件数据库、对比和导出仍按具体变体处理。
+
 ## MikuSilicon v2.0.5 · 2026-12-28
 
 [查看华为变体的 BF16、HiFloat8 和 NVFP4](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E5%8D%8E%E4%B8%BA&cols=bf16,hifloat8,nvfp4) · [本次差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.0.4...v2.0.5)
