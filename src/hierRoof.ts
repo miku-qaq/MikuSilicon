@@ -1,3 +1,5 @@
+import { zlibSync, unzlibSync } from 'fflate'
+
 export const tiers = ['dram', 'l2', 'l1'] as const
 export type Tier = (typeof tiers)[number]
 export type TierMap<T> = Record<Tier, T>
@@ -83,7 +85,12 @@ function counter(raw: unknown): Counter {
       b = r[`${tier}Write`]
     if ((a === undefined) !== (b === undefined))
       throw new Error(titles[tier] + ' 读写量请同时填写，若无该层计数则都留空。')
-    if ((a ?? 0) + (b ?? 0) > 0) nonzero = true
+    const total = (a ?? 0) + (b ?? 0)
+    if (total > 0) {
+      nonzero = true
+      if (!positive(r.flops / total))
+        throw new Error(titles[tier] + ' 的算术强度超出 10⁻¹² 至 10²⁴ 的可用范围。')
+    }
   }
   if (!nonzero) throw new Error('至少一层需要非零读写流量。')
   return r
@@ -134,6 +141,32 @@ export function loadBundle(text: string, scope: Context): Bundle {
       return counter(item)
     }),
   }
+}
+
+// URL snapshots only. The downloadable operator file remains plain JSON.
+export function packPoints(bundle: Bundle) {
+  const bytes = new TextEncoder().encode(JSON.stringify(bundle))
+  if (bytes.length > 32768) throw new Error('算子记录过长，请拆分数据。')
+  const encoded = btoa(String.fromCharCode(...zlibSync(bytes, { level: 6 })))
+  return 'z1.' + encoded.replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')
+}
+export function loadPoints(stored: string, scope: Context) {
+  if (!stored.startsWith('z1.')) return loadBundle(stored, scope)
+  let json: string
+  try {
+    if (stored.length > 45000) throw new Error()
+    const binary = atob(stored.slice(3).replaceAll('-', '+').replaceAll('_', '/'))
+    // Read at most one byte beyond the file limit to detect truncation.
+    const bytes = unzlibSync(
+      Uint8Array.from(binary, (c) => c.charCodeAt(0)),
+      { out: new Uint8Array(32769) },
+    )
+    if (bytes.length > 32768) throw new Error()
+    json = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+  } catch {
+    throw new Error('算子快照无法解压，链接可能已截断。')
+  }
+  return loadBundle(json, scope)
 }
 export function example(scope: Context): Bundle {
   return {

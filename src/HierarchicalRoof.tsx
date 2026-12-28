@@ -5,6 +5,8 @@ import {
   example,
   estimate,
   loadBundle,
+  loadPoints,
+  packPoints,
   point,
   tiers,
   titles,
@@ -172,14 +174,14 @@ export default function HierarchicalRoof({ peak, bw, intensity, device, metric =
     problem = ''
   if (stored)
     try {
-      bundle = loadBundle(stored, scope)
+      bundle = loadPoints(stored, scope)
     } catch (e) {
       problem = error(e)
     }
   const setPoints = (b: Bundle) => {
     const text = JSON.stringify(b)
     if (text.length > 12000 || b.operators.length > 12) throw new Error('最多保留 12 个点，请先移除部分算子。')
-    patch({ hrPoints: b.operators.length ? text : '', ...clearEditor, hrOwner: '' })
+    patch({ hrPoints: b.operators.length ? packPoints(b) : '', ...clearEditor, hrOwner: '', hrKind: '' })
     select(Math.max(0, b.operators.length - 1))
     setMessage('')
   }
@@ -240,7 +242,7 @@ export default function HierarchicalRoof({ peak, bw, intensity, device, metric =
         environment: raw('hrEnv'),
         flops: read('hrFlops'),
         timeUs: read('hrTime'),
-        kind: 'measurement',
+        kind: get('hrKind', 'measurement') === 'measurement' ? 'measurement' : 'example',
       }
       for (const k of traffic) if (raw('hr_' + k)) p[k] = read('hr_' + k)
       point(p, peak, bandwidths)
@@ -364,10 +366,23 @@ export default function HierarchicalRoof({ peak, bw, intensity, device, metric =
                   <div key={i}>{el}</div>
                 ))}
             </div>
-            <button className="btn primary" onClick={add}>
-              <Plus />
-              添加算子点
-            </button>
+            <div className="row">
+              <label>
+                数据性质{' '}
+                <select
+                  data-snapshot="hrKind"
+                  value={get('hrKind', 'measurement') === 'measurement' ? 'measurement' : 'example'}
+                  onChange={(e) => patch({ hrKind: e.target.value })}
+                >
+                  <option value="measurement">用户测量输入</option>
+                  <option value="example">演示，非实测</option>
+                </select>
+              </label>
+              <button className="btn primary" onClick={add}>
+                <Plus />
+                添加算子点
+              </button>
+            </div>
           </details>
         </>
       )}
@@ -443,6 +458,9 @@ export default function HierarchicalRoof({ peak, bw, intensity, device, metric =
               有算子超出当前模型上界。请核对测量时间窗、带宽、峰值、流量和稀疏等效运算的口径。
             </p>
           )}
+          {location.href.length > 6000 && (
+            <p className="warn">当前链接过长，部分服务可能拒绝打开。请同时导出 JSON 以便留存或分享。</p>
+          )}
           <div>
             <button className="btn" onClick={() => download(bundle)}>
               导出当前算子 JSON
@@ -450,7 +468,7 @@ export default function HierarchicalRoof({ peak, bw, intensity, device, metric =
           </div>
         </>
       ) : (
-        !problem && <small>暂无算子记录。可用手工计时数据，或下载当前变体的示例模板再导入。</small>
+        !problem && !stored && <small>暂无算子记录。可用手工计时数据，或下载当前变体的示例模板再导入。</small>
       )}
       <p>
         第 i 层强度 Iᵢ = FLOP / (读 + 写)ᵢ，转折点为 1000 × 峰值 / Bᵢ。综合上界取峰值与各层 Bᵢ × Iᵢ / 1000

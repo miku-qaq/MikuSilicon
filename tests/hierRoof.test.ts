@@ -1,11 +1,31 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { estimate, example, loadBundle, point } from '../src/hierRoof'
+import { estimate, example, loadBundle, point, loadPoints, packPoints } from '../src/hierRoof'
 
 const scope = { device: 'b200', metric: 'fp16.matrix.dense.na.na' }
 const bw = { dram: 8000, l2: 20000, l1: 60000 }
 const input = example(scope)
 const row = input.operators[0]
+
+test('含中文的十二条记录压缩成可复制的 URL，复原后再次检查口径和读写量', () => {
+  const bundle = {
+    ...input,
+    operators: Array.from({ length: 12 }, (_, i) => ({
+      ...row,
+      name: '演示' + i,
+      environment: '稠密矩阵分析示例'.repeat(16),
+      timeUs: i + 1,
+    })),
+  }
+  const stored = packPoints(bundle)
+  assert.match(stored, /^z1\.[\w-]+$/)
+  assert.ok(stored.length < 2048)
+  assert.deepEqual(loadPoints(stored, scope), bundle)
+  assert.deepEqual(loadPoints(JSON.stringify(bundle), scope), bundle)
+  assert.throws(() => loadPoints(stored, { ...scope, device: 'other' }))
+  assert.throws(() => loadPoints(packPoints({ ...input, operators: [{ ...row, l2Write: undefined }] }), scope))
+  assert.throws(() => loadPoints('z1.????', scope))
+})
 
 test('每层按自己的算术强度约束吞吐，GB/s 到 TFLOP/s 按十进制换算', () => {
   assert.deepEqual(estimate(2250, bw, { dram: 100, l2: 30, l1: 12 }), {
