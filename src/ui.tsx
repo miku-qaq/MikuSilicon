@@ -21,9 +21,9 @@ import {
   SearchX,
   X,
 } from 'lucide-react'
-import { A, S, devices, fmt, levels, supports, unique, variantOf } from './catalog'
+import { A, S, devices, unique, variantOf } from './catalog'
 import { bibliography, saveText, referenceText } from './cite'
-import type { Device, Fact, Support } from './model'
+import type { Device, Fact } from './model'
 
 export const params = () => new URLSearchParams(location.search)
 export const get = (key: string, def = '') => params().get(key) ?? def
@@ -466,107 +466,6 @@ export function Card({ d, date = false, detail = false }: { d: Device; date?: bo
         </div>
       </a>
     </article>
-  )
-}
-export function supportText(s: Support) {
-  return [s.detail, s.instruction, s.input, s.acc, s.output, s.scale, s.layout, s.software]
-    .filter(Boolean)
-    .join(' · ')
-}
-export function Capability({ d, id }: { d: Device; id: string }) {
-  const rows = supports(d, id)
-  return (
-    <div className="capInfo">
-      <p>
-        <a href={'/hardware/' + d.id}>{variantOf(d)}</a>　/　<a href={'/formats/' + id}>{fmt(id)}</a>
-      </p>
-      {!rows.length && (
-        <p>尚未核实该变体的 {fmt(id)} 指令与软件路径。不能从相近的格式或同架构的其他产品推定支持。</p>
-      )}
-      {rows.map((s, i) => (
-        <section key={i}>
-          <h3>
-            {levels[s.level]} {s.operation}
-          </h3>
-          <p>{s.detail}</p>
-          {Object.entries({
-            指令: s.instruction,
-            输入: s.input,
-            累加: s.acc,
-            输出: s.output,
-            缩放: s.scale,
-            布局: s.layout,
-            软件: s.software,
-          }).map(
-            ([k, v]) =>
-              v && (
-                <p key={k}>
-                  <b>{k}　</b>
-                  {v}
-                </p>
-              ),
-          )}
-          {s.instruction && (
-            <p>
-              <a href={'/matrix?instruction=' + encodeURIComponent(s.instruction)}>核对使用此指令的硬件 →</a>
-            </p>
-          )}
-          <details>
-            <summary>查看依据 · {s.refs.length}</summary>
-            <References ids={s.refs} />
-          </details>
-        </section>
-      ))}
-      <p>
-        <a href={'/formats/' + id + '?tab=hardware'}>反查 {fmt(id)} 硬件 →</a>
-      </p>
-    </div>
-  )
-}
-export function Cap({
-  d,
-  id,
-  named = false,
-  only,
-}: {
-  d: Device
-  id: string
-  named?: boolean
-  only?: Support
-}) {
-  const { open } = useApp()
-  const rows = only ? [only] : supports(d, id),
-    s = rows[0],
-    level = s?.level || 'unknown'
-  const desc = s ? rows.map(supportText).join(' / ') : '尚无已核实的适用指令或软件路径'
-  return (
-    <button
-      className={'cap ' + level}
-      data-tip={desc}
-      aria-label={d.name + ' ' + fmt(id) + ' ' + levels[level] + ' ' + desc}
-      onClick={() => open('精度能力与条件', <Capability d={d} id={id} />)}
-    >
-      {named && fmt(id) + ' · '}
-      {levels[level]}
-      {rows.length > 1 && ' +' + (rows.length - 1)}
-    </button>
-  )
-}
-export function SupportList({ d }: { d: Device }) {
-  return (
-    <div className="stack">
-      {d.support.map((s, i) => (
-        <div className="supportRow" key={i}>
-          <a href={'/formats/' + s.format}>{fmt(s.format)}</a>
-          <Cap d={d} id={s.format} only={s} />
-          <div>
-            {supportText(s)}
-            <Ref ids={s.refs} context={variantOf(d) + ' · ' + fmt(s.format)} />
-          </div>
-        </div>
-      ))}
-      {!d.support.length && <p>暂缺具体编码与操作路径的证据。</p>}
-    </div>
   )
 }
 export function Toc({ items }: { items: [string, string][] }) {

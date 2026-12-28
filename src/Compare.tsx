@@ -1,3 +1,4 @@
+import { Cap } from './Capability'
 import { useLayoutEffect, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, ChevronDown, ChevronRight, Plus, X } from 'lucide-react'
 import type { Device } from './model'
@@ -15,7 +16,6 @@ import {
   variants,
 } from './catalog'
 import {
-  Cap,
   Empty,
   Heading,
   Identity,

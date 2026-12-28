@@ -1,4 +1,5 @@
-import { useState, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { Cap } from './Capability'
+import { Fragment, useState, useLayoutEffect, useRef, type ReactNode } from 'react'
 import {
   ArrowUpDown,
   ChevronDown,
@@ -46,7 +47,6 @@ import { ExportButtons } from './comparisonButtons'
 import type { Entry } from './comparisonExport'
 import {
   Add,
-  Cap,
   Card,
   Empty,
   Heading,
@@ -66,6 +66,8 @@ import {
 import { FormatNav } from './Wiki'
 import MatrixColumns from './MatrixColumns'
 import { matrixSelection } from './matrixSelection'
+import { matrixRows, matrixVariants } from './matrixRows'
+import './matrixRows.css'
 
 const labels: Record<string, string> = {
   q: '搜索',
@@ -209,7 +211,17 @@ function Resize({ id, width, set }: { id: string; width: number; set: (n: number
     />
   )
 }
-export function Matrix({ rows, subset = [] }: { rows: Device[]; subset?: string[] }) {
+function Matrix({ rows, subset, instruction }: { rows: Device[][]; subset: string[]; instruction: string }) {
+  const keyOf = (members: Device[]) =>
+    members
+      .map((m) => m.id)
+      .sort()
+      .join('~')
+  const keys = rows.filter((group) => group.length > 1).map(keyOf)
+  const expanded = list('expanded')
+  const allOpen = expanded.includes('all')
+  const openGroups = allOpen ? keys : keys.filter((k) => expanded.includes(k))
+  const allExpanded = openGroups.length === keys.length
   const [fold, set] = useState<string[]>([]),
     [size, width] = useState(read<Record<string, number>>('matrixWidth', {}))
   const groups = families
@@ -218,6 +230,34 @@ export function Matrix({ rows, subset = [] }: { rows: Device[]; subset?: string[
       fs: formats.filter((f) => f.family === k && (!subset.length || subset.includes(f.id))),
     }))
     .filter((g) => g.fs.length)
+  const span = groups.reduce((total, { k, fs }) => total + (fold.includes(k) ? 1 : fs.length), 0)
+  function cells(device: Device, members?: Device[]) {
+    const d = instruction
+      ? { ...device, support: device.support.filter((entry) => entry.instruction === instruction) }
+      : device
+    return groups.flatMap(({ k, fs }) =>
+      fold.includes(k)
+        ? [<td key={k}>…</td>]
+        : fs.map((f) => (
+            <td key={f.id}>
+              <Cap d={d} id={f.id} members={members} />
+            </td>
+          )),
+    )
+  }
+  function deviceRow(d: Device, child = false) {
+    return (
+      <tr key={d.id} className={child ? 'matrixVariant' : undefined}>
+        <td>
+          <div className="row between">
+            <Identity d={d} />
+            <Add d={d} />
+          </div>
+        </td>
+        {cells(d)}
+      </tr>
+    )
+  }
   return (
     <>
       <div className="legend">
@@ -226,7 +266,19 @@ export function Matrix({ rows, subset = [] }: { rows: Device[]; subset?: string[
             {v}
           </span>
         ))}
-        <small>点标签查看指令、限制与依据，点组名折叠</small>
+        <small>点标签查看依据，点精度族折叠</small>
+        {keys.length > 0 && (
+          <div className="matrixGrouping">
+            <span>
+              {openGroups.length
+                ? '已展开 ' + openGroups.length + ' / ' + keys.length + ' 组'
+                : '同型号精度一致时合并 · ' + rows.length + ' 行'}
+            </span>
+            <button type="button" onClick={() => patch({ expanded: allExpanded ? '' : 'all' })}>
+              {allExpanded ? '全部收起' : '全部展开'}
+            </button>
+          </div>
+        )}
       </div>
       <Scroller id="matrix" cls="matrix">
         <table className="dataTable">
@@ -263,25 +315,50 @@ export function Matrix({ rows, subset = [] }: { rows: Device[]; subset?: string[
             </tr>
           </thead>
           <tbody>
-            {rows.map((d) => (
-              <tr key={d.id}>
-                <td>
-                  <div className="row between">
-                    <Identity d={d} />
-                    <Add d={d} />
-                  </div>
-                </td>
-                {groups.flatMap(({ k, fs }) =>
-                  fold.includes(k)
-                    ? [<td key={k}>…</td>]
-                    : fs.map((f) => (
-                        <td key={f.id}>
-                          <Cap d={d} id={f.id} />
-                        </td>
-                      )),
-                )}
-              </tr>
-            ))}
+            {rows.map((members) => {
+              const d = members[0]
+              if (members.length === 1) return deviceRow(d)
+              const key = keyOf(members)
+              const open = openGroups.includes(key)
+              const description = matrixVariants(members).replaceAll(' / ', '/')
+              return (
+                <Fragment key={key}>
+                  <tr
+                    className={'matrixGroup' + (open ? ' expanded' : '')}
+                    data-variants={members.map((m) => m.id).join(',')}
+                  >
+                    <td>
+                      <button
+                        type="button"
+                        className="matrixGroupToggle"
+                        aria-label={(open ? '收起 ' : '展开 ') + d.name + ' 的 ' + members.length + ' 个变体'}
+                        aria-expanded={open}
+                        title={d.vendor + ' · ' + d.name + ' · ' + description}
+                        onClick={() => patch({ expanded: toggle(openGroups, key).join(',') })}
+                      >
+                        <span>
+                          <b>{d.name}</b>
+                          <span className="matrixBadge">
+                            {members.length} 款 <ChevronDown size={13} />
+                          </span>
+                        </span>
+                        <small>
+                          {d.vendor} · {description}
+                        </small>
+                      </button>
+                    </td>
+                    {open ? (
+                      <td className="matrixGroupNote" colSpan={span}>
+                        <span>精度支持一致，可按变体查看规格或加入对比。</span>
+                      </td>
+                    ) : (
+                      cells(d, members)
+                    )}
+                  </tr>
+                  {open && members.map((m) => deviceRow(m, true))}
+                </Fragment>
+              )
+            })}
           </tbody>
         </table>
       </Scroller>
@@ -467,7 +544,7 @@ export default function Directory() {
         title={matrix ? '精度支持矩阵' : '硬件数据库'}
         description={
           matrix
-            ? '按具体变体核对硬件指令与软件条件。未核实的能力不计入支持结果。'
+            ? '按硬件变体核对指令与软件条件。未核实的能力不计入支持结果。'
             : '按硬件变体检索规格，选取 2–6 款加入对比。'
         }
       >
@@ -752,7 +829,8 @@ export default function Directory() {
       ) : matrix ? (
         <Matrix
           key={(selection.custom ? 'manual:' : 'auto:') + selection.columns.join(',')}
-          rows={instruction ? rows.map((d) => ({ ...d, support: byInstruction(d) })) : rows}
+          rows={matrixRows(rows, sort ? sortable : undefined)}
+          instruction={instruction}
           subset={selection.columns}
         />
       ) : view === 'grid' ? (

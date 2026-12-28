@@ -252,12 +252,29 @@ async function precisionHub(p: Page) {
   assert.equal(await recipe.inputValue(), 'mxfp8')
 }
 
+async function matrixCsv(p: Page, ids: string[], formats: string[]) {
+  const csv = (await download(p, '导出 CSV', 'csv')).toString()
+  // Multiple operations can share a format. Compare the set of exported device × format pairs.
+  const entries = csv.matchAll(/^"([^"]+)","[^"]+","[^"]+","[^"]+","混合精度","([^"]+)"/gm)
+  assert.deepEqual(
+    new Set(Array.from(entries, (m) => m[1] + '/' + m[2])),
+    new Set(ids.flatMap((id) => formats.map((f) => id + '/' + f))),
+  )
+}
+
 async function matrixColumns(p: Page) {
   await visit(p, '/matrix?vendor=华为')
   const matrix = p.locator('.scrollTable.matrix')
   const headers = matrix.locator('thead a[href^="/formats/"]')
   const hardware = () =>
-    matrix.locator('tbody a.identity').evaluateAll((links) => links.map((a) => a.getAttribute('href')))
+    matrix.locator('tbody tr').evaluateAll((rows) =>
+      rows.map((row) => {
+        const grouped = row.getAttribute('data-variants')
+        return grouped
+          ? grouped.split(',')
+          : [row.querySelector('a.identity')!.getAttribute('href')!.slice('/hardware/'.length)]
+      }),
+    )
   const dialog = p.getByRole('dialog', { name: '显示列' })
   const action = (name: string) => dialog.getByRole('button', { name, exact: true })
   const open = button(p, '显示列')
@@ -270,7 +287,9 @@ async function matrixColumns(p: Page) {
   }
   await headers.first().waitFor()
   const original = await hardware()
-  assert.equal(original.length, 19)
+  assert.match(await p.getByTestId('count').innerText(), /19 个变体/)
+  assert.equal(original.length, 16)
+  assert.equal(new Set(original.flat()).size, 19)
   const all = await headers.allTextContents()
   assert.equal(all.length, 25)
   await filterMXFP8(true)
@@ -302,9 +321,8 @@ async function matrixColumns(p: Page) {
   assert.equal(await matrix.locator('tbody tr > td').count(), original.length * (selected.length + 1))
 
   // Compare parameter names only. References and instruction notes may mention other formats.
-  const csv = (await download(p, '导出 CSV', 'csv')).toString()
-  const keys = new Set(Array.from(csv.matchAll(/"混合精度","([^"]+)"/g), (m) => m[1]))
-  assert.deepEqual(keys, new Set(selected))
+  await matrixCsv(p, original.flat(), selected)
+  const keys = new Set(selected)
   const file = unzipSync(await download(p, '导出 Excel', 'xlsx'))
   const sheet = strFromU8(file['xl/worksheets/sheet1.xml'])
   const excel = await p.evaluate((xml) => {
@@ -335,6 +353,75 @@ async function matrixColumns(p: Page) {
   await visit(p, '/matrix?formats=bf16')
   await headers.first().waitFor()
   assert.deepEqual(await headers.allTextContents(), ['BF16'])
+}
+
+async function matrixVariants(p: Page) {
+  await visit(p, '/matrix?vendor=NVIDIA&q=V100&cols=fp16')
+  const matrix = p.locator('.scrollTable.matrix')
+  const group = matrix.locator('tr.matrixGroup')
+  const children = matrix.locator('tr.matrixVariant')
+  const expected = ['v100-sxm-32', 'v100-sxm-16', 'v100-pcie-32', 'v100-pcie-16']
+  const expectedLinks = new Set(expected.map((id) => '/hardware/' + id))
+  const evidence = p.locator('dialog .capInfo')
+  const variants = async () =>
+    children.locator('a.identity').evaluateAll((links) => links.map((a) => a.getAttribute('href')))
+  const expand = button(p, '展开 V100 的 4 个变体')
+  await expand.waitFor()
+  assert.equal(await matrix.locator('tbody tr').count(), 1)
+  assert.equal(await group.locator('.cap').count(), 1)
+  const summary = await expand.innerText()
+  for (const label of ['SXM2', 'PCIe', '16', '32']) assert(summary.includes(label))
+  await group.locator('.cap').click()
+  await evidence.locator('.matrixMemberLinks').waitFor()
+  const links = evidence.locator('a[href^="/hardware/"]')
+  assert.equal(await links.count(), expected.length)
+  assert.deepEqual(
+    new Set(await links.evaluateAll((a) => a.map((e) => e.getAttribute('href')))),
+    expectedLinks,
+  )
+  await p.keyboard.press('Escape')
+  await evidence.waitFor({ state: 'hidden' })
+  await matrixCsv(p, expected, ['FP16'])
+  await expand.click()
+  const collapse = button(p, '收起 V100 的 4 个变体')
+  await collapse.waitFor()
+  assert.deepEqual(new Set(await variants()), expectedLinks)
+  const path = '/hardware/v100-pcie-16'
+  const board = children.filter({ has: p.locator(`a.identity[href="${path}"]`) })
+  await board.locator('.add').click()
+  await board.locator('.add[aria-pressed="true"]').waitFor()
+  assert.equal(await children.locator('.add[aria-pressed="true"]').count(), 1)
+  await board.locator('.add').click()
+  await board.locator('.cap').click()
+  await evidence.locator(`a[href="${path}"]`).waitFor()
+  assert.equal(await links.count(), 1)
+  await evidence.locator('details summary').first().click()
+  await evidence.locator('details[open] .sources article a').first().waitFor()
+  await p.keyboard.press('Escape')
+  await evidence.waitFor({ state: 'hidden' })
+  await layout(p)
+  await collapse.click()
+  await expand.waitFor()
+  assert.equal(await children.count(), 0)
+
+  await field(p, '最低显存 GB').fill('32')
+  await button(p, '展开 V100 的 2 个变体').waitFor()
+  assert.doesNotMatch(await group.locator('td').first().innerText(), /16/)
+  const large = expected.filter((id) => id.endsWith('-32'))
+  await matrixCsv(p, large, ['FP16'])
+  await button(p, '全部展开').click()
+  await button(p, '全部收起').waitFor()
+  assert.deepEqual(new Set(await variants()), new Set(large.map((id) => '/hardware/' + id)))
+  await button(p, '全部收起').click()
+  await children.first().waitFor({ state: 'hidden' })
+  await field(p, '搜索').fill('v100-pcie-32')
+  const single = matrix.locator('a.identity[href="/hardware/v100-pcie-32"]')
+  await single.waitFor()
+  assert.equal(await group.count(), 0)
+  assert.equal(await button(p, '全部展开').count(), 0)
+  await single.click()
+  await p.locator('.product').waitFor()
+  assert.equal(new URL(p.url()).pathname, '/hardware/v100-pcie-32')
 }
 
 async function scales(p: Page) {
@@ -552,6 +639,7 @@ async function suite(b: Browser, mobile: boolean) {
       compare,
       precisionHub,
       matrixColumns,
+      matrixVariants,
       scales,
       tensor,
       roofline,

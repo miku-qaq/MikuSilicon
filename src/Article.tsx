@@ -1,3 +1,4 @@
+import { SupportList } from './Capability'
 import { DeviceProfile } from './SiliconMap'
 import { ChevronRight } from 'lucide-react'
 import { A, F, devices, fmt, terms, peakLabel, unit, variants, variantOf, checked, changes } from './catalog'
@@ -11,7 +12,6 @@ import {
   Ref,
   Related,
   Star,
-  SupportList,
   Toc,
   display,
   navigate,

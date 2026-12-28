@@ -1,0 +1,110 @@
+.matrixGrouping {
+  margin-left: auto;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.matrixGrouping button {
+  color: var(--accent);
+  font-weight: 600;
+  padding-block: 6px;
+}
+.matrixGroupToggle {
+  width: 100%;
+  text-align: left;
+  line-height: 1.45;
+  display: block;
+}
+.matrixGroupToggle > span,
+.matrixBadge {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+}
+.matrixGroupToggle b {
+  font-size: 14px;
+  font-weight: 610;
+}
+.matrixBadge {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--accent);
+  background: var(--tint);
+  border-radius: 5px;
+  padding: 3px 6px;
+  gap: 3px;
+}
+.matrixGroupToggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.matrixGroupToggle small {
+  display: block;
+  margin-top: 4px;
+  text-wrap: balance;
+}
+.matrixGroupToggle:hover b {
+  color: var(--accent);
+}
+.matrix .matrixGroup.expanded td {
+  background: var(--soft);
+}
+.matrix .matrixGroup td.matrixGroupNote {
+  text-align: left;
+  padding-inline: 16px;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: normal;
+}
+.matrixGroupNote span {
+  position: sticky;
+  left: calc(var(--first) + 16px);
+  display: inline-block;
+  width: min(100%, 320px, 100vw - var(--first) - 80px);
+}
+.matrix .matrixVariant td:first-child {
+  padding-left: 22px;
+}
+.matrixVariant td:first-child::before {
+  content: '';
+  position: absolute;
+  left: 10px;
+  inset-block: 0;
+  width: 2px;
+  background: var(--tint);
+}
+.matrixMemberLinks {
+  display: flex;
+  gap: 6px 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+@media (max-width: 768px) {
+  .matrixGrouping {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+  .matrixGroupToggle b {
+    font-size: 12px;
+  }
+  .matrixGroupToggle > span {
+    flex-wrap: wrap;
+  }
+  .matrixGroupToggle small {
+    font-size: 11px;
+  }
+  .matrixBadge {
+    font-size: 11px;
+    padding: 2px 4px;
+  }
+  .matrixVariant td:first-child::before {
+    left: 4px;
+  }
+  .matrix .matrixVariant td:first-child {
+    padding-left: 11px;
+  }
+}

@@ -1,3 +1,4 @@
+import { Cap } from './Capability'
 import { formatTab, precisionTabs } from './precision/hub'
 import { FormatDiagram, encodingRows } from './precision/FormatDiagram'
 import { releases } from './releases'
@@ -27,7 +28,6 @@ import {
 } from './catalog'
 import {
   Add,
-  Cap,
   CopyLink,
   Crumb,
   Empty,

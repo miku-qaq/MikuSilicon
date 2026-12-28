@@ -1,7 +1,8 @@
+import { Cap } from './Capability'
 import { ChevronDown, TrendingUp } from 'lucide-react'
 import { D, fmt, peakLabel, variantOf } from './catalog'
 import type { Device } from './model'
-import { Cap, Ref, display, get, patch } from './ui'
+import { Ref, display, get, patch } from './ui'
 import {
   difference,
   generations,
