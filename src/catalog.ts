@@ -24,7 +24,8 @@ export const tools = [
   ['roofline', 'Roofline 分析', '根据峰值与带宽定位计算瓶颈'],
   ['memory', '显存估算', '拆解训练状态、分片与激活开销'],
   ['storage', '存储开销', '比较打包、块尺度与对齐成本'],
-  ['communication', '通信开销', '估算集合通信的传输量与延迟'],
+  ['communication', '通信开销', '集合通信、链路共享与重叠'],
+  ['planner', '并行训练', 'TP、PP、CP、EP 与 MoE 预算'],
 ]
 export const levels: Record<Level, string> = {
   matrix: '原生矩阵',

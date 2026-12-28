@@ -1,3 +1,6 @@
+import { Planner } from './Planner'
+import { fabric } from './parallel'
+import HierarchicalRoof from './HierarchicalRoof'
 import { ArrowRight, RotateCcw } from 'lucide-react'
 import { D, F, formats, fmt, tools, peakLabel, unit, unique, variantOf } from './catalog'
 import { Empty, Heading, PickDevice, Ref, Section, display, get, patch } from './ui'
@@ -215,6 +218,16 @@ function Roof({ d }: { d: Device }) {
           })}
         </div>
       </div>
+      {peak > 0 && bw > 0 && intensity >= 0 && (
+        <HierarchicalRoof
+          peak={peak}
+          bw={bw}
+          intensity={intensity}
+          device={d.id}
+          metric={key || 'custom'}
+          key={d.id + key}
+        />
+      )}
       <Details refs={['roof', ...sourceOf(d, 'bandwidth')]}>
         <code>P = min(Pₚₑₐₖ, B × I)　　I* = Pₚₑₐₖ ÷ B</code>
         <p>
@@ -512,6 +525,15 @@ function Comm({ d }: { d: Device }) {
               {field('机间延迟 μs', 'rlat', 8)}
             </>
           )}
+          {local < n && (
+            <>
+              {field('每机网卡数', 'rails', 1)}
+              {field('竞争流数', 'flows', op === 'All-to-All' ? local : 1)}
+              {field('机间外部占用 %', 'busy', 0)}
+            </>
+          )}
+          {field('本轮计算窗口 ms', 'compute', 0)}
+          {field('可重叠比例 %', 'overlap', 0)}
           {select('量化元数据', 'metadata', [
             ['1', '计入紧凑尺度'],
             ['0', '仅数据本体'],
@@ -532,6 +554,23 @@ function Comm({ d }: { d: Device }) {
               remoteBW: val('remote', 25),
               remoteLatency: val('rlat', 8),
             })
+            const net = fabric(
+              c.intra,
+              c.inter,
+              c.innerRounds,
+              c.rounds - c.innerRounds,
+              {
+                bandwidth: val('bw', def),
+                remote: local < n ? val('remote', 25) : 25,
+                latency: val('lat', 2),
+                interLatency: local < n ? val('rlat', 8) : 8,
+                links: local < n ? val('rails', 1) : 1,
+                compute: val('compute', 0),
+                overlap: val('overlap', 0),
+                busy: local < n ? val('busy', 0) : 0,
+              },
+              local < n ? val('flows', op === 'All-to-All' ? local : 1) : 1,
+            )
             return (
               <>
                 {results({
@@ -550,6 +589,11 @@ function Comm({ d }: { d: Device }) {
                     跨机阶段: c.inter,
                   }}
                 />
+                <p>
+                  {local < n && <>每流跨机带宽 {number(net.effective)} GB/s。</>}计入共享后通信{' '}
+                  {number(net.time, 5)} ms，暴露通信 {number(net.exposed, 5)} ms，计算与通信合计{' '}
+                  {number(net.step, 5)} ms。
+                </p>
                 <p>
                   等分补齐 {c.padding} B。机内阶段 {c.innerRounds} 轮，跨机瓶颈阶段 {c.rounds - c.innerRounds}{' '}
                   轮。
@@ -576,7 +620,7 @@ function Comm({ d }: { d: Device }) {
         </p>
         <p>
           全双工收发重叠，连续 rank 同机。跨机环每轮受最慢跳限制，递归按 XOR
-          伙伴分段，逐对交换先机内再机外。跨机带宽取两段较小值、延迟取较大值。图示为瓶颈阶段等效量，不是网卡实测流量。按打包字节建模，不保证规约算子支持该格式，不计编解码、分片尺度重组、拥塞、路由倾斜与计算重叠。
+          伙伴分段，逐对交换先机内再机外。跨机带宽取两段较小值、延迟取较大值。图示为瓶颈阶段等效量，不是网卡实测流量。按打包字节建模，不保证规约算子支持该格式，理想值不计竞争与重叠。每流跨机可用带宽按网卡数和空闲比例均摊，单流不做多轨聚合。隐藏时间取可重叠通信与计算窗口较小值。未计编解码与路由倾斜。
         </p>
         <p>例　4 卡单机 Ring All-Reduce，4000 B、1 GB/s、2 μs，发送 6000 B，6 轮，共 18 μs。</p>
       </Details>
@@ -594,6 +638,11 @@ export default function Toolkit({ id }: { id: string }) {
   )
     return (
       <Empty text="链接中的硬件、格式或公式版本不可用">
+        {['memory', 'communication'].includes(id) && (
+          <a className="btn" href={'/tools/planner?device=' + d.id}>
+            多维并行估算
+          </a>
+        )}
         <a className="btn" href={'/tools/' + id}>
           按当前版本重新计算
         </a>
@@ -613,6 +662,17 @@ export default function Toolkit({ id }: { id: string }) {
       <>
         <Heading title="科研工具" description="复用硬件与格式参数，拆解理论瓶颈和训练成本。" />
         <ToolLinks />
+        <div className="row presetPlan">
+          <a className="btn" href="/tools/planner?device=rtx-a6000">
+            四卡 7B 训练示例
+          </a>
+          <a className="btn" href="/formats/nvfp4?tab=scaling&study=tensor">
+            导入张量
+          </a>
+          <a className="btn" href="/formats/nvfp4?tab=scaling&study=sensitivity">
+            逐层敏感性
+          </a>
+        </div>
         <Section title="数值格式实验" href="/formats" />
         <FormatLinks />
         <div className="row toolbar">
@@ -638,6 +698,11 @@ export default function Toolkit({ id }: { id: string }) {
         description={t[2] + ' · 理论模型，非硬件实测'}
         parent={['科研工具', '/tools']}
       >
+        {['memory', 'communication'].includes(id) && (
+          <a className="btn" href={'/tools/planner?device=' + d.id}>
+            多维并行估算
+          </a>
+        )}
         <a className="btn" href={'/tools/' + id}>
           <RotateCcw />
           复原示例
@@ -661,7 +726,7 @@ export default function Toolkit({ id }: { id: string }) {
         <strong>硬件变体</strong>
         <PickDevice
           value={d.id}
-          change={(device) => patch({ device, p: '', peak: '', bw: '', memory: '' })}
+          change={(device) => patch({ device, cap: '', p: '', peak: '', bw: '', memory: '' })}
         />
         <a className="accent" href={'/hardware/' + d.id}>
           规格与来源 →
@@ -673,7 +738,9 @@ export default function Toolkit({ id }: { id: string }) {
             : '未特别注明的参数为示例，可自行调整。'}
         </small>
       </div>
-      {id === 'roofline' ? (
+      {id === 'planner' ? (
+        <Planner d={d} />
+      ) : id === 'roofline' ? (
         <Roof d={d} />
       ) : id === 'memory' ? (
         <Memory d={d} />

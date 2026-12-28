@@ -1,0 +1,236 @@
+.ps-badge {
+  font-size: 12px;
+  color: var(--accent);
+  background: var(--tint);
+  border-radius: 5px;
+  padding: 4px 9px;
+}
+.ps-data,
+.ps-plot {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  background: var(--panel);
+}
+.ps-data summary {
+  font-weight: 520;
+  color: var(--accent);
+  font-size: 13px;
+}
+.ps-privacy {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+.ps-privacy b {
+  color: var(--warning);
+  font-weight: 540;
+}
+.ps-input {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 12px;
+}
+.ps-input > div {
+  display: grid;
+  gap: 9px;
+  justify-items: start;
+  align-content: start;
+}
+.ps-input .pl-field {
+  width: 100%;
+}
+.ps-plot {
+  gap: 14px;
+}
+.ps-bins {
+  display: flex;
+  height: 145px;
+  border-bottom: 1px solid var(--border);
+  background: repeating-linear-gradient(0deg, transparent 0 calc(25% - 1px), var(--line) calc(25% - 1px) 25%);
+}
+.ps-bins button {
+  display: flex;
+  flex: 1;
+  align-items: end;
+  justify-content: center;
+}
+.ps-bins button span {
+  width: 80%;
+  max-width: 24px;
+  min-height: 1px;
+  background: var(--accent);
+}
+.ps-bins button:hover,
+.ps-bins button[aria-pressed='true'] {
+  background: var(--tint);
+}
+.ps-bins button[aria-pressed='true'] span {
+  background: var(--warning);
+}
+.ps-range {
+  margin: 0;
+  width: 100%;
+}
+.ps-axis {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+.ps-axis b {
+  color: var(--accent);
+  font-weight: 560;
+}
+.ps-layers label {
+  cursor: pointer;
+}
+.ps-layers .pl-bar {
+  width: clamp(65px, 12vw, 165px);
+}
+.ps-line-key {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.ps-line-key:before {
+  content: '';
+  width: 16px;
+  border-top: 2px solid currentColor;
+}
+.ps-chain {
+  color: var(--accent);
+}
+.ps-local {
+  color: var(--warning);
+  stroke-dasharray: 2 4;
+}
+.ps-single,
+.ps-mixed {
+  color: var(--pl-blue);
+  stroke-dasharray: 7 4;
+}
+.ps-line-key.ps-single:before,
+.ps-line-key.ps-mixed:before {
+  border-top-style: dashed;
+}
+.ps-line-key.ps-local:before {
+  border-top-style: dotted;
+}
+.ps-network {
+  margin: 14px 24px 30px 82px;
+  height: 194px;
+  position: relative;
+}
+.ps-network svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.ps-gridline {
+  position: absolute;
+  width: 100%;
+  border-top: 1px dashed var(--line);
+  left: 0;
+}
+.ps-gridline em {
+  position: absolute;
+  right: calc(100% + 13px);
+  font: 11px var(--mono);
+  color: var(--muted);
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+.ps-network button {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  max-width: 58px;
+  transform: translateX(-50%);
+  background: none;
+}
+.ps-network button b {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 10px);
+  transform: translateX(-50%);
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+.ps-network button[aria-pressed='true']:before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  height: 100%;
+  width: 1px;
+  background: var(--muted);
+}
+.ps-network button[aria-pressed='true'] b {
+  color: var(--accent);
+  font-weight: 650;
+}
+.ps-network button i {
+  width: 9px;
+  height: 9px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: var(--panel);
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.ps-network button[aria-pressed='true'] i {
+  background: currentColor;
+}
+@media (max-width: 740px) {
+  .ps-data,
+  .ps-plot {
+    padding: 13px;
+  }
+  .ps-input {
+    grid-template-columns: 1fr;
+  }
+  .ps-network {
+    margin-left: 66px;
+    margin-right: 14px;
+    height: 154px;
+  }
+  .ps-network button b,
+  .ps-gridline em {
+    font-size: 10px;
+  }
+  .ps-network button:nth-of-type(even):nth-last-of-type(n + 2) b {
+    top: calc(100% + 22px);
+  }
+  .ps-network button:last-of-type {
+    max-width: 30px;
+  }
+  .ps-gridline em {
+    right: calc(100% + 6px);
+  }
+  .ps-plot .pl-grow {
+    display: none;
+  }
+}
+.ps-network button b {
+  white-space: nowrap;
+}
+.ps-plot .pl-inline strong {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 420px) {
+  .ps-layers .pl-bar {
+    width: 38px;
+    margin-right: 6px;
+  }
+}

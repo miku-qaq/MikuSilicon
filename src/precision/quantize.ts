@@ -84,7 +84,8 @@ export function mxScale(peak: number, max: number, ceil = false) {
 }
 const amax = (list: number[]) => list.reduce((a, x) => Math.max(a, Math.abs(x)), 0)
 const bf = (x: number) => cast('bf16', x)
-export function quantize(input: number[], recipe: Recipe): Quantized {
+export function quantize(input: number[], recipe: Recipe, rowWidth = cols): Quantized {
+  if (!Number.isSafeInteger(rowWidth) || rowWidth < 1) throw new Error('最后一维长度必须为正整数。')
   if (!input.length || input.some((x) => !Number.isFinite(x) || Math.abs(x) > 1e30))
     throw new Error('仅支持有限输入，幅值不超过 1e30。')
   const id = recipe.id,
@@ -101,7 +102,7 @@ export function quantize(input: number[], recipe: Recipe): Quantized {
         ? 64
         : (experiment?.width ?? def?.block ?? 16)
       : granularity === 'token'
-        ? cols
+        ? rowWidth
         : granularity === 'tensor'
           ? input.length
           : 1
@@ -111,7 +112,14 @@ export function quantize(input: number[], recipe: Recipe): Quantized {
   const data = input.map((x) => (scheme === 'hi' ? bf(Math.fround(x)) : Math.fround(x)))
   const groups = new Map<number, number[]>()
   for (let i = 0; i < data.length; i++) {
-    const group = granularity === 'channel' ? i % cols : Math.floor(i / block)
+    // A block never crosses the last dimension. The incomplete tail of each row
+    // has implicit zero padding, which does not change its absolute maximum.
+    const group =
+      granularity === 'channel'
+        ? i % rowWidth
+        : granularity === 'block'
+          ? Math.floor(i / rowWidth) * Math.ceil(rowWidth / block) + Math.floor((i % rowWidth) / block)
+          : Math.floor(i / block)
     if (!groups.has(group)) groups.set(group, [])
     groups.get(group)!.push(i)
   }

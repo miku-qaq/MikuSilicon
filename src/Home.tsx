@@ -41,7 +41,7 @@ export function Pairs() {
     </div>
   )
 }
-export const icons = [ChartNoAxesCombined, MemoryStick, SquareStack, Network]
+export const icons = [ChartNoAxesCombined, MemoryStick, SquareStack, Network, Layers]
 export function ToolLinks({ device }: { device?: string }) {
   return (
     <div className="toolLinks">

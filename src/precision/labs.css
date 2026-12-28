@@ -702,3 +702,39 @@
     display: none;
   }
 }
+.pl-experiments {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.pl-experiments button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 7px;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 550;
+}
+.pl-experiments button:hover {
+  background: var(--soft);
+}
+.pl-experiments button[aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--accent);
+}
+.pl-study-host:not([hidden]) {
+  display: contents;
+}
+@media (max-width: 600px) {
+  .pl-experiments {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .pl-experiments button {
+    padding-inline: 4px;
+  }
+}
