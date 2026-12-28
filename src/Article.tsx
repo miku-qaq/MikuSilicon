@@ -1,3 +1,4 @@
+import { DeviceProfile } from './SiliconMap'
 import { ChevronRight } from 'lucide-react'
 import { A, F, devices, fmt, terms, peakLabel, unit, variants, variantOf, checked, changes } from './catalog'
 import {
@@ -209,6 +210,7 @@ export default function Article({ d }: { d: Device }) {
           </div>
         ))}
       </div>
+      <DeviceProfile d={d} key={d.id} />
       <div className="reader">
         <Toc items={toc} />
         <div className="prose">

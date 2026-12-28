@@ -1,0 +1,184 @@
+.dieBoard,
+.profileBox {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 20px 0;
+  background: var(--panel);
+  overflow: hidden;
+}
+.dieBoard > small {
+  display: block;
+  border-top: 1px solid var(--line);
+  padding: 12px 20px;
+  color: var(--muted);
+}
+.dieMenu {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--line);
+}
+.dieMenu button {
+  padding: 13px 5px;
+  font-weight: 600;
+  font-size: 14px;
+  border-bottom: 2px solid transparent;
+}
+.dieMenu button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--tint);
+}
+.dieSheet,
+.profileBox {
+  display: grid;
+  grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  padding: 22px;
+}
+.dieSheet > svg {
+  width: 100%;
+  display: block;
+  background: radial-gradient(var(--grid) 1px, transparent 1px) 0 0 / 12px 12px;
+}
+.dieSheet > div {
+  overflow-wrap: anywhere;
+}
+.dieSheet h3,
+.profileBox h3 {
+  margin: 6px 0 12px;
+}
+.dieSheet small,
+.profileBox small {
+  color: var(--muted);
+}
+.dieSheet text {
+  font-size: 14px;
+  font-weight: 600;
+  fill: var(--text);
+}
+.dieOutline {
+  stroke: var(--border);
+  fill: var(--soft);
+  fill-opacity: 0.7;
+}
+.dieBox,
+.dieActive {
+  cursor: pointer;
+}
+.dieBox rect,
+.dieWire {
+  stroke: var(--border);
+  fill: var(--panel);
+}
+.dieWire {
+  stroke-width: 2;
+  stroke: var(--bright);
+  fill: none;
+}
+.dieBox:hover rect,
+.dieActive rect {
+  stroke: var(--bright);
+  fill: var(--tint);
+  stroke-width: 1.6;
+}
+.dieActive text,
+.dieArray {
+  fill: var(--accent);
+}
+.dieExample {
+  border-left: 2px solid var(--bright);
+  padding-left: 12px;
+}
+.dieExample a {
+  display: inline-block;
+  font-size: 14px;
+}
+.dieExample small,
+.dieExample code {
+  display: block;
+  word-break: break-word;
+  font-size: 13px;
+}
+.profileBox {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 36px;
+}
+.profileBox .more {
+  margin-top: 18px;
+}
+.profileStat {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(100px, 1.2fr) 1fr 60px 20px;
+  gap: 9px;
+  margin: 11px 0 0;
+  font-size: 13px;
+}
+.profileStat a {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.profileStat span {
+  height: 6px;
+  background: var(--soft);
+  border-radius: 3px;
+}
+.profileStat b {
+  text-align: right;
+  font-family: var(--mono);
+  font-weight: 500;
+}
+.profileStat i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--border);
+}
+.profileStat:nth-child(2) i {
+  background: var(--bright);
+}
+.profileStat:nth-child(2) a {
+  color: var(--accent);
+  font-weight: 650;
+}
+.productArt {
+  background:
+    linear-gradient(135deg, var(--soft), transparent),
+    radial-gradient(var(--grid) 1px, transparent 1px) 0 0/15px 15px,
+    var(--soft);
+}
+.citeBtns {
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+}
+@media (max-width: 850px) {
+  .dieSheet,
+  .profileBox {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 15px;
+    gap: 16px;
+  }
+  .dieMenu button {
+    font-size: 13px;
+  }
+  .dieSheet > svg {
+    max-width: 520px;
+    margin: auto;
+  }
+  .profileStat {
+    grid-template-columns: minmax(0, 1.6fr) 1fr 54px 18px;
+    gap: 5px;
+  }
+}
+
+.profileStat a {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.dieSheet svg g:focus-visible rect {
+  stroke: var(--accent);
+  stroke-width: 3;
+}

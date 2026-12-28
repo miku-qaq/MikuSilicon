@@ -1,3 +1,4 @@
+import { SiliconMap } from './SiliconMap'
 import { useState } from 'react'
 import { ChevronRight, Cpu, Braces, Layers3, Network, ArrowRight } from 'lucide-react'
 import type { Arch } from './model'
@@ -65,29 +66,9 @@ export function ArchitectureMap({ a }: { a: Arch }) {
     { key: 'memory', label: '存储层次', value: a.memory, Icon: Layers3 },
     { key: 'link', label: '对外互联', value: a.link, Icon: Network },
   ]
-  const [active, set] = useState(1)
-  const current = groups[active]
   return (
     <>
-      <div className="archDiagram">
-        <div className="layerMap">
-          {groups.map(({ key, label, Icon }, i) => (
-            <button key={key} aria-pressed={active === i} onClick={() => set(i)}>
-              <Icon size={23} />
-              {label}
-            </button>
-          ))}
-        </div>
-        <div className="layerRead" aria-live="polite">
-          <small className="eyebrow">
-            0{active + 1}　/　{current.label}
-          </small>
-          <p>{current.value}</p>
-          <button className="more" onClick={() => set((active + 1) % 4)}>
-            下一层 <ArrowRight />
-          </button>
-        </div>
-      </div>
+      <SiliconMap a={a} />
       <details className="layerDetails">
         <summary>展开全部层级</summary>
         {groups.map((g) => (

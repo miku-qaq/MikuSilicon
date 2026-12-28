@@ -386,6 +386,10 @@ export function Identity({ d, meta = true }: { d: Device; meta?: boolean }) {
 }
 export function visual(d: Device) {
   const s = d.id + ' ' + d.variant
+  if (/^(rx-|rtx-4090|rtx-5090|rtx-3090)/.test(s)) return 'axial'
+  if (/^(h[128]00-sxm|a[18]00-sxm|v100-sxm|p100-sxm)/.test(s)) return 'die-board'
+  if (/^(mi3|mi4|br100)/.test(s)) return 'chiplet'
+  if (/^(t4 |l4 |atlas-350|mlu370-x4)/.test(s)) return 'compact'
   if (/laptop|移动版/i.test(s)) return 'package'
   if (/sxm|oam|hbm.*模组|^b[23]00|^mi3/i.test(s)) return 'module'
   if (/rtx-pro-6000-server|^l40|^a[34]0\b|pcie|pci-e/i.test(s) && !/rtx-(a|pro-5000)|titan/i.test(s))
@@ -396,9 +400,16 @@ export function visual(d: Device) {
 export function Art({ d }: { d: Device }) {
   const [failed, set] = useState(false)
   const src = visual(d)
-  const label = { package: '封装', module: '加速模组', blower: '主动散热板卡', accelerator: '被动散热板卡' }[
-    src
-  ]
+  const label = {
+    package: '封装',
+    'die-board': '计算模组',
+    axial: '轴流风扇显卡',
+    chiplet: '芯粒封装',
+    compact: '紧凑型加速卡',
+    module: '加速模组',
+    blower: '主动散热板卡',
+    accelerator: '被动散热板卡',
+  }[src]
   return failed ? (
     <div className="art missing">
       <CircuitBoard /> {d.name}
