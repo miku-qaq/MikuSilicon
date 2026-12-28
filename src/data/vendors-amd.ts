@@ -190,6 +190,26 @@ const gpuSource = (id: string, title: string, url: string) =>
   )
 const platform = ['mi300x', 'mi325x', 'mi350x', 'mi355x']
 export const amdSources = [
+  src(
+    'rx57-spec',
+    vendor,
+    'AMD Radeon RX 5700 XT · Specifications',
+    root +
+      'en/support/downloads/drivers.html/graphics/radeon-rx/radeon-rx-5000-series/amd-radeon-rx-5700-xt.html',
+    '标准版 · 8 GB',
+    'GPU Specifications、Requirements、GPU Memory',
+    'RX 5700 XT 两档向量峰值、典型板功耗及带宽',
+  ),
+  src(
+    'mi430-design',
+    vendor,
+    'Exascale Was the Beginning · AMD Instinct MI430X GPUs',
+    root + 'en/blogs/2026/exascale-was-the-beginning-amd-instinct--mi430x-gpus.html',
+    'SC26 · 2026 年 11 月',
+    'MI430X 单卡设计与四卡互联、Native FP64 Versus Emulated FP64',
+    '原生双精度设计目标、Infinity Fabric 拓扑，性能为工程预测',
+    '厂商技术博客',
+  ),
   ...instData.map(([id, g]) => gpuSource(id, 'Instinct ' + id.toUpperCase(), skuUrl(id, g))),
   ...platform.map((id) =>
     src(
@@ -220,7 +240,7 @@ export const amdSources = [
     'AMD CDNA Architecture',
     root + 'en/technologies/cdna.html',
     '2026-12 页面',
-    'CDNA 1–5 架构表及脚注、各代技术概述',
+    'CDNA 1–5 架构表及脚注、各代技术概述、MI455 的 Fabric and Cache Die 与 TDM',
     'CDNA4 TF32 模拟、CDNA5 负载定位及 MI430X 计划',
   ),
   src(
@@ -279,7 +299,7 @@ export const amdSources = [
         ? 'VOP2 · V_DOT8C_I32_I4、MFMA'
         : i === 2
           ? '§7.1 MFMA，XF32 及 FP8 / BF8 指令表'
-          : '§7.1.5、附录指令编码 45，ABID 与 CBSZ / BLGP',
+          : '§7.1.5 及 §7.1.5.1 的 FP4 通道布局、附录指令编码 45，ABID 与 CBSZ / BLGP',
       family(i + 1),
       '指令集手册',
     ),
@@ -297,8 +317,7 @@ export const amdSources = [
     'mi430-ann',
     vendor,
     'AMD Powers U.S. Sovereign AI Factory Supercomputers',
-    ir +
-      '1264/amd-powers-u-s-sovereign-ai-factory-supercomputers-accelerating-an-open-american-ai-stack',
+    ir + '1264/amd-powers-u-s-sovereign-ai-factory-supercomputers-accelerating-an-open-american-ai-stack',
     '2025-10-27',
     'Discovery 超算',
     'MI430X 已明确公布用于 ORNL 科学计算系统',
@@ -384,15 +403,13 @@ export const amdSources = [
   gpuSource(
     'r9700',
     'Radeon AI PRO R9700',
-    root +
-      'en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html',
+    root + 'en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html',
   ),
   src(
     'computex',
     vendor,
     'New Radeon Graphics Cards at COMPUTEX 2025',
-    ir +
-      '1253/amd-introduces-new-radeon-graphics-cards-and-ryzen-threadripper-processors-at-computex-2025',
+    ir + '1253/amd-introduces-new-radeon-graphics-cards-and-ryzen-threadripper-processors-at-computex-2025',
     '2025-05-20',
     'Radeon AI PRO',
     'R9700 公开发布',
@@ -515,9 +532,7 @@ function cdnaCaps(g: number, id: string): Support[] {
             '两侧可分别用 CBSZ 和 BLGP 选取元素格式。',
           references,
           {
-            instruction: scaled
-              ? 'V_MFMA_SCALE_F32_16X16X128_F8F6F4'
-              : 'V_MFMA_F32_16X16X128_F8F6F4',
+            instruction: scaled ? 'V_MFMA_SCALE_F32_16X16X128_F8F6F4' : 'V_MFMA_F32_16X16X128_F8F6F4',
             input: element + '，可混合',
             acc: 'FP32',
             output: 'FP32',
@@ -618,22 +633,7 @@ function rates(g: number, id: string, clock: number): Peak[] {
 }
 
 const instinct: Device[] = instData.map(
-  ([
-    id,
-    g,
-    form,
-    date,
-    memory,
-    memoryType,
-    bandwidth,
-    power,
-    clock,
-    cu,
-    sp,
-    mc,
-    trans,
-    summary,
-  ]) => {
+  ([id, g, form, date, memory, memoryType, bandwidth, power, clock, cu, sp, mc, trans, summary]) => {
     const plat = platform.includes(id)
     const link = g === 5 ? 'UALoE / UALink' : id === 'mi350p' ? undefined : 'Infinity Fabric'
     const cover = g === 5 ? undefined : target[g]
@@ -723,10 +723,7 @@ const instinct: Device[] = instData.map(
         fact('缓存层次', memoryNotes, g === 5 ? id : 'amd-specs'),
         fact(
           '显存',
-          '峰值 ' +
-            bandwidth / 1000 +
-            ' TB/s，支持 ECC。' +
-            (apu ? '容量由 CPU 和 GPU 共享。' : ''),
+          '峰值 ' + bandwidth / 1000 + ' TB/s，支持 ECC。' + (apu ? '容量由 CPU 和 GPU 共享。' : ''),
         ),
       ],
       network:
@@ -772,11 +769,7 @@ const instinct: Device[] = instData.map(
           : [
               fact(
                 'ROCm 10.2.0',
-                'Linux 兼容表列 ' +
-                  family(g) +
-                  ' 系列，LLVM 目标 ' +
-                  cover +
-                  '。驱动与固件需配套。',
+                'Linux 兼容表列 ' + family(g) + ' 系列，LLVM 目标 ' + cover + '。驱动与固件需配套。',
                 'rocm',
               ),
               fact(
@@ -881,12 +874,24 @@ const graphics: Device[] = [
     summary: '首批 RDNA 游戏卡。标准版与周年版同为 40 CU，频率不同，这里列标准 XT 版本。',
     compute: [
       fact('核心与时钟', '2560 个流处理器，游戏频率 1755 MHz，Boost 最高 1905 MHz。'),
-      fact('厂商标称', '发布表列最高 9.75 TFLOPS，未在表头细分精度。'),
+      fact('硬件规模', '40 CU、160 个纹理单元、64 个 ROP。晶体管约 103 亿个。', 'rx57-spec'),
     ],
-    support: [],
+    storage: [fact('显存接口', '256 bit，最高 14 Gbit/s 每引脚。', 'rx57-spec')],
+    specs: [fact('功耗口径', '桌面板卡典型功耗 225 W。', 'rx57-spec')],
+    bandwidth: 448,
+    power: 225,
+    support: ['fp16', 'fp32'].map((fmt) =>
+      cap(fmt, 'native', '标准版的 GPU 规格明确列出半精度、单精度向量运算。', ['rx57-spec'], {
+        operation: '向量运算',
+      }),
+    ),
     software: [],
-    peaks: [],
-    refs: refs('rx57'),
+    peaks: [
+      peak('fp16', 19.51, false, 'rx57-spec', '半精度向量理论峰值。'),
+      peak('fp32', 9.75, false, 'rx57-spec', '单精度向量理论峰值。'),
+    ],
+    refs: refs('rx57', 'rx57-spec'),
+    evidence: { date: refs('rx57'), power: refs('rx57-spec'), bandwidth: refs('rx57-spec') },
   },
 ]
 const gfxRows = [
@@ -960,9 +965,7 @@ for (const [
   const rates: Peak[] = []
   const support: Support[] = []
   const add = (fmt: string, value: number, matrix: boolean, sparse?: number) => {
-    rates.push(
-      peak(fmt, value, matrix, source, '单卡理论峰值，' + (matrix ? '矩阵' : '向量') + '路径。'),
-    )
+    rates.push(peak(fmt, value, matrix, source, '单卡理论峰值，' + (matrix ? '矩阵' : '向量') + '路径。'))
     if (sparse)
       rates.push(
         peak(fmt, sparse, matrix, source, 'Structured Sparsity 规格，要求结构化稀疏输入。', {
@@ -1020,10 +1023,7 @@ for (const [
     bandwidth,
     bus: pro ? 'PCIe 5.0 ×16' : undefined,
     compute: [
-      fact(
-        '计算资源',
-        cu + ' CU，' + sp + ' 个流处理器。' + (g >= 3 ? 2 * cu + ' 个 AI 加速单元。' : ''),
-      ),
+      fact('计算资源', cu + ' CU，' + sp + ' 个流处理器。' + (g >= 3 ? 2 * cu + ' 个 AI 加速单元。' : '')),
     ],
     storage: [fact('Infinity Cache', cache + ' MB。' + (pro ? 'ECC 仅限 Linux。' : ''))],
     software: pro
@@ -1066,10 +1066,32 @@ const previews: Device[] = [
       ),
     ],
     storage: [fact('工程预估', '最高 432 GB HBM4、23.3 TB/s，待量产规格确认。', 'mi430x')],
-    software: [],
-    support: [],
+    network: [
+      fact(
+        '四卡节点设计',
+        'AMD 公布的方案由一颗第六代 EPYC 主处理器连接四张 GPU。四卡之间通过 Infinity Fabric 全互连，每张卡直连另外三张。',
+        'mi430-design',
+      ),
+    ],
+    software: [fact('ROCm', '产品页列出 ROCm 编译器、运行时和库，具体支持版本待公布。', 'mi430x')],
+    support: [
+      cap(
+        'fp64',
+        'conditional',
+        'AMD 公布了硬件原生 FP64 向量计算设计。当前依据为工程预估，尚缺量产验证。',
+        ['mi430x', 'mi430-design'],
+        { operation: '向量运算 · 设计目标' },
+      ),
+      cap(
+        'mxfp4',
+        'conditional',
+        '工程规格将 FP4 与 MXFP4 并列，未提供本型号的独立指令和累加精度表。',
+        ['mi430x'],
+        { operation: '低精度 AI 计算 · 设计目标' },
+      ),
+    ],
     peaks: [],
-    refs: refs('mi430x', 'aai26', 'cdna', 'mi430-ann', 'mi400-update'),
+    refs: refs('mi430x', 'aai26', 'cdna', 'mi430-ann', 'mi400-update', 'mi430-design'),
     evidence: { date: refs('mi430-ann') },
   },
   {
@@ -1102,8 +1124,7 @@ const previews: Device[] = [
     expected: '2027 年计划',
     role: '数据中心 AI',
     uses: [],
-    summary:
-      'CES 2026 预览的下一代 Instinct 系列。性能目标并未明确限定相同精度及硬件规模，不作单卡比较。',
+    summary: 'CES 2026 预览的下一代 Instinct 系列。性能目标并未明确限定相同精度及硬件规模，不作单卡比较。',
     software: [],
     support: [],
     peaks: [],
@@ -1186,6 +1207,37 @@ export const amdArches: Arch[] = [
     change,
     units,
     isa: i < 4 ? target[i + 1] + ' · MFMA' : 'Wave32 · Matrix Core',
+    ...(i === 3
+      ? {
+          notes: [
+            fact(
+              '矩阵片段映射',
+              '以 32×32×64 的稠密 FP4 为例，手册按每 32 个 K 元素将 A 的一行分配到两个执行通道。第 i 行的前半在通道 i，后半在通道 i+32。',
+              'cdna-isa4',
+            ),
+            fact(
+              '尺度输入开关',
+              '16×16×128 与 32×32×64 的 F8F6F4 指令在 ABID[0] 置 1 时读取 E8M0 尺度，置 0 时按 1 计算。元素编码相同也可能走不同的缩放路径。',
+              'cdna-isa4',
+            ),
+          ],
+        }
+      : i === 4
+        ? {
+            notes: [
+              fact(
+                '从显存到 LDS',
+                'TDM 可从全局内存异步传输到本地数据共享存储器（LDS），中间无需通过寄存器暂存。同一份输入若供多个工作组处理器（WGP）使用，可由 L2 多播减少重复读取。',
+                'cdna',
+              ),
+              fact(
+                '多芯粒组织',
+                '以 MI455 系列为例，两个缓存与互连裸片提供 192 MB 全局 L2，两个 I/O 裸片负责外部接口。矩阵任务可使用 WGP 集群和命名屏障协调多组计算资源。',
+                'cdna',
+              ),
+            ],
+          }
+        : {}),
     memory,
     link,
     refs: refs(
@@ -1221,7 +1273,7 @@ export const amdArches: Arch[] = [
     isa: '流处理器向量路径',
     memory: '8 GB GDDR6',
     link: 'PCIe 4.0',
-    refs: refs('rx57'),
+    refs: refs('rx57', 'rx57-spec'),
   },
   {
     id: 'rdna-2',
@@ -1235,7 +1287,7 @@ export const amdArches: Arch[] = [
     isa: 'FP16 / FP32 向量',
     memory: '6900 XT 配 128 MB Infinity Cache。',
     link: '主机接口依具体板卡而定。',
-    refs: refs('rx57', 'rx6', 'rx69'),
+    refs: refs('rx57', 'rx57-spec', 'rx6', 'rx69'),
   },
   {
     id: 'rdna-3',
@@ -1267,6 +1319,22 @@ export const amdArches: Arch[] = [
   },
 ]
 export const amdChanges: Change[] = [
+  {
+    id: 'rx-5700-xt',
+    date: verified,
+    before: '发布表只列 9.75 TFLOPS，未拆精度',
+    after: '录入 FP32 向量 9.75、FP16 向量 19.51 TFLOP/s，补充带宽和板功耗',
+    reason: '标准版规格页区分两项向量峰值及典型板功耗。',
+    refs: refs('rx57', 'rx57-spec'),
+  },
+  {
+    id: 'mi430x',
+    date: verified,
+    before: '工程预估仅见于说明文字',
+    after: '按设计目标登记 FP64 与 MXFP4，补充四卡节点互联',
+    reason: '产品页与技术文章相互印证，保留已公布状态，工程值不进入峰值对比。',
+    refs: refs('mi430x', 'mi430-design'),
+  },
   {
     id: 'mi355x',
     date: verified,

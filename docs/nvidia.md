@@ -1,6 +1,6 @@
-# NVIDIA 首批调查与复核记录
+# NVIDIA 调查与复核记录
 
-2026-12-28 核查了 48 个硬件条目、9 代公开架构、110 项来源。本页按产品整理取值理由和缺口。每个变体的永久标识、参数与证据见 [nvidia.ts](../src/data/nvidia.ts)，表中的来源编号可在 [nvidiaSources.ts](../src/data/nvidiaSources.ts) 查到原文、版本、页码和核验时间。完整核验还应读取每个字段的独立引用，不应只查产品总表。
+2026-12-28 核查了 56 个硬件条目、9 代公开架构、893 条操作能力、450 条峰值、121 项来源和 5 条修订。本页按产品整理取值理由和缺口。每个变体的永久标识、参数与证据见 [nvidia.ts](../src/data/nvidia.ts)，表中的来源编号可在 [nvidiaSources.ts](../src/data/nvidiaSources.ts) 查到原文、版本、页码和核验时间。完整核验还应读取每个字段的独立引用，不应只查产品总表。
 
 ## 逐项调查
 
@@ -10,23 +10,28 @@
 | TITAN Xp | 2017 年 GP102、3840 核与 12 GB GDDR5X，和 TITAN X Pascal 分开。CC 6.1 可做整数点积，不能当成 Tensor Core。 | nv-txp、nv-dp、nv-legacy |
 | V100 | 16 / 32 GB 各有 PCIe 和 SXM2，按单 GPU 记录。独立核对接口、供电和 FP16 矩阵峰值。 | nv-v100、nv-vpc、nv-v11、nv-v32a |
 | T4 | 额外收入 Turing 推理卡。带宽用可追溯的 300 GB/s，另记现行页面的开放区间 320+ GB/s。 | nv-t4、nv-t4sp |
+| TITAN RTX | 24 GB TU102，CC 7.5。白皮书表 9 列出 FP16 输入搭配 FP16 或 FP32 累加均为 130.5 TFLOP/s。发布稿中 NVLink 数值的方向不详，暂不与双向带宽混排。 | nv-ga10、nv-cc、nv-d-titan-rtx |
+| A10 | 24 GB GDDR6、150 W、CC 8.6。稀疏与稠密按数据表两列原值记录。 | nv-a10、nv-d3、nv-cc |
 | A100 | 40 / 80 GB 各有 SXM4 和 PCIe，80 GB 两版带宽分别为 2039 / 1935 GB/s。PCIe 80 GB 仅记可确认的公开年份。 | nv-a100、nv-da80、nv-aa1、nv-a180pc |
 | A800 | 分开收录 40 GB Active、80 GB PCIe 与 80 GB HGX 水冷配置。Lenovo 正文和规格表对 HBM 代际有分歧。未把系列首次销售报道日赋给具体选件。 | nv-a800、nv-a8s、nv-ha、nv-seck |
 | A30 | 24 GB HBM2、165 W，MIG 最多 4 个实例。FP64 通用和矩阵分别列出。 | nv-a30、nv-mig |
 | A40 | PCIe 48 GB ECC GDDR6，按 GA102 白皮书的 Boost 频率分开列出累加精度。 | nv-a40、nv-ga10 |
+| RTX A4000 / A5000 | 桌面工作站版分别为 16 / 24 GB。单精度按 GPU Boost 录入，Tensor 汇总值未标明乘数和累加器，保留在计算说明中。A5000 双卡带宽按双向 112.5 GB/s。 | nv-rtx-amp-ann、nv-a4000、nv-a5000 |
 | RTX A6000 | 48 GB 工作站版。CC 8.6 可做 BF16 矩阵乘加，FP8 原生矩阵指令未满足目标要求。 | nv-a6000、nv-ga10、nv-cc、nv-ptx |
 | RTX 6000 Ada | 48 GB、AD102、CC 8.9，独立于前代 A6000 和后代 RTX PRO 6000。 | nv-ada6、nv-gb、nv-ge |
+| L4 | 24 GB AD104，72 W，PCIe 4.0 ×16。白皮书表 5 明列 FP8 稠密 242 和稀疏 485 TFLOP/s，保留原值。 | nv-ge、nv-l4、nv-dh1 |
 | L40 | 48 GB PCIe 版本，原厂表列稠密 FP8 362 TFLOP/s。 | nv-l40、nv-dl |
 | L40S | 功率上限 350 W。FP16、BF16 原表为 362.05 / 733 TFLOP/s，保留两项原值。 | nv-l40s、nv-dl4 |
 | H100 | SXM5 80 / 94 GB、PCIe 80 GB、NVL 94 GB。SXM5 94 GB 仅确认 MIG 表可查的属性。NVL 两卡容量 188 GB 不写进单卡字段。 | nv-h100、nv-hpc、nv-hpc2、nv-mig |
 | H800 | SXM5 80 GB、PCIe 80 GB 和 NVL 94 GB 单列。PCIe 采用 Lenovo 修正的 FP64。NVL 的峰值栏待定。DeepSeek-V3 论文支持集群采用 H800 与 E4M3，但没有逐张板卡料号。 | nv-h8s、nv-h8xtra、nv-h20l、nv-ds |
 | H200 | SXM5 和 NVL 都为 141 GB HBM3e。NVL 使用桥接。整数行按 TOPS 归组，保留原网页误用 TFLOPS 的注记。 | nv-h200、nv-h2n、nv-mig |
 | H20 | 96 GB 的 GH100、CC 9.0 与 MIG 来自官方表。功耗、带宽、部分峰值取第三方补证。141 GB 只确认独立的 SXM5 变体及 vGPU 类型。 | nv-mig、nv-hcc、nv-h20l、nv-aa、nv-h20g |
-| B100 | 2024 年联合公告列入规划，尚未确认同名硬件实际交付或正式取消，状态为已公布。 | nv-b100a、nv-hgx、nv-aws |
+| B100 | 2024 年联合公告列入规划，[厂商历史简报存档](https://catalogone.com/wp-content/uploads/2024/06/NVIDIA-Blackwell-Technical-Brief.pdf#page=19) 表 3 只列初步规格。六种精度按预告目标标条件，未确认同名硬件实际交付或正式取消，状态为已公布。 | nv-b100a、nv-b100-spec、nv-hgx、nv-aws |
 | B200 | 180 GB SXM6。HGX 八卡合计、单个模组和含 Grace CPU 的集成平台分开。 | nv-mig、nv-hgxr、nv-hgx、nv-bwgg |
 | B300 | HGX 288 GB 与 Dell XE9785 标注的 270 GB、1100 W 配置各建一条，不共用功耗或峰值。 | nv-mig、nv-hgxr、nv-b3w |
 | RTX PRO 5000 Blackwell | 工作站 48 / 72 GB 和移动 24 GB。72 GB 的公开资料月份与正式上市日有别。移动版功耗范围 95–175 W，未继承桌面版 CC。 | nv-p5、nv-prox、nv-d5b、nv-prol、nv-mig |
 | RTX PRO 6000 Blackwell | 工作站、Max-Q、服务器均为 96 GB。两种工作站时钟和峰值分开。服务器未明确稀疏条件的宣传峰值仅附注。 | nv-gb、nv-p6、nv-prom、nv-p6s |
+| GeForce RTX 3070 / 3080 / 3090 | 首发创始版分别为 8 / 10 / 24 GB，所有算力按原表 Boost 频率。RTX 3070 的 46 个启用 SM 和完整 GA104 的 48 个 SM 分开。RTX 3090 的两种累加分别有稠密和稀疏记录。 | nv-ga10、nv-d30、nv-d3070、nv-d3080、nv-d3090 |
 | GeForce RTX 4090 | 桌面 24 GB，按白皮书的 2520 MHz 列出 FP16 / FP32 两种累加路径的理论值。 | nv-ge、nv-d40、nv-eb |
 | GeForce RTX 5090 | 桌面 32 GB，FP32 按 21,760 核 × 2.41 GHz × 2 推导。未用厂商 AI TOPS 反推稠密值。 | nv-g5090、nv-g5090b、nv-fpz |
 | Rubin GPU | 288 GB HBM4 的单 GPU 栏。Vera Rubin NVL72 已有交付公告，具体首发交付日待查。 | nv-hgx、nv-rubi、nv-drs2、nv-rubcc |
@@ -48,6 +53,12 @@
 - Hopper 的部分稠密数是按 [2:4 结构化稀疏原理](https://developer.nvidia.com/blog/?p=67288) 折算的等价值，受原数据取整影响。A800 和 H800 的整机表明确列出 FP64 Tensor 与通用值，其他只列稀疏吞吐而未核到精确指令的运算标为条件支持。缺少 FP8 编码信息时，不据此给 E4M3 或 E5M2 赋值。
 - [CUDA 13.5 Update 1 发布说明](https://docs.nvidia.com/cuda/cuda-toolkit-release-notes/) 和 [cuBLAS 技术说明](https://developer.nvidia.com/blog/?p=125124) 支持在 Rubin 的 FP64 条目中分开呈现普通双精度、矩阵与基于 TI16 的 Ozaki 仿真 DGEMM。没有将软件仿真吞吐写入普通双精度峰值。
 - 全部数值来自公开资料或明确标注的算术换算。本次未在真实 NVIDIA 设备上编译内核、实测训练吞吐或验证收敛。[外链检查](links.md)中的 403 可能影响个别财报和媒体页面访问。厂商动态页面下一版须重核脚注和表头。链接能打开本身不证明取值正确。
+
+## 数据从哪里来，在哪里累加
+
+[A100 的异步复制](https://developer.nvidia.com/blog/nvidia-ampere-architecture-in-depth/)允许全局内存的数据直接进入共享内存。[H100 的 TMA](https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth) 进一步用描述符表达一至五维的张量块，图 15 给出地址生成示例。两代都需要显式处理完成和可见性。
+
+[PTX 指令文档](https://docs.nvidia.com/cuda/parallel-thread-execution/) §9.7.17 和 §9.7.18 对矩阵指令有不同约定。Hopper 的 WGMMA 由线程组协作，结果分布在寄存器中。数据中心 Blackwell 的常规 tcgen05.mma 由一个线程即可发起，累加结果保存在张量内存。三代数据流笔记按这些具体路径编写。消费和专业 RTX 的独立指令路径仍按相应编译目标核实。
 
 ## 维护入口
 

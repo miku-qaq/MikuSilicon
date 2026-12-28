@@ -15,7 +15,9 @@ export const arches: Arch[] = [
     memory: 'P100 的 HBM2 容量、通道和总带宽随版本变化，16 GB 版可达 732 GB/s。',
     link: 'P100 SXM2 配置 NVLink，PCIe 版不列该链路。',
     change: '相对 Maxwell Tesla M40 的 GDDR5，P100 SXM2 改用 HBM2。标称带宽从 288 升至 732 GB/s。',
-    notes: [f('预告与发布', '2014 年披露 Pascal 和 NVLink 路线。2016 年公开 GP100 技术细节。', 'pdate', 'pas')],
+    notes: [
+      f('预告与发布', '2014 年披露 Pascal 和 NVLink 路线。2016 年公开 GP100 技术细节。', 'pdate', 'pas'),
+    ],
     refs: refs('pdate', 'pas', 'legacy', 'txp', 'dp'),
   },
   {
@@ -60,6 +62,20 @@ export const arches: Arch[] = [
     memory: 'GA100 的每 SM 统一缓存池为 192 KB，GA102 为 128 KB。A100 上的异步复制可绕过寄存器搬运数据。',
     link: 'A100 SXM 经 HGX 连接 NVLink，RTX A6000 可用双卡桥接。链路代际相同仍有端口数量差异。',
     change: '相对 Turing 新增 TF32 乘数和 BF16 矩阵乘加。2:4 稀疏模式要求特定零值结构与元数据。',
+    notes: [
+      f(
+        '搬运下一块数据',
+        'A100 执行 cp.async 时，数据从全局内存直接进入共享内存，中途不需要用寄存器暂存。当前块的乘加与下一块的取数可以重叠。',
+        'amp',
+        'ptx',
+      ),
+      f(
+        '确认数据可用',
+        '线程用 cp.async.commit_group 提交一批复制，cp.async.wait_group 0 等到本线程先前提交的各组完成。跨线程消费还要安排同步，不能只凭发起了异步复制就开始读。',
+        'ptx',
+        'amp',
+      ),
+    ],
     refs: refs('amp', 'ga10', 'a100', 'a6000', 'regs', 'ptx', 'cc'),
   },
   {
@@ -69,12 +85,26 @@ export const arches: Arch[] = [
     aliases: ['Ada', '艾达'],
     date: '2022-09-20',
     previous: 'ampere',
-    summary: 'Ada 延续图形与 AI 共用计算资源的路线。AD102 在第四代 Tensor Core 中引入 FP8，并大幅扩充了 L2 缓存。',
+    summary:
+      'Ada 延续图形与 AI 共用计算资源的路线。AD102 在第四代 Tensor Core 中引入 FP8，并大幅扩充了 L2 缓存。',
     units: 'RTX 4090 启用 128 个 SM 和 512 个 Tensor Core。L40 与 RTX 6000 Ada 则启用 142 个 SM。',
     isa: 'sm_89 的矩阵指令支持 E4M3 与 E5M2。输入编码与累加类型要同时核对。',
     memory: 'RTX 4090 的 L2 为 72 MB，L40 为 96 MB。板卡采用不同的 GDDR6 / GDDR6X 和速率。',
     link: 'L40 与 L40S 走 PCIe 4.0。L40S 产品页明确无 NVLink。',
-    change: '与 RTX 3090 Ti 相比，RTX 4090 的显存带宽同为 1008 GB/s，L2 从 6 MB 增至 72 MB，新增 FP8 矩阵计算。',
+    change:
+      '与 RTX 3090 Ti 相比，RTX 4090 的显存带宽同为 1008 GB/s，L2 从 6 MB 增至 72 MB，新增 FP8 矩阵计算。',
+    notes: [
+      f(
+        '同代芯片差异',
+        'L4 的 AD104 启用 58 个 SM，每个 SM 配 128 个 CUDA Core 和 4 个第四代 Tensor Core。它保留 49,152 KB L2 缓存，并在单槽卡上集成两套编码器和四套视频解码器。',
+        'ge',
+      ),
+      f(
+        '读取峰值表',
+        '在桌面 RTX 4090 上，FP8 输入的稠密矩阵峰值随累加器变化。FP16 累加为 660.6 TFLOP/s，FP32 累加为 330.3 TFLOP/s。比较前还要确认稀疏脚注。',
+        'ge',
+      ),
+    ],
     refs: refs('ge', 'gb', 'd40', 'l40', 'l40s', 'regs', 'ptx'),
   },
   {
@@ -88,10 +118,23 @@ export const arches: Arch[] = [
       'Hopper 把 FP8 矩阵乘法、异步张量搬运和跨线程块协作结合起来。Transformer Engine 可依据张量动态范围选择缩放和精度。',
     units: '第四代 Tensor Core，GH100 完整设计有 144 个 SM，H100 80 GB SXM5 和 PCIe 分别启用 132 和 114 个。',
     isa: 'sm_90 支持 E4M3 / E5M2。架构专用的 wgmma 需相应目标。常规块量化不代表支持 OCP MX 格式。',
-    memory: 'H100 每 SM 的统一缓存池为 256 KB。TMA 负责异步多维张量搬运。H200 的 HBM3e 将带宽提高到 4.8 TB/s。',
+    memory:
+      'H100 每 SM 的统一缓存池为 256 KB。TMA 负责异步多维张量搬运。H200 的 HBM3e 将带宽提高到 4.8 TB/s。',
     link: 'H100 SXM 通过第四代 NVLink 提供 900 GB/s 双向聚合。跨节点拓扑由配套交换机与网络决定。',
     change:
       '沿数据中心路线对比 A100，H100 新增 FP8 矩阵输入、TMA 和线程块集群。实际收益取决于内核能否让数据供应跟上计算。',
+    notes: [
+      f(
+        'TMA 张量搬运',
+        '用描述符指定张量维度、布局和块坐标，硬件完成地址计算与搬运。TMA 支持 1 至 5 维张量，可以从全局内存取块到共享内存，也能反向写回。',
+        'hop',
+      ),
+      f(
+        'WGMMA 读写位置',
+        '在 sm_90a 的 wgmma.mma_async 路径中，B 从共享内存读，A 可来自共享内存或寄存器，累加结果 D 分布在参与线程的寄存器中。消费结果前要提交异步组并等待完成。',
+        'ptx',
+      ),
+    ],
     refs: refs('hop', 'h100', 'h200', 'regs', 'ptx', 'te'),
   },
   {
@@ -117,7 +160,23 @@ export const arches: Arch[] = [
         'te',
         'cut',
       ),
-      f('如何读取 FP4', '无块缩放的 f8f6f4、采用块尺度的 mxf4 及 mxf4nvf4 各有独立的输入布局和累加条件。', 'ptx'),
+      f(
+        '数据中心矩阵路径',
+        '在 B200 的常规 tcgen05.mma 路径中，一个线程即可发起整次运算。A 可放在张量内存或共享内存，B 通过共享内存描述符读取，累加与结果矩阵 D 位于张量内存。',
+        'cc',
+        'ptx',
+      ),
+      f(
+        '线程块协作',
+        'cta_group::1 使用当前线程块的张量内存，cta_group::2 还会使用配对线程块的张量内存。两种模式对布局各有要求。RTX PRO 的 sm_120a 矩阵指令需另查。',
+        'ptx',
+        'cc',
+      ),
+      f(
+        '如何读取 FP4',
+        '无块缩放的 f8f6f4、采用块尺度的 mxf4 及 mxf4nvf4 各有独立的输入布局和累加条件。',
+        'ptx',
+      ),
     ],
     refs: refs('dbb', 'gb', 'bwu', 'cc', 'mig', 'regs', 'ptx', 'hgx', 'nvfp'),
   },
@@ -143,7 +202,11 @@ export const arches: Arch[] = [
         'drj',
         'drs2',
       ),
-      f('后续路线', 'GTC 2025 路线图还列出 Rubin Ultra 与 Feynman。此处仅记录规划，未按已交付 GPU 建档。', 'xr'),
+      f(
+        '后续路线',
+        'GTC 2025 路线图还列出 Rubin Ultra 与 Feynman。此处仅记录规划，未按已交付 GPU 建档。',
+        'xr',
+      ),
     ],
     refs: refs('ruba', 'drj', 'rubi', 'cc', 'rubcc', 'ptx', 'regs', 'hgx', 'hgxr', 'nvlink', 'rb'),
   },

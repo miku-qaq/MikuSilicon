@@ -7,9 +7,47 @@ const org = '海光信息'
 const sf = '光合开发者社区'
 const dev = 'https://developer.sourcefind.cn/'
 const release = dev + 'category/dynamics/detail?post_id='
-const cookbook =
-  'https://github.com/HYGON-AI/inference-cookbook-das/blob/main/docs/model-deployment/vllm/'
+const cookbook = 'https://github.com/HYGON-AI/inference-cookbook-das/blob/main/docs/model-deployment/vllm/'
 export const hygonSources = [
+  src(
+    'hytlass',
+    sf,
+    'HYTLASS 0.1.0 发布 · 首款 HG DCU 开源算子模板库问世',
+    release + '3a601e58-d59b-11f0-ae81-0242ac150003',
+    '0.1.0 · 2025-12-10',
+    '功能特性 1–3',
+    'BW（GFX936）及更早目标的库原语、调度与融合示例，未拆分为各板卡能力',
+  ),
+  src(
+    'z100l-exp',
+    'sibadaaa',
+    'z100-vLLM · 四张 Z100L 推理实验',
+    'https://github.com/sibadaaa/z100-vllm/blob/93c65b1263b767750a04b54a25d6b905a0ca43b0/README.md',
+    '93c65b1 · 2026-12-11',
+    '硬件与软件环境、当前性能、W8A16 与 S99 / S100a 配置',
+    '作者记录的 DTK 26.04 实验路径，不作为官方硬件规格或本站实测',
+    '社区实验记录',
+  ),
+  src(
+    'bw150-exp',
+    'gugugu-b',
+    '海光 DCU 模型优化记录 · Qwen3-TTS',
+    'https://github.com/gugugu-b/gugugu-b/blob/254fb190463c2aae59127794c9a721f6cdbb17ee/docs/model-optimization.md',
+    '254fb19 · 2026-10-19',
+    'BW150 · Qwen3-TTS 的算子与流式流水线',
+    '单卡 vLLM-Omni 的 Code2Wav 实验，版本未详。无厂商级指令证据',
+    '社区实验记录',
+  ),
+  src(
+    'hygon-tile',
+    'Tile AI',
+    'TileLang Hygon · Tested Devices',
+    'https://github.com/tile-ai/tilelang-hygon/blob/5ad9e91683e6b016b527c2d8b304d05dde88b216/README.md',
+    '5ad9e91 · 2026-12-28',
+    'Tested Devices / Build from Source',
+    '项目列出的 DCU 受测型号与 hcu 目标，未细分各卡的算子精度',
+    '开源项目文档',
+  ),
   src(
     'ipo',
     org,
@@ -212,8 +250,7 @@ const declared = (formats: string[], name: string, source: string): Support[] =>
     cap(
       format,
       'conditional',
-      name +
-        ' 明确列入计算精度。当前证据只到产品层，尚未核实是否由独立矩阵指令执行，以及累加与输出类型。',
+      name + ' 明确列入计算精度。当前证据只到产品层，尚未核实是否由独立矩阵指令执行，以及累加与输出类型。',
       [source],
       { operation: '产品计算规格' },
     ),
@@ -231,10 +268,7 @@ const deployment = (name: string, memory: number): Support => {
   return cap(
     'bf16',
     'conditional',
-    name +
-      ' ' +
-      memory +
-      'G 在 HYGON-AI 的 Qwen3-0.6B 配方中采用 BF16，单卡 TP1。该结论限于软件推理。',
+    name + ' ' + memory + 'G 在 HYGON-AI 的 Qwen3-0.6B 配方中采用 BF16，单卡 TP1。该结论限于软件推理。',
     ['h-qwen'],
     { operation: '模型推理', software: 'vLLM ' + v, input: 'BF16' },
   )
@@ -268,9 +302,7 @@ const dcu1: Device = {
     fact('精度证据', '计算项点名 FP64、FP32、FP16、INT8、INT4。未披露每种类型的矩阵、向量分工。'),
   ],
   storage: [fact('内存通道', '4 个 HBM2 通道，最高 1 TB/s，最大 32 GB。')],
-  software: [
-    fact('软件环境', '招股书将该代产品归入类 CUDA 环境，不表示可以直接执行 NVIDIA 二进制。', 'ipo'),
-  ],
+  software: [fact('软件环境', '招股书将该代产品归入类 CUDA 环境，不表示可以直接执行 NVIDIA 二进制。', 'ipo')],
   peaks: [],
   support: declared(['fp64', 'fp32', 'fp16', 'int8', 'int4'], '海光 8100 招股书规格表', 'ipo'),
   refs: refs('ipo'),
@@ -350,14 +382,9 @@ const dcu4: Device = {
     '多芯粒 DCU，面向大模型训练、推理和智能体协作。发布公告记录的进度是向部分客户和生态伙伴送样并进行适配，未确认批量供货。',
   link: 'HSL',
   network: [
-    fact(
-      'Hygon System Link',
-      '支持与海光 CPU 一致性互联。配合第二代 Scale-up 互连芯片可设计超节点。',
-    ),
+    fact('Hygon System Link', '支持与海光 CPU 一致性互联。配合第二代 Scale-up 互连芯片可设计超节点。'),
   ],
-  software: [
-    fact('生态适配', '公告称处于送样适配阶段。尚不能将 BW1100 的软件镜像直接列为受支持。'),
-  ],
+  software: [fact('生态适配', '公告称处于送样适配阶段。尚不能将 BW1100 的软件镜像直接列为受支持。')],
   notes: [
     fact(
       '待复核规格',
@@ -402,15 +429,9 @@ const kAi: Device = {
     ),
   ],
   specs: [
-    fact(
-      '规格适用性',
-      'HBM 代际、PCIe 与带宽采用论文作者的实验设备记录，未见厂商逐项复核。',
-      'juzhou',
-    ),
+    fact('规格适用性', 'HBM 代际、PCIe 与带宽采用论文作者的实验设备记录，未见厂商逐项复核。', 'juzhou'),
   ],
-  network: [
-    fact('跨机网络', '论文中 56 台服务器通过 InfiniBand RDMA 联网，属于部署环境。', 'juzhou'),
-  ],
+  network: [fact('跨机网络', '论文中 56 台服务器通过 InfiniBand RDMA 联网，属于部署环境。', 'juzhou')],
   software: [
     dtk,
     fact(
@@ -420,11 +441,7 @@ const kAi: Device = {
     ),
   ],
   research: [
-    fact(
-      'JuZhou 1.0',
-      '文生图模型的主训练阶段使用 56 节点 × 4 卡。模型评测另在 V100 上完成。',
-      'juzhou',
-    ),
+    fact('JuZhou 1.0', '文生图模型的主训练阶段使用 56 节点 × 4 卡。模型评测另在 V100 上完成。', 'juzhou'),
     fact('Qwen2.5-VL-32B', 'HYGON-AI 为 vLLM 0.21 的 BF16 路径列出 4 卡配置。', 'h-vl'),
   ],
   peaks: [],
@@ -479,11 +496,10 @@ const bw = (name: string, memory: number): Device => {
     role: 'AI 加速',
     uses: small ? ['推理'] : ['训练', '推理'],
     status: '已发布',
-    summary:
-      info + ' 容量来自 HYGON-AI 的公开部署表，代表一组可核对的配置，未假定同名卡具有唯一容量。',
+    summary: info + ' 容量来自 HYGON-AI 的公开部署表，代表一组可核对的配置，未假定同名卡具有唯一容量。',
     memory,
     link: first ? 'Switch 卡间互联' : undefined,
-    software: [dtk, driver, ...(small ? [] : [das])],
+    software: [dtk, driver, ...(small ? [] : [das, ...(upgrade ? [] : [tilelang])])],
     compute: upgrade
       ? [
           fact(
@@ -496,12 +512,8 @@ const bw = (name: string, memory: number): Device => {
       : [],
     research: [
       fact('Qwen3-0.6B', 'vLLM 单卡 BF16，张量并行为 1。', 'h-qwen'),
-      ...(upgrade
-        ? [fact('DeepSeek-V4-Flash', 'FP8 W8A8，vLLM 0.28.1，8 卡 DP8EP8。', 'h-dsv4')]
-        : []),
-      ...(first
-        ? [fact('Qwen2.5-VL-32B', 'vLLM 0.21 推荐两张 BW1000 使用 BF16 推理。', 'h-vl')]
-        : []),
+      ...(upgrade ? [fact('DeepSeek-V4-Flash', 'FP8 W8A8，vLLM 0.28.1，8 卡 DP8EP8。', 'h-dsv4')] : []),
+      ...(first ? [fact('Qwen2.5-VL-32B', 'vLLM 0.21 推荐两张 BW1000 使用 BF16 推理。', 'h-vl')] : []),
     ],
     peaks: [],
     support: [
@@ -519,9 +531,61 @@ const bw = (name: string, memory: number): Device => {
     evidence: { memory: refs('h-qwen') },
   }
 }
+const tilelang = fact(
+  'TileLang Hygon',
+  '项目列为受测型号。构建前加载 DTK 环境，可自动选择目标或显式指定 hcu。',
+  'hygon-tile',
+)
+const z100lStack = 'DTK 26.04 · torch 2.11.0+das.opt1.dtk2604 · 修改版 Triton 3.6.0'
+function deploymentCases(name: string): Support[] {
+  if (name === 'Z100L')
+    return [
+      cap(
+        'fp16',
+        'conditional',
+        '社区实验中，FP8 权重以 W8A16 路径配合 FP16 激活，预填充时可展开为半精度。只确认该测试软件路径。',
+        ['z100l-exp'],
+        { operation: '预填充与解码', software: z100lStack },
+      ),
+      cap(
+        'int8',
+        'conditional',
+        '社区报告的 S100a 配置在 M ≥ 1024 时启用按通道量化的 INT8 预填充。此阈值属于软件调度。',
+        ['z100l-exp'],
+        { operation: '预填充 GEMM', software: z100lStack, scale: '按通道' },
+      ),
+      cap(
+        'int8',
+        'conditional',
+        '同一项目另行报告 KV 缓存采用 int8_per_token_head，内层使用 v_dot4。这条实验记录不覆盖任意 INT8 矩阵计算。',
+        ['z100l-exp'],
+        { operation: 'KV 缓存', scale: '每个 token、每个注意力头', software: z100lStack },
+      ),
+      cap(
+        'bf16',
+        'emulate',
+        '作者在该实现中报告 BF16 通过软件模拟运算。未据此推定其他软件栈或判定整卡不支持。',
+        ['z100l-exp'],
+        { operation: '软件模拟', software: z100lStack },
+      ),
+    ]
+  if (name === 'BW150')
+    return [
+      cap(
+        'bf16',
+        'conditional',
+        '社区在单张 BW150 上运行 Qwen3-TTS，Code2Wav 阶段采用 BF16。未公开算子累加精度和底层指令。',
+        ['bw150-exp'],
+        { operation: '语音合成 · Code2Wav', software: 'vLLM-Omni · 作者未注明版本' },
+      ),
+    ]
+  return []
+}
 const otherDcu: Device[] = ['Z100', 'Z100L', 'K100', 'BW150', 'BW10'].map((name) => {
   const z = name === 'Z100',
     k = name === 'K100',
+    zl = name === 'Z100L',
+    bw150 = name === 'BW150',
     early = z || k,
     isBw = name.startsWith('BW')
   return {
@@ -536,7 +600,7 @@ const otherDcu: Device[] = ['Z100', 'Z100L', 'K100', 'BW150', 'BW10'].map((name)
       ...(early ? [(z ? '深算一号' : '深算二号') + ' ' + name] : []),
     ],
     role: k || name === 'Z100L' ? '高密度推理' : '通用并行计算',
-    uses: k || name === 'Z100L' ? ['推理'] : [],
+    uses: k || zl || bw150 ? ['推理'] : [],
     status: isBw || early ? '已发布' : '已公布',
     summary: early
       ? '光合社区正式列出 ' +
@@ -551,12 +615,36 @@ const otherDcu: Device[] = ['Z100', 'Z100L', 'K100', 'BW150', 'BW10'].map((name)
         name +
         '。现有资料确认产品名，缺少该型号独立规格表，暂不套用同前缀产品的精度或存储能力。',
     software: [
-      ...(name === 'Z100L' ? [] : [dtk]),
+      ...(zl
+        ? [
+            fact(
+              '社区实验环境',
+              z100lStack + '。使用 Ubuntu 22.04.5 与 gfx906 编译目标，未验证更新版本。',
+              'z100l-exp',
+            ),
+          ]
+        : [dtk]),
+      ...(bw150 ? [tilelang] : []),
       ...(isBw ? [driver] : []),
-      ...(z
-        ? [fact('PaddleX 3.7', '安装文档明确覆盖 Z100，推荐使用预装 DTK 的飞桨镜像。', 'paddlex')]
-        : []),
+      ...(z ? [fact('PaddleX 3.7', '安装文档明确覆盖 Z100，推荐使用预装 DTK 的飞桨镜像。', 'paddlex')] : []),
     ],
+    research: zl
+      ? [
+          fact(
+            '四卡推理记录',
+            '作者报告四张 Z100L 各有 60 CU、32 GiB，以 TP4 运行。该项目采用查表与点积模拟 FP8，模型名中的 FP8 不能证明原生计算。尚未独立复现。',
+            'z100l-exp',
+          ),
+        ]
+      : bw150
+        ? [
+            fact(
+              'Qwen3-TTS',
+              '作者的单卡实验以 gfx936 为目标，融合注意力和采样，配置了静态 KV 缓存。仅据此记录软件用例。',
+              'bw150-exp',
+            ),
+          ]
+        : [],
     peaks: [],
     support: early
       ? [
@@ -568,8 +656,13 @@ const otherDcu: Device[] = ['Z100', 'Z100L', 'K100', 'BW150', 'BW10'].map((name)
             { operation: 'FP16 路线图' },
           ),
         ]
-      : [],
-    refs: refs('dcu-products', 'dcu-guide', ...(early ? ['ihep', 'dtk'] : [])),
+      : deploymentCases(name),
+    refs: refs(
+      'dcu-products',
+      'dcu-guide',
+      ...(early ? ['ihep', 'dtk'] : []),
+      ...(zl ? ['z100l-exp'] : bw150 ? ['bw150-exp', 'hygon-tile'] : []),
+    ),
   }
 })
 export const hygonDevices: Device[] = [
@@ -657,10 +750,38 @@ export const hygonArches: Arch[] = [
     memory: '按板卡或论文平台确认。',
     link: '主机和节点内互联依模组而异。',
     change: '这是架构家族索引，不能当作独立一代或把卡名顺序解释为代际提升。',
-    refs: refs('dcu-line', 'dcu-guide', 'dcu-products'),
+    notes: [
+      fact(
+        '矩阵数据流',
+        'HYTLASS 0.1.0 为 BW（GFX936）及更早目标提供矩阵加载和乘加原语。HuTe 对计算部分与尾声分别建模，可在尾声融合后处理。',
+        'hytlass',
+      ),
+      fact(
+        '任务切分',
+        '模板库给出 Split-K 和 Stream-K 的矩阵乘法示例，也演示了 TF32、FP16、BF16 和 8 位整数。示例集合不能逐项套入每张卡。',
+        'hytlass',
+      ),
+    ],
+    refs: refs('dcu-line', 'dcu-guide', 'dcu-products', 'hytlass'),
   },
 ]
 export const hygonChanges: Change[] = [
+  {
+    id: 'z100l',
+    date: verified,
+    before: '仅确认光合开发指南中的型号名',
+    after: '按四卡实验记录 FP16、INT8 及 BF16 软件模拟',
+    reason: '社区作者列出型号、环境和内核路径。证据仅限 DTK 26.04，与厂商指令规格分开。',
+    refs: refs('dcu-guide', 'z100l-exp'),
+  },
+  {
+    id: 'bw150',
+    date: verified,
+    before: '仅有驱动和固件条件',
+    after: '补充 BF16 语音合成用例及 TileLang 受测记录',
+    reason: '实验作者点名 BW150 与 Code2Wav，项目文档另列受测硬件。未把示例升级为原生精度证明。',
+    refs: refs('bw150-exp', 'hygon-tile'),
+  },
   {
     id: 'dcu-4',
     date: verified,

@@ -4,6 +4,14 @@ import { refs } from './nvidiaCapabilities'
 
 export const changes: Change[] = [
   {
+    id: 'b100',
+    date: checked,
+    before: '只有 AWS 公告和现行 HGX 交付对照',
+    after: '补录 HGX B100 初步规格中的单 GPU 精度目标',
+    reason: '历史简报表 3 明确标为初步值，保留已公布状态，不将目标当作实售卡峰值。',
+    refs: refs('b100-spec', 'b100a', 'hgx'),
+  },
+  {
     id: 'b200',
     date: checked,
     before: 'HGX B200 数据表按八卡系统公布峰值',

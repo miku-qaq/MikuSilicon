@@ -1,4 +1,4 @@
-import { extraDevices, extraSources, extraArches } from './vendors-extra'
+import { extraDevices, extraSources, extraArches, extraChanges } from './vendors-extra'
 import { intelDevices, intelChanges, intelSources, intelArches } from './vendors-intel'
 import { amdDevices, amdChanges, amdSources, amdArches } from './vendors-amd'
 import { hygonDevices, hygonChanges, hygonSources, hygonArches } from './vendors-hygon'
@@ -13,13 +13,7 @@ export const devices: Device[] = [
   ...intelDevices,
   ...extraDevices,
 ].map((d) => ({ updated: verified, ...d }))
-export const arches: Arch[] = [
-  ...huaweiArches,
-  ...hygonArches,
-  ...amdArches,
-  ...intelArches,
-  ...extraArches,
-]
+export const arches: Arch[] = [...huaweiArches, ...hygonArches, ...amdArches, ...intelArches, ...extraArches]
 export const sources: Source[] = [
   ...huaweiSources,
   ...hygonSources,
@@ -27,4 +21,10 @@ export const sources: Source[] = [
   ...intelSources,
   ...extraSources,
 ]
-export const changes: Change[] = [...huaweiChanges, ...hygonChanges, ...amdChanges, ...intelChanges]
+export const changes: Change[] = [
+  ...huaweiChanges,
+  ...hygonChanges,
+  ...amdChanges,
+  ...intelChanges,
+  ...extraChanges,
+]

@@ -1,10 +1,50 @@
-import type { Device, Arch } from '../model'
-import { src, refs, fact, cap, peak } from './vendors-shared'
+import type { Device, Arch, Change } from '../model'
+import { src, refs, fact, cap, peak, verified } from './vendors-shared'
 
 const cn = 'https://static.cninfo.com.cn/finalpage/'
 const mtDocs = 'https://docs.mthreads.com/'
 const cam = 'https://www.cambricon.com/index.php?a=lists&c=index&catid='
 export const extraSources = [
+  src(
+    'gcu-t2',
+    '燧原科技',
+    '首发第二代人工智能训练芯片邃思 2.0',
+    'https://www.prnasia.com/story/324976-1.shtml',
+    '2021-07-07',
+    '产品组合、精度、存储与互联',
+    'T20 与 T21 搭载的邃思 2.0。芯片最高配置不代表实际板卡。',
+    '厂商新闻稿 · 美通社发布',
+  ),
+  src(
+    'gcu-t20-test',
+    '燧原科技',
+    '云燧 T20 与飞桨完成 I 级兼容性测试',
+    'https://www.enflame-tech.com/news/2023-03-16',
+    '2023-03-16',
+    '模型验证与兼容性范围',
+    '仅限云燧 T20，未注明逐模型精度',
+    '厂商测试',
+  ),
+  src(
+    'gcu-i20',
+    '燧原科技',
+    '发布云端 AI 推理卡云燧 i20',
+    'https://www.prnasia.com/story/344141-1.shtml',
+    '2021-12-07',
+    '云燧 i20 计算精度与存储带宽',
+    '单卡发布规格与首发时间',
+    '厂商新闻稿 · 美通社发布',
+  ),
+  src(
+    'gcu-s60',
+    '燧原科技',
+    'vLLM-GCU · S60 推理系统',
+    'https://github.com/EnflameTechnology/vllm-gcu/blob/76250756d39b23a40f7300f073cd9a83338bddd8/ReadMe.md',
+    'v0.11.0 · 7625075 · 2026-07-07',
+    '功能特性、编译安装、支持模型',
+    'TopsRider i3x 3.6+，模型列表与算子路径需另核',
+    '厂商源代码文档',
+  ),
   src(
     'mlu370',
     '寒武纪',
@@ -238,9 +278,7 @@ const mlu: Device[] = [false, true].map((dual) => {
         ),
       ),
       ...['int8', 'int4'].map((f) =>
-        cap(f, 'conditional', '产品页列为计算精度。矩阵输入组合及可用算子要按 SDK 和模型核实。', [
-          id,
-        ]),
+        cap(f, 'conditional', '产品页列为计算精度。矩阵输入组合及可用算子要按 SDK 和模型核实。', [id]),
       ),
     ],
     peaks: [],
@@ -275,9 +313,7 @@ const br: Device[] = [
     power: 550,
     bus: 'PCIe 5.0 ×16 · CXL',
     link: '8 × BLink',
-    specs: [
-      fact('制程与规模', '7 nm，合计 1,074 mm²、770 亿晶体管。OAM 最大 TDP 550 W。', 'br100'),
-    ],
+    specs: [fact('制程与规模', '7 nm，合计 1,074 mm²、770 亿晶体管。OAM 最大 TDP 550 W。', 'br100')],
     compute: [
       fact(
         '公开峰值',
@@ -287,11 +323,7 @@ const br: Device[] = [
     ],
     storage: [fact('SPC 本地缓存', '每个 SPC 有最多 8 MB L2 / Scratchpad。', 'br100')],
     network: [
-      fact(
-        '芯粒互联',
-        'D2D 带宽 896 GB/s。资料另列外部 I/O 总带宽 2.3 TB/s，不写入显存带宽。',
-        'br100',
-      ),
+      fact('芯粒互联', 'D2D 带宽 896 GB/s。资料另列外部 I/O 总带宽 2.3 TB/s，不写入显存带宽。', 'br100'),
     ],
     software: [
       fact(
@@ -316,12 +348,9 @@ const br: Device[] = [
       ...['fp32', 'fp16'].map((f) =>
         cap(f, 'native', 'V-core 的向量计算类型。', ['br100'], { operation: 'V-core 向量运算' }),
       ),
-      cap(
-        'tf32',
-        'unknown',
-        '此卡披露的 TF32+ 为 E8M15，常见 TF32 为 E8M10，不能据此确认硬件提供后者。',
-        ['br100'],
-      ),
+      cap('tf32', 'unknown', '此卡披露的 TF32+ 为 E8M15，常见 TF32 为 E8M10，不能据此确认硬件提供后者。', [
+        'br100',
+      ]),
     ],
     refs: refs('br100'),
   },
@@ -339,17 +368,11 @@ const br: Device[] = [
     summary:
       '壁仞在 WAIC 2026 介绍使用 BR2xx GPU 的超节点方案，披露 FP8、FP4 与芯粒设计。具体编码、单卡参数及量产情况需另行确认。',
     link: 'BLink 2.0',
-    network: [
-      fact('扩展规模', '1,024 卡是 NPO 光互联超节点的方案规模，不能解读为每卡端口数。', 'br2'),
-    ],
-    software: [
-      fact('SUPACODE', '厂商将模型适配和集群运维纳入该工具。具体框架和算子支持待核。', 'br2'),
-    ],
+    network: [fact('扩展规模', '1,024 卡是 NPO 光互联超节点的方案规模，不能解读为每卡端口数。', 'br2')],
+    software: [fact('SUPACODE', '厂商将模型适配和集群运维纳入该工具。具体框架和算子支持待核。', 'br2')],
     peaks: [],
     support: ['e4m3fn', 'e5m2', 'e2m1', 'mxfp4', 'nvfp4'].map((f) =>
-      cap(f, 'unknown', '厂商只公布 FP8 / FP4 大类，未给出该元素编码或缩放方案的指令依据。', [
-        'br2',
-      ]),
+      cap(f, 'unknown', '厂商只公布 FP8 / FP4 大类，未给出该元素编码或缩放方案的指令依据。', ['br2']),
     ),
     refs: refs('br2'),
   },
@@ -361,6 +384,7 @@ const enflame: Device[] = [
     id: 'yunsui-t20',
     name: '云燧 T20',
     variant: '风冷 · P2010 部署',
+    date: '2021-07-07',
     family: '云燧 T2x',
     arch: 'gcu-2',
     chip: '邃思 2.0',
@@ -374,19 +398,22 @@ const enflame: Device[] = [
     id: 'yunsui-t21',
     name: '云燧 T21',
     variant: '液冷 · P2000-L 部署',
+    date: '2021-07-07',
     family: '云燧 T2x',
     arch: 'gcu-2',
     chip: '邃思 2.0',
     power: 300,
     role: '云端训练卡',
     uses: ['训练'],
-    summary:
-      '云燧 T2x 训练系列。P2000-L 采用 64 张 T21 和液冷方案。系列提供 PCIe 与 OAM 形态，具体封装按交付版本核实。',
+    summary: '云燧 T2x 训练系列。P2000-L 采用 64 张 T21 和液冷方案。T21 在发布稿中明确列为 OAM 模组。',
   },
   {
     id: 'yunsui-i20',
     name: '云燧 i20',
     variant: '风冷 · P2110 部署',
+    date: '2021-12-07',
+    memoryType: 'HBM2E',
+    bandwidth: 819,
     family: '云燧 i2x',
     arch: 'gcu-25',
     chip: '邃思 2.5',
@@ -422,31 +449,106 @@ const enflame: Device[] = [
     power: 700,
     role: '云端训推模组',
     uses: ['训练', '推理'],
-    summary:
-      '基于第四代邃思 400 的训推一体模组，支持 FP8。上市公告书披露已回片，当时尚未大规模量产交付。',
+    summary: '基于第四代邃思 400 的训推一体模组，支持 FP8。上市公告书披露已回片，当时尚未大规模量产交付。',
   },
 ].map((d) => {
   const l600 = d.id === 'enflame-l600'
+  const t2 = d.family === '云燧 T2x'
+  const i20 = d.id === 'yunsui-i20'
+  const s60 = d.id === 'enflame-s60'
+  const source = t2 ? 'gcu-t2' : i20 ? 'gcu-i20' : s60 ? 'gcu-s60' : 'l600'
   return {
     ...d,
     vendor: gcu,
     status: '已发布',
     aliases: ['Enflame ' + d.name.split(' ')[1]],
-    refs: refs('enflame', ...(l600 ? ['l600'] : [])),
+    refs: refs('enflame', source),
+    evidence: {
+      power: refs('enflame'),
+      ...(t2 || i20 ? { date: refs(source) } : {}),
+      ...(i20 ? { memoryType: refs(source), bandwidth: refs(source) } : {}),
+    },
     software: [
       fact(
         '驭算 TopsRider',
         '平台提供编译器、驱动、算子库与工具链。公司列出 PyTorch、Megatron-LM 和 DeepSpeed 适配，单卡支持范围依版本而定。',
         'enflame',
       ),
+      ...(t2
+        ? [
+            fact(
+              '集群训练',
+              '发布方案把 Horovod 分布式训练与 GCU-LARE 互联结合。单卡版本及算子覆盖范围另查。',
+              source,
+            ),
+          ]
+        : []),
+      ...(s60
+        ? [
+            fact(
+              'vLLM-GCU 0.11.0',
+              '要求 TopsRider i3x 3.6 或更新版。示例镜像基于 TR 3.7.107，启动时选择 GCU 设备。',
+              source,
+            ),
+          ]
+        : []),
     ],
-    ...(d.family === '云燧 T2x'
+    ...(d.id === 'yunsui-t20'
       ? {
+          research: [
+            fact(
+              '飞桨 I 级兼容性',
+              '厂商记录 ResNet50、DBNET、BERT 等五个模型通过验证，并支持多卡分布式训练。未按模型公开所用精度。',
+              'gcu-t20-test',
+            ),
+          ],
+        }
+      : {}),
+    ...(s60
+      ? {
+          research: [
+            fact('Qwen2.5-32B', '燧原提供推理与性能测试示例。每个模型的量化类型需再查支持列表。', source),
+          ],
+        }
+      : {}),
+    ...(t2
+      ? {
+          link: 'GCU-LARE',
+          compute: [
+            fact(
+              '芯片上限',
+              '邃思 2.0 发布稿列 FP32 40 TFLOP/s、张量 TF32 160 TFLOP/s。这里保留芯片规格，未折算到具体板卡。',
+              source,
+            ),
+          ],
+          storage: [
+            fact(
+              '芯片存储',
+              '四颗 HBM2E，高配最高 64 GB、1.8 TB/s。具体板卡的单卡容量另核。',
+              source,
+              'enflame',
+            ),
+          ],
+          network: [
+            fact('互联规格', '芯片发布时 GCU-LARE 标称双向 300 GB/s，部署时可用的链路数需另查。', source),
+          ],
           notes: [
             fact(
-              '时间与功耗',
-              '2021 年发布与 300 W 为 T2x 系列口径。T20 / T21 来自系统配置表，独立发布日期未核实。',
+              '发布与部署',
+              '发布稿同时列明 T20 训练卡和 T21 OAM 模组。300 W 为 T2x 系列规格，冷却方式对应招股书列出的特定系统。',
+              source,
               'enflame',
+            ),
+          ],
+        }
+      : {}),
+    ...(i20
+      ? {
+          compute: [
+            fact(
+              '发布峰值',
+              'FP32 32 TFLOP/s，张量 TF32 128 TFLOP/s，INT8 256 TOPS。缺少累加器及稠密或稀疏说明，暂不纳入峰值排名。',
+              source,
             ),
           ],
         }
@@ -470,9 +572,55 @@ const enflame: Device[] = [
       ? ['e4m3fn', 'e5m2', 'mxfp8'].map((f) =>
           cap(f, 'unknown', '产品表仅确认 FP8，未给出编码、缩放及指令细节。', ['enflame']),
         )
-      : [],
+      : s60
+        ? ['fp16', 'bf16', 'int8'].map((f) =>
+            cap(
+              f,
+              'conditional',
+              '厂商 vLLM-GCU 列出的推理路径。模型覆盖和量化限制见仓库列表，未确认底层执行指令。',
+              [source],
+              { operation: '模型推理', software: 'vLLM-GCU 0.11.0 · TopsRider i3x 3.6+' },
+            ),
+          )
+        : ['fp32', 'tf32', 'fp16', 'bf16', 'int8'].map((f) =>
+            cap(
+              f,
+              'conditional',
+              (t2 ? '发布稿明确指定该产品所用邃思 2.0 的计算精度。' : '云燧 i20 发布稿直接列出该计算精度。') +
+                '具体输入组合、累加与指令需另核。',
+              [source, 'enflame'],
+              { operation: t2 ? '芯片计算规格' : '板卡计算规格' },
+            ),
+          ),
   }
 })
+
+export const extraChanges: Change[] = [
+  ...['yunsui-t20', 'yunsui-t21'].map((id) => ({
+    date: verified,
+    id,
+    before: '仅查到 T2x 训练系列年份及系统部署',
+    after: '2021-07-07 同日发布，补充邃思 2.0 的五种计算格式',
+    reason: '厂商发布稿点名 T20、T21 及所用芯片。卡级峰值仍保留未知。',
+    refs: refs('gcu-t2', 'enflame'),
+  })),
+  {
+    date: verified,
+    id: 'yunsui-i20',
+    before: '仅确认云燧 i2x 系列功耗',
+    after: '补入 i20 发布日期、HBM2E、819 GB/s 与五种计算格式',
+    reason: '厂商披露了 i20 独立规格。缺少明确稀疏条件，峰值保留在正文。',
+    refs: refs('gcu-i20', 'enflame'),
+  },
+  {
+    date: verified,
+    id: 'enflame-s60',
+    before: '缺少按型号列出的精度记录',
+    after: '新增 FP16、BF16 和 INT8 条件推理路径',
+    reason: '厂商 vLLM-GCU 0.11.0 文档明确列出 S60 和 TopsRider 版本。',
+    refs: refs('gcu-s60'),
+  },
+]
 
 const mt: Device[] = [
   {
@@ -498,9 +646,7 @@ const mt: Device[] = [
     link: 'MTLink · ×8 SerDes',
     specs: [fact('频率与散热', '核心 1.5 GHz，双槽被动散热，450 W 为整卡功耗。', 's4000')],
     storage: [fact('显存带宽', '384 bit × 16 Gb/s ÷ 8 = 768 GB/s。', 's4000')],
-    network: [
-      fact('MTLink', '金手指 ×8 SerDes，PAM4，最高 56 Gb/s。协议开销及双向口径需另核。', 's4000'),
-    ],
+    network: [fact('MTLink', '金手指 ×8 SerDes，PAM4，最高 56 Gb/s。协议开销及双向口径需另核。', 's4000')],
     software: [
       fact(
         'MUSA',
@@ -530,9 +676,7 @@ const mt: Device[] = [
           { operation: '张量计算' },
         ),
       ),
-      cap('fp64', 'conditional', '产品介绍列出 FP64，规格书未细分执行途径和峰值。', [
-        's4000-intro',
-      ]),
+      cap('fp64', 'conditional', '产品介绍列出 FP64，规格书未细分执行途径和峰值。', ['s4000-intro']),
     ],
     refs: refs('s4000', 'mt-driver', 'mt-date'),
     evidence: { date: refs('mt-date') },
@@ -593,10 +737,7 @@ const mt: Device[] = [
       ),
       cap('fp64', 'conditional', '平湖 PH100 产品页列出 FP64，具体算子及峰值待核。', ['s5000']),
       ...['e4m3fn', 'e5m2'].map((f) =>
-        cap(f, 'unknown', '芯片和部分推理配方声明 FP8。未说明该种编码的矩阵路径。', [
-          's5000',
-          's5000-vllm',
-        ]),
+        cap(f, 'unknown', '芯片和部分推理配方声明 FP8。未说明该种编码的矩阵路径。', ['s5000', 's5000-vllm']),
       ),
     ],
     refs: refs('mt-report', 'mt-driver', 's5000', 's5000-bridge'),
@@ -635,8 +776,7 @@ export const extraArches: Arch[] = [
     name: 'BR2xx 芯粒架构',
     vendor: '壁仞',
     previous: 'biren-br100',
-    summary:
-      'BR2xx 延续芯粒方案，并集成面向超节点的互联能力。这里按系列披露整理，微架构代号待核实。',
+    summary: 'BR2xx 延续芯粒方案，并集成面向超节点的互联能力。这里按系列披露整理，微架构代号待核实。',
     units: 'Chiplet GPU，单元规模未公布',
     isa: '已提及 FP8、FP4，细分编码待核。',
     memory: '披露带宽提升方向，未给出统一 SKU 数值。',
@@ -692,10 +832,15 @@ export const extraArches: Arch[] = [
     summary: chip + ' 对应的计算架构，年份采用芯片发布口径。' + body,
     units: 'GCU-CARE 矩阵加速单元，启用规模待核。',
     isa: '自主指令集，具体操作数表未披露。',
-    memory: '节点存储容量与单卡设备内存需分开。',
+    memory:
+      gen === '2'
+        ? '邃思 2.0 的四颗 HBM2E 高配最高 64 GB。'
+        : gen === '2.5'
+          ? 'i20 采用 HBM2E，带宽 819 GB/s。'
+          : '节点存储容量与单卡设备内存需分开。',
     link: 'GCU-LARE 为公司片间互联技术，带宽按型号核实。',
     change,
-    refs: refs('enflame'),
+    refs: refs('enflame', ...(gen === '2' ? ['gcu-t2'] : gen === '2.5' ? ['gcu-i20'] : [])),
   })),
   {
     id: 'quyuan',

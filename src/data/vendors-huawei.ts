@@ -58,7 +58,7 @@ export const huaweiSources = [
     '昇腾 950 NPU 架构白皮书',
     'https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf',
     '2026 版',
-    '§3 表 3-1，§4.1，§4.3 表 4-2',
+    '§3 表 3-1，§4.1.1–4.1.6，§4.2，§4.3 表 4-2',
     '950PR / DT 单芯片；Cube 与 Vector 分项、不同核数和容量档',
   ),
   src(
@@ -268,11 +268,7 @@ function tensor(format: string, group: 'A2' | '310P' | '950', input?: string): S
   const output = int ? 'INT32' : 'FP32'
   const symbol = symbols[format]
   const subject =
-    group === '950'
-      ? '950PR / DT'
-      : group === '310P'
-        ? 'Atlas 推理系列 AI Core'
-        : 'Atlas A2 / A3 或 200I A2'
+    group === '950' ? '950PR / DT' : group === '310P' ? 'Atlas 推理系列 AI Core' : 'Atlas A2 / A3 或 200I A2'
   const detail = mx
     ? '硬件块缩放乘加。两侧尺度由 LoadData2DMX 载入，E2M1 与 E1M2 的组合需另查表 7。'
     : group === '950'
@@ -326,12 +322,22 @@ const da3: Support[] = [
     { operation: 'Cube 矩阵计算' },
   ),
   ...['fp16', 'bf16', 'int8'].map((f) =>
+    cap(f, 'native', '白皮书表 3-1 单列向量引擎算力，不能将 Cube 与 Vector 总量视为纯矩阵峰值。', ['da3'], {
+      operation: 'Vector 计算',
+    }),
+  ),
+  ...['fp16', 'bf16'].map((format) =>
     cap(
-      f,
-      'native',
-      '白皮书表 3-1 单列向量引擎算力，不能将 Cube 与 Vector 总量视为纯矩阵峰值。',
+      format,
+      'convert',
+      '白皮书 §4.1.1 记录 Cube 结果写入向量缓冲区时的随路转换，可同时进行排布转换。该段未指定舍入规则。',
       ['da3'],
-      { operation: 'Vector 计算' },
+      {
+        operation: 'L0C → Unified Buffer 回写',
+        input: 'FP32',
+        output: format.toUpperCase(),
+        layout: '可从 NZ 转为 ND 或 DN',
+      },
     ),
   ),
   cap(
@@ -372,9 +378,7 @@ const high = (dt: boolean): Device => {
       value,
       mat,
       'da3',
-      '表 3-1 · 单芯片 ' +
-        (mat ? n + ' Cube' : n * 2 + ' Vector') +
-        ' 档；未叠加其他单元，未计稀疏增益。',
+      '表 3-1 · 单芯片 ' + (mat ? n + ' Cube' : n * 2 + ' Vector') + ' 档；未叠加其他单元，未计稀疏增益。',
     )
   return {
     id: 'ascend-' + suffix.toLowerCase(),
@@ -449,22 +453,13 @@ const high = (dt: boolean): Device => {
           ? '144 / 96 GB，白皮书列带宽 4 TB/s。容量档与三种核数未逐一对应。'
           : '128 / 112 GB，带宽 1.6 / 1.4 TB/s。',
       ),
-      fact(
-        '片上缓冲',
-        '每 AI Core 的 L1 与 Unified Buffer 各 512 KB，L0A / L0B 各 64 KB，L0C 为 256 KB。',
-      ),
+      fact('片上缓冲', '每 AI Core 的 L1 与 Unified Buffer 各 512 KB，L0A / L0B 各 64 KB，L0C 为 256 KB。'),
       fact('L2', dt ? '128 MB' : '128 / 112 MB'),
       fact('ECC', '在线纠错、巡检和行隔离'),
     ],
     network: [
-      fact(
-        '灵衢带宽',
-        '18 个 ×4 端口，单 lane 112 Gb/s。表列聚合双向 2016 GB/s，出框受光模块限制。',
-      ),
-      fact(
-        '复用',
-        'PCIe 双向 128 GB/s 与 UB 复用 4 个端口，UBoE 2 × 400 Gb/s 另复用 2 个端口，不宜相加。',
-      ),
+      fact('灵衢带宽', '18 个 ×4 端口，单 lane 112 Gb/s。表列聚合双向 2016 GB/s，出框受光模块限制。'),
+      fact('复用', 'PCIe 双向 128 GB/s 与 UB 复用 4 个端口，UBoE 2 × 400 Gb/s 另复用 2 个端口，不宜相加。'),
     ],
     peaks: [
       core('mxfp4', mx4),
@@ -479,13 +474,7 @@ const high = (dt: boolean): Device => {
     ],
     support: da3,
     software: da3soft,
-    refs: refs(
-      'da3',
-      'hc25',
-      dt ? 'pod' : 'pr',
-      dt ? 'hc26' : 'a350launch',
-      ...(dt ? ['dt-live'] : []),
-    ),
+    refs: refs('da3', 'hc25', dt ? 'pod' : 'pr', dt ? 'hc26' : 'a350launch', ...(dt ? ['dt-live'] : [])),
     evidence: {
       date: refs('hc25'),
       memory: refs('da3'),
@@ -686,13 +675,7 @@ const bVariants: Device[] = bInfo.map(([ref, work, blurb], idx) => {
       ),
       hccl,
       ...(idx === 2
-        ? [
-            fact(
-              'AscSpMM 实验栈',
-              'CANN 8.5.0、CCE clang 15.0.5、torch_npu 2.9.0、MindSpore 2.7.2。',
-              'spmm',
-            ),
-          ]
+        ? [fact('AscSpMM 实验栈', 'CANN 8.5.0、CCE clang 15.0.5、torch_npu 2.9.0、MindSpore 2.7.2。', 'spmm')]
         : []),
     ],
     research: [fact(work, blurb, ref)],
@@ -780,11 +763,7 @@ export const huaweiDevices: Device[] = [
     link: '灵衢 UB 1.0',
     duplexGBs: 784,
     specs: [
-      fact(
-        '交付口径',
-        '2025 年 3 月起交付的是 Atlas 900 超节点。此处不据此推算裸芯片零售日。',
-        'hc25',
-      ),
+      fact('交付口径', '2025 年 3 月起交付的是 Atlas 900 超节点。此处不据此推算裸芯片零售日。', 'hc25'),
     ],
     compute: [
       fact(
@@ -795,11 +774,7 @@ export const huaweiDevices: Device[] = [
       ),
     ],
     storage: [
-      fact(
-        '本地带宽',
-        '单 Die 配 64 GB、1.6 TB/s。128 GB 为 8 × 16 GB，3.2 TB/s 为双 Die 加总。',
-        'cm1',
-      ),
+      fact('本地带宽', '单 Die 配 64 GB、1.6 TB/s。128 GB 为 8 × 16 GB，3.2 TB/s 为双 Die 加总。', 'cm1'),
     ],
     network: [
       fact('跨 Die', '单向 270 GB/s，双向 540 GB/s，区别于外部网络。', 'cm1'),
@@ -820,11 +795,7 @@ export const huaweiDevices: Device[] = [
     ],
     support: cardA2.map((s) => ({ ...s, refs: refs('mmad', 'a2map', 'cm1') })),
     research: [
-      fact(
-        'DeepSeek-R1',
-        'CloudMatrix-Infer 使用分离的预填充与解码，利用专家并行跨 Die 分布模型。',
-        'cm1',
-      ),
+      fact('DeepSeek-R1', 'CloudMatrix-Infer 使用分离的预填充与解码，利用专家并行跨 Die 分布模型。', 'cm1'),
     ],
     peaks: ['fp16', 'bf16'].map((id) =>
       peak(id, 752, true, 'cm1', cmNote, { formula: '376 TFLOPS/Die × 2 Die' }),
@@ -880,9 +851,7 @@ export const huaweiDevices: Device[] = [
         'hy19',
       ),
     ],
-    research: [
-      fact('ResNet-50', '架构论文讨论由 256 颗初代 910 进行的 ImageNet2012 集群训练。', 'da1'),
-    ],
+    research: [fact('ResNet-50', '架构论文讨论由 256 颗初代 910 进行的 ImageNet2012 集群训练。', 'da1')],
     peaks: [
       peak('fp16', 256, true, 'da1', '初代单芯片，图 20 每核 Cube 8 TFLOPS。'),
       peak('int8', 512, true, 'da1', '初代单芯片标称值。'),
@@ -911,15 +880,10 @@ export const huaweiDevices: Device[] = [
     status: '已发布',
     role: '低功耗推理',
     uses: ['推理'],
-    summary:
-      '首批达芬奇架构推理芯片。华为披露 INT8 算力 16 TOPS 和 8 W 芯片功耗，整卡可能搭载多颗芯片。',
+    summary: '首批达芬奇架构推理芯片。华为披露 INT8 算力 16 TOPS 和 8 W 芯片功耗，整卡可能搭载多颗芯片。',
     power: 8,
-    software: [
-      fact('Atlas', '推理产品可作为模块或 PCIe 卡使用，实际运行模式取决于具体产品。', 'atlas'),
-    ],
-    support: [
-      cap('int8', 'conditional', '芯片级 INT8 推理规格明确，未据此锁定具体指令组合。', ['h83']),
-    ],
+    software: [fact('Atlas', '推理产品可作为模块或 PCIe 卡使用，实际运行模式取决于具体产品。', 'atlas')],
+    support: [cap('int8', 'conditional', '芯片级 INT8 推理规格明确，未据此锁定具体指令组合。', ['h83'])],
     compute: [fact('INT8', '16 TOPS，未细分矩阵和非矩阵。')],
     peaks: [],
     refs: refs('h83', 'da1', 'hc25'),
@@ -1014,10 +978,8 @@ export const huaweiArches: Arch[] = [
     vendor,
     name: '达芬奇 · 910C',
     previous: 'davinci-b',
-    summary:
-      'CloudMatrix384 的双 Die 910C 在封装内连接计算芯粒，在封装外分别接入超节点和跨域网络。',
-    change:
-      '相较论文中的单颗 24 核 910B，所列 910C 封装包含两组 24 个 Cube；跨 Die 访问效率随放置变化。',
+    summary: 'CloudMatrix384 的双 Die 910C 在封装内连接计算芯粒，在封装外分别接入超节点和跨域网络。',
+    change: '相较论文中的单颗 24 核 910B，所列 910C 封装包含两组 24 个 Cube；跨 Die 访问效率随放置变化。',
     units: '每 Die 24 AIC + 48 AIV',
     isa: 'Cube 支持 FP16 / BF16、INT8，软件路径查 A3 类型表。',
     memory: '双 Die 分区，每侧 64 GB',
@@ -1039,6 +1001,28 @@ export const huaweiArches: Arch[] = [
     isa: 'Mmad、LoadData2DMX、NDDMA',
     memory: '双 Die UMA，L2 最大 128 MB；每 AI Core 配 512 KB L1 与 512 KB UB。',
     link: 'Unified Bus 2.0、PCIe 5.0 和 UBoE 共用部分物理端口。',
+    notes: [
+      fact(
+        '取数与重排',
+        'NDDMA 将全局内存数据搬到向量核的 Unified Buffer 时，可以完成最多五个维度的重排。硬件生成地址，利用内置缓存把零散的元素读取合并为 128 字节的读取。',
+        'da3',
+      ),
+      fact(
+        '矩阵片上缓冲',
+        '每个 AI Core 上，L0A 与 L0B 各为 64 KB，L0C 为 256 KB。Cube 结果从 L0C 写入 Unified Buffer 时可完成 FP32 到 BF16 或 FP16 的转换，并把 NZ 布局转为 ND 或 DN。',
+        'da3',
+      ),
+      fact(
+        '跨核流水线',
+        'Cube 的 L1 与 Vector 的 Unified Buffer 之间有直接传输通道。融合算子可减少经 L2 交换的中间结果。BufferID 机制用 get_buf 和 rel_buf 表示缓冲区占用和释放。',
+        'da3',
+      ),
+      fact(
+        '控制与调度',
+        '独立的 AI CPU 负责页表、性能监控和算子调度等工作。Linx816 采用 ARMv8-A，每核可配置单线程或双线程，AI CPU 与 AI Core 共享片上内存。',
+        'da3',
+      ),
+    ],
     refs: refs('da3', 'hc25', 'mmad', 'cm1'),
   },
   ...['960', '970', '980'].map((num, i) => ({

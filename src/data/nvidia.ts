@@ -57,7 +57,10 @@ const split = (format: string, sparse: number) => [
   sp(format, sparse, { note: '厂商列出的稀疏有效峰值，典型 2:4 模式。' }),
 ]
 
-type RecordInput = Omit<Device, 'vendor' | 'updated' | 'status' | 'software' | 'uses' | 'support' | 'compute'> &
+type RecordInput = Omit<
+  Device,
+  'vendor' | 'updated' | 'status' | 'software' | 'uses' | 'support' | 'compute'
+> &
   Partial<Pick<Device, 'status' | 'software' | 'uses' | 'support' | 'compute'>>
 function record(d: RecordInput, cc?: string, ccSource?: string): Device {
   const spec = cc ? cuda(cc, ...(ccSource ? [ccSource] : [])) : undefined
@@ -172,7 +175,9 @@ const b200 = record(
       f('GPU 互联', 'NVLink 5 双向合计 1.8 TB/s，每条链路双向 100 GB/s，单 GPU 共 18 条。', 'bwu', 'hgx'),
       f('跨节点', 'HGX B200 发布方案的单网口最高为 400 Gb/s。需额外配套 InfiniBand 或以太网设备。', 'dbb'),
     ],
-    research: [f('云平台实例', 'AWS 于 2025 年 5 月 15 日公告 P6-B200 实例可用，可用来核实云服务供货。', 'aws')],
+    research: [
+      f('云平台实例', 'AWS 于 2025 年 5 月 15 日公告 P6-B200 实例可用，可用来核实云服务供货。', 'aws'),
+    ],
     software: [switchedVGPU('B200X-180C')],
     peaks: hgx(false),
     notes: [
@@ -376,7 +381,11 @@ function workstation6000(maxq: boolean) {
       bus: pcie(5),
       specs: [f('芯片', '完整 GB202 有 922 亿晶体管。', 'gb')],
       storage: [...ram(512), f('L2', '128 MB', 'gb')],
-      compute: [...cores(24064, 752, 188), f('GPU Boost', mhz + ' MHz', 'gb'), f('MIG', '最多 4 个实例。', 'mig')],
+      compute: [
+        ...cores(24064, 752, 188),
+        f('GPU Boost', mhz + ' MHz', 'gb'),
+        f('MIG', '最多 4 个实例。', 'mig'),
+      ],
       peaks: [
         s('fp32', fp32),
         s('fp16', fp32),
@@ -427,7 +436,9 @@ const laptop = record({
   compute: [...cores(10496), f('Tensor Core', '第五代')],
   storage: [f('显存接口', '256 bit，ECC 仅覆盖直接访问 DRAM。')],
   peaks: [s('fp32', 49.8), sp('fp4', 1824, { note: p4 })],
-  support: [{ format: 'fp32', level: 'native', detail: '移动 GPU 对照页单列了单精度峰值。', refs: refs('prol') }],
+  support: [
+    { format: 'fp32', level: 'native', detail: '移动 GPU 对照页单列了单精度峰值。', refs: refs('prol') },
+  ],
   refs: refs('prol', 'd5'),
 })
 const server = record(
@@ -639,15 +650,44 @@ const b100 = record({
   date: '2024',
   summary:
     'AWS 与 NVIDIA 的 GTC 公告曾将 B100 Tensor Core GPU 列为计划提供的选项。已核实的 P6-B200 实例及现行 HGX 规格使用 B200。未确认同名 B100 实际交付或正式取消，保留其历史条目。',
+  compute: [
+    f(
+      '单 GPU 初步规格',
+      'Tensor Core 的 FP16 / BF16 为 3.5 PFLOP/s，TF32 为 1.8 PFLOP/s，INT8 为 7 POPS。三项均含稀疏加速。FP32 为 60 TFLOP/s，普通与矩阵 FP64 各列 30 TFLOP/s。',
+      'b100-spec',
+    ),
+    f('更低精度', '表 3 还列出 FP4 与 FP8 / FP6 的稀疏目标值，未细分具体编码和分块缩放方案。', 'b100-spec'),
+  ],
+  specs: [
+    f(
+      '预告配置',
+      '单 GPU 最高 192 GB HBM3e、8 TB/s，最大 TDP 700 W。初步规格可能调整，未纳入已发布产品比较。',
+      'b100-spec',
+    ),
+  ],
+  support: ['fp16', 'bf16', 'tf32', 'int8', 'fp32', 'fp64'].map((format): Support => ({
+    format,
+    level: 'conditional',
+    operation:
+      format === 'fp64'
+        ? '常规与矩阵计算 · 预告'
+        : format === 'fp32'
+          ? '常规计算 · 预告'
+          : 'Tensor Core · 预告',
+    detail: '早期 HGX B100 表中按单 GPU 给出的初步目标，尚未确认对应的量产卡或 CUDA 计算能力。',
+    refs: refs('b100-spec'),
+  })),
   peaks: [],
-  refs: refs('b100a', 'dbb', 'hgx', 'aws'),
+  refs: refs('b100a', 'dbb', 'hgx', 'aws', 'b100-spec'),
 })
 
 function hopper(h200: boolean, nvl: boolean) {
   const id = h200 ? 'h200' : 'h100'
   const press = h200 ? (nvl ? 'h2n' : 'dh2') : nvl ? 'dh1' : 'hop'
   const memory = h200 ? 141 : nvl ? 94 : 80
-  const note = nvl ? 'PCIe 板卡可通过桥接连接，数据按一块 GPU 计。' : 'SXM 模组通过 HGX 服务器板接入交换网络。'
+  const note = nvl
+    ? 'PCIe 板卡可通过桥接连接，数据按一块 GPU 计。'
+    : 'SXM 模组通过 HGX 服务器板接入交换网络。'
   return record(
     {
       id: id + (nvl ? '-nvl' : '-sxm'),
@@ -666,7 +706,8 @@ function hopper(h200: boolean, nvl: boolean) {
           ? 'H200 将单 GPU 显存提高到 141 GB，利于保留更长的上下文和更大的模型分片。'
           : nvl
             ? 'H100 NVL 单卡提供 94 GB。配对后的 188 GB 为两张卡的总容量，模型仍须划分或显式跨卡访问。'
-            : 'H100 SXM5 的第四代 Tensor Core 引入 FP8 乘数。TMA 可异步搬运多维张量，适合与矩阵计算重叠。') + note,
+            : 'H100 SXM5 的第四代 Tensor Core 引入 FP8 乘数。TMA 可异步搬运多维张量，适合与矩阵计算重叠。') +
+        note,
       memory,
       memoryType: h200 ? 'HBM3e' : 'HBM3',
       bandwidth: h200 ? 4800 : nvl ? 3900 : 3350,
@@ -682,7 +723,8 @@ function hopper(h200: boolean, nvl: boolean) {
         f('矩阵单元', '第四代 Tensor Core 与 Transformer Engine。', 'hop'),
         f('MIG', '最多 7 个实例。', 'mig'),
       ],
-      storage: !h200 && !nvl ? [f('L2', '50 MB', 'hop'), f('显存控制器', '10 × 512 bit，5 组堆叠。', 'hop')] : [],
+      storage:
+        !h200 && !nvl ? [f('L2', '50 MB', 'hop'), f('显存控制器', '10 × 512 bit，5 组堆叠。', 'hop')] : [],
       network: [f('部署', note + (h200 && nvl ? 'H200 NVL 支持 2 或 4 路 NVLink 桥接。' : ''), id)],
       software: nvl ? [] : [switchedVGPU(h200 ? 'H200X-141C' : 'H100XM-80C')],
       peaks: [
@@ -738,7 +780,9 @@ const h100pcie = record(
     specs: [...chip('TSMC 4N', 80, 814), f('散热', '被动式双槽卡，依赖机箱风道。', 'hpc')],
     compute: cores(14592, 456, 114),
     storage: [f('L2', '50 MB', 'hop'), f('ECC', '支持', 'hpc2')],
-    software: [f('平台要求', '产品手册列 x86 为 CUDA 11.8 起，Arm 为 CUDA 12.0 起。后续库可能另有要求。', 'hpc')],
+    software: [
+      f('平台要求', '产品手册列 x86 为 CUDA 11.8 起，Arm 为 CUDA 12.0 起。后续库可能另有要求。', 'hpc'),
+    ],
     network: [f('桥接', '两卡连接需 3 个 NVLink 桥。', 'hpc')],
     peaks: [
       s('fp64', 26),
@@ -815,7 +859,12 @@ const h800s = record({
   research: [researchH800],
   notes: [f('FP8 证据', '论文证明 H800 集群使用 E4M3，不能据此断言每个变体与每个 FP8 编码都可用。', 'ds')],
   refs: refs('ha', 'seck', 'h8xtra', 'ds'),
-  evidence: { power: refs('h8xtra'), bandwidth: refs('h8xtra'), memory: refs('ha'), memoryType: refs('h8xtra') },
+  evidence: {
+    power: refs('h8xtra'),
+    bandwidth: refs('h8xtra'),
+    memory: refs('ha'),
+    memoryType: refs('h8xtra'),
+  },
 })
 function h800(nvl: boolean) {
   const peaks = nvl
@@ -872,13 +921,21 @@ const h20 = record(
     power: 400,
     link: 'NVLink',
     peaks: ['fp16', 'bf16'].map((format) =>
-      m(format, 148, { note: '第三方附录明确为稠密，经销商同列对应 Tensor 数值。', refs: refs('aa', 'h20g') }),
+      m(format, 148, {
+        note: '第三方附录明确为稠密，经销商同列对应 Tensor 数值。',
+        refs: refs('aa', 'h20g'),
+      }),
     ),
     network: [f('NVLink', '第三方列 900 GB/s，未在原表明确双向口径。', 'aa', 'h20g')],
     compute: [f('MIG', '最多 7 个实例。', 'mig')],
     software: [switchedVGPU('H20-96C')],
     notes: [
-      f('可用时间', '2024 年已有销售报道，NVIDIA 后续财报确认产品产生销售收入。最初公告日待核。', 'h20d', 'h20m'),
+      f(
+        '可用时间',
+        '2024 年已有销售报道，NVIDIA 后续财报确认产品产生销售收入。最初公告日待核。',
+        'h20d',
+        'h20m',
+      ),
       f('证据层级', '经销商另列 FP8 296 TFLOP/s 和 TF32 74 TFLOP/s，未明确稀疏口径，不进入比较图。', 'h20g'),
     ],
     refs: refs('mig', 'ha', 'hcc', 'aa', 'h20g', 'h20m'),
@@ -969,7 +1026,11 @@ const r4090 = record(
       ...pair('fp8', 330.3, 660.6, 'FP32'),
       ...pair('int8', 660.6, 1321.2),
       ...pair('int4', 1321.2, 2642.4),
-    ].map((p) => ({ ...p, refs: refs('ge'), note: '按 2520 MHz Boost。FP8 的 FP32 累加行采用白皮书修订值。' })),
+    ].map((p) => ({
+      ...p,
+      refs: refs('ge'),
+      note: '按 2520 MHz Boost。FP8 的 FP32 累加行采用白皮书修订值。',
+    })),
     refs: refs('ge', 'd40', 'eb'),
     evidence: { date: refs('d40'), launch: refs('eb') },
   },
@@ -1004,7 +1065,10 @@ const ada6000 = record(
       s('bf16', 91.1),
       ...pair('tf32', 182.1, 364.2),
       ...pair('bf16', 364, 728, 'FP32'),
-      ...['FP16', 'FP32'].flatMap((acc) => [...pair('fp16', 364, 728, acc), ...pair('fp8', 728.5, 1457, acc)]),
+      ...['FP16', 'FP32'].flatMap((acc) => [
+        ...pair('fp16', 364, 728, acc),
+        ...pair('fp8', 728.5, 1457, acc),
+      ]),
       ...pair('int8', 728.5, 1457),
     ].map((p) => ({ ...p, refs: refs('gb'), note: '白皮书表 4，GPU Boost 2505 MHz。' })),
     refs: refs('ada6', 'gb', 'd6a', 'ge'),
@@ -1125,7 +1189,10 @@ function a100(memory: number, pcieBoard: boolean) {
         .map((p) => ({ ...p, refs: refs('a100') }))
         .concat(
           !pcieBoard && !large
-            ? [s('fp16', 78), s('bf16', 39), ...pair('int4', 1248, 2496)].map((p) => ({ ...p, refs: refs('amp') }))
+            ? [s('fp16', 78), s('bf16', 39), ...pair('int4', 1248, 2496)].map((p) => ({
+                ...p,
+                refs: refs('amp'),
+              }))
             : [],
         ),
       research: [
@@ -1200,7 +1267,12 @@ function a800(pcieBoard: boolean) {
         'altd',
         'seck',
       ),
-      f('核心计数', '未确认整机资料的 8192 个 CUDA Core 是否采用完整芯片口径，不计作实际启用数。', 'a8s', 'amp'),
+      f(
+        '核心计数',
+        '未确认整机资料的 8192 个 CUDA Core 是否采用完整芯片口径，不计作实际启用数。',
+        'a8s',
+        'amp',
+      ),
     ],
     software: pcieBoard
       ? [f('NVIDIA AI Enterprise', 'vGPU 支持表列有对应的 80 GB 配置。', 'ha')]
@@ -1301,7 +1373,9 @@ function ga102(workstation: boolean) {
       specs: chip('Samsung 8N', 28.3, 628.4),
       compute: [...cores(10752, 336, 84), f('GPU Boost', workstation ? '1800 MHz' : '1740 MHz', 'ga10')],
       storage: [...ram(384), f('L2', '6 MB', 'ga10')],
-      network: [f('双卡互联', '112.5 GB/s 为双向总带宽。' + (workstation ? '需另配 NVLink 桥。' : ''), sheet)],
+      network: [
+        f('双卡互联', '112.5 GB/s 为双向总带宽。' + (workstation ? '需另配 NVLink 桥。' : ''), sheet),
+      ],
       peaks: [
         s('fp32', fp32),
         s('fp16', fp32),
@@ -1450,7 +1524,10 @@ function volta(memory: number, pcieBoard: boolean) {
       peaks: [
         s('fp32', pcieBoard ? 14 : 15.7),
         s('fp64', pcieBoard ? 7 : 7.8),
-        m('fp16', pcieBoard ? 112 : 125, { note: '第一代 Tensor Core 半精度乘数。', refs: refs('v100', 'v11') }),
+        m('fp16', pcieBoard ? 112 : 125, {
+          note: '第一代 Tensor Core 半精度乘数。',
+          refs: refs('v100', 'v11'),
+        }),
       ],
       refs: refs('v100', 'v11', large ? 'v32a' : pcieBoard ? 'vpc' : 'dv'),
       evidence: { date: refs(large ? 'v32a' : pcieBoard ? 'vpc' : 'dv'), peaks: refs('v100', 'v11') },
@@ -1494,6 +1571,348 @@ function t4() {
   )
 }
 
+const l4 = record(
+  {
+    id: 'l4',
+    name: 'L4',
+    variant: 'PCIe · 24 GB',
+    family: 'L 系列',
+    arch: 'ada',
+    role: dc,
+    uses: ['推理', '图形'],
+    date: '2023-03-21',
+    chip: 'AD104',
+    summary:
+      '单槽半高推理卡。把视频解码、模型推理和编码放到同一张卡时，编解码单元和矩阵核心分别承担不同环节。FP8 的 485 TFLOP/s 含结构化稀疏。',
+    memory: 24,
+    memoryType: 'GDDR6',
+    bandwidth: 300,
+    power: 72,
+    bus: pcie(4),
+    compute: [
+      ...cores(7424, 232, 58),
+      f('芯片组织', '5 个 GPC、29 个 TPC，58 个第三代 RT Core。', 'ge'),
+      f('视频引擎', '2 个编码器、4 个视频解码器和 4 个 JPEG 解码器。', 'ge'),
+    ],
+    storage: [f('L2', '49,152 KB', 'ge'), f('ECC', '支持。', 'ge')],
+    specs: [f('最大 TDP', '72 W，单槽半高 PCIe 板卡。', 'ge', 'l4')],
+    peaks: [
+      s('fp32', 30.3),
+      ...pair('tf32', 60, 120),
+      ...pair('bf16', 121, 242),
+      ...pair('fp16', 121, 242),
+      ...pair('fp8', 242, 485),
+      ...pair('int8', 242, 485),
+      ...pair('int4', 484, 969),
+    ],
+    notes: [
+      f(
+        '原表取整',
+        '白皮书同时给出稠密与稀疏值。FP8 的 242 与 485 均沿用原表，没有从其中一个反推另一个。',
+        'ge',
+        'l4',
+      ),
+    ],
+    refs: refs('ge', 'l4', 'dh1'),
+    evidence: { date: refs('dh1'), chip: refs('ge'), bus: refs('l4'), peaks: refs('ge') },
+  },
+  '8.9',
+)
+
+const a10 = record(
+  {
+    id: 'a10',
+    name: 'A10',
+    variant: 'PCIe · 24 GB',
+    family: 'A 系列',
+    arch: 'ampere',
+    role: dc,
+    uses: ['推理', '图形'],
+    date: '2021-04-21',
+    summary:
+      'A10 将视频、图形和 AI 推理放入一张全高全长单槽卡。它与同日发布的 A30 都配备 24 GB 显存，A10 使用 GDDR6，计算能力为 8.6。',
+    memory: 24,
+    memoryType: 'GDDR6',
+    bandwidth: 600,
+    power: 150,
+    bus: 'PCIe 4.0',
+    compute: [
+      f('RT Core', '72 个第二代光追核心。', 'a10'),
+      f('视频引擎', '1 个编码器、2 个解码器，支持 AV1 解码。', 'a10'),
+    ],
+    software: [f('虚拟 GPU', '数据表列出 vPC、vApps、RTX vWS 和 NVIDIA AI Enterprise。', 'a10')],
+    specs: [f('最大 TDP', '150 W，单槽全高全长板卡。', 'a10')],
+    peaks: [
+      s('fp32', 31.2),
+      ...pair('tf32', 62.5, 125),
+      ...pair('bf16', 125, 250),
+      ...pair('fp16', 125, 250),
+      ...pair('int8', 250, 500),
+      ...pair('int4', 500, 1000),
+    ],
+    refs: refs('a10', 'd3'),
+    evidence: { date: refs('d3'), peaks: refs('a10') },
+  },
+  '8.6',
+)
+
+function ampereWorkstation(model: 'a4000' | 'a5000') {
+  const dual = model === 'a5000'
+  const memory = dual ? 24 : 16
+  return record(
+    {
+      id: 'rtx-' + model,
+      name: 'RTX ' + model.toUpperCase(),
+      variant: '工作站 · ' + memory + ' GB',
+      family: 'RTX 工作站',
+      arch: 'ampere',
+      role: pro,
+      uses: graphics,
+      date: '2021-04-12',
+      summary: dual
+        ? 'RTX A5000 以 24 GB ECC 显存和双槽主动散热设计面向工作站。可用桥接器连接两张卡，应用程序需要显式支持多卡访问。'
+        : 'RTX A4000 把 16 GB ECC 显存和第三代 Tensor Core 集成到单槽工作站卡中。适合在机箱空间和供电受限时评估半精度推理。',
+      memory,
+      memoryType: 'GDDR6',
+      bandwidth: dual ? 768 : 448,
+      power: dual ? 230 : 140,
+      bus: pcie(4),
+      specs: [
+        f(
+          '功耗与散热',
+          dual ? '最大板功耗 230 W，主动散热，双槽。' : '总板功耗 140 W，主动散热，单槽。',
+          model,
+        ),
+      ],
+      compute: [
+        ...cores(dual ? 8192 : 6144, dual ? 256 : 192),
+        f('RT Core', dual ? '64 个第二代光追核心。' : '48 个第二代光追核心。', model),
+        f(
+          'Tensor 汇总值',
+          dual
+            ? '资料列 222.2 TFLOP/s 的有效值，未给出乘数格式及累加条件。'
+            : '资料列 153.4 TFLOP/s 的稀疏有效值，未给出乘数格式及累加条件。',
+          model,
+        ),
+      ],
+      storage: ram(dual ? 384 : 256),
+      ...(dual
+        ? {
+            ...nv(112.5, 'NVLink'),
+            network: [
+              f(
+                '互联条件',
+                '两张 RTX A5000 间的双向总带宽。需另配 NVLink 桥，两卡合计 48 GB 仅限支持该功能的应用。',
+                'a5000',
+              ),
+            ],
+          }
+        : {}),
+      peaks: [s('fp32', dual ? 27.8 : 19.2, { note: '按 GPU Boost 计算的单精度峰值。', refs: refs(model) })],
+      refs: refs(model, 'rtx-amp-ann'),
+      evidence: { date: refs('rtx-amp-ann'), power: refs(model), bandwidth: refs(model) },
+    },
+    '8.6',
+  )
+}
+
+// The dense and sparse columns are independently rounded in GA102 tables 2, 9 and 10.
+// Keep the FE-specific accumulator rows separate from GA102 workstation SKUs.
+const rtx30Specifications = {
+  '3070': {
+    cuda: 5888,
+    tensor: 184,
+    sm: 46,
+    gpc: 6,
+    tpc: 23,
+    boost: 1725,
+    mem: 8,
+    bits: 256,
+    rate: 14,
+    bw: 448,
+    l2: 4096,
+    power: 220,
+    launch: '2020-10-29',
+    table: '10',
+    fp32: 20.3,
+    fp16: 81.3,
+    fp16s: 162.6,
+    fp32acc: 40.6,
+    i8: 162.6,
+    i4: 325.2,
+    i4s: 650.4,
+    summary:
+      'RTX 3070 创始版使用 GA104 和 8 GB GDDR6。芯片完整配置有 48 个 SM，本卡启用 46 个。GA104 不提供 NVLink。',
+  },
+  '3080': {
+    cuda: 8704,
+    tensor: 272,
+    sm: 68,
+    gpc: 6,
+    tpc: 34,
+    boost: 1710,
+    mem: 10,
+    bits: 320,
+    rate: 19,
+    bw: 760,
+    l2: 5120,
+    power: 320,
+    launch: '2020-09-17',
+    table: '2',
+    fp32: 29.8,
+    fp16: 119,
+    fp16s: 238,
+    fp32acc: 59.5,
+    i8: 238,
+    i4: 476,
+    i4s: 952,
+    summary:
+      '首发 RTX 3080 创始版配备 10 GB GDDR6X，启用 68 个 SM。比较同名产品时先核对容量与显存位宽，避免把这一组峰值赋给不同容量的版本。',
+  },
+  '3090': {
+    cuda: 10496,
+    tensor: 328,
+    sm: 82,
+    gpc: 7,
+    tpc: 41,
+    boost: 1695,
+    mem: 24,
+    bits: 384,
+    rate: 19.5,
+    bw: 936,
+    l2: 6144,
+    power: 350,
+    launch: '2020-09-24',
+    table: '9',
+    fp32: 35.6,
+    fp16: 142,
+    fp16s: 284,
+    fp32acc: 71,
+    i8: 284,
+    i4: 568,
+    i4s: 1136,
+    summary:
+      'RTX 3090 创始版使用 GA102 和 24 GB GDDR6X。同为 FP16 输入，采用 FP32 累加时的稠密矩阵峰值是 71 TFLOP/s，采用 FP16 累加时为 142 TFLOP/s。',
+  },
+}
+function rtx30(model: keyof typeof rtx30Specifications) {
+  const d = rtx30Specifications[model]
+  const small = model === '3070'
+  const release = 'd' + model
+  return record(
+    {
+      id: 'rtx-' + model,
+      name: 'GeForce RTX ' + model,
+      aliases: ['RTX ' + model, model + ' FE'],
+      variant: 'Founders Edition · ' + d.mem + ' GB',
+      family: 'GeForce RTX',
+      arch: 'ampere',
+      role: gear,
+      uses: graphics,
+      status: '已上市',
+      chip: small ? 'GA104' : 'GA102',
+      date: '2020-09-01',
+      launch: d.launch,
+      summary: d.summary,
+      memory: d.mem,
+      memoryType: small ? 'GDDR6' : 'GDDR6X',
+      bandwidth: d.bw,
+      power: d.power,
+      bus: 'PCIe 4.0',
+      specs: [
+        ...chip('Samsung 8N', small ? 17.4 : 28.3, small ? 392.5 : 628.4),
+        f('TGP', d.power + ' W', 'ga10'),
+      ],
+      compute: [
+        ...cores(d.cuda, d.tensor, d.sm),
+        f('芯片组织', d.gpc + ' 个 GPC、' + d.tpc + ' 个 TPC、' + d.sm + ' 个第二代 RT Core。', 'ga10'),
+        f('GPU Boost', d.boost + ' MHz', 'ga10'),
+      ],
+      storage: [
+        ...ram(d.bits, false),
+        f('L2', d.l2 + ' KB', 'ga10'),
+        f('显存速率', d.rate + ' Gb/s / 针脚', 'ga10'),
+      ],
+      ...(model === '3090'
+        ? {
+            ...nv(112.5, 'NVLink 3'),
+            network: [
+              f('双卡桥接', '第三代 NVLink，四条链路每条单向 14.0625 GB/s，合计单向 56.25 GB/s。', 'ga10'),
+            ],
+          }
+        : {}),
+      peaks: [
+        s('fp32', d.fp32),
+        s('fp16', d.fp32),
+        s('bf16', d.fp32),
+        ...pair('tf32', d.fp32, d.fp32acc),
+        ...pair('fp16', d.fp16, d.fp16s, 'FP16'),
+        ...pair('fp16', d.fp32acc, d.fp16, 'FP32'),
+        ...pair('bf16', d.fp32acc, d.fp16, 'FP32'),
+        ...pair('int8', d.i8, d.i4),
+        ...pair('int4', d.i4, d.i4s),
+      ].map((p) => ({
+        ...p,
+        refs: refs('ga10'),
+        note: '白皮书表 ' + d.table + '，按 ' + d.boost + ' MHz GPU Boost。',
+      })),
+      refs: refs('ga10', 'd30', release),
+      evidence: {
+        date: refs('d30'),
+        launch: refs(release, 'd30'),
+        power: refs('ga10'),
+        bandwidth: refs('ga10'),
+      },
+    },
+    '8.6',
+  )
+}
+
+const titanRtx = record(
+  {
+    id: 'titan-rtx',
+    name: 'TITAN RTX',
+    variant: '桌面 · 24 GB',
+    family: 'TITAN',
+    arch: 'turing',
+    role: gear,
+    uses: graphics,
+    date: '2018-12-03',
+    chip: 'TU102',
+    summary:
+      'TITAN RTX 使用 Turing 第二代 Tensor Core。厂商在白皮书中并列给出两种 FP16 输入的累加路径，两者在这张卡上的理论吞吐相同。',
+    memory: 24,
+    memoryType: 'GDDR6',
+    bandwidth: 672,
+    power: 280,
+    link: 'NVLink',
+    specs: [...chip('TSMC 12 nm FFN', 18.6, 754), f('TGP', '280 W', 'ga10')],
+    compute: [
+      ...cores(4608, 576, 72),
+      f('芯片组织', '6 个 GPC、36 个 TPC、72 个第一代 RT Core。', 'ga10'),
+      f('GPU Boost', '1770 MHz', 'ga10'),
+    ],
+    storage: [...ram(384, false), f('L2', '6144 KB', 'ga10'), f('显存速率', '14 Gb/s / 针脚', 'ga10')],
+    network: [f('双卡互联', '发布稿列出 NVLink 100 GB/s，未在同处说明带宽方向。', 'd-titan-rtx')],
+    peaks: [
+      s('fp32', 16.3),
+      s('fp16', 32.6),
+      m('fp16', 130.5, { acc: 'FP16' }),
+      m('fp16', 130.5, { acc: 'FP32' }),
+      m('int8', 261),
+      m('int4', 522),
+    ].map((p) => ({ ...p, refs: refs('ga10'), note: '白皮书表 9，按 1770 MHz GPU Boost。' })),
+    refs: refs('ga10', 'd-titan-rtx'),
+    evidence: {
+      date: refs('d-titan-rtx'),
+      link: refs('d-titan-rtx'),
+      bandwidth: refs('ga10'),
+      power: refs('ga10'),
+    },
+  },
+  '7.5',
+)
+
 export const devices: Device[] = [
   b200,
   workstation5000(false),
@@ -1522,6 +1941,7 @@ export const devices: Device[] = [
   h800(true),
   lovelace(true),
   lovelace(false),
+  l4,
   ada6000,
   r4090,
   a100(80, false),
@@ -1532,8 +1952,15 @@ export const devices: Device[] = [
   a800(true),
   a800active(),
   a30(),
+  a10,
   ga102(false),
   ga102(true),
+  ampereWorkstation('a4000'),
+  ampereWorkstation('a5000'),
+  rtx30('3070'),
+  rtx30('3080'),
+  rtx30('3090'),
+  titanRtx,
   t4(),
   volta(32, false),
   volta(16, false),

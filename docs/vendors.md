@@ -1,6 +1,6 @@
 # 昇腾、深算与其他厂商调查记录
 
-截至 2026-12-28，非 NVIDIA 部分包含 8 家厂商、65 条硬件记录、35 个架构与路线图节点、348 条操作能力、212 条理论峰值、111 条资料和 9 条更正。硬件记录包括系列、单芯片、模组、设备配置与规划产品，不能当作在售型号总数。NVIDIA 另见[逐项调查记录](nvidia.md)。
+截至 2026-12-28，非 NVIDIA 部分包含 8 家厂商、65 条硬件记录、35 个架构与路线图节点、381 条操作能力、214 条理论峰值、121 条资料和 17 条修订。硬件记录包括系列、单芯片、模组、设备配置与规划产品，不能当作在售型号总数。NVIDIA 另见[逐项调查记录](nvidia.md)。
 
 调查以公开资料为依据，未使用私人工作簿中的参数。下表中的标识用于站内路径 `/hardware/<id>`。详细版本、证据定位与核验日期在各厂商模块的 Source 中，来源标识统一加 `v-` 前缀。正文中的设备名、峰值和能力表分别提供证据入口。
 
@@ -28,6 +28,8 @@
 
 [CANN 社区版 9.1.0 beta2 Mmad](https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/910beta2/API/ascendcopapi/atlasascendc_api_07_0249.html) 表 7 与 9 列明 950PR / DT 的 FP4 E2M1 操作数仅走带缩放路径。因此仅在该接口的独立无缩放矩阵乘上标明不支持，MXFP4 另列。输入对齐、结果、布局和缩放列在操作记录中。后续 CANN 9.2.5 的多线程及通信修复单独记载，不据版本号外推指令变化。
 
+同一白皮书 §4.1.1 给出 Cube 结果从 L0C 回写到 Unified Buffer 时的格式与布局转换。将 FP32 到 BF16 和 FP16 分别登记为转换操作。§4.1.4–6 描述 Cube 与 Vector 内部通道、NDDMA 重排和 BufferID 同步。这些数据通路与张量乘加能力分开查询。
+
 ## 海光 DCU
 
 共 14 条硬件记录。代际页说明公开时间和证据适用范围，型号页标明部署与软件条件。代码见 [vendors-hygon.ts](../src/data/vendors-hygon.ts)。
@@ -43,6 +45,12 @@
 
 [DTK 26.04](https://developer.sourcefind.cn/category/dynamics/detail?post_id=7d3e64c0-2cd2-11f1-854e-0242ac150003) 记录工具链和按产品优化的算子。[Qwen3 部署表](https://github.com/HYGON-AI/inference-cookbook-das/blob/main/docs/model-deployment/vllm/qwen3.md)与 [DeepSeek-V4 部署表](https://github.com/HYGON-AI/inference-cookbook-das/blob/main/docs/model-deployment/vllm/deepseek-v4.md) 用于确认容量、框架版本、卡数和并行方式。软件可运行、产品规格明确列出、原生指令已核实三个层面的证据分开呈现。访问 main 分支时应核对上游更新。
 
+### 海光实验记录的适用条件
+
+- [Z100L 四卡实验](https://github.com/sibadaaa/z100-vllm/blob/93c65b1263b767750a04b54a25d6b905a0ca43b0/README.md) 使用 DTK 26.04、带定制补丁的 Triton 与 TP4。只按该配置登记 FP16 解码与预填充、两种 INT8 用例和 BF16 模拟，未把模型名 FP8 当成硬件原生计算。
+- [BW150 语音合成实验](https://github.com/gugugu-b/gugugu-b/blob/254fb190463c2aae59127794c9a721f6cdbb17ee/docs/model-optimization.md) 明确是单卡的 Code2Wav 路径。vLLM-Omni 未标具体版本，BF16 仅记为条件支持。[TileLang Hygon](https://github.com/tile-ai/tilelang-hygon/blob/5ad9e91683e6b016b527c2d8b304d05dde88b216/README.md) 单独列出受测型号，未按该清单推断算子能力。
+- [HYTLASS 0.1.0](https://developer.sourcefind.cn/category/dynamics/detail?post_id=3a601e58-d59b-11f0-ae81-0242ac150003) 提供矩阵加载、乘加原语以及尾声融合和调度示例。未据此填充 BW10 的精度记录。
+
 ## 其他厂商
 
 | 厂商与数量                                 | 代表性核查结果                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
@@ -53,6 +61,12 @@
 | 壁仞 · 2                                   | [BR100 技术报告](https://www.hc34.hotchips.org/assets/program/conference/day1/GPU%20HPC/HC2022.BirenTech.MikeHong.LingjieXu.v01.pdf) 的 TF32+ 为 E8M15。BR2xx 只按系列披露登记，不由 FP4 推断缩放方案                                                                                                                                                                                                                                                                                 |
 | 燧原 · 5                                   | [招股书](https://static.cninfo.com.cn/finalpage/2026-09-08/1225552227.PDF#page=139) 核实云燧 T20、T21、i20、燧原 S60 和 L600。原 PDF 中芯片写作“邃思”，GCU-CARA 为代际架构，GCU-CARE 为计算单元。L600 上市公告时尚未大规模量产交付                                                                                                                                                                                                                                                    |
 | 摩尔线程 · 2                               | [S4000 规格](https://docs.mthreads.com/s4000/s4000-doc-online/product_specifications/) 分向量与张量峰值，S5000 的单卡稠密算力因未标输入格式暂不纳入峰值图。另列[八卡训练示例](https://docs.mthreads.com/training-suite/version-2.2.0/training-frameworks/MegatronBridge/introduction/)与推理配方                                                                                                                                                                                      |
+
+### 型号复核与边界
+
+[标准版 Radeon RX 5700 XT](https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-rx/radeon-rx-5000-series/amd-radeon-rx-5700-xt.html) 的规格表给出 FP32 和 FP16 向量峰值、典型板功耗和带宽，可补充首发资料的笼统口径。[MI430X 产品表](https://www.amd.com/en/products/accelerators/instinct/mi400/mi430x.html) 及[架构说明](https://www.amd.com/en/blogs/2026/exascale-was-the-beginning-amd-instinct--mi430x-gpus.html) 给出工程目标。FP64 与 MXFP4 暂按条件登记。MI440X、MI500 缺逐型号格式和版本证据，未补数。
+
+[云燧 T20、T21 的发布稿](https://www.prnasia.com/story/324976-1.shtml) 确认两者使用邃思 2.0，按芯片规格收录精度。T2x 系列最高容量和带宽未当作两种板卡实装值。[云燧 i20](https://www.prnasia.com/story/344141-1.shtml) 另有独立规格，峰值缺少明确稀疏条件，保留为附注。[vLLM-GCU](https://github.com/EnflameTechnology/vllm-gcu/blob/76250756d39b23a40f7300f073cd9a83338bddd8/ReadMe.md) 的 S60 推理记录限 TopsRider i3x 3.6 及以上环境，具体量化路径仍取决于模型。
 
 ## 可复验范围
 
