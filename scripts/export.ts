@@ -1,69 +1,79 @@
-// Keep HTML metadata, sitemap, and JS-free article summaries in sync with the index.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'
+import { resolve, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { loadEnv } from 'vite'
-import { entries, pages, checked } from '../src/catalog'
-const SITE = (process.env.SITE_URL || loadEnv('production', process.cwd(), 'SITE_').SITE_URL || '').replace(
-  /\/$/,
-  '',
-)
-if (SITE && !/^https?:\/\/[^/]+$/.test(SITE)) throw new Error('SITE_URL 应为站点根地址')
-const esc = (s: string) =>
-  s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-const template = readFileSync('dist/index.html', 'utf8')
-const routes = [...Object.keys(pages), ...entries.map((e) => e.href)]
-const urls = []
-for (const href of routes) {
-  const item = entries.find((e) => e.href === href)
-  const title = esc((item ? [item.name, item.desc].join(' · ') : pages[href]) + ' · MikuSilicon')
-  const description = esc(
-    item?.summary || 'MikuSilicon 中文 AI 硬件百科，探索硬件变体、计算架构、混合精度与科研估算。',
-  )
-  const page = template
-    .replace(/<title>.*?<\/title>/, '<title>' + title + '</title>')
-    .replace(/<meta\s+name="description"[^>]+>/, '<meta name="description" content="' + description + '">')
-    .replace(
-      '</head>',
-      '<meta property="og:title" content="' +
-        title +
-        '"><meta property="og:description" content="' +
-        description +
-        '">' +
-        (SITE ? '<link rel="canonical" href="' + esc(SITE + href) + '">' : '') +
-        '</head>',
-    )
+import { headTags, htmlText, routes, routeInfo, siteOrigin } from './static-pages'
+import { renderReader } from './prerender'
 
-    .replace(
-      '</body>',
-      '<noscript><article><h1>' +
-        title +
-        '</h1><p>' +
-        description +
-        '</p><a href="/">首页</a></article></noscript></body>',
-    )
-  if (!page.includes('<meta name="description" content="' + description + '">'))
-    throw new Error('生成摘要失败 ' + href)
-  const folder = resolve('dist', '.' + href)
-  mkdirSync(folder, { recursive: true })
-  writeFileSync(folder + '/index.html', page)
-  // Also support clean URLs on hosts resolving /x to /x.html before SPA fallback.
-  if (href !== '/') writeFileSync(folder + '.html', page)
-  if (!['/search', '/library'].includes(href))
-    urls.push(
-      '<url><loc>' + esc(SITE + href) + '</loc><lastmod>' + (item?.updated || checked) + '</lastmod></url>',
-    )
+const styles = readFileSync(new URL('./reader.css', import.meta.url), 'utf8')
+
+function insertPart(part: 'head' | 'body', html: string) {
+  return '<!--ms:' + part + '-->' + html + '<!--/ms:' + part + '-->'
 }
-if (SITE)
-  writeFileSync(
-    'dist/sitemap.xml',
-    '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-      urls.join('') +
-      '</urlset>',
+
+export function writeStatic(dist: string, siteUrl: string) {
+  const site = siteOrigin(siteUrl)
+  // Repeated exports must not accumulate metadata or a stale reading view.
+  const template = readFileSync(join(dist, 'index.html'), 'utf8').replace(
+    /<!--ms:(head|body)-->[\s\S]*?<!--\/ms:\1-->/g,
+    '',
   )
-writeFileSync(
-  'dist/robots.txt',
-  'User-agent: *\nAllow: /\n' + (SITE ? 'Sitemap: ' + SITE + '/sitemap.xml\n' : ''),
-)
-console.log(
-  '已导出 ' + routes.length + ' 个独立入口' + (SITE ? '与站点地图' : '（未设置 SITE_URL，省略绝对地址）'),
-)
+  if (
+    !template.includes('id="root"') ||
+    !template.includes('</body>') ||
+    !template.includes('</head>') ||
+    !/<title>[^<]*<\/title>/.test(template) ||
+    !/<meta\s+name="description"[^>]+>/.test(template)
+  )
+    throw Error('Vite 模板缺少应用入口、标题或摘要')
+  const urls: string[] = []
+  for (const path of routes) {
+    const p = routeInfo(path)
+    const head = headTags(p, site) + '\n<noscript><style>' + styles + '</style></noscript>'
+    const body = '<noscript>' + renderReader(p) + '</noscript>'
+    // Function replacements preserve literal dollar signs in external titles and examples.
+    const html = template
+      .replace(/<title>[^<]*<\/title>/, () => '<title>' + htmlText(p.title) + '</title>')
+      .replace(
+        /<meta\s+name="description"[^>]+>/,
+        () => '<meta name="description" content="' + htmlText(p.summary) + '">',
+      )
+      .replace('</head>', () => insertPart('head', head) + '</head>')
+      .replace('</body>', () => insertPart('body', body) + '</body>')
+    const folder = resolve(dist, '.' + path)
+    mkdirSync(folder, { recursive: true })
+    writeFileSync(join(folder, 'index.html'), html)
+    // Some static hosts serve /x from /x.html, others resolve /x/index.html.
+    if (path !== '/') writeFileSync(folder + '.html', html)
+    if (site && p.indexable)
+      urls.push('<url><loc>' + htmlText(site + path) + '</loc><lastmod>' + p.updated + '</lastmod></url>')
+  }
+  const sitemap = join(dist, 'sitemap.xml')
+  if (site)
+    writeFileSync(
+      sitemap,
+      '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+        urls.join('\n') +
+        '\n</urlset>\n',
+    )
+  else rmSync(sitemap, { force: true })
+  writeFileSync(
+    join(dist, 'robots.txt'),
+    'User-agent: *\nAllow: /\n' + (site ? 'Sitemap: ' + site + '/sitemap.xml\n' : ''),
+  )
+  console.log(
+    '已预渲染 ' +
+      routes.length +
+      ' 个独立入口' +
+      (site
+        ? '，站点地图收录 ' + urls.length + ' 条规范地址'
+        : '（未设置 SITE_URL，省略绝对地址及站点地图）'),
+  )
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  writeStatic(
+    resolve('dist'),
+    process.env.SITE_URL ?? loadEnv('production', process.cwd(), 'SITE_').SITE_URL ?? '',
+  )
+}
