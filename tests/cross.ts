@@ -355,6 +355,44 @@ async function matrixColumns(p: Page) {
   assert.deepEqual(await headers.allTextContents(), ['BF16'])
 }
 
+async function matrixCoverage(p: Page) {
+  await visit(p, '/matrix?vendor=NVIDIA&q=V100&cols=fp16,e4m3fn')
+  const trigger = p.locator('.coverageTrigger')
+  const dialog = p.getByRole('dialog', { name: '精度核实情况' })
+  const matrix = p.locator('.scrollTable.matrix')
+  await trigger.click()
+  await dialog.waitFor()
+  assert.equal(await dialog.evaluate((el) => getComputedStyle(el).animationName), 'none')
+  assert.match(await trigger.innerText(), /8 \/ 8/)
+  assert.deepEqual(await dialog.locator('.coverageStats strong').allTextContents(), ['4', '4', '0', '0'])
+  assert.equal(await dialog.locator('tbody tr').count(), 2)
+  await button(p, '只显示有路径的 1 列').click()
+  await dialog.waitFor({ state: 'hidden' })
+  assert.equal(query(p, 'vendor'), 'NVIDIA')
+  assert.equal(query(p, 'q'), 'V100')
+  assert.equal(query(p, 'cols'), 'fp16')
+  assert.equal(await matrix.locator('tr.matrixGroup').count(), 1)
+  assert.match(await trigger.innerText(), /4 \/ 4/)
+  await p.reload()
+  await button(p, '展开 V100 的 4 个变体').click()
+  assert.match(await trigger.innerText(), /4 \/ 4/)
+  await p.emulateMedia({ reducedMotion: 'no-preference' })
+  await trigger.click()
+  await dialog.waitFor()
+  assert.equal(await dialog.evaluate((el) => getComputedStyle(el).animationName), 'ms-arrive')
+  await p.emulateMedia({ reducedMotion: 'reduce' })
+  assert.equal(await dialog.locator('.coverage button').count(), 0)
+  await p.keyboard.press('Escape')
+  await dialog.waitFor({ state: 'hidden' })
+  await visit(p, '/matrix?q=BR2xx&cols=e4m3fn,fp64')
+  await trigger.click()
+  assert.deepEqual(await dialog.locator('.coverageStats strong').allTextContents(), ['0', '0', '1', '1'])
+  assert.equal(await dialog.locator('.coverage button').count(), 0)
+  await button(p, '关闭').click()
+  await matrix.locator('.unknown').first().click()
+  await p.getByText('暂无对应记录', { exact: true }).waitFor()
+  await layout(p)
+}
 async function matrixVariants(p: Page) {
   await visit(p, '/matrix?vendor=NVIDIA&q=V100&cols=fp16')
   const matrix = p.locator('.scrollTable.matrix')
@@ -640,6 +678,7 @@ async function suite(b: Browser, mobile: boolean) {
       precisionHub,
       matrixColumns,
       matrixVariants,
+      matrixCoverage,
       scales,
       tensor,
       roofline,

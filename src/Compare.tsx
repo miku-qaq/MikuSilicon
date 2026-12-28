@@ -1,4 +1,4 @@
-import { Cap } from './Capability'
+import { Cap, supportText } from './Capability'
 import { useLayoutEffect, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, ChevronDown, ChevronRight, Plus, X } from 'lucide-react'
 import type { Device } from './model'
@@ -191,13 +191,7 @@ export default function Compare() {
     add(tags[2], f.name, (d) => {
       const found = supports(d, f.id)
       return makeCell(
-        found
-          .map((s) =>
-            [levels[s.level], s.instruction, s.input, s.acc, s.output, s.detail, s.software]
-              .filter(Boolean)
-              .join(' · '),
-          )
-          .join(' / ') || '待核实',
+        found.map((s) => [levels[s.level], supportText(s)].join(' · ')).join(' / ') || '待核实',
         <Cap d={d} id={f.id} />,
         comparisonSupport(found),
       )

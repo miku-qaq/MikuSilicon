@@ -105,21 +105,6 @@ dialog:has(.mcChooser) {
   }
 }
 @media (max-width: 570px) {
-  .toolbar:has(.mcTrigger) {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 6px;
-  }
-  .toolbar > .row:has(> .mcTrigger) {
-    display: contents;
-  }
-  .toolbar select:has(+ .mcTrigger),
-  .toolbar > .row:has(> .mcTrigger) > .seg {
-    grid-column: 2 / -1;
-  }
-  .toolbar > .row:has(> .mcTrigger) > .seg {
-    justify-self: end;
-  }
   .mcGroup {
     grid-template-columns: 1fr;
   }

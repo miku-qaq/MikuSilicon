@@ -1291,7 +1291,7 @@ footer .brand img {
   font-weight: 420;
 }
 .cap.no {
-  text-decoration: line-through;
+  font-weight: 500;
 }
 .cap:hover,
 .cap:focus {

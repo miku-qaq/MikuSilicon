@@ -65,6 +65,7 @@ import {
 } from './ui'
 import { FormatNav } from './Wiki'
 import MatrixColumns from './MatrixColumns'
+import MatrixCoverage from './MatrixCoverage'
 import { matrixSelection } from './matrixSelection'
 import { matrixRows, matrixVariants } from './matrixRows'
 import './matrixRows.css'
@@ -263,10 +264,10 @@ function Matrix({ rows, subset, instruction }: { rows: Device[][]; subset: strin
       <div className="legend">
         {Object.entries(levels).map(([k, v]) => (
           <span className={'cap ' + k} key={k}>
-            {v}
+            {k === 'no' ? '× 不支持' : v}
           </span>
         ))}
-        <small>点标签查看依据，点精度族折叠</small>
+        <small>点标签看依据，点列组折叠</small>
         {keys.length > 0 && (
           <div className="matrixGrouping">
             <span>
@@ -544,7 +545,7 @@ export default function Directory() {
         title={matrix ? '精度支持矩阵' : '硬件数据库'}
         description={
           matrix
-            ? '按硬件变体核对指令与软件条件。未核实的能力不计入支持结果。'
+            ? '× 仅表示不支持标注的操作。点击标签可核对指令、软件条件和来源。'
             : '按硬件变体检索规格，选取 2–6 款加入对比。'
         }
       >
@@ -703,7 +704,22 @@ export default function Directory() {
         )}
       </section>
       <div className="toolbar row between">
-        <strong data-testid="count">{rows.length} 个变体</strong>
+        <div className="directoryCount">
+          <strong data-testid="count">
+            <span className="resultNumber" key={rows.length}>
+              {rows.length}
+            </span>{' '}
+            个变体
+          </strong>
+          {matrix && rows.length > 0 && (
+            <MatrixCoverage
+              rows={rows}
+              columns={selection.columns}
+              instruction={instruction}
+              onChange={changeColumns}
+            />
+          )}
+        </div>
         <div className="row">
           <select
             aria-label="排序"

@@ -1,11 +1,35 @@
-import { fmt, levels, supports, variantOf } from './catalog'
+import { F, fmt, levels, supports, variantOf } from './catalog'
 import type { Device, Support } from './model'
 import { Ref, References, useApp } from './ui'
 
 export function supportText(s: Support) {
-  return [s.detail, s.instruction, s.input, s.acc, s.output, s.scale, s.layout, s.software]
+  return [s.operation, s.detail, s.instruction, s.input, s.acc, s.output, s.scale, s.layout, s.software]
     .filter(Boolean)
     .join(' · ')
+}
+function scopeLabel(entry?: Support) {
+  if (!entry) return levels.unknown
+  if (entry.level === 'unknown') return '线索待核'
+  if (entry.level !== 'no') return levels[entry.level]
+  if (entry.operation === '无缩放矩阵乘') return '无缩放 ×'
+  if (entry.operation?.includes('矩阵')) return '矩阵 ×'
+  return entry.operation?.includes('原生') ? '原生 ×' : '不支持 ×'
+}
+function evidenceNeeded(id: string) {
+  const format = F[id]
+  if (format?.family === '缩放因子')
+    return '需要核实算子怎样读取或转换该缩放因子。仅标注 FP8 不足以确定缩放因子的编码。'
+  if (format?.block)
+    return (
+      '还需确认元素编码、每块 ' +
+      format.block +
+      ' 个元素的分组方式和缩放因子。仅支持其中的元素格式无法确认整套方案。'
+    )
+  if (format?.family === 'FP8')
+    return '需要明确的输入类型与算子。仅标注 FP8 无法区分指数偏置、特殊值及零的编码。'
+  if (format?.family === '整数')
+    return '需要确认有符号整数的位宽与运算路径。量化权重的存储位宽无法说明实际计算精度。'
+  return '还需核实该变体的指令或软件路径。不能从相近格式或同架构产品推定支持。'
 }
 function Capability({ d, id, members }: { d: Device; id: string; members?: Device[] }) {
   const rows = supports(d, id)
@@ -29,11 +53,12 @@ function Capability({ d, id, members }: { d: Device; id: string; members?: Devic
           <a href={'/hardware/' + d.id}>{variantOf(d)}</a>　/　<a href={'/formats/' + id}>{fmt(id)}</a>
         </p>
       )}
-      {!rows.length && (
-        <p>
-          尚未核实{members ? '这些变体' : '该变体'}的 {fmt(id)}{' '}
-          指令与软件路径。不能从相近的格式或同架构的其他产品推定支持。
-        </p>
+      {(!rows.length || rows.every((s) => s.level === 'unknown')) && (
+        <section>
+          <h3>{rows.length ? '已有线索，证据不足' : '暂无对应记录'}</h3>
+          <p>{evidenceNeeded(id)}</p>
+          <p>待核实项不计入支持结果，也不能据此判定不支持。</p>
+        </section>
       )}
       {rows.map((s, i) => (
         <section key={i}>
@@ -92,7 +117,7 @@ export function Cap({
   const rows = only ? [only] : supports(d, id),
     s = rows[0],
     level = s?.level || 'unknown'
-  const desc = s ? rows.map(supportText).join(' / ') : '尚无已核实的适用指令或软件路径'
+  const desc = s ? rows.map(supportText).join(' / ') : '暂无对应记录。' + evidenceNeeded(id)
   return (
     <button
       className={'cap ' + level}
@@ -102,14 +127,14 @@ export function Cap({
         ' ' +
         fmt(id) +
         ' ' +
-        levels[level] +
+        (level === 'unknown' && s ? '线索待核' : levels[level]) +
         ' ' +
         desc
       }
       onClick={() => open('精度能力与条件', <Capability d={d} id={id} members={members} />)}
     >
       {named && fmt(id) + ' · '}
-      {levels[level]}
+      {scopeLabel(s)}
       {rows.length > 1 && ' +' + (rows.length - 1)}
     </button>
   )

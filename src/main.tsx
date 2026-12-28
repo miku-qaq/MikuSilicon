@@ -15,6 +15,7 @@ import {
 import '@fontsource-variable/inter/index.css'
 import '@fontsource-variable/jetbrains-mono/index.css'
 import './style.css'
+import './motion.css'
 import { Tooltip } from './Tooltip'
 import {
   A,

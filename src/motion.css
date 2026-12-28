@@ -1,0 +1,175 @@
+/* Short, one-shot feedback. No animation on the scrolling table or its sticky cells. */
+@keyframes ms-arrive {
+  from {
+    opacity: 0;
+    translate: 0 7px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes ms-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ms-trace {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes ms-confirm {
+  0% {
+    scale: 0.9;
+  }
+  60% {
+    scale: 1.06;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root {
+    --settle: cubic-bezier(0.22, 0.8, 0.24, 1);
+  }
+  .heading,
+  .hero .intro,
+  .product,
+  .tray,
+  .matrixVariant td:first-child > .row,
+  .popover,
+  .cols {
+    animation: ms-arrive 0.24s var(--settle);
+  }
+  .heroFigure .pin {
+    animation: ms-fade 0.32s 0.14s backwards;
+  }
+  .heroFigure .pin.hbm {
+    animation-delay: 0.24s;
+  }
+  .pin i {
+    animation: ms-confirm 0.32s 0.32s backwards;
+  }
+  .heroFigure .pin.hbm i {
+    animation-delay: 0.42s;
+  }
+  dialog[open] {
+    animation: ms-arrive 0.19s var(--settle);
+  }
+  dialog[open]::backdrop {
+    animation: ms-fade 0.18s ease-out;
+  }
+  #quick-tip:not([hidden]),
+  .capInfo details[open] .sources,
+  .mcGroups,
+  .pl-bits {
+    animation: ms-fade 0.16s ease-out;
+  }
+  .tabs a.active {
+    position: relative;
+    border-bottom-color: transparent;
+  }
+  .tabs a.active::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -3px;
+    height: 3px;
+    background: var(--bright);
+    animation: ms-trace 0.22s var(--settle);
+  }
+  .matrixGroupToggle svg {
+    transition: transform 0.18s var(--settle);
+  }
+  .resultNumber {
+    display: inline-block;
+    animation: ms-arrive 0.17s var(--settle);
+  }
+  .chip.on,
+  .tray button,
+  .icon.on[aria-pressed='true'] svg {
+    animation: ms-confirm 0.21s var(--settle);
+  }
+  .toast {
+    translate: 0 5px;
+    transition:
+      opacity 0.18s,
+      translate 0.18s var(--settle);
+  }
+  .toast.show {
+    translate: 0;
+  }
+  .coverageBar,
+  .formatDiagram .fdStrip {
+    animation: ms-trace 0.35s var(--settle);
+  }
+  .sdGlobal,
+  .sdLocal,
+  .sdCells,
+  .sdMath {
+    animation: ms-arrive 0.24s var(--settle) backwards;
+  }
+  .sdLocal {
+    animation-delay: 65ms;
+  }
+  .sdCells {
+    animation-delay: 125ms;
+  }
+  .sdMath {
+    animation-delay: 185ms;
+  }
+  .pl-segment button {
+    transition:
+      scale 0.14s var(--settle),
+      color 0.15s,
+      background-color 0.15s;
+  }
+  .pl-segment button:active {
+    scale: 0.88;
+  }
+  .btn,
+  .chip,
+  .icon,
+  .tabs a,
+  .coverageTrigger,
+  .mcGroup label {
+    transition:
+      background-color 0.15s,
+      color 0.15s,
+      border-color 0.15s,
+      scale 0.15s var(--settle);
+  }
+  :is(.btn, .icon, .chip):not(:disabled):active {
+    scale: 0.97;
+  }
+}
+@media screen and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .formatIndex a,
+  .toolLinks a,
+  .card {
+    transition:
+      translate 0.2s var(--settle),
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  .formatIndex a:hover,
+  .toolLinks a:hover,
+  .card:hover {
+    translate: 0 -2px;
+  }
+  .more svg,
+  .sdLab svg {
+    transition: translate 0.2s var(--settle);
+  }
+  .more:hover svg,
+  .sdLab:hover svg {
+    translate: 3px 0;
+  }
+}

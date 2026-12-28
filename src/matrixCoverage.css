@@ -1,0 +1,165 @@
+.directoryCount,
+.coverageTrigger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.coverageTrigger {
+  font-size: 13px;
+  font-weight: 550;
+  gap: 5px;
+  color: var(--accent);
+  padding: 6px 2px;
+}
+.coverageTrigger:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.coverageTrigger svg {
+  width: 16px;
+  height: 16px;
+}
+.coverageTrigger span,
+.coverage {
+  font-variant-numeric: tabular-nums;
+}
+.coverage {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.coverage p {
+  margin: 0 0 10px;
+}
+.coverageStats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 14px 0;
+  padding: 12px 0;
+  background: var(--soft);
+  border-radius: 10px;
+  text-align: center;
+}
+.coverageStats > div + div {
+  border-left: 1px solid var(--line);
+}
+.coverageStats strong {
+  display: block;
+  color: var(--text);
+  font-size: 20px;
+  line-height: 1.45;
+}
+.coverageStats > div:first-child strong,
+.coverage td:nth-child(2) {
+  color: var(--accent);
+}
+.coverage table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin-top: 18px;
+}
+.coverage caption {
+  text-align: left;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+.coverage th,
+.coverage td {
+  padding: 8px 2px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+}
+.coverage th:first-child {
+  text-align: left;
+  width: 28%;
+  color: var(--text);
+}
+.coverage thead th {
+  position: sticky;
+  top: 61px;
+  background: var(--panel);
+  z-index: 1;
+  text-wrap: balance;
+}
+.coverageBar {
+  display: flex;
+  height: 4px;
+  margin-top: 3px;
+  background: var(--soft);
+  border-radius: 4px;
+  overflow: hidden;
+  max-width: 95%;
+}
+.coverageBar i {
+  background: var(--bright);
+}
+.coverageBar i + i {
+  background: var(--muted);
+}
+@media (max-width: 540px) {
+  .coverage table,
+  .coverageStats {
+    font-size: 12px;
+  }
+  .coverageStats strong {
+    font-size: 17px;
+  }
+  .directoryCount {
+    gap: 4px 10px;
+  }
+}
+@media (max-width: 570px) {
+  .toolbar:has(.mcTrigger) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .toolbar:has(.mcTrigger) .directoryCount {
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+  .toolbar:has(.mcTrigger) > .row:has(.mcTrigger) {
+    display: flex;
+    flex-wrap: wrap;
+    flex: 1;
+    justify-content: space-between;
+  }
+  .toolbar:has(.mcTrigger) select[aria-label='排序'] {
+    min-width: 0;
+    width: min(25vw, 100px);
+    padding-inline: 4px;
+  }
+  .toolbar:has(.mcTrigger) .mcTrigger {
+    padding-inline: 6px;
+    gap: 4px;
+  }
+  .toolbar:has(.mcTrigger) .seg a {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 370px) {
+  .toolbar:has(.mcTrigger) .seg a {
+    padding-inline: 5px;
+  }
+  .toolbar:has(.mcTrigger) .mcTrigger span {
+    display: none;
+  }
+}
+
+.sheet:has(> .coverage) > .row:first-child {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--panel);
+  padding-block: 12px;
+  margin-block: -12px 6px;
+}
+
+.coverage .btn {
+  color: var(--accent);
+}
