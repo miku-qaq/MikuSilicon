@@ -1,14 +1,20 @@
+## MikuSilicon v2.0.4 · 2026-12-28
+
+[查看 NVFP4 图解](https://mikusilicon.mirena125194847.chatgpt.site/formats/nvfp4#encoding) · [复算 MXFP8 示例](https://mikusilicon.mirena125194847.chatgpt.site/formats/mxfp8?tab=encoder&lab_peer=42) · [本次差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.0.3...v2.0.4)
+
+格式词条、编码器、量化实验和硬件资料统一使用“缩放因子”。NVFP4 图解区分块级和张量级缩放因子，MXINT8 单列隐式缩放因子。同步更新存储与通信估算、静态阅读版和公开数据中的说明。计算规则、链接参数和导出列名保持不变。
+
 ## MikuSilicon v2.0.3 · 2026-12-28
 
 [数值分布](https://mikusilicon.mirena125194847.chatgpt.site/formats?tab=distribution) · [量化实验](https://mikusilicon.mirena125194847.chatgpt.site/formats?tab=scaling) · [查看 MXFP8 示例](https://mikusilicon.mirena125194847.chatgpt.site/formats/mxfp8?tab=encoder&lab_peer=42) · [本次差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.0.2...v2.0.3)
 
-混合精度主页增加两个独立实验入口，数值格式词条保留五个标签与已有实验链接。选择基准格式可比较可表示值，分块方案会标明未缩放的元素编码和还原公式。编码器给出同块第二个数、补零数量、最大绝对值、尺度与首项还原过程。计算规则和硬件数据保持不变。
+混合精度主页增加两个独立实验入口，数值格式词条保留五个标签与已有实验链接。选择基准格式可比较可表示值，分块方案会标明未缩放的元素编码和还原公式。编码器给出同块第二个数、补零数量、最大绝对值、缩放因子与首项还原过程。计算规则和硬件数据保持不变。
 
 ## MikuSilicon v2.0.2 · 2026-12-28
 
 [查看 NVFP4 两级缩放图](https://mikusilicon.mirena125194847.chatgpt.site/formats/nvfp4#encoding) · [复算示例](https://github.com/miku-qaq/MikuSilicon/blob/v2.0.2/docs/precision.md) · [本次差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.0.1...v2.0.2)
 
-六种分块格式在“编码细节”中标出尺度的作用范围和位宽。NVFP4 并列展示两个块，HiFloat4 对齐两层微指数，MXINT8 单列隐式定点因子。可展开查看尺度的推导，点“复现实验”带入同一组输入。静态阅读版保留图和推导。量化规则与硬件数据保持不变。
+六种分块格式在“编码细节”中标出缩放因子的作用范围和位宽。NVFP4 并列展示两个块，HiFloat4 对齐两层微指数，MXINT8 单列隐式定点因子。可展开查看缩放因子的推导，点“复现实验”带入同一组输入。静态阅读版保留图和推导。量化规则与硬件数据保持不变。
 
 ## MikuSilicon v2.0.1 · 2026-12-28
 

@@ -1,16 +1,20 @@
 
-> mikusilicon@2.0.0 test:cross
+> mikusilicon@2.0.4 test:cross
 > tsx tests/cross.ts
 
 chromium 161.0.8219.4
 ✓ chromium-1366-home
 ✓ chromium-1366-compare
+✓ chromium-1366-precisionHub
+✓ chromium-1366-scales
 ✓ chromium-1366-tensor
 ✓ chromium-1366-roofline
 ✓ chromium-1366-planner
 ✓ chromium-1366-benchmarks
 ✓ chromium-360-home
 ✓ chromium-360-compare
+✓ chromium-360-precisionHub
+✓ chromium-360-scales
 ✓ chromium-360-tensor
 ✓ chromium-360-roofline
 ✓ chromium-360-planner
@@ -18,12 +22,16 @@ chromium 161.0.8219.4
 firefox 162.0.1
 ✓ firefox-1366-home
 ✓ firefox-1366-compare
+✓ firefox-1366-precisionHub
+✓ firefox-1366-scales
 ✓ firefox-1366-tensor
 ✓ firefox-1366-roofline
 ✓ firefox-1366-planner
 ✓ firefox-1366-benchmarks
 ✓ firefox-360-home
 ✓ firefox-360-compare
+✓ firefox-360-precisionHub
+✓ firefox-360-scales
 ✓ firefox-360-tensor
 ✓ firefox-360-roofline
 ✓ firefox-360-planner
@@ -31,14 +39,18 @@ firefox 162.0.1
 webkit 27.2
 ✓ webkit-1366-home
 ✓ webkit-1366-compare
+✓ webkit-1366-precisionHub
+✓ webkit-1366-scales
 ✓ webkit-1366-tensor
 ✓ webkit-1366-roofline
 ✓ webkit-1366-planner
 ✓ webkit-1366-benchmarks
 ✓ webkit-360-home
 ✓ webkit-360-compare
+✓ webkit-360-precisionHub
+✓ webkit-360-scales
 ✓ webkit-360-tensor
 ✓ webkit-360-roofline
 ✓ webkit-360-planner
 ✓ webkit-360-benchmarks
-浏览器回归通过 36 组，失败 0 组
+浏览器回归通过 48 组，失败 0 组

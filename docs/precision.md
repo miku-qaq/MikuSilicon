@@ -2,25 +2,25 @@
 
 ## 两种进入方式
 
-[混合精度主页](https://mikusilicon.mirena125194847.chatgpt.site/formats)提供四个入口。进入[数值分布](https://mikusilicon.mirena125194847.chatgpt.site/formats?tab=distribution)可以选择基准格式，用同一根探针读出不同编码的舍入值。图下的“进入量化实验”会带入基准格式及可选元素编码。独立尺度 E8M0、E6M2 分别在 MXFP8、HiFloat4 中使用。[量化实验](https://mikusilicon.mirena125194847.chatgpt.site/formats?tab=scaling)包括分块缩放、真实张量、误差传播和逐层敏感性。
+[混合精度主页](https://mikusilicon.mirena125194847.chatgpt.site/formats)提供四个入口。进入[数值分布](https://mikusilicon.mirena125194847.chatgpt.site/formats?tab=distribution)可以选择基准格式，用同一根探针读出不同编码的舍入值。图下的“进入量化实验”会带入基准格式及可选元素编码。选择缩放因子格式 E8M0 或 E6M2 时，分别进入 MXFP8 或 HiFloat4 实验。[量化实验](https://mikusilicon.mirena125194847.chatgpt.site/formats?tab=scaling)包括分块缩放、真实张量、误差传播和逐层敏感性。
 
-每个格式词条仍有定义与编码、浮点编码器、数值分布、分块缩放实验和支持硬件五个标签。可以从 [NVFP4 分布](https://mikusilicon.mirena125194847.chatgpt.site/formats/nvfp4?tab=distribution)查看 E2M1 元素的原始取值，结合块与张量尺度才能得到还原值。
+每个格式词条仍有定义与编码、浮点编码器、数值分布、分块缩放实验和支持硬件五个标签。可以从 [NVFP4 分布](https://mikusilicon.mirena125194847.chatgpt.site/formats/nvfp4?tab=distribution)查看 E2M1 元素的原始取值，将元素值依次乘以块级缩放因子和张量级缩放因子即可得到还原值。
 
 ![混合精度主页的数值分布标签，以 NVFP4 的 E2M1 原始取值为基准](precision-hub.png)
 
 ## 块内另一元素
 
-[打开 MXFP8 编码器](https://mikusilicon.mirena125194847.chatgpt.site/formats/mxfp8?tab=encoder&lab_peer=42)，首项为 1.375，元素编码选 E4M3FN。输入框里的“块内另一元素”是同一块内的第二个数，另外 30 项补零。编码器先按整块的最大绝对值确定共享尺度，再展示首项的编码和还原误差。
+[打开 MXFP8 编码器](https://mikusilicon.mirena125194847.chatgpt.site/formats/mxfp8?tab=encoder&lab_peer=42)，首项为 1.375，元素编码选 E4M3FN。输入框里的“块内另一元素”是同一块内的第二个数，另外 30 项补零。编码器先按整块的最大绝对值确定共享缩放因子，再展示首项的编码和还原误差。
 
-![首项为 1.375、第二项为 42 时，E8M0 共享尺度为 0.125，首项可精确还原](mxfp8-peer.png)
+![首项为 1.375、第二项为 42 时，E8M0 共享缩放因子为 0.125，首项可精确还原](mxfp8-peer.png)
 
-| 第二项 | E8M0 共享尺度 | 首项位型 | 首项还原值 | 绝对误差 |
+| 第二项 | E8M0 共享缩放因子 | 首项位型 | 首项还原值 | 绝对误差 |
 | ---: | ---: | --- | ---: | ---: |
 | 0 | 1/256 | `01111011` | 1.375 | 0 |
 | 42 | 1/8 | `01010011` | 1.375 | 0 |
 | 65536 | 256 | `00000011` | 1.5 | 0.125 |
 
-[把第二项换成 65536](https://mikusilicon.mirena125194847.chatgpt.site/formats/mxfp8?tab=encoder&lab_peer=65536)，其他输入保持不变。首项除以 256 后得到 0.00537109375，舍入为 0.005859375，乘回 256 得到 1.5。翻转位型时尺度保持不变。
+[把第二项换成 65536](https://mikusilicon.mirena125194847.chatgpt.site/formats/mxfp8?tab=encoder&lab_peer=65536)，其他输入保持不变。首项除以 256 后得到 0.00537109375，舍入为 0.005859375，乘回 256 得到 1.5。翻转位型时缩放因子保持不变。
 
 ## 读懂位布局
 
@@ -30,26 +30,26 @@
 
 图示复用编码器的字段宽度。TF32 展示逻辑精度，HiFloat8 以数值 5 的码字展示变长字段。
 
-## 读懂共享尺度
+## 读懂共享缩放因子
 
-[打开 NVFP4 示例](https://mikusilicon.mirena125194847.chatgpt.site/formats/nvfp4#encoding)。上方蓝色的每一格代表一个元素，深色格标出参与计算的首项。下方三个彩条分别按位展开元素、块尺度和张量尺度。图中连接线表示共享范围，实际存储还需考虑实现的对齐规则。
+[打开 NVFP4 示例](https://mikusilicon.mirena125194847.chatgpt.site/formats/nvfp4#encoding)。上方蓝色的每一格代表一个元素，深色格标出参与计算的首项。下方三个彩条分别按位展开元素、块级缩放因子和张量级缩放因子。图中连接线表示共享范围，实际存储还需考虑实现的对齐规则。
 
-![两个块的 E2M1 首项相同，E4M3FN 块尺度分别为 4 和 448，共用 FP32 张量尺度 0.5](nvfp4-scales.png)
+![两个块的 E2M1 首项相同，E4M3FN 块级缩放因子分别为 4 和 448，共用 FP32 张量级缩放因子 0.5](nvfp4-scales.png)
 
-1. 两个块的峰值分别是 12 和 1344。全局尺度为 `1344 ÷ (6 × 448) = 0.5`，块尺度分别是 `12 ÷ (6 × 0.5) = 4` 和 `1344 ÷ (6 × 0.5) = 448`。
+1. 两个块的峰值分别是 12 和 1344。张量级缩放因子为 `1344 ÷ (6 × 448) = 0.5`，块级缩放因子分别是 `12 ÷ (6 × 0.5) = 4` 和 `1344 ÷ (6 × 0.5) = 448`。
 2. 两块的首项都是 `0011`，按 E2M1 解码得 1.5。还原后分别是 `1.5 × 4 × 0.5 = 3` 和 `1.5 × 448 × 0.5 = 336`。
-3. 点击“复现实验”，展开“逐元素数据与完整尺度”，对照索引 0 和 16。此链接使用示例输入，独立于之前的自定义参数。
+3. 点击“复现实验”，展开“逐元素数据与缩放因子”，对照索引 0 和 16。此链接使用示例输入，独立于之前的自定义参数。
 
-MX 各格式以两个 32 元素块展示 E8M0 幂尺度。MXFP8 和 MXFP6 分别以 E4M3FN 和 E3M2 举例，并列出另一种元素布局。HiFloat4 则用 64 个元素展示 1 个 E6M2 尺度、8 个微指数 a 和 16 个微指数 b。
+MX 各格式以两个 32 元素块展示 E8M0 缩放因子，其取值为 2 的整数次幂。MXFP8 和 MXFP6 分别以 E4M3FN 和 E3M2 举例，并列出另一种元素布局。HiFloat4 则用 64 个元素展示 1 个 E6M2 块级缩放因子、8 个微指数 a 和 16 个微指数 b。
 
 ## 复现一次比较
 
 1. 打开 `/formats/nvfp4?tab=scaling`。默认输入为 2 × 64 的 FP32 标准正态样本，种子 39，索引 13 的离群值替换为 12。随机流采用 xorshift32，正态分布使用 Box–Muller。种子为 1 至 2147483647 的整数。关闭离群值时填 0，其他 127 项保持完全一致。
-2. 滑过或点按三行柱图，查看同一元素的原值、归一化值、编码、各层尺度、还原值和误差。点击后可以用箭头移动。恢复值和原值共用幅度范围，误差单独定标。底色表示共享尺度的元素。
+2. 滑过或点按三行柱图，查看同一元素的原值、归一化值、编码、各级缩放因子、还原值和误差。点击后可以用箭头移动。恢复值和原值共用幅度范围，误差单独定标。底色表示共享缩放因子的元素。
 3. 误差表在同一输入上运行 BF16、E4M3FN、MXFP8、MXFP4、NVFP4、HiFloat4，并加入当前非默认方案。默认种子下，NVFP4 的均方根误差约 0.12959，MXFP4 约 0.16679。该数值仅描述上述样本，无法外推到训练收敛或硬件性能。
-4. 选择“手动输入”，填入 `7 1.25`，切到 MXFP4。按 OCP 参考算法，尺度为 1，码字还原到 6 与 1，绝对误差为 1 与 0.25。末块未填满时补零，误差只统计 2 个有效输入。手动输入最多 128 个值，非零幅度在 1e−30 至 1e30 之间。
-5. 切换为 MXFP8 的 E4M3FN，填入 `511`。OCP 取尺度 1，结果钳到 448。切换到 TE 2.21，尺度为 2，结果为 512。两种策略都用 32 元素块与 E8M0 尺度。
-6. 点击“复制实验链接”，在新标签页打开并核对数值。“导出当前 CSV”保存数值、尺度、误差和以 `0b` 标出的码字。手动输入的数据也编码在分享 URL 中，不宜使用敏感数据。
+4. 选择“手动输入”，填入 `7 1.25`，切到 MXFP4。按 OCP 参考算法，块级缩放因子为 1，码字还原到 6 与 1，绝对误差为 1 与 0.25。末块未填满时补零，误差只统计 2 个有效输入。手动输入最多 128 个值，非零幅度在 1e−30 至 1e30 之间。
+5. 切换为 MXFP8 的 E4M3FN，填入 `511`。每 32 个元素共享一个 E8M0 缩放因子。在“缩放因子策略”中选择 OCP，缩放因子为 1，结果钳到 448。切换到 TE 2.21，缩放因子为 2，结果为 512。
+6. 点击“复制实验链接”，在新标签页打开并核对数值。“导出当前 CSV”保存数值、缩放因子、误差和以 `0b` 标出的码字。手动输入的数据也编码在分享 URL 中，不宜使用敏感数据。
 
 均方根误差为 `sqrt(sum((x̂−x)²) / n)`，平均绝对误差为 `sum(|x̂−x|) / n`。非零变零统计有多少个非零输入在还原时归零。输入按 FP32 解析。除各节列明的转换，模拟器用 JavaScript binary64 计算中间量。未模拟芯片流水线、内存重排、融合指令、矩阵乘加或收敛。
 
@@ -66,11 +66,11 @@ MX 各格式以两个 32 元素块展示 E8M0 幂尺度。MXFP8 和 MXFP6 分别
 | 方案 | 参考计算和边界 |
 | --- | --- |
 | 独立元素 | 可选原始数值，或按张量、通道、Token、连续块分别取 `amax / 元素正上界`。每行 64 个通道，按列共享为逐通道，按行共享为逐 Token。 |
-| MX | 参考 [OCP MX v1.0 §5–6](https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf)。每 32 项共享 1 个 E8M0。指数取 `floor(log2(amax)) − floor(log2(元素正上界))`，限制在 −127 到 127。全零块取 1。MXINT8 保留 −128 不用，元素为补码乘 2⁻⁶。 |
+| MX | 参考 [OCP MX v1.0 §5–6](https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf)。每 32 项共享 1 个 E8M0 缩放因子。指数取 `floor(log2(amax)) − floor(log2(元素正上界))`，限制在 −127 到 127。全零块的缩放因子取 1。MXINT8 保留 −128 不用，元素为补码乘 2⁻⁶。 |
 | MXFP8 可选规则 | [Transformer Engine 2.21](https://docs.nvidia.com/deeplearning/transformer-engine-releases/release-2.21/features/low_precision_training/mxfp8/mxfp8.html) 的 E4M3 规则改用 `ceil(log2(amax / 448))`，块长不变。 |
-| NVFP4 | 按 [Transformer Engine 的双层尺度](https://docs.nvidia.com/deeplearning/transformer-engine-releases/release-2.21/features/low_precision_training/nvfp4/nvfp4.html) 使用 FP32 全局因子 `g = amax / 2688`，16 元素局部尺度 `s = E4M3FN(块峰值 / (6g))`，还原 `q × s × g`。全零张量取 g = 1，若局部尺度为零则该块归零。仅实现一维块及确定性量化。未包含训练配方中的随机舍入、Hadamard 变换、二维权重块或专用布局。 |
-| HiFloat4 | 按 [Luo 等论文 v2 的算法 1](https://arxiv.org/pdf/2602.11287v2) 将输入转换为 BF16，64 项共享 E6M2 一级尺度。两级微指数阈值分别为 4 和 2。还原 `S1P2 × E6M2 × 2^(a+b)`。BF16 中间量采用就近取偶，E6M2 超界钳到有限端点，未模拟融合指令或特定芯片。 |
-| 实验模式 | MX、NVFP4 和通用逐块策略可自定义 4、8、16、32、64 的块长，或改用参考精度峰值和幂尺度。非默认策略仅用于控制变量，不宣称符合指令约束。HiFloat4 保留论文的固定三级结构。 |
+| NVFP4 | 采用 [Transformer Engine 的两级缩放因子](https://docs.nvidia.com/deeplearning/transformer-engine-releases/release-2.21/features/low_precision_training/nvfp4/nvfp4.html)。整个张量共享 FP32 张量级缩放因子 `g = amax / 2688`，每 16 个元素共享一个块级缩放因子 `s = E4M3FN(块峰值 / (6g))`，还原 `q × s × g`。全零张量取 g = 1，若块级缩放因子为零则该块归零。仅实现一维块及确定性量化。未包含训练配方中的随机舍入、Hadamard 变换、二维权重块或专用布局。 |
+| HiFloat4 | 按 [Luo 等论文 v2 的算法 1](https://arxiv.org/pdf/2602.11287v2) 将输入转换为 BF16，64 项共享一个 E6M2 块级缩放因子。两级微指数阈值分别为 4 和 2。还原 `S1P2 × E6M2 × 2^(a+b)`。BF16 中间量采用就近取偶，E6M2 超界钳到有限端点，未模拟融合指令或特定芯片。 |
+| 实验模式 | MX、NVFP4 和通用逐块策略可自定义 4、8、16、32、64 的块长。“缩放因子规则”可选峰值与最大值之比，也可将缩放因子限制为 2 的整数次幂。非默认策略仅用于控制变量，不宣称符合指令约束。HiFloat4 保留论文的固定三级结构。 |
 
 HiFloat8 编码与舍入见 [Ascend HiFloat8 白皮书表 2–4、§3.1](https://arxiv.org/pdf/2409.16626v2)。ONNX 四种 FP8 的命名、偏置和特殊位型见 [Float stored in 8 bits](https://onnx.ai/onnx/technical/float8.html)。每条词条另有适用范围和核验日期。
 

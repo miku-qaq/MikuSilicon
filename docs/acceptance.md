@@ -1,6 +1,14 @@
-# MikuSilicon v2.0.0 交付与验收
+# MikuSilicon v2.0.4 交付与验收
 
 2026-12-28，在 Apple Silicon macOS 本地验收。网站入口为[生产预览](http://127.0.0.1:4173)，服务停止后在项目目录执行 `npm run preview`。首次从源码运行见 [README](../README.md)。公开站点见 [ChatGPT Sites](https://mikusilicon.mirena125194847.chatgpt.site)，版本归档见 [GitHub Releases](https://github.com/miku-qaq/MikuSilicon/releases)。下文的浏览器检查和截图均来自本地生产预览。
+
+## 本次更新
+
+以 [MXFP8 编码器](https://mikusilicon.mirena125194847.chatgpt.site/formats/mxfp8?tab=encoder&lab_peer=42) 的 32 项块为例，首项为 1.375，第二项为 42，其余 30 项补零。E8M0 块级缩放因子为 0.125，首项编码为 `0x53`，精确还原为 1.375。将第二项改为 65536，首项还原为 1.5。检查了六种分块格式的首项计算、异常输入、图解和实验复现。
+
+在 [NVFP4 图解](https://mikusilicon.mirena125194847.chatgpt.site/formats/nvfp4#encoding) 中，两个块各自的块级缩放因子为 4 和 448，共用的张量级缩放因子为 0.5。两块的首项均解码为 1.5，分别还原为 3 和 336。窄屏下数值与对应字段分行对齐。HiFloat4 存储估算将微指数与块级缩放因子一并列明。
+
+本次核对了构建后的页面、脚本、公开 JSON、搜索索引和 SQLite 数据。公开 JSON 中的数值与布尔字段与 v2.0.3 一致。文案参与生成部分 SQLite 内部标识，跨版本引用请使用公开数据接口的稳定标识。
 
 ## 资料范围
 
@@ -35,10 +43,10 @@
 ## 复验记录
 
 - Node.js 24.14.1、npm 11.11.0。在干净目录从版本快照执行 `npm ci --offline`、`npm run db -- --check`、`npm test`、`SITE_URL=https://mikusilicon.mirena125194847.chatgpt.site npm run build`。构建包含 SQLite、搜索索引、TypeScript 检查、静态正文与 API。未缓存依赖时使用普通 `npm ci`。
-- `npm run check:pages` 验证 217 个入口的 433 个 HTML 响应，覆盖有无尾斜线两种形式、[无脚本正文](pages-test.txt)、证据、内链、OG、JSON-LD 以及 215 条规范地址。检索结果和个人资料库不收入站点地图。
-- [61 组单元与数据测试](unit-test.txt) 覆盖位型往返、舍入、分块与敏感性、模型边界、原始样本、引用、硬件口径和 API。130 个 JSON 文件通过版本、摘要、主外键与缺页检查。
+- `npm run check:pages -- --browser` 验证 217 个入口的 433 个 HTML 响应，覆盖有无尾斜线两种形式、[无脚本正文](pages-test.txt)、证据、内链、OG、JSON-LD 以及 215 条规范地址。检索结果和个人资料库不收入站点地图。
+- [73 组单元与数据测试](unit-test.txt) 覆盖位型往返、舍入、分块与敏感性、模型边界、原始样本、引用、硬件口径和 API。130 个 JSON 文件通过版本、摘要、主外键与缺页检查。
 - `npm run e2e` 在 Chrome 中执行[95 项交互、截图及全站巡检](browser-test.txt)，涵盖全部入口、站内链接、锚点和控制台异常。另以 320、768、1024、1200、1728、3840 像素宽度检查重点页面。
-- [三引擎回归](cross-test.txt) 覆盖 Chromium、Firefox、WebKit，各使用桌面和触控窄屏，核对搜索、导出、张量、分层算子、训练规划、实测筛选等 36 组交互。具体环境见[脚本说明](cross.md)。
+- [三引擎回归](cross-test.txt) 覆盖 Chromium、Firefox、WebKit，各使用桌面和触控窄屏，核对搜索、导出、精度实验入口、缩放因子图解、张量、分层算子、训练规划、实测筛选等 48 组交互。具体环境见[脚本说明](cross.md)。
 - 通过固定版本汇总表核查 240 行整机记录及其上游结果目录、提交代码和性能日志路径。CSV 读回核对 105 个 Metal 原始计时。独立复算 7B、四卡 RTX A6000 预设，模型每卡 39,274,289,152 B。保留完整梯度时还需额外显存，见[训练预算](planner.md)。
 - `npm run screens` 生成四组截图总览。原始截图保存在 [screens](screens/) 目录。
 

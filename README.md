@@ -4,7 +4,7 @@
 
 [打开 ChatGPT Sites 站点](https://mikusilicon.mirena125194847.chatgpt.site) · [下载发布包](https://github.com/miku-qaq/MikuSilicon/releases) · [查看构建结果](https://github.com/miku-qaq/MikuSilicon/actions/workflows/ci.yml)
 
-**v2.0.3**　[版本变更](CHANGELOG.md) · [数据清单](https://mikusilicon.mirena125194847.chatgpt.site/api/v1/index.json) · [四卡训练规划](https://mikusilicon.mirena125194847.chatgpt.site/tools/planner?device=rtx-a6000) · [实测数据库](https://mikusilicon.mirena125194847.chatgpt.site/benchmarks)
+**v2.0.4**　[版本变更](CHANGELOG.md) · [数据清单](https://mikusilicon.mirena125194847.chatgpt.site/api/v1/index.json) · [四卡训练规划](https://mikusilicon.mirena125194847.chatgpt.site/tools/planner?device=rtx-a6000) · [实测数据库](https://mikusilicon.mirena125194847.chatgpt.site/benchmarks)
 
 公开站点与 GitHub 仓库分别管理权限。本版含 9 家厂商、121 个变体与规划项、44 个架构节点、25 种数值格式、1,274 条按操作记录的能力与状态及 274 份来源。硬件页峰值和训练工具计算值属于理论口径。另设独立实测库，保留 240 条 MLPerf Inference v5.0 整机记录与 105 个 Apple M5 矩阵乘法计时样本。
 
@@ -24,7 +24,7 @@ npm run dev
 
 ## 建议试用路径
 
-从[混合精度主页](https://mikusilicon.mirena125194847.chatgpt.site/formats)可直接进入[数值分布](https://mikusilicon.mirena125194847.chatgpt.site/formats?tab=distribution)和[量化实验](https://mikusilicon.mirena125194847.chatgpt.site/formats?tab=scaling)。在具体格式词条里，也可以沿用原来的实验标签。[查看共享尺度如何影响编码](docs/precision.md)。
+从[混合精度主页](https://mikusilicon.mirena125194847.chatgpt.site/formats)可直接进入[数值分布](https://mikusilicon.mirena125194847.chatgpt.site/formats?tab=distribution)和[量化实验](https://mikusilicon.mirena125194847.chatgpt.site/formats?tab=scaling)。在具体格式词条里，也可以沿用原来的实验标签。[查看共享缩放因子如何影响编码](docs/precision.md)。
 
 1. 查阅 [FP64 位布局](https://mikusilicon.mirena125194847.chatgpt.site/formats/fp64#encoding)，每一格代表一位。打开 [B200](http://127.0.0.1:5190/hardware/b200)，从架构进入 Blackwell，跳转 [NVFP4 两级缩放图](https://mikusilicon.mirena125194847.chatgpt.site/formats/nvfp4#encoding)。点“复现实验”，查看两个块中同一码字的还原值。实验链接会包含手动数据，分享前确认内容可公开。
 2. 选择支持硬件，查看原生矩阵条件并添加两个或更多变体。对比页可改基准、顺序、版本和能效指标，复制 URL 或导出 CSV、Excel、LaTeX，在来源面板导出 BibTeX、RIS。打开共享对比链接会更新本地对比栏。
