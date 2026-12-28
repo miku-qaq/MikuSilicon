@@ -108,7 +108,7 @@ test('RNE 邻间中点、下溢、上溢、负零与 NaN', () => {
     assert.equal(neighbors(scalars[id], scalars[id].max).next, undefined)
   }
 })
-test('MX 参考取幂、TE 尺度、边界、对称 MXINT8 与分块隔离', () => {
+test('MX 参考取幂、TE 缩放因子、边界、对称 MXINT8 与分块隔离', () => {
   assert.equal(mxScale(7, 6), 1)
   assert.equal(mxScale(7, 6, true), 2)
   assert.equal(mxScale(0, 6), 1)
@@ -136,7 +136,7 @@ test('MX 参考取幂、TE 尺度、边界、对称 MXINT8 与分块隔离', () 
     [-127 / 64, 1, 0.5],
   )
 })
-test('NVFP4 两级尺度与 HiFloat4 三级阈值可手算复验', () => {
+test('NVFP4 两级缩放因子与 HiFloat4 三级阈值可手算复验', () => {
   const q = quantize([2688, 224, ...Array(14).fill(0), 6, 1.25], { id: 'nvfp4' })
   assert.equal(q.global, 1)
   assert.equal(q.rows[0].local, 448)
@@ -166,7 +166,7 @@ test('NVFP4 两级尺度与 HiFloat4 三级阈值可手算复验', () => {
     assert.equal(zero.rmse, 0)
   }
 })
-test('同一输入可复现，Token、通道、张量与自定义块有独立尺度', () => {
+test('同一输入可复现，Token、通道、张量与自定义块有独立缩放因子', () => {
   const data = generate('normal', 39, 12)
   assert.deepEqual(data, generate('normal', 39, 12))
   assert.equal(data[13], 12)
@@ -189,7 +189,14 @@ test('同一输入可复现，Token、通道、张量与自定义块有独立尺
   assert.throws(() => custom(''))
 })
 test('元数据与存储估算器共享定义，含末块填充和全局量', () => {
-  const costs: Record<string, number> = { nvfp4: 22, mxfp4: 17, mxfp8: 33, mxfp6: 25, mxint8: 33, hifloat4: 36 }
+  const costs: Record<string, number> = {
+    nvfp4: 22,
+    mxfp4: 17,
+    mxfp8: 33,
+    mxfp6: 25,
+    mxint8: 33,
+    hifloat4: 36,
+  }
   for (const [id, bytes] of Object.entries(costs)) {
     const record = formats.find((f) => f.id === id)!
     assert.equal(packed([17], record).total, bytes)

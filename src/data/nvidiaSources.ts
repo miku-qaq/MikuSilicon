@@ -344,7 +344,7 @@ const entries: [string, string, string, string, string, string?, string?][] = [
     'NVFP4 4-Bit Quantization',
     'https://developer.nvidia.com/nvfp4',
     '动态版',
-    'E2M1、E4M3 与 FP32 尺度',
+    'E2M1 元素、E4M3 块级缩放因子与 FP32 张量级缩放因子',
   ],
   [
     'pas',

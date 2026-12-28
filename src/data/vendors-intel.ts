@@ -149,7 +149,7 @@ function gaudiCaps(gen: 2 | 3): Support[] {
       ? cap(
           'e4m3fn',
           'no',
-          'Gaudi 2 不原生支持 torch.float8_e4m3fn。FP8-143 上限 240，保留无穷编码。运行已有模型时软件自动调整缩放，不能假定上限为 448。',
+          'Gaudi 2 不原生支持 torch.float8_e4m3fn。FP8-143 上限 240，保留无穷编码。运行已有模型时软件自动调整缩放因子，不能假定上限为 448。',
           ['gaudi-fn'],
           { operation: '原生 E4M3FN', software: 'PyTorch · Gaudi 1.24.3' },
         )
@@ -174,7 +174,7 @@ function gaudiCaps(gen: 2 | 3): Support[] {
 const software = [
   fact(
     'PyTorch · Gaudi 1.24.3',
-    'Intel Neural Compressor 先测量模块统计量并计算缩放，再进入量化模式。需核对支持的模块清单。',
+    'Intel Neural Compressor 先测量模块统计量并计算缩放因子，再进入量化模式。需核对支持的模块清单。',
     'gaudi-inc',
   ),
   fact('低层编程', 'TPC-C 扩展 C99，提供宽向量类型、张量访存与数学内建函数。', 'g2', 'g3'),
@@ -205,7 +205,7 @@ export const intelDevices: Device[] = [
     status: '已发布',
     date: '2022-05-10',
     summary:
-      'Gaudi 2 在同一颗芯片上集成矩阵引擎、向量核心和 24 个 RDMA 接口。FP8-143 具有自己的数值范围，移植 E4M3FN 模型要检查缩放。',
+      'Gaudi 2 在同一颗芯片上集成矩阵引擎、向量核心和 24 个 RDMA 接口。FP8-143 具有自己的数值范围，移植 E4M3FN 模型要检查缩放因子。',
     memory: 96,
     memoryType: 'HBM2E',
     bandwidth: 2460,

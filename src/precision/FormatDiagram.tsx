@@ -79,8 +79,8 @@ export function FormatDiagram({ format, source }: { format: Format; source?: Rea
     const scale = scheme.id === 'nvfp4' ? 'e4m3fn' : scheme.id === 'hifloat4' ? 'e6m2' : 'e8m0'
     const levels = [
       ...layouts.map((layout, i) => ({ label: i === 0 ? '元素 q' : '元素 q 备选', layout })),
-      { label: '块尺度 s', layout: bitLayouts(scale)[0] },
-      ...(scheme.globalBits ? [{ label: '张量尺度 g', layout: bitLayouts('fp32')[0] }] : []),
+      { label: '块级缩放因子 s', layout: bitLayouts(scale)[0] },
+      ...(scheme.globalBits ? [{ label: '张量级缩放因子 g', layout: bitLayouts('fp32')[0] }] : []),
     ]
     return (
       <div className="formatDiagram">

@@ -11,13 +11,13 @@ const clamp = (x: number, min: number, max: number) => Math.max(min, Math.min(ma
 function restoration(format: string) {
   switch (format) {
     case 'nvfp4':
-      return 'q × E4M3FN 块尺度 × FP32 张量尺度。'
+      return 'q × E4M3FN 块级缩放因子 × FP32 张量级缩放因子。'
     case 'hifloat4':
-      return 'q × E6M2 块尺度 × 2ᵃ⁺ᵇ。微指数 a、b 分别由每 8 个和每 4 个元素共享。'
+      return 'q × E6M2 块级缩放因子 × 2ᵃ⁺ᵇ。微指数 a、b 分别由每 8 个和每 4 个元素共享。'
     case 'mxint8':
-      return 'q × 2⁻⁶ × E8M0 块尺度。INT8 数轴包含 −128，量化实验只用 −127 至 127。'
+      return 'q × 2⁻⁶ × E8M0 块级缩放因子。INT8 数轴包含 −128，量化实验只用 −127 至 127。'
     default:
-      return 'q × E8M0 块尺度。'
+      return 'q × E8M0 块级缩放因子。'
   }
 }
 

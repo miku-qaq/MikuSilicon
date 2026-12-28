@@ -298,8 +298,11 @@ export default function Study({
           </Field>
         )}
         {config.format === 'mxfp8' && config.element === 'e4m3fn' && (
-          <Field label="选尺度策略">
-            <select value={config.te ? 'te' : 'ocp'} onChange={(e) => update({ te: e.target.value === 'te' })}>
+          <Field label="缩放因子策略">
+            <select
+              value={config.te ? 'te' : 'ocp'}
+              onChange={(e) => update({ te: e.target.value === 'te' })}
+            >
               <option value="ocp">OCP MX 1.0</option>
               <option value="te">TE 2.21</option>
             </select>
@@ -457,7 +460,7 @@ function TensorView({ sample, result: r }: { sample: Sample; result: Analysis })
           items={[
             ['输入值', num(data[index], 9)],
             ['元素位型', <code>{r.codes[index]}</code>],
-            ['有效尺度', num(r.scales[index], 9)],
+            ['有效缩放因子', num(r.scales[index], 9)],
             ['还原值', num(r.values[index], 9)],
             ['误差', num(r.values[index] - data[index], 8)],
           ]}
@@ -540,7 +543,11 @@ function NetworkView({
             <button className="pl-action" disabled={!peak} onClick={() => update({ protect: [most.layer] })}>
               仅保留最高敏感层
             </button>
-            <button className="pl-action" disabled={!c.protect.length} onClick={() => update({ protect: [] })}>
+            <button
+              className="pl-action"
+              disabled={!c.protect.length}
+              onClick={() => update({ protect: [] })}
+            >
               清空选择
             </button>
           </div>

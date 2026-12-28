@@ -13,7 +13,7 @@ function classify(s: Scalar, x: number, bits: string) {
   if (x === 0) return Object.is(x, -0) ? '负零' : '零'
   if (s.shape === 'int') return '二进制补码'
   if (s.shape === 'fixed') return '符号与幅度 · 间隔 0.25'
-  if (s.shape === 'unsigned') return '无符号尺度'
+  if (s.shape === 'unsigned') return '无符号缩放因子'
   if (Math.abs(x) < s.normal) return s.shape === 'hif8' ? 'DML · 扩展指数' : '非正规数 · 无隐含首位 1'
   if (s.shape === 'hif8') return '正规数 · 前缀决定指数与尾数宽度'
   return '正规数 · 实际指数 ' + (parseInt(bits.slice(1, 1 + s.exponent), 2) - s.bias)
@@ -103,15 +103,15 @@ function PeerBlock({ q }: { q: Quantized }) {
       </span>
       {mx ? (
         <span>
-          E8M0 块尺度 <code>{local}</code>
+          E8M0 块级缩放因子 <code>{local}</code>
         </span>
       ) : hi ? (
         <>
           <span>
-            E6M2 块尺度 <code>{peak === 0 ? '2⁻⁴⁸（最小值）' : local}</code>
+            E6M2 块级缩放因子 <code>{peak === 0 ? '2⁻⁴⁸（最小值）' : local}</code>
           </span>
           <span>
-            微指数因子{' '}
+            微指数缩放因子{' '}
             <code>
               2^({first.micro8} + {first.micro4})
             </code>
@@ -119,17 +119,17 @@ function PeerBlock({ q }: { q: Quantized }) {
         </>
       ) : (
         <span>
-          全局 <code>{num(q.global, 9)}</code> × 块尺度 <code>{local}</code>
+          张量级缩放因子 <code>{num(q.global, 9)}</code> × 块级缩放因子 <code>{local}</code>
         </span>
       )}
       {integer && (
         <span>
-          隐式因子 <code>2⁻⁶（1/64）</code>
+          隐式缩放因子 <code>2⁻⁶（1/64）</code>
         </span>
       )}
       {(!mx || integer) && (
         <span>
-          有效尺度 <code>{num(first.scale, 9)}</code>
+          有效缩放因子 <code>{num(first.scale, 9)}</code>
         </span>
       )}
     </div>
@@ -190,8 +190,8 @@ export default function Encoder({ format }: { format: string }) {
         {def && (
           <div className="pl-peer-context">
             <p className="pl-context" id="peer-hint">
-              「块内另一元素」是与十进制输入共享尺度的第二个数。改变它可能影响第一个数的编码和误差。其余{' '}
-              {def.block - 2} 项补零。
+              「块内另一元素」是同一块里的第二个数，其余 {def.block - 2}{' '}
+              项补零。它与首项共享缩放因子，改变它可能影响首项的编码和误差。
             </p>
             {!(result instanceof Error) && result.q && <PeerBlock q={result.q} />}
           </div>
@@ -259,7 +259,7 @@ export default function Encoder({ format }: { format: string }) {
               })}
             </div>
             <small>
-              点按任意位切换 0 / 1。{def && '翻转位型时尺度不变。'}误差始终相对十进制输入计算。
+              点按任意位切换 0 / 1。{def && '翻转位型时缩放因子不变。'}误差始终相对十进制输入计算。
               {s.id === 'tf32' ? '此处按 19 位逻辑精度演示，内部布局由实现定义。' : ''}
             </small>
           </div>

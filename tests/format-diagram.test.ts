@@ -10,7 +10,7 @@ import { fieldColor } from '../src/precision/fieldColor'
 
 const widths = (id: string) => bitLayouts(id).map((l) => l.parts.map((p) => p.width))
 
-test('格式图逐位覆盖已收录编码，标量不包含外部尺度，文章保留出处', () => {
+test('格式图逐位覆盖已收录编码，标量不包含外部缩放因子，文章保留出处', () => {
   for (const f of formats) {
     const rows = bitLayouts(f.id)
     assert.deepEqual(

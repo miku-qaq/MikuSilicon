@@ -48,19 +48,26 @@ function formula(q: Quantized) {
   const id = q.recipe.id
   const rule = q.recipe.experiment?.rule
   if (rule && rule !== 'default')
-    return '自定义尺度使用 ' + rules[rule] + '。全局尺度保留，块尺度在参考精度下计算。'
+    return (
+      '按“' +
+      rules[rule] +
+      '”规则以参考精度计算块级缩放因子。' +
+      (q.scheme === 'nv' ? '张量级缩放因子保持不变。' : '')
+    )
   if (q.scheme === 'nv')
-    return 'g = amax(张量) / 2688，s = E4M3FN(amax(块) / (6g))，还原 q × s × g。g 存为 FP32，块尺度舍入为零时该块归零。'
+    return '张量级缩放因子 g = amax(张量) / 2688，以 FP32 存储。块级缩放因子 s = E4M3FN(amax(块) / (6g))。还原值为 q × s × g。若 s 舍入为零，整块归零。'
   if (q.scheme === 'hi')
-    return '按论文算法 1 先转 BF16，一级尺度取 E6M2，8 元组与 4 元组分别判断阈值 4 和 2。还原 q × E6M2 × 2^(a+b)。'
+    return '按论文算法 1 先转 BF16。块级缩放因子 s 用 E6M2 编码。每 8 项和每 4 项分别按阈值 4 和 2 确定微指数 a 和 b。还原值为 q × s × 2^(a+b)。'
   if (q.scheme === 'mx') {
     const text = q.recipe.te
-      ? 'Transformer Engine 2.21 规则，s = 2^⌈log₂(amax / 448)⌉。'
-      : 'OCP MX §6.3 的参考规则，s = 2^(⌊log₂ amax⌋ − ⌊log₂ 元素上界⌋)。'
-    return text + '指数钳到 [−127, 127]。' + (id === 'mxint8' ? '元素采用对称补码，隐式乘 1/64。' : '')
+      ? 'Transformer Engine 2.21 规则，块级缩放因子 s = 2^⌈log₂(amax / 448)⌉。'
+      : 'OCP MX §6.3 的参考规则，块级缩放因子 s = 2^(⌊log₂ amax⌋ − ⌊log₂ 元素上界⌋)。'
+    return (
+      text + '指数钳到 [−127, 127]。' + (id === 'mxint8' ? '元素采用对称补码，隐式缩放因子为 1/64。' : '')
+    )
   }
-  if (q.granularity === 'none') return '直接将输入舍入到 ' + labels[id] + '，有效尺度为 1。'
-  return '对每组单独求 s = amax / 元素正上界，量化 x / s，反量化 q × s。采用零点 0 的参考策略。'
+  if (q.granularity === 'none') return '直接将输入舍入到 ' + labels[id] + '，有效缩放因子为 1。'
+  return '每组的缩放因子 s = amax / 元素正上界。量化 x / s，反量化 q × s。采用零点 0 的参考策略。'
 }
 function inspectScales(q: Quantized) {
   const r = q.rows[0]
@@ -159,6 +166,9 @@ function Tensor({
           role="slider"
           tabIndex={0}
           aria-label="张量元素索引"
+          aria-valuetext={
+            '索引 ' + i + '，有效缩放因子 ' + num(r.scale, 9) + '，还原值 ' + num(r.restored, 9)
+          }
           aria-valuenow={i}
           aria-valuemin={0}
           aria-valuemax={n - 1}
@@ -231,7 +241,7 @@ function Tensor({
         </strong>
       </p>
       <p className="pl-note">
-        {formula(q)} 图中底色标出共享尺度的元素，误差单独定标。
+        {formula(q)} 图中底色标出共享缩放因子的元素，误差单独定标。
         {q.scheme === 'hi' ? '细虚线为微指数分组。' : ''}
         点按数据列可固定位置。
       </p>
@@ -354,7 +364,7 @@ function Focused({
         </table>
       </div>
       <details className="pl-raw" onToggle={(e) => setExpanded(e.currentTarget.open)}>
-        <summary>逐元素数据与完整尺度</summary>
+        <summary>逐元素数据与缩放因子</summary>
         <div className="pl-scroll">
           <table className="pl-table">
             <thead>
@@ -362,7 +372,7 @@ function Focused({
                 <th>索引</th>
                 <th>原始值</th>
                 <th>组</th>
-                <th>尺度各层</th>
+                <th>缩放因子</th>
                 <th>位型</th>
                 <th>还原值</th>
                 <th>误差</th>
@@ -390,7 +400,7 @@ function Focused({
       <p className="pl-note">
         输入按 FP32 解析，每行 64 个通道，每行代表一个
         Token。末块不足按零补齐，误差统计排除填充项。除明确写出的格式转换外使用 binary64 计算。HiFloat8
-        取中点远离零，其余取偶。全零 MX 块取尺度
+        取中点远离零，其余取偶。全零 MX 块的缩放因子取
         1。这里只比较量化误差，未模拟张量核的排布、乘加、随机舍入或训练收敛。
       </p>
     </>
@@ -495,7 +505,7 @@ export default function Scaling({ format, standalone }: { format: string; standa
           >
             {def && (
               <option value="scheme">
-                {id === 'nvfp4' ? '双层' : id === 'hifloat4' ? '三级' : '分块'} · {def.block} 元素
+                {id === 'nvfp4' ? '两级' : id === 'hifloat4' ? '三级' : '分块'} · {def.block} 元素
               </option>
             )}
             {Object.entries(scaleNames).map(([k, v]) => (
@@ -507,7 +517,7 @@ export default function Scaling({ format, standalone }: { format: string; standa
           </select>
         </Field>
         {canTE && (!experimental || rule === 'default') && (
-          <Field label="选尺度策略">
+          <Field label="缩放因子策略">
             <select value={state.te === '1' ? '1' : '0'} onChange={(e) => update({ te: e.target.value })}>
               <option value="0">OCP MX 1.0</option>
               <option value="1">TE 2.21</option>
@@ -572,7 +582,7 @@ export default function Scaling({ format, standalone }: { format: string; standa
       {!standalone && format !== id && (
         <p className="pl-context">
           {scalars[format]?.shape === 'unsigned'
-            ? labels[format] + ' 仅用作尺度。'
+            ? labels[format] + ' 仅用作缩放因子。'
             : '当前词条为 ' + labels[format] + '。'}
           本次实验使用{' '}
           <b>
@@ -601,7 +611,7 @@ export default function Scaling({ format, standalone }: { format: string; standa
               ))}
             </select>
           </Field>
-          <Field label="尺度规则">
+          <Field label="缩放因子规则">
             <select value={rule} onChange={(e) => update({ rule: e.target.value })}>
               {Object.entries(rules).map(([k, v]) => (
                 <option key={k} value={k}>
@@ -613,7 +623,7 @@ export default function Scaling({ format, standalone }: { format: string; standa
           <p>
             实验参数不代表硬件支持。{def ? '规范块长为 ' + def.block + '。' : '参考块长为 16。'}当前块长{' '}
             {width}
-            ，尺度使用{rules[rule]}。
+            ，缩放因子按“{rules[rule]}”计算。
           </p>
         </div>
       )}

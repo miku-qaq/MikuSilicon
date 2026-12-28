@@ -53,7 +53,9 @@ function Block({ data, index, scaleName }: { data: Quantized; index: number; sca
         <span>
           {hi ? '整块' : '块 ' + (index + 1)} · {scaleName}
         </span>
-        <b>块尺度 s = {first.local}</b>
+        <b>
+          块级缩放因子 <span>s = {first.local}</span>
+        </b>
       </div>
       {hi && (
         <>
@@ -106,7 +108,7 @@ function Derivation({ data, scheme }: { data: Quantized; scheme: Scheme }) {
   const bits = block * scalars[payload].width
   return (
     <details className="sdDetails">
-      <summary>示例中的尺度怎么算？</summary>
+      <summary>缩放因子怎么算？</summary>
       {data.scheme === 'nv' ? (
         <>
           <div>
@@ -120,24 +122,24 @@ function Derivation({ data, scheme }: { data: Quantized; scheme: Scheme }) {
       ) : data.scheme === 'hi' ? (
         <>
           <div>
-            块峰值 {peak} 乘以 1/7，得到尺度 s = {rows[0].local}。前 8 项的峰值除以 s 得到 7，达到阈值 4，所以
-            a = 1。前 4 项的峰值除以 s × 2ᵃ 得到 3.5，达到阈值 2，所以 b = 1。
+            块峰值 {peak} 乘以 1/7，得到块级缩放因子 s = {rows[0].local}。前 8 项的峰值除以 s 得到 7，达到阈值
+            4，所以 a = 1。前 4 项的峰值除以 s × 2ᵃ 得到 3.5，达到阈值 2，所以 b = 1。
           </div>
-          <div>每块的尺度占 8 位，两层微指数分别占 8 位和 16 位。</div>
+          <div>块级缩放因子占 8 位，两层微指数分别占 8 位和 16 位。</div>
         </>
       ) : (
         <>
           <div>
             取块峰值与元素正上界各自的二进制指数，相减后用作 2 的幂次。两个块的峰值分别为 {rows[1].original}{' '}
             和 {peak}，元素正上界为 {scheme.id === 'mxint8' ? '127/64' : scalars[payload].max}
-            ，所以块尺度分别为 {rows[0].local} 和 {rows[block].local}。
+            ，所以两块的缩放因子分别为 {rows[0].local} 和 {rows[block].local}。
           </div>
           {scheme.id === 'mxint8' && <div>q 表示补码整数，乘 2⁻⁶ 后得到定点值。</div>}
         </>
       )}
       <div>
         按逻辑位宽，每块共 {bits + scheme.scaleBits} 位，含 {bits} 位元素和 {scheme.scaleBits} 位共享信息
-        {scheme.globalBits ? '，整张量另存 ' + scheme.globalBits + ' 位' : ''}。未计对齐填充。
+        {scheme.globalBits ? '，张量级缩放因子另占 ' + scheme.globalBits + ' 位' : ''}。未计对齐填充。
       </div>
     </details>
   )
@@ -186,7 +188,7 @@ export function ScaleDiagram({
         <>
           <div className="sdGlobal">
             <span>FP32 · 全张量共享</span>
-            <b>张量尺度 g = {data.global}</b>
+            <b>张量级缩放因子 g = {data.global}</b>
           </div>
           <div className="sdBranch sdSplit" aria-hidden="true" />
         </>

@@ -163,8 +163,8 @@ export function Footer({
 }
 export function scaleText(q: Quantized, r: Point) {
   const local = num(r.local)
-  if (q.scheme === 'nv') return '全局 ' + num(q.global) + ' × 块 ' + local
-  if (q.scheme === 'hi') return 'E6M2 ' + local + ' × 2^(' + r.micro8 + ' + ' + r.micro4 + ')'
-  if (q.recipe.id === 'mxint8') return local + ' × 1/64'
-  return local
+  if (q.scheme === 'nv') return '张量级缩放因子 ' + num(q.global) + ' × 块级缩放因子 ' + local
+  if (q.scheme === 'hi') return '块级缩放因子 ' + local + ' × 2^(' + r.micro8 + ' + ' + r.micro4 + ')'
+  if (q.scheme === 'mx') return '块级缩放因子 ' + local + (q.recipe.id === 'mxint8' ? ' × 1/64' : '')
+  return '缩放因子 ' + local
 }

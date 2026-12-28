@@ -16,6 +16,9 @@
 }
 .pl-peer-block span {
   min-width: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 .pl-peer-block span + span::before {
   content: '→';

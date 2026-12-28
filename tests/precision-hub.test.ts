@@ -20,7 +20,7 @@ test('混合精度首页的实验有各自的直达地址，详情页专有或�
     assert.equal(formatTab(tab), 'index')
 })
 
-test('从分布进入量化时保持每种基准编码，独立尺度转到对应的分块实验', () => {
+test('从分布进入量化时保持每种基准编码，独立缩放因子转到对应的分块实验', () => {
   for (const { id } of formats) {
     for (const element of schemes[id]?.elements ?? [id]) {
       const { href } = scalingLink(id, element)
@@ -39,7 +39,7 @@ test('从分布进入量化时保持每种基准编码，独立尺度转到对�
   }
 })
 
-test('MXFP8 编码器示例中更改同块的第二项，首项的位型和还原误差随共享尺度变化', () => {
+test('MXFP8 编码器示例中更改同块的第二项，首项的位型和还原误差随共享缩放因子变化', () => {
   const run = (peer: number) => {
     const input = [1.375, peer, ...Array(30).fill(0)]
     const { rows, groups } = quantize(input, { id: 'mxfp8', element: 'e4m3fn' })

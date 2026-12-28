@@ -16,12 +16,14 @@ function checkBlocks(id: string, input: number[], width: number, expected: numbe
   const q = quantize(input, { id })
   const html = render(id)
   assert.equal(diagrams(html), 1, id)
+  assert.equal(html.includes('张量级缩放因子'), id === 'nvfp4', id)
   const blocks = html.split(/<div\b[^>]*\bclass="[^"]*\bsdBlock\b[^"]*"[^>]*>/).slice(1)
   assert.equal(blocks.length, expected.length, id)
   assert.equal(q.block, width)
   assert.equal(q.groups, blocks.length)
   assert.equal(q.rmse, 0)
   const first = blocks.map((block, i) => {
+    assert.match(block, /块级缩放因子/, id)
     assert.equal(block.match(/\bclass="[^"]*\bsdCell\b[^"]*"/g)?.length, width, id)
     const shown = block.match(/<strong\b[^>]*\bclass="[^"]*\bsdValue\b[^"]*"[^>]*>\s*([\d.]+)\s*<\/strong>/)
     assert(shown, id + ' 第 ' + (i + 1) + ' 块缺少还原值')
@@ -40,7 +42,7 @@ for (const [id, payload, peak, bits] of [
   ['mxfp4', 'e2m1', 8, '0011'],
   ['mxint8', 'int8', 3, '01100000'],
 ] as const) {
-  test(id + ' 两个 32 项块的首项码字相同，E8M0 尺度分别为 2 和 4', () => {
+  test(id + ' 两个 32 项块的首项码字相同，E8M0 缩放因子分别为 2 和 4', () => {
     const input = [...pad(32, 3, peak), ...pad(32, 6, 2 * peak)]
     const { q, first } = checkBlocks(id, input, 32, [3, 6])
     assert.equal(q.payload, payload)
@@ -61,7 +63,7 @@ for (const [id, payload, peak, bits] of [
   })
 }
 
-test('NVFP4 两个 16 项块共用 FP32 张量尺度，分别读取 E4M3FN 块尺度', () => {
+test('NVFP4 两个 16 项块共用 FP32 张量级缩放因子，分别读取 E4M3FN 块级缩放因子', () => {
   const input = [...pad(16, 3, 12), ...pad(16, 336, 1344)]
   const { q, first } = checkBlocks('nvfp4', input, 16, [3, 336])
   assert.equal(q.payload, 'e2m1')
@@ -102,6 +104,6 @@ test('HiFloat4 每 64 项共享 E6M2，每 8 项共享 a，每 4 项共享 b', (
   })
 })
 
-test('标量位图不带分块示意，包括无符号尺度和 TF32', () => {
+test('标量位图不带分块示意，包括无符号缩放因子和 TF32', () => {
   for (const id of Object.keys(scalars)) assert.equal(diagrams(render(id)), 0, id)
 })

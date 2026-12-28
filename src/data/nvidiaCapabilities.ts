@@ -59,12 +59,12 @@ function scaled(cc: string, evidence: string[]): Support[] {
       return {
         format,
         level: 'matrix',
-        operation: '无块尺度矩阵乘加',
+        operation: '矩阵乘加（不带块级缩放因子）',
         input: name + ' × ' + name,
         acc: 'FP32 或 FP16',
         output: 'FP32 或 FP16',
         instruction: inst('f8f6f4', 32),
-        scale: '无内联块尺度',
+        scale: '无内联块级缩放因子',
         layout:
           layout(32) +
           (consumer
@@ -83,9 +83,9 @@ function scaled(cc: string, evidence: string[]): Support[] {
       format,
       instruction: inst('mxf8f6f4', 32, '1X'),
       input: format === 'mxfp8' ? 'E4M3 或 E5M2' : 'E2M3 或 E3M2',
-      scale: '沿 K 每 32 个值共享 UE8M0',
+      scale: '沿 K 每 32 个值共享一个 UE8M0 缩放因子',
       layout: layout(32) + (consumer && format === 'mxfp6' ? '，元素补齐到 8 bit' : ''),
-      detail: target + ' 可直接消费两侧块尺度。普通逐张量 FP8 内核不能替代这条路径。',
+      detail: target + ' 可直接使用两个输入的块级缩放因子。普通逐张量 FP8 内核不能替代这条路径。',
       software:
         api +
         (format === 'mxfp8'
@@ -103,12 +103,12 @@ function scaled(cc: string, evidence: string[]): Support[] {
       instruction: inst('mxf4', 64, '2X'),
       input: 'E2M1 × E2M1',
       layout: layout(64) + '，紧凑双元素打包',
-      scale: '沿 K 每 32 个值共享 UE8M0',
+      scale: '沿 K 每 32 个值共享一个 UE8M0 缩放因子',
       software:
         cc === '10.7'
           ? 'cuBLASLt 13.5 Update 1 提供 CUBLASLT_MATMUL_MATRIX_SCALE_VEC32_UE8M0。'
           : api + '。具体矩阵形状与库的实例化列表须分别核对。',
-      detail: target + ' 的 mxf4 路径在 K=64 时使用两组尺度。与 NVFP4 的尺度精度和粒度均不同。',
+      detail: target + ' 的 mxf4 路径在 K=64 时使用两组块级缩放因子，其精度和共享粒度均与 NVFP4 不同。',
       refs: [...hw, ...refs('cut')],
     },
     {
@@ -117,9 +117,9 @@ function scaled(cc: string, evidence: string[]): Support[] {
       instruction: inst('mxf4nvf4', 64, '4X'),
       input: 'E2M1 × E2M1',
       layout: layout(64) + '，紧凑双元素打包',
-      scale: '沿 K 每 16 个值一份非负 E4M3（UE4M3），张量另有 FP32 尺度',
+      scale: '沿 K 每 16 个值共享一个非负 E4M3（UE4M3）缩放因子，整张量另有一个 FP32 缩放因子',
       detail:
-        target + ' 的 mxf4nvf4 取 K=64 的四组块尺度。外层张量因子由软件处理。算子若输出 BF16，还需写回转换。',
+        target + ' 的 mxf4nvf4 在 K=64 时使用四组块级缩放因子，张量级缩放因子由软件处理。算子若输出 BF16，还需写回转换。',
       software: api + '。' + te,
       refs: [...hw, ...refs('nvfp', 'te', 'cut')],
     },
@@ -203,7 +203,7 @@ export function cuda(cc: string, ...evidence: string[]): Pick<Device, 'cc' | 'co
         code === 120
           ? '3.9.0 含 SM120 的分块缩放 GEMM 和稀疏示例。'
           : code === 100
-            ? '3.8.0 含 SM100 的 FP4、FP6、FP8 及块尺度变体。'
+            ? '3.8.0 含 SM100 的 FP4、FP6、FP8 及带块级缩放因子的变体。'
             : '使用明确列出 SM103 的版本和内核，核对数据布局。',
         'cut',
       ),
@@ -273,7 +273,7 @@ export function cuda(cc: string, ...evidence: string[]): Pick<Device, 'cc' | 'co
       'S8 / U8',
       'INT32',
       'mma.sync.aligned.m8n8k16',
-      '支持整数乘加。量化零点、尺度与反量化由算子处理。',
+      '支持整数乘加。量化零点、缩放因子与反量化由算子处理。',
     )
   if ([75, 80, 86, 89].includes(code))
     matrix(
@@ -317,7 +317,7 @@ export function cuda(cc: string, ...evidence: string[]): Pick<Device, 'cc' | 'co
   else
     no(
       ['e2m1', 'e2m3', 'e3m2', 'mxfp8', 'mxfp6', 'mxfp4', 'nvfp4'],
-      '此目标没有 PTX 中对应的 f8f6f4 或块尺度矩阵指令。软件先反量化再做乘法不计入此项。',
+      '此目标没有 PTX 中对应的 f8f6f4 或带块级缩放因子的矩阵指令。软件先反量化再做乘法不计入此项。',
     )
   if (code >= 89) {
     const encodings = ['e4m3', 'e5m2', ...([100, 103, 107, 120].includes(code) ? ['e2m1', 'e2m3', 'e3m2'] : [])]
@@ -329,7 +329,7 @@ export function cuda(cc: string, ...evidence: string[]): Pick<Device, 'cc' | 'co
         instruction: 'cvt.rn.satfinite.' + encoding + 'x2.f32',
         input: '2 × FP32',
         output: encoding.toUpperCase() + ' × 2',
-        detail: '最近偶数舍入，超出范围的有限输入饱和至带符号有限边界。此指令仅打包两个元素，未应用张量或块尺度。',
+        detail: '最近偶数舍入，超出范围的有限输入饱和至带符号有限边界。此指令仅打包两个元素，未应用张量级或块级缩放因子。',
         software:
           encoding === 'e4m3' || encoding === 'e5m2'
             ? '目标至少为 sm_89。'

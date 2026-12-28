@@ -119,7 +119,7 @@ const instData = [
     16384,
     1024,
     185,
-    '采用 2.4 GHz 峰值引擎频率的 CDNA 4 模组。ISA 同时规定不带尺度的 FP4 与带尺度的 MXFP4 路径，框架能否选中需独立验证。',
+    '采用 2.4 GHz 峰值引擎频率的 CDNA 4 模组。ISA 同时规定不带缩放因子的 FP4 路径和带缩放因子的 MXFP4 路径，框架能否选中需独立验证。',
   ],
   [
     'mi350p',
@@ -527,8 +527,8 @@ function cdnaCaps(g: number, id: string): Support[] {
           format,
           'matrix',
           (scaled
-            ? 'ABID[0] 置 1，显式读取 E8M0 分块尺度。'
-            : '不带 SCALE 的 MFMA 路径令 ABID[0] 为 0，内部尺度固定为 1，不载入尺度源。') +
+            ? 'ABID[0] 置 1，显式读取 E8M0 块级缩放因子。'
+            : '不带 SCALE 的 MFMA 路径令 ABID[0] 为 0，内部缩放因子固定为 1，无需从外部载入。') +
             '两侧可分别用 CBSZ 和 BLGP 选取元素格式。',
           references,
           {
@@ -536,7 +536,7 @@ function cdnaCaps(g: number, id: string): Support[] {
             input: element + '，可混合',
             acc: 'FP32',
             output: 'FP32',
-            scale: scaled ? '每 32 个元素共享 E8M0' : '无外部尺度',
+            scale: scaled ? '每 32 个元素共享一个 E8M0 缩放因子' : '无外部缩放因子',
             layout: '16×16×128，VGPR 源和目标按偶数对齐',
             operation: 'MFMA',
           },
@@ -1180,7 +1180,7 @@ export const amdArches: Arch[] = [
       ],
       [
         '2025-06-12',
-        'MFMA 在低位宽矩阵中加入显式尺度，两个输入可选择不同格式。支持 E2M1 的无缩放路径，也支持读取 E8M0 的分块计算。',
+        'MFMA 在低位宽矩阵中引入显式缩放因子，两个输入可选择不同格式。支持 E2M1 的无缩放路径，也支持读取 E8M0 的分块计算。',
         '相对 CDNA 3 增加 MXFP4、MXFP6、MXFP8，并转为 OCP FP8。AMD 特别说明 TF32 为软件模拟。',
         'OAM 版 256 CU，PCIe 版 128 CU',
         '每 CU 的 LDS 扩至 160 KiB，外部为 HBM3E。',
@@ -1189,7 +1189,7 @@ export const amdArches: Arch[] = [
       ],
       [
         '2026-07-23',
-        '以 MI455X 正式发布日为时间锚点。面向机架级 AI 与科学计算，矩阵核引入 16 / 32 分块与分数尺度能力。不同产品的 FP64 设计目标差异明显。',
+        '以 MI455X 正式发布日为时间锚点。面向机架级 AI 与科学计算，矩阵核支持 16 / 32 分块和分数缩放因子。不同产品的 FP64 设计目标差异明显。',
         '相对 CDNA 4，改用 WGP 和 Wave32 执行模型。',
         'MI455X · 8 XCD、256 WGP',
         'HBM4、192 MB L2',
@@ -1216,8 +1216,8 @@ export const amdArches: Arch[] = [
               'cdna-isa4',
             ),
             fact(
-              '尺度输入开关',
-              '16×16×128 与 32×32×64 的 F8F6F4 指令在 ABID[0] 置 1 时读取 E8M0 尺度，置 0 时按 1 计算。元素编码相同也可能走不同的缩放路径。',
+              '缩放因子输入开关',
+              '16×16×128 与 32×32×64 的 F8F6F4 指令在 ABID[0] 置 1 时读取 E8M0 缩放因子，置 0 时按 1 计算。元素编码相同也可能走不同的缩放路径。',
               'cdna-isa4',
             ),
           ],

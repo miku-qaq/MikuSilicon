@@ -14,7 +14,7 @@ const rtx = 'RTX PRO'
 const name5 = 'RTX PRO 5000 Blackwell'
 const name6 = 'RTX PRO 6000 Blackwell'
 const p5Date = '2025-03-18'
-const p4 = 'FP4 稀疏有效峰值，原表使用 AI TOPS。未指明尺度配方，不能自动视作 NVFP4 稠密峰值。'
+const p4 = 'FP4 稀疏有效峰值，原表使用 AI TOPS。未说明缩放因子的选取方式，不能自动视作 NVFP4 稠密峰值。'
 const nv = (duplexGBs: number, link = 'NVLink') => ({ duplexGBs, link })
 const pcie = (n: number) => 'PCIe ' + n + '.0 ×16'
 const cores = (count: number, tensor?: number, sm?: number) => [
@@ -147,7 +147,7 @@ const b200 = record(
     status: '已上市',
     role: dc,
     summary:
-      'B200 将两颗计算裸片封装为一块逻辑 GPU，使用 HBM3e 和第五代 NVLink。训练或推理用到 NVFP4 时，应同时检查块尺度布局和内核目标。这里收录 HGX 上的一块 SXM 模组，和搭配 Grace CPU 的 GB200 分开计算。',
+      'B200 将两颗计算裸片封装为一块逻辑 GPU，使用 HBM3e 和第五代 NVLink。训练或推理用到 NVFP4 时，应同时检查块级缩放因子的布局和内核目标。这里收录 HGX 上的一块 SXM 模组，和搭配 Grace CPU 的 GB200 分开计算。',
     memory: 180,
     memoryType: 'HBM3e',
     bandwidth: 8000,
@@ -490,7 +490,7 @@ const r5090 = record(
     uses: graphics,
     aliases: ['RTX 5090', '5090 FE'],
     summary:
-      'RTX 5090 引入第五代 Tensor Core 与 GDDR7。查阅本地推理上限时，须同时检查模型权重、上下文缓存与块尺度的显存占用。该项仅指桌面产品。',
+      'RTX 5090 引入第五代 Tensor Core 与 GDDR7。查阅本地推理上限时，须同时检查模型权重、上下文缓存与块级缩放因子的显存占用。该项仅指桌面产品。',
     memory: 32,
     memoryType: 'GDDR7',
     bandwidth: 1792,
@@ -821,7 +821,7 @@ const h100sxm94 = record(
 
 const researchH800 = f(
   'DeepSeek-V3',
-  '报告采用 2048 张 H800，节点内 8 张经 NVLink 和 NVSwitch 互联，跨节点走 InfiniBand。训练在 FP8 路径采用 E4M3 及细粒度尺度，没有披露全部板卡料号。',
+  '报告采用 2048 张 H800，节点内 8 张经 NVLink 和 NVSwitch 互联，跨节点走 InfiniBand。训练在 FP8 路径采用 E4M3 及细粒度缩放因子，没有披露全部板卡料号。',
   'ds',
 )
 const h800s = record({

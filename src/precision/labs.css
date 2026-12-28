@@ -219,6 +219,11 @@
   border-radius: 7px;
   gap: 4px 18px;
 }
+.pl-equation > span {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
 .pl-equation strong {
   font: 540 13px var(--mono);
   color: var(--accent);

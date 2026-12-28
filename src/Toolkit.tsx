@@ -18,7 +18,12 @@ const bytes = (n: number) =>
   n >= GiB ? number(n / GiB) + ' GiB' : n >= 1048576 ? number(n / 1048576) + ' MiB' : number(n) + ' B'
 const bits = formats.filter((f) => f.bits)
 const names = bits.map((f) => [f.id, f.name])
-function field(label: string, id: string, def?: number, opts?: { max?: number; min?: number; step?: number }) {
+function field(
+  label: string,
+  id: string,
+  def?: number,
+  opts?: { max?: number; min?: number; step?: number },
+) {
   return (
     <label>
       {label}
@@ -443,7 +448,12 @@ function Storage() {
                 })}
                 <Breakdown
                   total={p.total}
-                  data={{ 数据本体: p.data, 分块尺度: p.scales, 全局尺度: p.global, 对齐与填充: p.padding }}
+                  data={{
+                    数据本体: p.data,
+                    [f.id === 'hifloat4' ? '块级缩放因子与微指数' : '块级缩放因子']: p.scales,
+                    张量级缩放因子: p.global,
+                    对齐与填充: p.padding,
+                  }}
                 />
                 <p>
                   {number(p.n)} 个元素分为 {number(p.rows)} 行，每行 {number(p.rowBytes)} B。
@@ -471,10 +481,13 @@ function Storage() {
       <Details refs={['blas', ...f.refs, ...ref.refs]}>
         <code>块数 = 行数 × ⌈行长 / 块长⌉　　有效位宽 = 8 × 总字节数 / 元素数</code>
         <p>
-          沿所选轴逐行打包，末块补齐，数据行按所选字节边界向上对齐。块尺度单独紧密排列，整张量全局尺度另计。TF32
-          按 32 位容器，FP6 按紧凑 6 位。实际内核可能要求不同的转置副本与尺度 tile，未计入。
+          沿所选轴逐行打包，末块补齐，数据行按所选字节边界向上对齐。块级缩放因子单独紧密排列，张量级缩放因子另计。TF32
+          按 32 位容器，FP6 按紧凑 6 位。实际内核所需的转置副本和缩放因子布局可能不同，额外开销未计入。
         </p>
-        <p>例　2 × 17 的 NVFP4 按行划成 4 块，数据占 32 B，块尺度占 4 B，FP32 全局尺度 4 B，共计 40 B。</p>
+        <p>
+          例　2 × 17 的 NVFP4 按行划成 4 块，数据占 32 B，块级缩放因子占 4 B，FP32 张量级缩放因子占 4 B，共计
+          40 B。
+        </p>
       </Details>
     </>
   )
@@ -530,7 +543,7 @@ function Comm({ d }: { d: Device }) {
           {field('本轮计算窗口 ms', 'compute', 0)}
           {field('可重叠比例 %', 'overlap', 0)}
           {select('量化元数据', 'metadata', [
-            ['1', '计入紧凑尺度'],
+            ['1', '计入缩放因子（紧密排列）'],
             ['0', '仅数据本体'],
           ])}
         </div>

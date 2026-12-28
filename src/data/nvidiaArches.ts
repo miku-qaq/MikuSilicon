@@ -115,7 +115,7 @@ export const arches: Arch[] = [
     date: '2022-03-22',
     previous: 'ampere',
     summary:
-      'Hopper 把 FP8 矩阵乘法、异步张量搬运和跨线程块协作结合起来。Transformer Engine 可依据张量动态范围选择缩放和精度。',
+      'Hopper 把 FP8 矩阵乘法、异步张量搬运和跨线程块协作结合起来。Transformer Engine 可依据张量动态范围选择缩放因子和精度。',
     units: '第四代 Tensor Core，GH100 完整设计有 144 个 SM，H100 80 GB SXM5 和 PCIe 分别启用 132 和 114 个。',
     isa: 'sm_90 支持 E4M3 / E5M2。架构专用的 wgmma 需相应目标。常规块量化不代表支持 OCP MX 格式。',
     memory:
@@ -145,14 +145,14 @@ export const arches: Arch[] = [
     date: '2024-03-18',
     previous: 'hopper',
     summary:
-      'Blackwell 将分块尺度带入低比特矩阵指令。数据中心 B200 和专业工作站 RTX PRO 5000 都能处理 NVFP4，执行路径、内存系统和训练库支持却有显著差异。',
+      'Blackwell 的低比特矩阵指令可直接使用块级缩放因子。数据中心 B200 和专业工作站 RTX PRO 5000 都能处理 NVFP4，执行路径、内存系统和训练库支持却有显著差异。',
     units:
       '第五代 Tensor Core。GB100 的双裸片经 NV-HBI 互联，GB202 则用于工作站等产品。Ultra 的 GB110 采用独立目标。',
     isa: 'B200 为 CC 10.0，B300 为 10.3，RTX PRO 桌面版为 12.0。前两者用 tcgen05.mma，后者用 warp 级 mma.sync。版本号没有速度排序意义。',
     memory: 'B200 的统一缓存池为 256 KB/SM，RTX PRO 5000 为 128 KB/SM。前者用 HBM3e，后者用 GDDR7。',
     link: 'HGX B200 / B300 通过 NVLink 5 接入交换网络，每 GPU 1.8 TB/s 双向聚合。不要把 HGX 互联移植到桌面卡。',
     change:
-      '相对 Hopper 的 FP8 乘法，Blackwell 增加 FP6、FP4 及分块缩放。NVFP4 采用 16 元素块和 E4M3 尺度，MXFP4 采用 32 元素块和 E8M0。',
+      '相对 Hopper 的 FP8 乘法，Blackwell 增加 FP6、FP4 及分块缩放。NVFP4 每 16 个元素共享一个 E4M3 缩放因子，MXFP4 每 32 个元素共享一个 E8M0 缩放因子。',
     notes: [
       f(
         '训练框架',
@@ -174,7 +174,7 @@ export const arches: Arch[] = [
       ),
       f(
         '如何读取 FP4',
-        '无块缩放的 f8f6f4、采用块尺度的 mxf4 及 mxf4nvf4 各有独立的输入布局和累加条件。',
+        'f8f6f4 不使用块级缩放因子，mxf4 和 mxf4nvf4 则使用块级缩放因子。三者各有独立的输入布局和累加条件。',
         'ptx',
       ),
     ],

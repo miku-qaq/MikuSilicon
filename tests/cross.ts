@@ -238,7 +238,7 @@ async function precisionHub(p: Page) {
   const peer = p.locator('input[aria-describedby~="peer-hint"]')
   assert.equal(await peer.inputValue(), '42')
   assert.match(await p.locator('#peer-hint').innerText(), /30/)
-  assert.match(await p.locator('.pl-peer-block').innerText(), /0\.125/)
+  assert.match(await p.locator('.pl-peer-block').innerText(), /E8M0 块级缩放因子\s*0\.125/)
   await peer.fill('65536')
   await code.filter({ hasText: '0x03' }).waitFor()
   assert.equal(await p.locator('.pl-grid strong').first().innerText(), '1.5')
@@ -256,6 +256,13 @@ async function scales(p: Page) {
   await visit(p, '/formats/nvfp4?lab_mode=experimental&lab_width=4&lab_id=mxfp4#encoding')
   const diagram = p.locator('#encoding .scaleDiagram')
   await diagram.waitFor()
+  assert.match(await diagram.locator('.sdGlobal').innerText(), /张量级缩放因子 g = 0\.5/)
+  for (const [i, value] of [4, 448].entries()) {
+    assert.equal(
+      (await diagram.locator('.sdLocal b').nth(i).innerText()).replace(/\s+/g, ' '),
+      '块级缩放因子 s = ' + value,
+    )
+  }
   assert.deepEqual(await diagram.locator('.sdValue').allTextContents(), ['3', '336'])
   await diagram.locator('summary').click()
   await diagram.locator('.sdDetails[open]').waitFor()

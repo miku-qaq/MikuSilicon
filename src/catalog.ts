@@ -23,7 +23,7 @@ export const vendors = unique(devices.map((d) => d.vendor)),
 export const tools = [
   ['roofline', 'Roofline 分析', '根据峰值与带宽定位计算瓶颈'],
   ['memory', '显存估算', '拆解训练状态、分片与激活开销'],
-  ['storage', '存储开销', '比较打包、块尺度与对齐成本'],
+  ['storage', '存储开销', '比较打包、块级缩放因子和对齐开销'],
   ['communication', '通信开销', '集合通信、链路共享与重叠'],
   ['planner', '并行训练', 'TP、PP、CP、EP 与 MoE 预算'],
 ]

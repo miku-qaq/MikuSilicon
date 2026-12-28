@@ -175,7 +175,7 @@ export function validate(data: Catalog) {
         f.id + ' 分块参数错误',
       )
       if (f.globalBits !== undefined)
-        check(Number.isSafeInteger(f.globalBits) && f.globalBits > 0, f.id + ' 全局尺度错误')
+        check(Number.isSafeInteger(f.globalBits) && f.globalBits > 0, f.id + ' 张量级缩放因子位宽错误')
       if (scheme)
         check(
           scheme.block === f.block &&
@@ -193,7 +193,10 @@ export function validate(data: Catalog) {
   }
   for (const d of data.devices) {
     const name = d.id
-    check([d.vendor, d.name, d.variant, d.family, d.role, d.summary].every(filled), name + ' 变体必填信息缺失')
+    check(
+      [d.vendor, d.name, d.variant, d.family, d.role, d.summary].every(filled),
+      name + ' 变体必填信息缺失',
+    )
     check(
       data.arches.some((a) => a.id === d.arch && a.vendor === d.vendor),
       name + ' 架构失效或厂商不一致 ' + d.arch,

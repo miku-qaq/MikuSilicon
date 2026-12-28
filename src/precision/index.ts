@@ -112,7 +112,7 @@ const citations: [string, string, string, string, string, string, string, string
     'https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf',
     'v1.0 · 2023-09',
     '§5.1–5.4，§6.1–6.3，表 1–7',
-    'MX 各编码、E8M0、溢出处理、参考选尺度算法',
+    'MX 各编码、E8M0、溢出处理、选取缩放因子的参考算法',
     '规范',
   ],
   [
@@ -122,7 +122,7 @@ const citations: [string, string, string, string, string, string, string, string
     te + 'mxfp8/mxfp8.html',
     '2.21.0',
     'Scaling Factor Computation',
-    'E4M3 分块尺度向上取 2 的幂',
+    'E4M3 的块级缩放因子向上取整到 2 的幂',
     '开发者文档',
   ],
   [
@@ -152,7 +152,7 @@ const citations: [string, string, string, string, string, string, string, string
     'https://docs.nvidia.com/nemo/automodel/latest/nemo-automodel/nemo_automodel/components/quantization/nvfp4',
     '在线版 · ' + checked,
     'quantize_nvfp4、quantize_nvfp4_modelopt',
-    '每张量的 ModelOpt 表示与每行尺度的差别',
+    'ModelOpt 的张量级缩放因子与逐行缩放因子的差别',
     '开发者文档',
   ],
   [
@@ -172,7 +172,7 @@ const citations: [string, string, string, string, string, string, string, string
     'https://arxiv.org/pdf/2602.11287v2',
     'v2 · 2026-02-13',
     '§II，表 I–II，算法 1',
-    'HiFloat4 的 S1P2、三级尺度和 BF16 转换',
+    'HiFloat4 的 S1P2、三级缩放因子和 BF16 转换',
     '论文',
   ],
   [
@@ -291,10 +291,11 @@ const data: Record<string, Content> = {
   },
   e4m3fn: {
     aliases: ['E4M3', 'OCP E4M3', 'FP8 E4M3', 'FLOAT8E4M3FN'],
-    summary: 'OCP E4M3 与 ONNX E4M3FN 对应同一元素编码。保留 ±0 和 NaN，借用部分全 1 指数位型把上界扩到 448。',
+    summary:
+      'OCP E4M3 与 ONNX E4M3FN 对应同一元素编码。保留 ±0 和 NaN，借用部分全 1 指数位型把上界扩到 448。',
     origin: pair,
     refs: ['mx', 'onnx', 'fp8'],
-    use: '常用于权重与激活。还可用作 NVFP4 块尺度。名称只写 E4M3 时，需核对偏置和特殊位型。',
+    use: '常用于权重与激活。也可用于存储 NVFP4 的块级缩放因子。名称只写 E4M3 时，需核对偏置和特殊位型。',
   },
   e5m2: {
     aliases: ['FP8 E5M2', 'FLOAT8E5M2'],
@@ -334,10 +335,10 @@ const data: Record<string, Content> = {
   e2m1: {
     aliases: ['FP4 E2M1', 'FLOAT4E2M1', '普通 FP4'],
     summary:
-      '4 位元素恰有八种绝对值，分别为 0、0.5、1、1.5、2、3、4、6。MXFP4 和 NVFP4 共用它，块大小和尺度不同。',
+      '4 位元素恰有八种绝对值，分别为 0、0.5、1、1.5、2、3、4、6。MXFP4 和 NVFP4 共用它，块大小和缩放因子的格式不同。',
     origin: mx,
     refs: ['mx', 'nv'],
-    use: '在量化中先除以尺度，再就近取值。支持某种带尺度的矩阵指令，无法单独证明任意 E2M1 矩阵运算可用。',
+    use: '在量化中先除以缩放因子，再就近取值。支持某种带缩放因子的矩阵指令，无法单独证明任意 E2M1 矩阵运算可用。',
   },
 }
 function classic(s: Scalar, c: Content): SpecText {
@@ -374,7 +375,7 @@ function classic(s: Scalar, c: Content): SpecText {
         '本体开销',
         s.id === 'tf32'
           ? '32 bit。下文的 19 位为逻辑字段，PTX 内部布局由实现定义。'
-          : s.width + ' bit / 元素。编码本身不要求额外尺度。',
+          : s.width + ' bit / 元素。编码本身不要求额外缩放因子。',
       ),
     ],
     applications: [row('应用与限制', use)],
@@ -390,23 +391,23 @@ function extra(s: Scalar): SpecText {
         (s.max + 1) +
         ' 至 ' +
         s.max +
-        ' 的有符号整数。在线性量化中，尺度控制相邻编码对应的实数间距，零点控制原点。',
+        ' 的有符号整数。在线性量化中，缩放因子控制相邻编码对应的实数间距，零点控制原点。',
       origin: '本条采用 ONNX QuantizeLinear-25。整数编码无统一的首发年份。',
       refs: s.width === 8 ? ['int', 'mx'] : ['int', 'pack' + s.width],
       encoding: [row('编码', s.width + ' 位二进制补码。全 0 表示零，指数、偏置与尾数不适用。')],
       properties: [
         row('可取范围', '−' + (s.max + 1) + ' 至 ' + s.max + '，步长 1。无非正规数、无穷或 NaN。'),
-        row('量化', 'q = clamp(roundEven(x / 尺度) + 零点)。编码器取尺度 1、零点 0。'),
+        row('量化', 'q = clamp(roundEven(x / 缩放因子) + 零点)。编码器将缩放因子设为 1，零点设为 0。'),
       ],
       scaling: [
         row(
           '打包',
           s.width === 8
-            ? '每元素一字节。MXINT8 另有隐式尺度。'
+            ? '每元素一字节。MXINT8 还包含隐式缩放因子 2⁻⁶。'
             : 'ONNX 每字节打包 ' + 8 / s.width + ' 个元素，从低位开始，末尾不足补零。',
         ),
       ],
-      applications: [row('反量化', '按 (q − 零点) × 尺度还原。执行矩阵运算时需核对有无符号及累加位宽。')],
+      applications: [row('反量化', '按 (q − 零点) × 缩放因子还原。执行矩阵运算时需核对有无符号及累加位宽。')],
     }
   if (s.shape === 'hif8')
     return {
@@ -430,7 +431,7 @@ function extra(s: Scalar): SpecText {
         ...boundaries(s),
         row('舍入', '实验按 TA 就近取值，中点远离零，有限值越界饱和。论文另有混合舍入。'),
       ],
-      scaling: [row('存储', '8 bit / 元素。无强制块尺度。')],
+      scaling: [row('存储', '8 bit / 元素。无需额外的块级缩放因子。')],
       applications: [row('应用', '论文评估前反向统一 HiF8 的训练方案。仿真结果与原生硬件吞吐需分开判断。')],
     }
   if (s.shape === 'fixed')
@@ -453,8 +454,8 @@ function extra(s: Scalar): SpecText {
     family: '缩放因子',
     aliases: e8 ? ['UE8M0', 'FP8 E8M0', 'FLOAT8E8M0'] : ['UE6M2', 'HiF4 E6M2'],
     summary: e8
-      ? 'OCP MX 块使用的无符号 2 的整数次幂。原始字节减 127 得到实际指数，0xFF 单独保留给 NaN。'
-      : 'HiFloat4 的无符号一级尺度。保留 2 位尾数，可在相邻的 2 的幂之间细分幅度。',
+      ? 'OCP MX 的块级缩放因子，取值为 2 的整数次幂。原始字节减 127 得到实际指数，0xFF 单独保留给 NaN。'
+      : 'HiFloat4 使用的第一级缩放因子，采用无符号编码。保留 2 位尾数，可在相邻的 2 的幂之间细分幅度。',
     origin: e8 ? mx : h4,
     refs: e8 ? ['mx', 'te8'] : ['hi4'],
     encoding: [
@@ -464,15 +465,15 @@ function extra(s: Scalar): SpecText {
     properties: [
       row('最大有限值', e8 ? '2^127' : '49152'),
       row('最小正规正数', two(s.tiny)),
-      row('实验舍入', '独立编码取最近可用值，中点取偶，越界钳位。块内尺度按所选方案计算。'),
+      row('实验舍入', '独立编码取最近可用值，中点取偶，越界钳位。块级缩放因子按所选方案计算。'),
     ],
     scaling: [row('开销', '每块的这一层占 8 bit。')],
     applications: [
       row(
         '应用',
         e8
-          ? 'MX v1.0 的参考算法与 Transformer Engine 计算 MXFP8 尺度的取整方向不同。'
-          : '在 HiFloat4 中再与两级微指数一起还原有效尺度。',
+          ? 'MX v1.0 的参考算法与 Transformer Engine 计算 MXFP8 缩放因子的取整方向不同。'
+          : '在 HiFloat4 中，E6M2 与两级微指数共同决定有效缩放因子。',
       ),
     ],
   }
@@ -480,7 +481,7 @@ function extra(s: Scalar): SpecText {
 const blockText: Record<string, [string, string, string, string, string[], string]> = {
   mxfp8: [
     'FP8',
-    '32 个 E4M3 或 E5M2 共享一个 E8M0 尺度，把整张量的幅度问题缩小到局部块。',
+    '每 32 个 E4M3 或 E5M2 元素共享一个 E8M0 缩放因子。各块可根据自己的最大绝对值独立缩放。',
     'E4M3FN 或 E5M2',
     'Transformer Engine 2.21 的 E4M3 路径向上取整 log₂(amax / 448)，与 OCP 参考算法可得不同结果。',
     ['mx', 'te8'],
@@ -488,7 +489,7 @@ const blockText: Record<string, [string, string, string, string, string[], strin
   ],
   mxfp6: [
     'FP6',
-    '每 32 个六位数使用一个幂尺度。元素可选更密的 E2M3 或动态范围更大的 E3M2。',
+    '每 32 个 6 位元素共享一个 E8M0 缩放因子，其值为 2 的整数次幂。元素可选更密的 E2M3 或动态范围更大的 E3M2。',
     'E3M2 或 E2M3',
     '6 bit 的紧密打包与按字节存放有不同成本。',
     ['mx'],
@@ -496,15 +497,15 @@ const blockText: Record<string, [string, string, string, string, string[], strin
   ],
   mxfp4: [
     'FP4',
-    '每 32 个 E2M1 值共享一个 8 位幂尺度。同一块出现离群值时，其余值的量化步长随之增大。',
+    '每 32 个 E2M1 元素共享一个 8 位 E8M0 缩放因子。同一块中的离群值可能增大其余元素的量化步长。',
     'E2M1',
-    '对于 amax = 7 的块，OCP 参考尺度为 1，最大元素钳到 6。',
+    '当块内最大绝对值为 7 时，OCP 参考算法给出的缩放因子为 1，最大幅值被限制为 6。',
     ['mx'],
-    '用于低位宽矩阵或权重存储。与 NVFP4 比较时应固定张量，分别记录块长与尺度类型。',
+    '用于低位宽矩阵或权重存储。与 NVFP4 比较时应固定张量，分别记录块长与缩放因子类型。',
   ],
   mxint8: [
     '整数',
-    '32 个 8 位补码共用 E8M0。每个码字还含隐式 2⁻⁶ 定点尺度，不能按裸 INT8 直接还原。',
+    '每 32 个 8 位补码共享一个 E8M0 缩放因子。还原时还要乘以隐式定点缩放因子 2⁻⁶。',
     '有符号补码 × 2⁻⁶',
     '实验采用对称范围，舍入后夹到 ±127，保留 −128 不用。最大元素值为 127/64。',
     ['mx'],
@@ -512,9 +513,9 @@ const blockText: Record<string, [string, string, string, string, string[], strin
   ],
   nvfp4: [
     'FP4',
-    '每 16 个 E2M1 值共用一个 E4M3 块尺度，再乘整张量共享的 FP32 尺度。两级尺度让不同幅值的块各自利用 4 位的取值空间。',
+    'NVFP4 使用两级缩放因子。每 16 个 E2M1 元素共享一个 E4M3FN 块级缩放因子，整个张量共享一个 FP32 张量级缩放因子。',
     'E2M1',
-    '全局 g = amax(张量) / (6 × 448)，块尺度 s = E4M3(amax(块) / (6g))，还原值为 q × s × g。',
+    '张量级缩放因子 g = amax(张量) / (6 × 448)，块级缩放因子 s = E4M3FN(amax(块) / (6g))，还原值为 q × s × g。',
     ['nv', 'nemo', 'nvintro', 'mx'],
     '实验采用逐行 1×16 块和确定性舍入。Transformer Engine 的训练配方还可涉及二维权重块、随机舍入与 Hadamard 变换。',
   ],
@@ -522,7 +523,7 @@ const blockText: Record<string, [string, string, string, string, string[], strin
     'FP4',
     '64 个 S1P2 值共享 32 位元数据。第一级刻画整块幅度，另外两级用单比特微指数分别调整每 8 个和每 4 个元素。',
     'S1P2，与 E1M2 数值等价',
-    '一级 E6M2 取 BF16 峰值与 BF16(1/7) 的乘积。每 8 个元素的归一化峰值达到 4 时取 a = 1，每 4 个在除以 2ᵃ 后达到 2 时取 b = 1。还原 q × E6M2 × 2^(a+b)。',
+    '第一级缩放因子 E6M2 取 BF16 峰值与 BF16(1/7) 的乘积。每 8 个元素的归一化峰值达到 4 时取 a = 1，每 4 个在除以 2ᵃ 后达到 2 时取 b = 1。还原 q × E6M2 × 2^(a+b)。',
     ['hi4', 'cann'],
     '论文算法 1 使用 BF16 输入，可选中点取偶或远离零。实验选取偶，未模拟融合指令。',
   ],
@@ -535,10 +536,10 @@ function composite(id: string): SpecText {
     hi = id === 'hifloat4',
     isMx = !nv && !hi
   const metadata = nv
-    ? '每 16 个元素共享 E4M3FN，整张量另加 32 位。TE 2.21 的行向尺度数组还会按 128 行、4 列对齐。'
+    ? '每 16 个元素共享一个 8 位 E4M3FN 缩放因子，整个张量另存一个 32 位 FP32 缩放因子。TE 2.21 的行向缩放因子数组按 128 行、4 列对齐。'
     : hi
-      ? '每 64 个元素共享 8 + 8×1 + 16×1 位。'
-      : '每 32 个元素共享 8 位 E8M0，指数偏置 127，无符号。'
+      ? '每 64 个元素共享一个 8 位 E6M2 缩放因子，另存 8 + 16 个单比特微指数。'
+      : '每 32 个元素共享一个 8 位 E8M0 缩放因子，指数偏置 127，无符号。'
   return {
     family,
     summary,
@@ -553,7 +554,7 @@ function composite(id: string): SpecText {
         hi
           ? 'S1P2 允许 ±0，E6M2 为 NaN 时整块为 NaN。'
           : nv
-            ? '元素支持 ±0，没有 NaN 或无穷。尺度必须另解码。'
+            ? '元素支持 ±0，没有 NaN 或无穷。缩放因子需单独解码。'
             : 'E8M0 为 NaN 时整块为 NaN，其余特殊值按所选元素编码解释。',
       ),
     ],
@@ -561,10 +562,10 @@ function composite(id: string): SpecText {
       row(
         '幅度范围',
         hi
-          ? '计入三级尺度后，最大有限幅值为 344064，最小非零幅值为 2⁻⁵⁰。'
+          ? '计入三级缩放因子后，最大有限幅值为 344064，最小非零幅值为 2⁻⁵⁰。'
           : nv
             ? '给定 g 和 s，最大幅值 6sg，最小非零幅值 0.5sg。'
-            : '取决于块尺度和元素编码。有限正数的上下界分别为元素上下界乘实际尺度。',
+            : '有限正数的上下界分别为元素的上下界乘以有效缩放因子。',
       ),
       row('转换', '实验使用就近舍入，中点取偶，越界钳到有限边界。'),
     ],
@@ -573,7 +574,7 @@ function composite(id: string): SpecText {
         ? [
             row(
               'OCP 参考算法',
-              's = 2^(⌊log₂ amax⌋ − ⌊log₂ 元素最大值⌋)。结果约束到 E8M0。先除以 s 量化，解码再乘 s。',
+              '块级缩放因子 s = 2^(⌊log₂ amax⌋ − ⌊log₂ 元素最大值⌋)。结果约束到 E8M0。先除以 s 量化，解码再乘 s。',
             ),
           ]
         : []),

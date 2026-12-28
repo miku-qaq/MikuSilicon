@@ -354,8 +354,8 @@ function NumericFormat({ f, page }: { f: Format; page: StaticPage }) {
       )}
       {f.block && (
         <p>
-          每块 {f.block} 个元素{f.scaleBits ? '，块尺度占 ' + f.scaleBits + ' bit' : ''}
-          {f.globalBits ? '，另计 ' + f.globalBits + ' bit 全局尺度' : ''}。
+          每块 {f.block} 个元素{f.scaleBits ? '，块级缩放因子及相关元数据占 ' + f.scaleBits + ' bit' : ''}
+          {f.globalBits ? '，另计 ' + f.globalBits + ' bit 张量级缩放因子' : ''}。
         </p>
       )}
       <Facts page={page} heading="元素编码" items={facts}>
@@ -390,8 +390,8 @@ const reading: Record<string, [string, string, string[]]> = {
     ['/wiki/zero', '/wiki/activation', '/tools/planner'],
   ],
   storage: [
-    '每行分组数为沿目标轴的元素数除以块长后向上取整。将补齐并按行对齐的数据、块尺度与全局尺度相加，得到总字节数。',
-    '例如 NVFP4 的块长是 16。未计尾块、对齐和全局尺度时，4 位元素与每块 8 位尺度合计平均 4.5 位。实际布局还需检查算子要求。',
+    '每行分组数为沿目标轴的元素数除以块长后向上取整。将补齐并按行对齐的数据、块级缩放因子与张量级缩放因子相加，得到总字节数。',
+    '例如 NVFP4 的块长是 16。未计尾块、对齐和张量级缩放因子时，4 位元素与每块 8 位的缩放因子合计平均 4.5 位。实际布局还需检查算子要求。',
     ['/formats/nvfp4', '/formats/mxfp4', '/wiki/blas'],
   ],
   communication: [
@@ -530,7 +530,7 @@ function Directory({ page }: { page: StaticPage }) {
             <h2>从精度到硬件</h2>
             <p>
               从 <Link to="/formats/bf16" /> 的指数范围开始，比较 <Link to="/formats/mxfp4" /> 与{' '}
-              <Link to="/formats/nvfp4" /> 的块尺度，再查询 <Link to="/matrix" />。
+              <Link to="/formats/nvfp4" /> 的块级缩放因子，再查询 <Link to="/matrix" />。
             </p>
           </section>
         </>

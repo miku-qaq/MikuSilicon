@@ -280,13 +280,13 @@ export function Planner({ d }: { d: Device }) {
         <h3>计算约定与参考资料</h3>
         <p>
           总卡数 = DP × TP × PP × CP，EP 在 DP 内分组。TP 配合序列并行，层均分至各级，专家副本数 DP /
-          EP。状态按权重、2 B 梯度、4 B 主权重、8 B AdamW 逐项分片。低位宽仅估容量，未计尺度。显存以十进制 GB
-          换算 GiB。
+          EP。状态按权重、2 B 梯度、4 B 主权重、8 B AdamW
+          逐项分片。低位宽仅估容量，未计入缩放因子的存储开销。显存以十进制 GB 换算 GiB。
         </p>
         <p>
           每卡同时保留 min(梯度累积步数, PP) 个微批的激活。每层每个本地 token 按 (34h + 5as) / TP B
-          估算，h、a、s 为隐藏宽度、头数和完整序列。FlashAttention 近似去掉二次项，完整重算仅保留 2h / TP B。MoE
-          额外计入一次 Top-K 分发缓冲。
+          估算，h、a、s 为隐藏宽度、头数和完整序列。FlashAttention 近似去掉二次项，完整重算仅保留 2h / TP
+          B。MoE 额外计入一次 Top-K 分发缓冲。
         </p>
         <p>
           按 TP、CP、DP、PP

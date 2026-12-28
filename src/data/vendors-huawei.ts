@@ -270,7 +270,7 @@ function tensor(format: string, group: 'A2' | '310P' | '950', input?: string): S
   const subject =
     group === '950' ? '950PR / DT' : group === '310P' ? 'Atlas 推理系列 AI Core' : 'Atlas A2 / A3 或 200I A2'
   const detail = mx
-    ? '硬件块缩放乘加。两侧尺度由 LoadData2DMX 载入，E2M1 与 E1M2 的组合需另查表 7。'
+    ? '硬件块缩放乘加。两个输入的缩放因子由 LoadData2DMX 载入，E2M1 与 E1M2 的组合需另查表 7。'
     : group === '950'
       ? '表 7 列出无缩放操作。矩阵写回后可以再经 Fixpipe 做格式转换。'
       : '限该系列 AI Core 的无偏置 Mmad，取 CANN 精度组合表中的一种路径。'
@@ -288,7 +288,7 @@ function tensor(format: string, group: 'A2' | '310P' | '950', input?: string): S
       acc: output,
       ...(mx
         ? {
-            scale: 'A / B 分别使用 E8M0，沿 K 每 32 元素共享一个尺度',
+            scale: 'A / B 各自沿 K 每 32 个元素共享一个 E8M0 缩放因子',
             layout:
               'ScaleA 为 16×2（ZZ），ScaleB 为 2×16（NN）。A2 / B2 起址按 512 B 对齐，CO1 按 256 元素对齐',
           }
@@ -994,7 +994,7 @@ export const huaweiArches: Arch[] = [
     date: '2025-09-18',
     previous: 'davinci-c',
     summary:
-      '950 系列用同一计算 Die 配合不同片上内存，PR 侧重并行预填充和推荐，DT 侧重解码与训练。Cube 在矩阵乘法中直接使用分块尺度。',
+      '950 系列用同一计算 Die 配合不同片上内存，PR 侧重并行预填充和推荐，DT 侧重解码与训练。Cube 在矩阵乘法中直接使用块级缩放因子。',
     change:
       '相对 910C 增加 HiF8、FP8、MXFP8、MXFP4 张量路径。Vector 支持 SIMD 与 SIMT 混编，Cube L1 和向量缓冲区之间新增直通路径。',
     units: 'Cube Core 与 Vector Core · 1∶2',
