@@ -1,0 +1,40 @@
+.pl-first-presets {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 520;
+}
+.pl-peer-context {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+.pl-peer-block {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 7px;
+  font-size: 13px;
+}
+.pl-peer-block span {
+  min-width: 0;
+}
+.pl-peer-block span + span::before {
+  content: '→';
+  margin-right: 12px;
+  color: var(--muted);
+}
+.pl-peer-block code {
+  font-size: inherit;
+  color: var(--pl-blue);
+}
+.pl-peer-block span:last-child code {
+  color: var(--accent);
+  font-weight: 600;
+}
+@media (max-width: 350px) {
+  .pl-first-presets {
+    flex-basis: 100%;
+  }
+  .pl-controls:has(.pl-peer-context) + .pl-bits .pl-segment:only-child button {
+    width: 29px;
+  }
+}

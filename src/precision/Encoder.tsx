@@ -1,10 +1,11 @@
 import { useMemo } from 'react'
 import { FlipHorizontal2 } from 'lucide-react'
 import { fieldColor } from './fieldColor'
-import { decode, encode, fields } from './codec'
+import { cast, decode, encode, fields } from './codec'
 import { scalars, schemes, type Scalar } from './specs'
 import { quantize, type Quantized } from './quantize'
-import { Elements, Field, Footer, Grid, Header, labels, num, pick, scaleText, useLab } from './common'
+import { Elements, Field, Footer, Grid, Header, labels, num, pick, useLab } from './common'
+import './encoder-context.css'
 
 function classify(s: Scalar, x: number, bits: string) {
   if (Number.isNaN(x)) return 'NaN · 非数值位型'
@@ -36,13 +37,22 @@ function sample(s: Scalar, x: number) {
     return undefined
   }
 }
+function blockInput(label: string, raw: string) {
+  let x: number
+  try {
+    x = parse(raw)
+  } catch {
+    throw new Error(label + ' · 请输入有限的十进制数，可用科学记数法。')
+  }
+  if (!Number.isFinite(x) || Math.abs(x) > 1e30 || (x !== 0 && Math.abs(x) < 1e-30))
+    throw new Error(label + ' · 请输入 0 或绝对值在 1e−30 至 1e30 之间的数。')
+  return x
+}
 function calculate(format: string, state: Record<string, string>, s: Scalar, element: string) {
-  const x = parse(state.value)
+  const x = schemes[format] ? blockInput('十进制输入', state.value) : parse(state.value)
   let q: Quantized | undefined
   if (schemes[format]) {
-    const peer = parse(state.peer)
-    if ([x, peer].some((v) => !Number.isFinite(v) || Math.abs(v) > 1e30 || (v !== 0 && Math.abs(v) < 1e-30)))
-      throw new Error('块示例须为有限数，非零幅值请限制在 1e−30 至 1e30。')
+    const peer = blockInput('块内另一元素', state.peer)
     q = quantize([x, peer, ...new Array(schemes[format].block - 2).fill(0)], { id: format, element })
   } else if (s.shape === 'unsigned' && x < 0) throw new Error('缩放因子为无符号格式，请使用非负输入。')
   const canonical = q?.rows[0].code ?? encode(s, x)
@@ -71,6 +81,59 @@ function calculate(format: string, state: Record<string, string>, s: Scalar, ele
                   ? '精确表示'
                   : '已舍入'
   return { x, q, bits, canonical, y, restored, err, rel, status }
+}
+function PeerBlock({ q }: { q: Quantized }) {
+  const [first, peer] = q.rows
+  // Block peaks are taken after the same input conversion as in the lab.
+  const peak = Math.fround(Math.max(Math.abs(first.original), Math.abs(peer.original)))
+  const hi = q.scheme === 'hi'
+  const mx = q.scheme === 'mx'
+  const integer = q.recipe.id === 'mxint8'
+  const local = num(first.local, 9)
+  return (
+    <div className="pl-peer-block" aria-live="polite" aria-atomic="true">
+      <span>
+        {q.block} 项{' '}
+        <code>
+          [{num(first.original, 17)}, {num(peer.original, 17)}, 0, …]
+        </code>
+      </span>
+      <span>
+        {hi ? 'BF16' : 'FP32'} 最大绝对值 <code>{num(hi ? cast('bf16', peak) : peak, 9)}</code>
+      </span>
+      {mx ? (
+        <span>
+          E8M0 块尺度 <code>{local}</code>
+        </span>
+      ) : hi ? (
+        <>
+          <span>
+            E6M2 块尺度 <code>{peak === 0 ? '2⁻⁴⁸（最小值）' : local}</code>
+          </span>
+          <span>
+            微指数因子{' '}
+            <code>
+              2^({first.micro8} + {first.micro4})
+            </code>
+          </span>
+        </>
+      ) : (
+        <span>
+          全局 <code>{num(q.global, 9)}</code> × 块尺度 <code>{local}</code>
+        </span>
+      )}
+      {integer && (
+        <span>
+          隐式因子 <code>2⁻⁶（1/64）</code>
+        </span>
+      )}
+      {(!mx || integer) && (
+        <span>
+          有效尺度 <code>{num(first.scale, 9)}</code>
+        </span>
+      )}
+    </div>
+  )
 }
 export default function Encoder({ format }: { format: string }) {
   const { state, update, reset } = useLab({ value: '1.375', bits: '', peer: '6', element: '' })
@@ -107,19 +170,32 @@ export default function Encoder({ format }: { format: string }) {
         {def && (
           <Field label="块内另一元素">
             <input
+              aria-describedby="peer-hint"
+              autoComplete="off"
+              spellCheck={false}
               maxLength={100}
               value={state.peer}
               onChange={(e) => update({ peer: e.target.value, bits: '' })}
             />
           </Field>
         )}
-        <div className="pl-presets">
+        <div className="pl-presets" role="group" aria-label={def ? '首项预设' : '输入预设'}>
+          {def && <span className="pl-first-presets">首项预设</span>}
           {preset.map((p) => (
             <button key={p} onClick={() => input(p.replace('−', '-'))}>
               {p}
             </button>
           ))}
         </div>
+        {def && (
+          <div className="pl-peer-context">
+            <p className="pl-context" id="peer-hint">
+              「块内另一元素」是与十进制输入共享尺度的第二个数。改变它可能影响第一个数的编码和误差。其余{' '}
+              {def.block - 2} 项补零。
+            </p>
+            {!(result instanceof Error) && result.q && <PeerBlock q={result.q} />}
+          </div>
+        )}
       </div>
       {result instanceof Error ? (
         <p role="alert" className="pl-warning">
@@ -183,7 +259,7 @@ export default function Encoder({ format }: { format: string }) {
               })}
             </div>
             <small>
-              点按任意位切换 0 / 1。误差始终相对上方输入计算。
+              点按任意位切换 0 / 1。{def && '翻转位型时尺度不变。'}误差始终相对十进制输入计算。
               {s.id === 'tf32' ? '此处按 19 位逻辑精度演示，内部布局由实现定义。' : ''}
             </small>
           </div>
@@ -196,10 +272,26 @@ export default function Encoder({ format }: { format: string }) {
             ]}
           />
           {result.q && (
-            <p className="pl-note">
-              {result.q.block} 元素块，其余补零。{scaleText(result.q, result.q.rows[0])}，有效尺度{' '}
-              {num(result.q.rows[0].scale)}。解码元素 {num(result.y)} ×
-              有效尺度得到还原值。翻转位型时尺度保持不变。
+            <p className="pl-equation">
+              <span>
+                {result.q.rows[0].scale === 0 ? (
+                  '全零块，归一化值取 0'
+                ) : (
+                  <>
+                    {result.q.scheme === 'hi' ? 'BF16 归一化' : '归一化'}{' '}
+                    <strong>
+                      {num(result.x, 17)} ÷ {num(result.q.rows[0].scale, 9)} →{' '}
+                      {num(result.q.rows[0].normalized, 9)}
+                    </strong>
+                  </>
+                )}
+              </span>
+              <span>
+                {result.bits !== result.canonical ? '翻位后还原' : '还原'}{' '}
+                <strong>
+                  {num(result.y)} × {num(result.q.rows[0].scale, 9)} → {num(result.restored, 9)}
+                </strong>
+              </span>
             </p>
           )}
           <div className="pl-scroll">
