@@ -34,8 +34,7 @@ import {
 } from './catalog'
 import { AppCtx, Empty, Heading, Modal, get, list, navigate, patch, path, read, useApp, write } from './ui'
 import { formatTab, precisionTabs } from './precision/hub'
-import { revision } from './repro'
-import { repository } from './releases'
+import { repository, revision } from './repro'
 import Home, { examples } from './Home'
 const Benchmarks = lazy(() => import('./Benchmarks'))
 const Directory = lazy(() => import('./Directory'))

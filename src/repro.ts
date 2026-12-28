@@ -1,5 +1,6 @@
 import { version } from '../package.json'
 import type { Device, Peak } from './model'
+export const repository = 'https://github.com/miku-qaq/MikuSilicon'
 export const revision = version
 export const formulaVersion = '1'
 export const peakId = (p: Peak) =>

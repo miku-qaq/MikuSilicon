@@ -1,4 +1,3 @@
-export const repository = 'https://github.com/miku-qaq/MikuSilicon'
 export const releases = [
   [
     '2.0.3',
