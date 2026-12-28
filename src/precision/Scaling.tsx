@@ -231,7 +231,8 @@ function Tensor({
         </strong>
       </p>
       <p className="pl-note">
-        {formula(q)} 图中底色标出共享尺度的元素，误差单独定标。{q.scheme === 'hi' ? '细虚线为微指数分组。' : ''}
+        {formula(q)} 图中底色标出共享尺度的元素，误差单独定标。
+        {q.scheme === 'hi' ? '细虚线为微指数分组。' : ''}
         点按数据列可固定位置。
       </p>
     </>
@@ -411,10 +412,13 @@ function calculate(state: Record<string, string>, recipe: Recipe, kind: Distribu
     throw new Error('种子取 1 至 2147483647 的整数，离群值非零幅度在 1e−30 到 1e8 之间。')
   const data = kind === 'manual' ? custom(state.data) : generate(kind, seed, peak)
   const q = quantize(data, recipe)
-  const comparisons = [q, ...examples.map((id) => quantize(data, { id })).filter((c) => label(c) !== label(q))]
+  const comparisons = [
+    q,
+    ...examples.map((id) => quantize(data, { id })).filter((c) => label(c) !== label(q)),
+  ]
   return { q, comparisons }
 }
-export default function Scaling({ format }: { format: string }) {
+export default function Scaling({ format, standalone }: { format: string; standalone?: boolean }) {
   const fallback = choices.includes(format) ? format : format === 'e6m2' ? 'hifloat4' : 'mxfp8'
   const { state, update, reset } = useLab({
     id: fallback,
@@ -565,7 +569,7 @@ export default function Scaling({ format }: { format: string }) {
           />
         )}
       </div>
-      {format !== id && (
+      {!standalone && format !== id && (
         <p className="pl-context">
           {scalars[format]?.shape === 'unsigned'
             ? labels[format] + ' 仅用作尺度。'
@@ -607,7 +611,8 @@ export default function Scaling({ format }: { format: string }) {
             </select>
           </Field>
           <p>
-            实验参数不代表硬件支持。{def ? '规范块长为 ' + def.block + '。' : '参考块长为 16。'}当前块长 {width}
+            实验参数不代表硬件支持。{def ? '规范块长为 ' + def.block + '。' : '参考块长为 16。'}当前块长{' '}
+            {width}
             ，尺度使用{rules[rule]}。
           </p>
         </div>

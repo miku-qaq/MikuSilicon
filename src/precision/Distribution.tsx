@@ -1,14 +1,29 @@
-import { useMemo, useState, type PointerEvent } from 'react'
+import { useId, useMemo, useState, type PointerEvent, type ReactNode } from 'react'
 import { ZoomIn, ZoomOut } from 'lucide-react'
 import { scalars, schemes } from './specs'
+import { scalingLink } from './hub'
 import { neighbors, values } from './codec'
 import { Elements, Field, Footer, Group, Header, labels, num, pick, useLab } from './common'
 
 const available = Object.keys(scalars)
 const clamp = (x: number, min: number, max: number) => Math.max(min, Math.min(max, x))
 
-export default function Distribution({ format }: { format: string }) {
+function restoration(format: string) {
+  switch (format) {
+    case 'nvfp4':
+      return 'q × E4M3FN 块尺度 × FP32 张量尺度。'
+    case 'hifloat4':
+      return 'q × E6M2 块尺度 × 2ᵃ⁺ᵇ。微指数 a、b 分别由每 8 个和每 4 个元素共享。'
+    case 'mxint8':
+      return 'q × 2⁻⁶ × E8M0 块尺度。INT8 数轴包含 −128，量化实验只用 −127 至 127。'
+    default:
+      return 'q × E8M0 块尺度。'
+  }
+}
+
+export default function Distribution({ format, baseline }: { format: string; baseline?: ReactNode }) {
   const def = schemes[format]
+  const scopeId = useId()
   const defaultElement = def?.elements[0] ?? format
   const { state, update, reset } = useLab({
     min: '-7',
@@ -23,10 +38,9 @@ export default function Distribution({ format }: { format: string }) {
   })
   const [hover, setHover] = useState<number>()
   const base = def ? pick(state.element, def.elements, defaultElement) : format
-  const ids = Array.from(new Set([base, ...state.lines.split(',').filter((x) => available.includes(x))])).slice(
-    0,
-    5,
-  )
+  const ids = Array.from(
+    new Set([base, ...state.lines.split(',').filter((x) => available.includes(x))]),
+  ).slice(0, 5)
   const symlog = state.axis === 'log'
   // Unlike log10(x), this monotone transform retains the origin and negative encodings.
   const project = (v: number) => (symlog ? Math.sign(v) * Math.log1p(Math.abs(v) * 512) : v)
@@ -95,6 +109,8 @@ export default function Distribution({ format }: { format: string }) {
         }}
       />
       <div className="pl-controls">
+        {baseline}
+        <Elements id={format} value={base} onChange={(v) => update({ element: v })} />
         <Field label="左边界">
           <input maxLength={36} value={state.min} onChange={(e) => update({ min: e.target.value })} />
         </Field>
@@ -104,25 +120,32 @@ export default function Distribution({ format }: { format: string }) {
         <Field label="探针位置">
           <input maxLength={36} value={state.x} onChange={(e) => update({ x: e.target.value })} />
         </Field>
-        <Elements id={format} value={base} onChange={(v) => update({ element: v })} />
-        <Group
-          label="坐标类型"
-          options={[
-            ['linear', '线性'],
-            ['log', '对称对数'],
-          ]}
-          value={symlog ? 'log' : 'linear'}
-          onChange={(axis) => update({ axis })}
-        />
-        <div className="pl-twins">
-          <button aria-label="以探针为中心放大" disabled={!valid} onClick={() => zoom(0.5)}>
-            <ZoomIn />
-          </button>
-          <button aria-label="以探针为中心缩小" disabled={!valid} onClick={() => zoom(2)}>
-            <ZoomOut />
-          </button>
+        <div className="pl-inline" style={{ whiteSpace: 'nowrap', flexGrow: 1 }}>
+          <Group
+            label="坐标类型"
+            options={[
+              ['linear', '线性'],
+              ['log', '对称对数'],
+            ]}
+            value={symlog ? 'log' : 'linear'}
+            onChange={(axis) => update({ axis })}
+          />
+          <div className="pl-twins">
+            <button aria-label="以探针为中心放大" disabled={!valid} onClick={() => zoom(0.5)}>
+              <ZoomIn />
+            </button>
+            <button aria-label="以探针为中心缩小" disabled={!valid} onClick={() => zoom(2)}>
+              <ZoomOut />
+            </button>
+          </div>
         </div>
       </div>
+      {def && (
+        <p className="pl-context" id={scopeId}>
+          <b>首行显示未缩放的 {format === 'hifloat4' ? 'E1M2（S1P2）' : labels[base]} 元素值 q。</b>
+          {def.name} 还原值 = {restoration(format)}
+        </p>
+      )}
       <div className="pl-series">
         {ids.map((id, i) => (
           <button
@@ -174,6 +197,7 @@ export default function Distribution({ format }: { format: string }) {
               role="slider"
               tabIndex={0}
               aria-label="分布探针，可用方向键移动"
+              aria-describedby={def ? scopeId : undefined}
               aria-valuenow={x}
               aria-valuemin={min}
               aria-valuemax={max}
@@ -227,6 +251,11 @@ export default function Distribution({ format }: { format: string }) {
               <b>
                 探针 <code>{num(x, 11)}</code>
               </b>
+              {def && (
+                <span>
+                  {labels[base]} 舍入值 <code>q = {num(neighbors(scalars[base], x).value, 17)}</code>
+                </span>
+              )}
               <small>竖线为输入，圆点为量化值。点按固定后可局部缩放。</small>
             </div>
           </div>
@@ -270,9 +299,8 @@ export default function Distribution({ format }: { format: string }) {
         ≤ 8 位枚举全部有限值，±0 合并。更宽的编码沿当前坐标取 385
         个样点后舍入、去重，点密度不代表真实数量。相邻值从位型计算，边界外记为“—”。
         {symlog ? '对称对数取 sgn(x) × ln(1 + 512|x|)，保留零点，负数镜像映射。' : ''}
-        {def ? '复合格式仅显示独立元素，实际尺度请在分块实验中查看。' : ''}
       </p>
-      <Footer id={format} explore />
+      <Footer id={format} explore={baseline ? scalingLink(format, base) : true} />
     </>
   )
 }

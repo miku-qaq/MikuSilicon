@@ -1,3 +1,4 @@
+import { formatTab, precisionTabs } from './precision/hub'
 import { FormatDiagram, encodingRows } from './precision/FormatDiagram'
 import { repository, releases } from './releases'
 import { revision } from './repro'
@@ -45,51 +46,76 @@ import {
 import type { Arch, Device, Format } from './model'
 const Labs = lazy(() => import('./precision/Labs'))
 export function FormatNav({ matrix = false }: { matrix?: boolean }) {
+  const active = matrix ? 'matrix' : formatTab(get('tab'))
   return (
-    <nav className="tabs">
-      <a className={!matrix ? 'active' : ''} href="/formats">
-        格式百科
-      </a>
-      <a className={matrix ? 'active' : ''} href="/matrix">
-        精度支持矩阵
-      </a>
-      <a href="/formats/nvfp4?tab=scaling">
-        分块缩放实验 <ArrowUpRight size={15} />
-      </a>
+    <nav className="tabs precisionTabs" aria-label="混合精度导航">
+      {precisionTabs.map(({ id, title, href }) => (
+        <a
+          key={id}
+          className={active === id ? 'active' : ''}
+          aria-current={active === id ? 'page' : undefined}
+          href={href}
+          onClick={
+            active === id && (id === 'scaling' || id === 'distribution')
+              ? (event) => {
+                  // Keep the current lab URL intact when its own tab is tapped again.
+                  if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey)
+                    event.preventDefault()
+                }
+              : undefined
+          }
+        >
+          {title}
+        </a>
+      ))}
     </nav>
   )
 }
 function FormatIndex() {
+  const tab = formatTab(get('tab'))
+  const descriptions = {
+    index: '从元素编码到张量缩放，逐一查阅数值性质、存储开销和实现条件。',
+    distribution: '选择基准格式，在同一条数轴上比较可表示值、相邻间隔和舍入误差。',
+    scaling: '比较不同方案的量化误差，也可以导入张量，分析误差传播和逐层敏感性。',
+  }
+  const selected = get('format')
+  const base = formats.some((f) => f.id === selected) ? selected : 'e2m1'
+  const format = tab === 'scaling' ? 'nvfp4' : base
   return (
     <>
-      <Heading title="混合精度" description="从元素编码到张量缩放，逐一查阅数值性质、存储开销和实现条件。" />
+      <Heading title="混合精度" description={descriptions[tab]} />
       <FormatNav />
-      <div className="reader">
-        <Toc items={families.map((k, i) => ['family' + i, k])} />
-        <div>
-          {families.map((k, i) => (
-            <section id={'family' + i} key={k}>
-              <Section title={k} />
-              <div className="formatIndex">
-                {formats
-                  .filter((f) => f.family === k)
-                  .map((f) => (
-                    <a key={f.id} href={'/formats/' + f.id}>
-                      <div className="row between">
-                        <h3>{f.name}</h3>
-                        <small>
-                          {f.bits} bit {f.block && ' / ' + f.block + ' 元素一块'}
-                        </small>
-                      </div>
-                      <p>{f.summary}</p>
-                    </a>
-                  ))}
-              </div>
-            </section>
-          ))}
-        </div>
-      </div>
+      {tab === 'index' ? <FormatList /> : <Labs key={tab + format} format={format} tab={tab} standalone />}
     </>
+  )
+}
+function FormatList() {
+  return (
+    <div className="reader">
+      <Toc items={families.map((k, i) => ['family' + i, k])} />
+      <div>
+        {families.map((k, i) => (
+          <section id={'family' + i} key={k}>
+            <Section title={k} />
+            <div className="formatIndex">
+              {formats
+                .filter((f) => f.family === k)
+                .map((f) => (
+                  <a key={f.id} href={'/formats/' + f.id}>
+                    <div className="row between">
+                      <h3>{f.name}</h3>
+                      <small>
+                        {f.bits} bit {f.block && ' / ' + f.block + ' 元素一块'}
+                      </small>
+                    </div>
+                    <p>{f.summary}</p>
+                  </a>
+                ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
   )
 }
 export function Reverse({ id }: { id: string }) {

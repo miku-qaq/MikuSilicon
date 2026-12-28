@@ -977,6 +977,16 @@ footer .brand img {
 .tabs a:focus-visible {
   outline-offset: -3px;
 }
+@media (max-width: 540px) {
+  .tabs.precisionTabs {
+    justify-content: space-between;
+    gap: 4px 8px;
+  }
+  .tabs.precisionTabs a {
+    font-size: clamp(12px, 3.4vw, 14px);
+    padding: 10px 0;
+  }
+}
 .reader {
   display: grid;
   grid-template-columns: 180px minmax(0, 900px);

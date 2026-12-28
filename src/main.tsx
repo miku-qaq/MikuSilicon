@@ -33,6 +33,7 @@ import {
   type Entry,
 } from './catalog'
 import { AppCtx, Empty, Heading, Modal, get, list, navigate, patch, path, read, useApp, write } from './ui'
+import { formatTab, precisionTabs } from './precision/hub'
 import { revision } from './repro'
 import { repository } from './releases'
 import Home, { examples } from './Home'
@@ -399,7 +400,10 @@ function App() {
   useLayoutEffect(() => {
     const entry = entries.find((e) => e.href === p)
     document.querySelector('link[rel=canonical]')?.setAttribute('href', location.origin + p)
-    document.title = (entry ? [entry.name, entry.desc].join(' · ') : pages[p] || '未找到') + ' · MikuSilicon'
+    const currentTab = p === '/formats' ? formatTab(get('tab')) : 'index'
+    const tool = currentTab === 'index' ? undefined : precisionTabs.find((t) => t.id === currentTab)
+    const pageTitle = entry ? [entry.name, entry.desc].join(' · ') : pages[p] || '未找到'
+    document.title = (tool ? tool.title + ' · 混合精度' : pageTitle) + ' · MikuSilicon'
     document
       .querySelector('meta[name=description]')
       ?.setAttribute(

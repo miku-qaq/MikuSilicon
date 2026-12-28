@@ -3,6 +3,9 @@ import { FileSpreadsheet, Layers3, ChartNoAxesCombined, Boxes } from 'lucide-rea
 import Distribution from './Distribution'
 import Encoder from './Encoder'
 import Scaling from './Scaling'
+import { families, formats } from '../catalog'
+import { patch } from '../ui'
+import { Field } from './common'
 import type { View } from './study'
 import './labs.css'
 const Study = lazy(() => import('./TensorStudy'))
@@ -12,7 +15,8 @@ const tabs = [
   ['propagation', '误差传播', ChartNoAxesCombined],
   ['sensitivity', '逐层敏感性', Layers3],
 ] as const
-function ScaleLab({ format }: { format: string }) {
+type LabProps = { format: string; standalone?: boolean }
+function ScaleLab({ format, standalone }: LabProps) {
   const requested = typeof location === 'undefined' ? '' : new URLSearchParams(location.search).get('study')
   const [active, setActive] = useState(tabs.find(([id]) => requested === id)?.[0] ?? 'basic')
   const [lastStudy, setLast] = useState<View | null>(active === 'basic' ? null : active)
@@ -34,7 +38,7 @@ function ScaleLab({ format }: { format: string }) {
           </button>
         ))}
       </div>
-      {active === 'basic' && <Scaling format={format} />}
+      {active === 'basic' && <Scaling format={format} standalone={standalone} />}
       {lastStudy && (
         <div className="pl-study-host" hidden={active === 'basic'}>
           <Suspense fallback={<p>正在载入张量实验…</p>}>
@@ -45,11 +49,44 @@ function ScaleLab({ format }: { format: string }) {
     </>
   )
 }
-export default function Labs({ format, tab }: { format: string; tab: 'encoder' | 'distribution' | 'scaling' }) {
-  const Component = { encoder: Encoder, distribution: Distribution, scaling: ScaleLab }[tab]
+
+function Baseline({ format }: { format: string }) {
+  return (
+    <Field label="基准格式">
+      <select
+        aria-label="基准格式"
+        value={format}
+        onChange={(event) => patch({ format: event.target.value, lab_element: null }, false)}
+      >
+        {families.map((family) => (
+          <optgroup label={family} key={family}>
+            {formats
+              .filter((f) => f.family === family)
+              .map((f) => (
+                <option value={f.id} key={f.id}>
+                  {f.name}
+                </option>
+              ))}
+          </optgroup>
+        ))}
+      </select>
+    </Field>
+  )
+}
+export default function Labs({
+  format,
+  tab,
+  standalone = false,
+}: LabProps & { tab: 'encoder' | 'distribution' | 'scaling' }) {
   return (
     <section className="pl-lab">
-      <Component key={format + tab} format={format} />
+      {tab === 'distribution' ? (
+        <Distribution format={format} baseline={standalone && <Baseline format={format} />} />
+      ) : tab === 'scaling' ? (
+        <ScaleLab format={format} standalone={standalone} />
+      ) : (
+        <Encoder format={format} />
+      )}
     </section>
   )
 }

@@ -181,6 +181,77 @@ async function benchmarks(p: Page) {
   await layout(p)
 }
 
+async function precisionHub(p: Page) {
+  await visit(p, '/formats')
+  const tabs = p.locator('main nav.tabs')
+  const open = async (name: string) => {
+    const link = tabs.getByRole('link', { name, exact: true })
+    if (p.viewportSize()!.width < 500) await link.tap()
+    else await link.click()
+  }
+  await p.locator('.formatIndex').first().waitFor()
+  assert.deepEqual(await tabs.locator('a').allTextContents(), [
+    '格式百科',
+    '精度支持矩阵',
+    '数值分布',
+    '量化实验',
+  ])
+  assert.equal(await tabs.getByRole('link', { name: '精度支持矩阵' }).getAttribute('href'), '/matrix')
+  await open('数值分布')
+  const primary = field(p, '基准格式')
+  await primary.selectOption('nvfp4')
+  await field(p, '探针位置').fill('2.75')
+  assert.equal(new URL(p.url()).pathname, '/formats')
+  assert.equal(query(p, 'tab'), 'distribution')
+  assert.equal(query(p, 'format'), 'nvfp4')
+  await p.reload()
+  assert.equal(await primary.inputValue(), 'nvfp4')
+  assert.equal(await field(p, '探针位置').inputValue(), '2.75')
+  assert.equal(await p.locator('.pl-series button:disabled').innerText(), 'E2M1')
+  await layout(p)
+
+  await open('量化实验')
+  const recipe = p.getByRole('combobox', { name: '量化方案', exact: true })
+  const element = p.getByRole('combobox', { name: '元素编码', exact: true })
+  await recipe.selectOption('mxfp8')
+  await element.selectOption('e5m2')
+  assert.equal(new URL(p.url()).pathname, '/formats')
+  assert.equal(query(p, 'tab'), 'scaling')
+  assert.equal(query(p, 'lab_id'), 'mxfp8')
+  await p.reload()
+  assert.equal(await recipe.inputValue(), 'mxfp8')
+  assert.equal(await element.inputValue(), 'e5m2')
+  const studies = p.locator('.pl-experiments button')
+  assert.equal(await studies.count(), 4)
+  await studies.filter({ hasText: '真实张量' }).click()
+  await p.locator('.ps-bins').waitFor()
+  assert.equal(query(p, 'study'), 'tensor')
+  await open('格式百科')
+  await p.locator('.formatIndex').first().waitFor()
+  assert.equal(await p.locator('.pl-lab').count(), 0)
+
+  await visit(p, '/formats/mxfp8?tab=encoder&lab_value=1.375&lab_peer=42#encoding')
+  const code = p.locator('.pl-bits code')
+  assert.equal(await code.innerText(), '0x53')
+  assert.equal(await tabs.locator('a').count(), 5)
+  assert.equal(await element.inputValue(), 'e4m3fn')
+  const peer = p.locator('input[aria-describedby~="peer-hint"]')
+  assert.equal(await peer.inputValue(), '42')
+  assert.match(await p.locator('#peer-hint').innerText(), /30/)
+  assert.match(await p.locator('.pl-peer-block').innerText(), /0\.125/)
+  await peer.fill('65536')
+  await code.filter({ hasText: '0x03' }).waitFor()
+  assert.equal(await p.locator('.pl-grid strong').first().innerText(), '1.5')
+  await peer.fill('0')
+  await code.filter({ hasText: '0x7B' }).waitFor()
+  assert.equal(await p.locator('.pl-grid strong').first().innerText(), '1.375')
+  await open('数值分布')
+  await p.locator('.pl-track').waitFor()
+  assert.equal(new URL(p.url()).pathname, '/formats/mxfp8')
+  await open('分块缩放实验')
+  assert.equal(await recipe.inputValue(), 'mxfp8')
+}
+
 async function scales(p: Page) {
   await visit(p, '/formats/nvfp4?lab_mode=experimental&lab_width=4&lab_id=mxfp4#encoding')
   const diagram = p.locator('#encoding .scaleDiagram')
@@ -387,6 +458,7 @@ async function suite(b: Browser, mobile: boolean) {
     for (const [title, run] of Object.entries({
       home,
       compare,
+      precisionHub,
       scales,
       tensor,
       roofline,

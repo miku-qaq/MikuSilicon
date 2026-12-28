@@ -135,7 +135,13 @@ export function Elements({
     </Field>
   )
 }
-export function Footer({ id, explore = false }: { id: string; explore?: boolean }) {
+export function Footer({
+  id,
+  explore = false,
+}: {
+  id: string
+  explore?: boolean | { href: string; title: string }
+}) {
   return (
     <div className="pl-footer">
       <a href={'/formats/' + id}>
@@ -143,8 +149,8 @@ export function Footer({ id, explore = false }: { id: string; explore?: boolean 
         <ArrowUpRight />
       </a>
       {explore && (
-        <a href={'/formats/' + id + '?tab=scaling'}>
-          进入分块实验
+        <a href={explore === true ? '/formats/' + id + '?tab=scaling' : explore.href}>
+          {explore === true ? '进入分块实验' : explore.title}
           <ArrowUpRight />
         </a>
       )}
