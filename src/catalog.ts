@@ -1,3 +1,4 @@
+import { releaseTime } from './chronology'
 import * as nv from './data/nvidia'
 import * as v from './data/vendors'
 import * as precision from './precision'
@@ -19,6 +20,25 @@ export const D = index(devices),
   S = index(sources),
   T = index(terms)
 export const unique = <T>(a: T[]) => [...new Set(a)]
+// The interactive source drawer and the static references must cover the same nested evidence.
+export function sourceIds(item: unknown): string[] {
+  const result: string[] = []
+  function collect(node: unknown): void {
+    if (!node || typeof node !== 'object') return
+    const { refs, evidence } = node as { refs?: string[]; evidence?: Record<string, string[]> }
+    if (refs) result.push(...refs)
+    if (evidence) result.push(...Object.values(evidence).flat())
+    for (const [key, value] of Object.entries(node)) {
+      if (key !== 'refs' && key !== 'evidence') collect(value)
+    }
+  }
+  collect(item)
+  return unique(result).map((id) => {
+    if (!S[id]) throw Error('缺少资料 ' + id)
+    return id
+  })
+}
+
 export const vendors = unique(devices.map((d) => d.vendor)),
   families = unique(formats.map((f) => f.family))
 export const tools = [
@@ -108,7 +128,7 @@ export const entries: Entry[] = [
       '硬件',
       titleOf(d),
       '/hardware/' + d.id,
-      [d.variant, d.family, d.date?.slice(0, 4)].filter(Boolean).join(' · '),
+      [d.variant, d.family, d.date?.slice(0, 4) ?? releaseTime(d)?.label].filter(Boolean).join(' · '),
       d.summary,
       d,
       [d.name, d.id, d.chip || '', A[d.arch]?.name, ...(d.aliases || [])],

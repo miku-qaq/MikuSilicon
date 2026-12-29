@@ -1,7 +1,20 @@
 import { SupportList } from './Capability'
 import { DeviceProfile } from './SiliconMap'
 import { ChevronRight } from 'lucide-react'
-import { A, F, devices, fmt, terms, peakLabel, unit, variants, variantOf, checked, changes } from './catalog'
+import {
+  A,
+  F,
+  devices,
+  fmt,
+  terms,
+  peakLabel,
+  unit,
+  variants,
+  variantOf,
+  checked,
+  changes,
+  sourceIds,
+} from './catalog'
 import {
   Add,
   Art,
@@ -185,6 +198,7 @@ export default function Article({ d }: { d: Device }) {
               <span>{d.date ? '发布 / 公布于 ' + d.date : '发布日待核实'}</span>
               {d.documentedBy && <span>{d.documentedBy} 已有公开记录</span>}
               <span>{d.launch ? '上市于 ' + d.launch : '上市日待核实'}</span>
+              {d.supply && <span>供货于 {d.supply}</span>}
             </span>
           </div>
           <p>
@@ -195,7 +209,7 @@ export default function Article({ d }: { d: Device }) {
             <Add d={d} full />
             <Star id={d.id} full />
             <CopyLink />
-            <Ref ids={d.refs} full context={subject} />
+            <Ref ids={sourceIds([d, records])} full context={subject} />
           </div>
         </div>
       </div>

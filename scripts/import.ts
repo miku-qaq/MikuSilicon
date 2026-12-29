@@ -104,6 +104,7 @@ export function validate(data: Catalog) {
   collect(data.sources, (s) => [s.url, s.version, s.section, s.scope].join('|'), '同版资料的章节与范围')
   function refs(context: string, list: string[] | undefined) {
     check(list?.length, context + ' 缺少来源')
+    if (list) check(new Set(list).size === list.length, context + ' 来源重复')
     for (const id of list ?? []) check(sourceIds.has(id), context + ' 引用失效 ' + id)
   }
   function date(context: string, d?: string, required = false) {
@@ -201,19 +202,32 @@ export function validate(data: Catalog) {
       data.arches.some((a) => a.id === d.arch && a.vendor === d.vendor),
       name + ' 架构失效或厂商不一致 ' + d.arch,
     )
+    const capacity = d.variant.match(/(?:^|[^.\d])(\d+(?:\.\d+)?)\s*GB\b(?!\s*\/s)/i)
+    if (capacity) check(Number(capacity[1]) === d.memory, name + ' 变体标注容量与显存字段不一致')
+    if (d.duplexGBs !== undefined) check(filled(d.link), name + ' 互联带宽缺少互联类型')
+    if (d.cc !== undefined)
+      check(d.vendor === 'NVIDIA' && /^\d+\.\d+$/.test(d.cc), name + ' CUDA 计算能力或厂商无效')
     refs(name, d.refs)
     for (const [key, list] of Object.entries(d.evidence ?? {})) {
       check(d[key as keyof Device] !== undefined, name + ' 证据指向空字段 ' + key)
       refs(name + '/' + key, list)
     }
     for (const key of sections) facts(name + '/' + key, d[key], d.refs)
-    for (const key of ['date', 'documentedBy', 'launch', 'supply', 'updated'] as const)
+    date(name + '/updated', d.updated, true)
+    for (const key of ['date', 'documentedBy', 'launch', 'supply'] as const) {
+      if (d[key] === undefined) continue
       date(name + '/' + key, d[key])
+      check(!before(d.updated, d[key]), name + ' 时间晚于词条更新日期 ' + key)
+      check(
+        d.evidence?.[key]?.length,
+        name + (key === 'documentedBy' ? ' 公开记录' : '/' + key) + '缺少独立来源',
+      )
+    }
     if (d.documentedBy) {
-      check(d.evidence?.documentedBy?.length, name + ' 公开记录缺少独立来源')
       check(!before(d.documentedBy, d.date), name + ' 公开记录早于公布日期')
     }
     check(!before(d.launch, d.date) && !before(d.supply, d.date), name + ' 上市或供货早于公开日期')
+    if (d.launch) check(d.status === '已上市', name + ' 已给出上市时间，需核对上市状态')
     check(status.includes(d.status), name + ' 无效发布状态')
     check(
       !(['路线图', '未发布', '已公布', '已取消'].includes(d.status) && (d.launch || d.supply)),
@@ -265,6 +279,8 @@ export function validate(data: Catalog) {
   for (const change of data.changes) {
     const id = change.id
     refs(id, change.refs)
+    const changedDevice = data.devices.find((d) => d.id === id)
+    if (changedDevice) check(!before(changedDevice.updated, change.date), id + ' 更新日期早于修订记录')
     date(id, change.date, true)
     check(
       [variantIds, archIds, formatIds, termIds].some((set) => set.has(id)),

@@ -12,7 +12,7 @@ import {
   arches,
   formats,
   changes,
-  unique,
+  sourceIds,
   type Entry,
 } from '../src/catalog'
 
@@ -45,24 +45,6 @@ export function siteOrigin(value: string): string {
     throw Error('SITE_URL 仅接受无凭据、路径和查询参数的 HTTP(S) 根地址')
   const url = new URL(value)
   return url.origin
-}
-
-function sourceIds(item: unknown): string[] {
-  const result: string[] = []
-  function collect(node: unknown): void {
-    if (!node || typeof node !== 'object') return
-    const { refs, evidence } = node as { refs?: string[]; evidence?: Record<string, string[]> }
-    if (refs) result.push(...refs)
-    if (evidence) result.push(...Object.values(evidence).flat())
-    for (const [key, value] of Object.entries(node)) {
-      if (key !== 'refs' && key !== 'evidence') collect(value)
-    }
-  }
-  collect(item)
-  return unique(result).map((id) => {
-    if (!S[id]) throw Error('静态页缺少资料 ' + id)
-    return id
-  })
 }
 
 export const entriesByPath = new Map(entries.map((e) => [e.href, e]))

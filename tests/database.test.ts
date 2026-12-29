@@ -52,6 +52,8 @@ test('不完整日期按已知粒度比较，状态、日期和单位冲突有�
   }, /公开记录早于公布日期/)
   const fixture = structuredClone(catalog)
   Object.assign(fixture.devices[0], { date: '2024', launch: '2024-02-29', supply: '2024-03' })
+  const d = fixture.devices[0]
+  d.evidence = { ...d.evidence, launch: d.refs, supply: d.refs }
   assert.deepEqual(validate(fixture), [])
   rejects((c) => {
     c.devices[0].date = '2025-02-29'
