@@ -631,6 +631,25 @@ async function matrixVariants(p: Page) {
   await single.click()
   await p.locator('.product').waitFor()
   assert.equal(new URL(p.url()).pathname, '/hardware/v100-pcie-32')
+
+  await visit(
+    p,
+    '/matrix?vendor=NVIDIA&cols=tf32,bf16,e4m3fn,e4m3fnuz,e5m2,e5m2fnuz,hifloat8,mxfp8,e2m1,e1m2,mxfp4,nvfp4,hifloat4&sort=date&dir=asc&view=matrix',
+  )
+  const chronology = matrix.locator(
+    'tbody td:first-child:has(a[href^="/hardware/a800-"], a[href="/hardware/b300"])',
+  )
+  await chronology.first().waitFor()
+  const ascending = await chronology.allInnerTexts()
+  assert.equal(ascending.length, 4)
+  for (const row of ascending.slice(0, 2)) assert.match(row, /A800.*80 GB.*公开记录 2022-11/s)
+  assert.match(ascending[2], /A800.*Active.*公开记录 2023-08/s)
+  assert.match(ascending[3], /B300/)
+  await button(p, '升序').click()
+  await button(p, '降序').waitFor()
+  const descending = await chronology.allInnerTexts()
+  assert.deepEqual(descending.slice(0, 2), [ascending[3], ascending[2]])
+  assert.deepEqual(new Set(descending.slice(2)), new Set(ascending.slice(0, 2)))
 }
 
 async function scales(p: Page) {

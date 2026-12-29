@@ -41,6 +41,15 @@ test('重复实体、无效关联与资料缺项被阻止', () => {
   }, /变更缺少差异或理由/)
 })
 test('不完整日期按已知粒度比较，状态、日期和单位冲突有明确诊断', () => {
+  rejects((c) => {
+    c.devices.find((d) => d.id === 'a800-active')!.documentedBy = '2023-13'
+  }, /日期无效/)
+  rejects((c) => {
+    delete c.devices.find((d) => d.id === 'a800-active')!.evidence!.documentedBy
+  }, /公开记录缺少独立来源/)
+  rejects((c) => {
+    c.devices.find((d) => d.id === 'a800-active')!.date = '2024'
+  }, /公开记录早于公布日期/)
   const fixture = structuredClone(catalog)
   Object.assign(fixture.devices[0], { date: '2024', launch: '2024-02-29', supply: '2024-03' })
   assert.deepEqual(validate(fixture), [])
@@ -99,6 +108,9 @@ test('独立目录连续重建，检查 SQLite 外键、全文查询和坏输入
     assert.deepEqual(JSON.parse(index), catalog.entries)
     const db = new DatabaseSync(path, { readOnly: true })
     try {
+      const active = db.prepare("SELECT announced, documented_by FROM variant WHERE id = 'a800-active'").get()
+      assert.equal(active?.announced, null)
+      assert.equal(active?.documented_by, '2023-08')
       assert.equal(db.prepare('PRAGMA user_version').get()?.user_version, 1)
       assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), [])
       assert.equal(db.prepare('SELECT COUNT(*) n FROM variant').get()?.n, catalog.devices.length)

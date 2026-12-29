@@ -370,7 +370,7 @@ export const display = (value?: number, unit = '') =>
   value === undefined
     ? '待核实'
     : value.toLocaleString('en-US', { maximumFractionDigits: 5 }) + (unit ? ' ' + unit : '')
-export function Identity({ d, meta = true }: { d: Device; meta?: boolean }) {
+export function Identity({ d, meta = true, time }: { d: Device; meta?: boolean; time?: string }) {
   return (
     <a href={'/hardware/' + d.id} className="identity">
       {d.name}
@@ -379,6 +379,7 @@ export function Identity({ d, meta = true }: { d: Device; meta?: boolean }) {
           {d.vendor} · {d.variant}
         </small>
       )}
+      {time && <small>{time}</small>}
     </a>
   )
 }
@@ -423,7 +424,17 @@ export function Art({ d }: { d: Device }) {
     />
   )
 }
-export function Card({ d, date = false, detail = false }: { d: Device; date?: boolean; detail?: boolean }) {
+export function Card({
+  d,
+  date = false,
+  detail = false,
+  time,
+}: {
+  d: Device
+  date?: boolean
+  detail?: boolean
+  time?: string
+}) {
   return (
     <article className="card">
       <div className="cardActions">
@@ -440,6 +451,7 @@ export function Card({ d, date = false, detail = false }: { d: Device; date?: bo
           </small>
           <h3>{d.name}</h3>
           {detail && <small>{d.variant}</small>}
+          {time && <small>{time}</small>}
           <div>
             {date
               ? d.date + ' · ' + d.status

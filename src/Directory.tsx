@@ -1,3 +1,4 @@
+import { releaseTime, timeLabel, timeNote } from './chronology'
 import { Cap } from './Capability'
 import { Fragment, useState, type ReactNode } from 'react'
 import {
@@ -200,7 +201,17 @@ function Resize({ id, width, set }: { id: string; width: number; set: (n: number
     />
   )
 }
-function Matrix({ rows, subset, instruction }: { rows: Device[][]; subset: string[]; instruction: string }) {
+function Matrix({
+  rows,
+  subset,
+  instruction,
+  showDate,
+}: {
+  showDate: boolean
+  rows: Device[][]
+  subset: string[]
+  instruction: string
+}) {
   const keyOf = (members: Device[]) =>
     members
       .map((m) => m.id)
@@ -239,7 +250,7 @@ function Matrix({ rows, subset, instruction }: { rows: Device[][]; subset: strin
       <tr key={d.id} className={child ? 'matrixVariant' : undefined}>
         <td>
           <div className="row between">
-            <Identity d={d} />
+            <Identity d={d} time={showDate ? timeLabel(d) : undefined} />
             <Add d={d} />
           </div>
         </td>
@@ -334,6 +345,7 @@ function Matrix({ rows, subset, instruction }: { rows: Device[][]; subset: strin
                         <small>
                           {d.vendor} · {description}
                         </small>
+                        {showDate && <small>{timeLabel(d)}</small>}
                       </button>
                     </td>
                     {open ? (
@@ -439,7 +451,9 @@ export default function Directory() {
     }
     return true
   })
+  const dateNote = sort === 'date' && timeNote(rows)
   const sortable = (d: Device) => {
+    if (sort === 'date') return releaseTime(d)?.value
     if (['power', 'memory', 'bandwidth'].includes(sort) && scopeIssue(d)) return undefined
     if (sort === 'power' && compareIssue(d, 'power')) return undefined
     return field(d, sort, candidate)
@@ -496,6 +510,11 @@ export default function Directory() {
             out.push({ group, device, key: f.label, value: f.value, refs: f.refs ?? d.refs })
         } else {
           const value = field(d, k, candidate)
+          if (k === 'date' && !d.date) {
+            const time = releaseTime(d)
+            if (time)
+              out.push({ group, device, key: '时间参考', value: time.label, refs: sourcesFor(d, time.key) })
+          }
           out.push({
             group,
             device,
@@ -825,6 +844,7 @@ export default function Directory() {
           口径不明的项目置于末尾。
         </p>
       )}
+      {dateNote && <p className="footnote">{dateNote}</p>}
       {!rows.length ? (
         <Empty text="没有符合全部生效条件的硬件">
           <p>可移除上方条件，未知参数不会视作满足。</p>
@@ -833,14 +853,15 @@ export default function Directory() {
       ) : matrix ? (
         <Matrix
           key={(selection.custom ? 'manual:' : 'auto:') + selection.columns.join(',')}
-          rows={matrixRows(rows, sort ? sortable : undefined)}
+          showDate={sort === 'date'}
+          rows={matrixRows(rows, sort === 'date' ? timeLabel : sort ? sortable : undefined)}
           instruction={instruction}
           subset={selection.columns}
         />
       ) : view === 'grid' ? (
         <div className="cards">
           {rows.map((d) => (
-            <Card d={d} key={d.id} detail />
+            <Card d={d} key={d.id} detail time={sort === 'date' ? timeLabel(d) : undefined} />
           ))}
         </div>
       ) : (
@@ -883,7 +904,10 @@ export default function Directory() {
                   <tr key={d.id}>
                     <td>
                       <div className="row between">
-                        <Identity d={d} />
+                        <Identity
+                          d={d}
+                          time={sort === 'date' && !visible.includes('date') ? timeLabel(d) : undefined}
+                        />
                         <Add d={d} />
                       </div>
                     </td>
@@ -910,7 +934,9 @@ export default function Directory() {
                           key={k}
                           style={{ maxWidth: widths[k] || 150 }}
                         >
-                          {k === 'arch' ? (
+                          {k === 'date' && !d.date ? (
+                            <small>{timeLabel(d)}</small>
+                          ) : k === 'arch' ? (
                             <a href={'/architectures/' + d.arch}>{v}</a>
                           ) : (
                             (v ?? <small>待核实</small>)

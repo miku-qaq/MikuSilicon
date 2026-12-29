@@ -24,6 +24,10 @@ test('API 入口与集合可重复构建，实测数据按原始粒度保留', (
   }
   assert.equal(json('devices').items.length, devices.length)
   assert.equal(json('devices').items[0].peaks, undefined)
+  const active = json('devices').items.find((row: { id: string }) => row.id === 'a800-active')
+  assert.equal(active.date, undefined)
+  assert.equal(active.documentedBy, '2023-08')
+  assert.deepEqual(json('devices/a800-active').evidence.documentedBy, D['a800-active'].evidence?.documentedBy)
   assert.deepEqual(json('mlperf').rows, mlperf.rows)
   assert.deepEqual(json('metal').rows, metal.rows)
 })
