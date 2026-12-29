@@ -372,6 +372,17 @@ function Matrix({
     </>
   )
 }
+function dcuDirectory(vendor = get('vendor'), family = get('family')) {
+  if (vendor && vendor !== '海光') return false
+  return family ? family.toLowerCase() === '深算 dcu' : vendor === '海光'
+}
+function filterPatch(key: string, value: string) {
+  const next: Record<string, string> = { [key]: value }
+  if (key === 'vendor' || key === 'family') {
+    if (!dcuDirectory() || !dcuDirectory(next.vendor, next.family)) next.dcu = ''
+  }
+  return next
+}
 function selectField(key: string, options: string[], names: Record<string, string> = {}) {
   return (
     <label key={key}>
@@ -380,7 +391,7 @@ function selectField(key: string, options: string[], names: Record<string, strin
         value={get(key)}
         onChange={(e) =>
           patch({
-            [key]: e.target.value,
+            ...filterPatch(key, e.target.value),
             ...(['precision', 'kind', 'density'].includes(key) ? { basis: '' } : {}),
           })
         }
@@ -446,7 +457,11 @@ export default function Directory() {
   const visible = unique([...fields, ...(get('chip') ? ['chip'] : []), ...(peakActive ? ['peak'] : [])])
   const visibility = useHiddenDevices()
   const { hidden, hide, restore } = visibility
+  const showDcu = dcuDirectory()
+  const dcu = showDcu && ['cards', 'generations'].includes(get('dcu')) ? get('dcu') : ''
   const filtered = devices.filter((d) => {
+    if (dcu === 'cards' && d.generationOverview) return false
+    if (dcu === 'generations' && !d.generationOverview) return false
     if (!filter(d, ids, stars)) return false
     if (peakActive) {
       const p = candidate(d)
@@ -648,6 +663,28 @@ export default function Directory() {
             </label>
           </div>
         )}
+        {showDcu && (
+          <div className="row formatPick">
+            <div className="seg" role="group" aria-label="海光 DCU 条目类型">
+              {[
+                ['', '全部'],
+                ['cards', '具体型号'],
+                ['generations', '代际概览'],
+              ].map(([key, title]) => (
+                <button
+                  type="button"
+                  key={key}
+                  aria-pressed={dcu === key}
+                  className={dcu === key ? 'on' : ''}
+                  onClick={() => patch({ dcu: key })}
+                >
+                  {title}
+                </button>
+              ))}
+            </div>
+            <small>代际概览汇总代表配置，单卡规格请查看具体型号。</small>
+          </div>
+        )}
         <div className="row precisionBar">
           <strong>{matrix ? '按精度筛选' : '精度格式'}</strong>
           {['mxfp8', 'mxfp4', 'nvfp4', 'bf16', 'hifloat8'].map(formatOption)}
@@ -694,7 +731,7 @@ export default function Directory() {
         {(opts.length > 0 || ids.length > 0) && (
           <div className="row applied">
             {opts.map(([k, v]) => (
-              <button className="chip on" key={k} onClick={() => patch({ [k]: '' })}>
+              <button className="chip on" key={k} onClick={() => patch(filterPatch(k, ''))}>
                 {labels[k]}{' '}
                 {k === 'arch'
                   ? A[v]?.name
