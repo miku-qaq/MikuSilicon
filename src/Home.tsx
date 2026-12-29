@@ -169,7 +169,7 @@ export default function Home() {
                 className={latest ? 'chosen' : ''}
                 onClick={() => setLatest(true)}
               >
-                最新发布
+                最新公布
               </button>
             </div>
             <a className="more" href={'/hardware' + (latest ? '?sort=date&dir=desc' : '')}>

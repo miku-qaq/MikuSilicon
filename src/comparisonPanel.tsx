@@ -80,7 +80,7 @@ function Trend({ rows, base }: { rows: Device[]; base: Device }) {
         </div>
       </div>
       <p className="footnote">
-        仅连线与基准同厂商、同口径且有发布日期的变体。横轴按公布顺序等距排列，同代不同配置也分别标注。
+        仅连线与基准同厂商、同口径且有公布日期的变体。横轴按公布顺序等距排列，同代不同配置也分别标注。
         {count < 2 ? '当前可比点不足两个，可选择上方示例。' : ''}
       </p>
       {count >= 2 && (

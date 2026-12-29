@@ -28,7 +28,7 @@ test('优先公布时间，缺失时只使用最早的可核实事件，计划�
     expected: '2021',
     updated: '2026',
   }
-  assert.equal(timeLabel({ ...row, date: '2022' }), '发布 2022')
+  assert.equal(timeLabel({ ...row, date: '2022' }), '公布 2022')
   assert.equal(timeLabel(row), '公开记录 2023-08')
   assert.equal(timeLabel({ ...row, supply: '2023-04' }), '供货 2023-04')
   assert.equal(timeLabel({ ...row, launch: '2023-02-15' }), '上市 2023-02-15')

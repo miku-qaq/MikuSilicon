@@ -80,7 +80,7 @@ async function restoreTool(p: Page) {
 async function home(p: Page) {
   await visit(p, '/')
   await p.locator('.heroFigure img').evaluate((image: HTMLImageElement) => image.decode())
-  await button(p, '最新发布').click()
+  await button(p, '最新公布').click()
   await p.locator('.home .more[href*="sort=date"]').waitFor()
   assert.equal(await p.locator('.home .cards .card').count(), 4)
   await button(p, '精选硬件').click()

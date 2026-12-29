@@ -9,7 +9,7 @@
 | 厂商 | 变体 | 公布 | 公开记录 | 上市 | 供货 | 时间待核实 | 容量 | 存储类型 | 带宽 | 功耗 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | NVIDIA | 56 | 44 | 11 | 1 | 0 | 0 | 54 | 50 | 50 | 49 |
-| 华为 | 19 | 9 | 9 | 0 | 1 | 0 | 13 | 14 | 8 | 8 |
+| 华为 | 19 | 9 | 9 | 0 | 1 | 0 | 14 | 14 | 10 | 8 |
 | 壁仞 | 2 | 0 | 2 | 0 | 0 | 0 | 1 | 1 | 0 | 1 |
 | 海光 | 14 | 3 | 10 | 0 | 1 | 0 | 6 | 2 | 2 | 0 |
 | 燧原 | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 5 |
@@ -17,7 +17,7 @@
 | AMD | 18 | 18 | 0 | 0 | 0 | 0 | 15 | 15 | 15 | 13 |
 | 寒武纪 | 2 | 2 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 |
 | 摩尔线程 | 2 | 1 | 0 | 0 | 1 | 0 | 2 | 1 | 2 | 1 |
-| 合计 | 121 | 84 | 33 | 1 | 3 | 0 | 96 | 89 | 83 | 82 |
+| 合计 | 121 | 84 | 33 | 1 | 3 | 0 | 97 | 89 | 85 | 82 |
 
 ## 优先复核
 
@@ -32,86 +32,86 @@
 
 | 型号与版本 | 状态 | 排序依据 | 上市 | 供货 | 容量 GB | 存储类型 | 带宽 GB/s | 功耗 W | 峰值 | 操作 | 精度 | 时间资料编号 |
 | --- | --- | --- | --- | --- | ---: | --- | ---: | ---: | ---: | ---: | --- | --- |
-| [A10 · PCIe · 24 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/a10) | 已发布 | 发布 2021-04-12 | — | — | 24 | GDDR6 | 600 | 150 | 11 | 27 | 8 / 17 / 0 / 0 | nv-a10-a30-gtc |
-| [A100 · PCIe · 40 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/a100-pcie-40) | 已发布 | 发布 2020-06-22 | — | — | 40 | HBM2 | 1555 | 250 | 11 | 28 | 8 / 17 / 0 / 0 | nv-aa1 |
-| [A100 · PCIe · 80 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/a100-pcie-80) | 已发布 | 发布 2021-06-28 | — | — | 80 | HBM2e | 1935 | 300 | 11 | 28 | 8 / 17 / 0 / 0 | nv-a100-80pcie-isc |
-| [A100 · SXM4 · 40 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/a100-sxm-40) | 已发布 | 发布 2020-05-14 | — | — | 40 | HBM2 | 1555 | 400 | 15 | 28 | 8 / 17 / 0 / 0 | nv-amp |
-| [A100 · SXM4 · 80 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/a100-sxm-80) | 已发布 | 发布 2020-11-16 | — | — | 80 | HBM2e | 2039 | 400 | 11 | 28 | 8 / 17 / 0 / 0 | nv-da80 |
-| [A30 · PCIe · 24 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/a30) | 已发布 | 发布 2021-04-12 | — | — | 24 | HBM2 | 933 | 165 | 13 | 28 | 8 / 17 / 0 / 0 | nv-a10-a30-gtc |
-| [A40 · PCIe · 48 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/a40) | 已发布 | 发布 2020-10-05 | — | — | 48 | GDDR6 | 696 | 300 | 15 | 27 | 8 / 17 / 0 / 0 | nv-dtxl |
+| [A10 · PCIe · 24 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/a10) | 已发布 | 公布 2021-04-12 | — | — | 24 | GDDR6 | 600 | 150 | 11 | 27 | 8 / 17 / 0 / 0 | nv-a10-a30-gtc |
+| [A100 · PCIe · 40 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/a100-pcie-40) | 已发布 | 公布 2020-06-22 | — | — | 40 | HBM2 | 1555 | 250 | 11 | 28 | 8 / 17 / 0 / 0 | nv-aa1 |
+| [A100 · PCIe · 80 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/a100-pcie-80) | 已发布 | 公布 2021-06-28 | — | — | 80 | HBM2e | 1935 | 300 | 11 | 28 | 8 / 17 / 0 / 0 | nv-a100-80pcie-isc |
+| [A100 · SXM4 · 40 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/a100-sxm-40) | 已发布 | 公布 2020-05-14 | — | — | 40 | HBM2 | 1555 | 400 | 15 | 28 | 8 / 17 / 0 / 0 | nv-amp |
+| [A100 · SXM4 · 80 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/a100-sxm-80) | 已发布 | 公布 2020-11-16 | — | — | 80 | HBM2e | 2039 | 400 | 11 | 28 | 8 / 17 / 0 / 0 | nv-da80 |
+| [A30 · PCIe · 24 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/a30) | 已发布 | 公布 2021-04-12 | — | — | 24 | HBM2 | 933 | 165 | 13 | 28 | 8 / 17 / 0 / 0 | nv-a10-a30-gtc |
+| [A40 · PCIe · 48 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/a40) | 已发布 | 公布 2020-10-05 | — | — | 48 | GDDR6 | 696 | 300 | 15 | 27 | 8 / 17 / 0 / 0 | nv-dtxl |
 | [A800 · Active · 40 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/a800-active) | 已发布 | 公开记录 2023-08 | — | — | 40 | HBM2 | 1500 | 240 | 2 | 28 | 8 / 17 / 0 / 0 | nv-archive-535-104-05、nv-chips-535-104-05 |
 | [A800 · PCIe · 80 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/a800-pcie-80) | 已发布 | 公开记录 2022-11 | — | — | 80 | — | 1935 | 300 | 13 | 28 | 8 / 17 / 0 / 0 | nv-archive-525-53、nv-chips-525-53 |
 | [A800 · HGX SXM4 · 80 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/a800-sxm-80) | 已发布 | 公开记录 2022-11 | — | — | 80 | — | 2039 | 500 | 13 | 28 | 8 / 17 / 0 / 0 | nv-archive-525-53、nv-chips-525-53 |
-| [B100 · 早期公告](https://mikusilicon.mirena125194847.chatgpt.site/hardware/b100) | 已公布 | 发布 2024-03-18 | — | — | — | — | — | — | 0 | 6 | 6 / 0 / 0 / 19 | nv-b100-gtc |
-| [B200 · SXM6 · 180 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/b200) | 已上市 | 发布 2024-03-18 | — | — | 180 | HBM3e | 8000 | 1000 | 16 | 33 | 19 / 6 / 0 / 0 | nv-dbb |
-| [B300 · SXM · 288 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/b300) | 已上市 | 发布 2025-03-18 | — | — | 288 | HBM3e | 8000 | — | 15 | 32 | 19 / 6 / 0 / 0 | nv-dbu |
+| [B100 · 早期公告](https://mikusilicon.mirena125194847.chatgpt.site/hardware/b100) | 已公布 | 公布 2024-03-18 | — | — | — | — | — | — | 0 | 6 | 6 / 0 / 0 / 19 | nv-b100-gtc |
+| [B200 · SXM6 · 180 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/b200) | 已上市 | 公布 2024-03-18 | — | — | 180 | HBM3e | 8000 | 1000 | 16 | 33 | 19 / 6 / 0 / 0 | nv-dbb |
+| [B300 · SXM · 288 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/b300) | 已上市 | 公布 2025-03-18 | — | — | 288 | HBM3e | 8000 | — | 15 | 32 | 19 / 6 / 0 / 0 | nv-dbu |
 | [B300 · SXM6 · Dell 270 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/b300-dell) | 已发布 | 公开记录 2026-03 | — | — | 270 | — | — | 1100 | 0 | 32 | 19 / 6 / 0 / 0 | nv-xe9785-a04 |
-| [H100 · NVL PCIe · 94 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/h100-nvl) | 已发布 | 发布 2023-03-21 | — | — | 94 | HBM3 | 3900 | 400 | 13 | 30 | 10 / 15 / 0 / 0 | nv-dh1 |
-| [H100 · PCIe · 80 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/h100-pcie) | 已发布 | 发布 2022-03-22 | — | — | 80 | HBM2e | 2000 | 350 | 13 | 30 | 10 / 15 / 0 / 0 | nv-hop |
-| [H100 · SXM5 · 80 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/h100-sxm) | 已发布 | 发布 2022-03-22 | — | — | 80 | HBM3 | 3350 | 700 | 13 | 30 | 10 / 15 / 0 / 0 | nv-hop |
+| [H100 · NVL PCIe · 94 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/h100-nvl) | 已发布 | 公布 2023-03-21 | — | — | 94 | HBM3 | 3900 | 400 | 13 | 30 | 10 / 15 / 0 / 0 | nv-dh1 |
+| [H100 · PCIe · 80 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/h100-pcie) | 已发布 | 公布 2022-03-22 | — | — | 80 | HBM2e | 2000 | 350 | 13 | 30 | 10 / 15 / 0 / 0 | nv-hop |
+| [H100 · SXM5 · 80 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/h100-sxm) | 已发布 | 公布 2022-03-22 | — | — | 80 | HBM3 | 3350 | 700 | 13 | 30 | 10 / 15 / 0 / 0 | nv-hop |
 | [H100 · SXM5 · 94 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/h100-sxm-94) | 已发布 | 公开记录 2023-03 | — | — | 94 | — | — | — | 0 | 30 | 10 / 15 / 0 / 0 | nv-h100-94-record |
 | [H20 · SXM5 · 96 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/h20) | 已上市 | 公开记录 2024-02 | — | — | 96 | HBM3 | 4000 | 400 | 2 | 30 | 10 / 15 / 0 / 0 | nv-archive-550-54-14、nv-chips-550-54-14、nv-mig |
 | [H20 · SXM5 · 141 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/h20-141) | 已公布 | 公开记录 2024-11 | — | — | 141 | — | — | — | 0 | 31 | 10 / 15 / 0 / 0 | nv-archive-550-135、nv-chips-550-135、nv-h20-id |
-| [H200 · NVL PCIe · 141 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/h200-nvl) | 已发布 | 发布 2024-11-18 | — | — | 141 | HBM3e | 4800 | 600 | 13 | 30 | 10 / 15 / 0 / 0 | nv-h2n |
-| [H200 · SXM5 · 141 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/h200-sxm) | 已发布 | 发布 2023-11-13 | — | — | 141 | HBM3e | 4800 | 700 | 13 | 30 | 10 / 15 / 0 / 0 | nv-dh2 |
+| [H200 · NVL PCIe · 141 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/h200-nvl) | 已发布 | 公布 2024-11-18 | — | — | 141 | HBM3e | 4800 | 600 | 13 | 30 | 10 / 15 / 0 / 0 | nv-h2n |
+| [H200 · SXM5 · 141 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/h200-sxm) | 已发布 | 公布 2023-11-13 | — | — | 141 | HBM3e | 4800 | 700 | 13 | 30 | 10 / 15 / 0 / 0 | nv-dh2 |
 | [H800 · NVL PCIe · 94 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/h800-nvl) | 已发布 | 公开记录 2023-08 | — | — | 94 | HBM3 | 3900 | 400 | 0 | 30 | 10 / 15 / 0 / 0 | nv-archive-535-104-05、nv-chips-535-104-05、nv-h8s |
 | [H800 · PCIe · 80 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/h800-pcie) | 已发布 | 公开记录 2023-03 | — | — | 80 | HBM2e | 2000 | 350 | 13 | 30 | 10 / 15 / 0 / 0 | nv-archive-525-105-17、nv-chips-525-105-17、nv-h8s |
 | [H800 · SXM5 · 80 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/h800-sxm) | 已发布 | 公开记录 2023-03 | — | — | 80 | HBM3 | 3350 | 700 | 0 | 30 | 10 / 15 / 0 / 0 | nv-archive-525-105-17、nv-chips-525-105-17、nv-ha、nv-pci-slot |
-| [L4 · PCIe · 24 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/l4) | 已发布 | 发布 2023-03-21 | — | — | 24 | GDDR6 | 300 | 72 | 13 | 29 | 10 / 15 / 0 / 0 | nv-dh1 |
-| [L40 · PCIe · 48 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/l40) | 已发布 | 发布 2022-09-20 | — | — | 48 | GDDR6 | 864 | 300 | 13 | 29 | 10 / 15 / 0 / 0 | nv-dl |
-| [L40S · PCIe · 48 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/l40s) | 已发布 | 发布 2023-08-08 | — | — | 48 | GDDR6 | 864 | 350 | 13 | 29 | 10 / 15 / 0 / 0 | nv-dl4 |
-| [P100 · PCIe · 12 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/p100-pcie-12) | 已发布 | 发布 2016-06-19 | — | — | 12 | HBM2 | 549 | 250 | 3 | 25 | 3 / 22 / 0 / 0 | nv-p100pci |
-| [P100 · PCIe · 16 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/p100-pcie-16) | 已发布 | 发布 2016-06-19 | — | — | 16 | HBM2 | 732 | 250 | 3 | 25 | 3 / 22 / 0 / 0 | nv-p100pci |
-| [P100 · SXM2 · 16 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/p100-sxm) | 已发布 | 发布 2016-04-05 | — | — | 16 | HBM2 | 732 | 300 | 3 | 25 | 3 / 22 / 0 / 0 | nv-pas |
-| [GeForce RTX 3070 · Founders Edition · 8 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rtx-3070) | 已上市 | 发布 2020-09-01 | 2020-10-29 | — | 8 | GDDR6 | 448 | 220 | 15 | 27 | 8 / 17 / 0 / 0 | nv-d30、nv-d3070 |
-| [GeForce RTX 3080 · Founders Edition · 10 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rtx-3080) | 已上市 | 发布 2020-09-01 | 2020-09-17 | — | 10 | GDDR6X | 760 | 320 | 15 | 27 | 8 / 17 / 0 / 0 | nv-d30、nv-d3080 |
-| [GeForce RTX 3090 · Founders Edition · 24 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rtx-3090) | 已上市 | 发布 2020-09-01 | 2020-09-24 | — | 24 | GDDR6X | 936 | 350 | 15 | 27 | 8 / 17 / 0 / 0 | nv-d30、nv-d3090 |
-| [GeForce RTX 4090 · 桌面 · 24 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rtx-4090) | 已上市 | 发布 2022-09-20 | 2022-10-12 | — | 24 | GDDR6X | 1008 | 450 | 19 | 29 | 10 / 15 / 0 / 0 | nv-d40、nv-eb |
-| [GeForce RTX 5090 · 桌面 · 32 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rtx-5090) | 已上市 | 发布 2025-01-06 | 2025-01-30 | — | 32 | GDDR7 | 1792 | 575 | 1 | 32 | 19 / 6 / 0 / 0 | nv-d50、nv-eb5 |
-| [RTX 6000 Ada · 工作站 · 48 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rtx-6000-ada) | 已发布 | 发布 2022-09-20 | — | — | 48 | GDDR6 | 960 | 300 | 17 | 29 | 10 / 15 / 0 / 0 | nv-d6a |
-| [RTX A4000 · 工作站 · 16 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rtx-a4000) | 已发布 | 发布 2021-04-12 | — | — | 16 | GDDR6 | 448 | 140 | 1 | 27 | 8 / 17 / 0 / 0 | nv-rtx-amp-ann |
-| [RTX A5000 · 工作站 · 24 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rtx-a5000) | 已发布 | 发布 2021-04-12 | — | — | 24 | GDDR6 | 768 | 230 | 1 | 27 | 8 / 17 / 0 / 0 | nv-rtx-amp-ann |
-| [RTX A6000 · 工作站 · 48 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rtx-a6000) | 已上市 | 发布 2020-10-05 | 2020-12-15 | — | 48 | GDDR6 | 768 | 300 | 15 | 27 | 8 / 17 / 0 / 0 | nv-a40z、nv-dtxl |
-| [RTX PRO 5000 Blackwell · 工作站 · 48 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rtx-pro-5000) | 已发布 | 发布 2025-03-18 | — | — | 48 | GDDR7 | 1344 | 300 | 2 | 32 | 19 / 6 / 0 / 0 | nv-d5 |
+| [L4 · PCIe · 24 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/l4) | 已发布 | 公布 2023-03-21 | — | — | 24 | GDDR6 | 300 | 72 | 13 | 29 | 10 / 15 / 0 / 0 | nv-dh1 |
+| [L40 · PCIe · 48 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/l40) | 已发布 | 公布 2022-09-20 | — | — | 48 | GDDR6 | 864 | 300 | 13 | 29 | 10 / 15 / 0 / 0 | nv-dl |
+| [L40S · PCIe · 48 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/l40s) | 已发布 | 公布 2023-08-08 | — | — | 48 | GDDR6 | 864 | 350 | 13 | 29 | 10 / 15 / 0 / 0 | nv-dl4 |
+| [P100 · PCIe · 12 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/p100-pcie-12) | 已发布 | 公布 2016-06-19 | — | — | 12 | HBM2 | 549 | 250 | 3 | 25 | 3 / 22 / 0 / 0 | nv-p100pci |
+| [P100 · PCIe · 16 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/p100-pcie-16) | 已发布 | 公布 2016-06-19 | — | — | 16 | HBM2 | 732 | 250 | 3 | 25 | 3 / 22 / 0 / 0 | nv-p100pci |
+| [P100 · SXM2 · 16 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/p100-sxm) | 已发布 | 公布 2016-04-05 | — | — | 16 | HBM2 | 732 | 300 | 3 | 25 | 3 / 22 / 0 / 0 | nv-pas |
+| [GeForce RTX 3070 · Founders Edition · 8 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rtx-3070) | 已上市 | 公布 2020-09-01 | 2020-10-29 | — | 8 | GDDR6 | 448 | 220 | 15 | 27 | 8 / 17 / 0 / 0 | nv-d30、nv-d3070 |
+| [GeForce RTX 3080 · Founders Edition · 10 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rtx-3080) | 已上市 | 公布 2020-09-01 | 2020-09-17 | — | 10 | GDDR6X | 760 | 320 | 15 | 27 | 8 / 17 / 0 / 0 | nv-d30、nv-d3080 |
+| [GeForce RTX 3090 · Founders Edition · 24 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rtx-3090) | 已上市 | 公布 2020-09-01 | 2020-09-24 | — | 24 | GDDR6X | 936 | 350 | 15 | 27 | 8 / 17 / 0 / 0 | nv-d30、nv-d3090 |
+| [GeForce RTX 4090 · 桌面 · 24 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rtx-4090) | 已上市 | 公布 2022-09-20 | 2022-10-12 | — | 24 | GDDR6X | 1008 | 450 | 19 | 29 | 10 / 15 / 0 / 0 | nv-d40、nv-eb |
+| [GeForce RTX 5090 · 桌面 · 32 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rtx-5090) | 已上市 | 公布 2025-01-06 | 2025-01-30 | — | 32 | GDDR7 | 1792 | 575 | 1 | 32 | 19 / 6 / 0 / 0 | nv-d50、nv-eb5 |
+| [RTX 6000 Ada · 工作站 · 48 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rtx-6000-ada) | 已发布 | 公布 2022-09-20 | — | — | 48 | GDDR6 | 960 | 300 | 17 | 29 | 10 / 15 / 0 / 0 | nv-d6a |
+| [RTX A4000 · 工作站 · 16 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rtx-a4000) | 已发布 | 公布 2021-04-12 | — | — | 16 | GDDR6 | 448 | 140 | 1 | 27 | 8 / 17 / 0 / 0 | nv-rtx-amp-ann |
+| [RTX A5000 · 工作站 · 24 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rtx-a5000) | 已发布 | 公布 2021-04-12 | — | — | 24 | GDDR6 | 768 | 230 | 1 | 27 | 8 / 17 / 0 / 0 | nv-rtx-amp-ann |
+| [RTX A6000 · 工作站 · 48 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rtx-a6000) | 已上市 | 公布 2020-10-05 | 2020-12-15 | — | 48 | GDDR6 | 768 | 300 | 15 | 27 | 8 / 17 / 0 / 0 | nv-a40z、nv-dtxl |
+| [RTX PRO 5000 Blackwell · 工作站 · 48 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rtx-pro-5000) | 已发布 | 公布 2025-03-18 | — | — | 48 | GDDR7 | 1344 | 300 | 2 | 32 | 19 / 6 / 0 / 0 | nv-d5 |
 | [RTX PRO 5000 Blackwell · 工作站 · 72 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rtx-pro-5000-72) | 已上市 | 上市 2025-12-18 | 2025-12-18 | — | 72 | GDDR7 | 1344 | 300 | 2 | 32 | 19 / 6 / 0 / 0 | nv-d5b |
-| [RTX PRO 5000 Blackwell · Laptop · 24 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rtx-pro-5000-laptop) | 已发布 | 发布 2025-03-18 | — | — | 24 | GDDR7 | 896 | 175 | 2 | 32 | 19 / 6 / 0 / 0 | nv-d5 |
-| [RTX PRO 6000 Blackwell · 工作站 · 96 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rtx-pro-6000) | 已发布 | 发布 2025-03-18 | — | — | 96 | GDDR7 | 1792 | 600 | 19 | 32 | 19 / 6 / 0 / 0 | nv-d5 |
-| [RTX PRO 6000 Blackwell · Max-Q 工作站 · 96 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rtx-pro-6000-max-q) | 已发布 | 发布 2025-03-18 | — | — | 96 | GDDR7 | 1792 | 300 | 19 | 32 | 19 / 6 / 0 / 0 | nv-d5 |
-| [RTX PRO 6000 Blackwell · 服务器 · 96 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rtx-pro-6000-server) | 已上市 | 发布 2025-03-18 | — | — | 96 | GDDR7 | 1597 | 600 | 1 | 32 | 19 / 6 / 0 / 0 | nv-d5 |
-| [Rubin CPX · 128 GB GDDR7](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rubin-cpx) | 已公布 | 发布 2025-09-09 | — | — | 128 | GDDR7 | — | — | 0 | 1 | 1 / 0 / 0 / 24 | nv-rb |
-| [Rubin GPU · 288 GB HBM4](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rubin-gpu) | 已发布 | 发布 2026-01-05 | — | — | 288 | HBM4 | 22000 | — | 9 | 34 | 19 / 6 / 0 / 0 | nv-drj |
-| [Rubin Ultra · GTC 2025 规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rubin-ultra) | 路线图 | 发布 2025 | — | — | — | HBM4e | — | — | 0 | 0 | 0 / 0 / 0 / 25 | nv-xr |
-| [T4 · PCIe · 16 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/t4) | 已发布 | 发布 2018-09-12 | — | — | 16 | GDDR6 | 300 | 70 | 4 | 26 | 6 / 19 / 0 / 0 | nv-t4d |
-| [TITAN RTX · 桌面 · 24 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/titan-rtx) | 已发布 | 发布 2018-12-03 | — | — | 24 | GDDR6 | 672 | 280 | 6 | 26 | 6 / 19 / 0 / 0 | nv-d-titan-rtx |
-| [TITAN Xp · Pascal · 12 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/titan-xp) | 已上市 | 发布 2017-04-06 | 2017-04-06 | — | 12 | GDDR5X | 547.7 | 250 | 1 | 25 | 4 / 21 / 0 / 0 | nv-dp |
+| [RTX PRO 5000 Blackwell · Laptop · 24 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rtx-pro-5000-laptop) | 已发布 | 公布 2025-03-18 | — | — | 24 | GDDR7 | 896 | 175 | 2 | 32 | 19 / 6 / 0 / 0 | nv-d5 |
+| [RTX PRO 6000 Blackwell · 工作站 · 96 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rtx-pro-6000) | 已发布 | 公布 2025-03-18 | — | — | 96 | GDDR7 | 1792 | 600 | 19 | 32 | 19 / 6 / 0 / 0 | nv-d5 |
+| [RTX PRO 6000 Blackwell · Max-Q 工作站 · 96 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rtx-pro-6000-max-q) | 已发布 | 公布 2025-03-18 | — | — | 96 | GDDR7 | 1792 | 300 | 19 | 32 | 19 / 6 / 0 / 0 | nv-d5 |
+| [RTX PRO 6000 Blackwell · 服务器 · 96 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rtx-pro-6000-server) | 已上市 | 公布 2025-03-18 | — | — | 96 | GDDR7 | 1597 | 600 | 1 | 32 | 19 / 6 / 0 / 0 | nv-d5 |
+| [Rubin CPX · 128 GB GDDR7](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rubin-cpx) | 已公布 | 公布 2025-09-09 | — | — | 128 | GDDR7 | — | — | 0 | 1 | 1 / 0 / 0 / 24 | nv-rb |
+| [Rubin GPU · 288 GB HBM4](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rubin-gpu) | 已发布 | 公布 2026-01-05 | — | — | 288 | HBM4 | 22000 | — | 9 | 34 | 19 / 6 / 0 / 0 | nv-drj |
+| [Rubin Ultra · GTC 2025 规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rubin-ultra) | 路线图 | 公布 2025 | — | — | — | HBM4e | — | — | 0 | 0 | 0 / 0 / 0 / 25 | nv-xr |
+| [T4 · PCIe · 16 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/t4) | 已发布 | 公布 2018-09-12 | — | — | 16 | GDDR6 | 300 | 70 | 4 | 26 | 6 / 19 / 0 / 0 | nv-t4d |
+| [TITAN RTX · 桌面 · 24 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/titan-rtx) | 已发布 | 公布 2018-12-03 | — | — | 24 | GDDR6 | 672 | 280 | 6 | 26 | 6 / 19 / 0 / 0 | nv-d-titan-rtx |
+| [TITAN Xp · Pascal · 12 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/titan-xp) | 已上市 | 公布 2017-04-06 | 2017-04-06 | — | 12 | GDDR5X | 547.7 | 250 | 1 | 25 | 4 / 21 / 0 / 0 | nv-dp |
 | [V100 · PCIe · 16 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/v100-pcie-16) | 已发布 | 公开记录 2017-09 | — | — | 16 | HBM2 | 900 | 250 | 3 | 26 | 6 / 19 / 0 / 0 | nv-vpc |
-| [V100 · PCIe · 32 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/v100-pcie-32) | 已发布 | 发布 2018-03-27 | — | — | 32 | HBM2 | 900 | 250 | 3 | 26 | 6 / 19 / 0 / 0 | nv-v32a |
-| [V100 · SXM2 · 16 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/v100-sxm-16) | 已发布 | 发布 2017-05-10 | — | — | 16 | HBM2 | 900 | 300 | 3 | 26 | 6 / 19 / 0 / 0 | nv-dv |
-| [V100 · SXM2 · 32 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/v100-sxm-32) | 已发布 | 发布 2018-03-27 | — | — | 32 | HBM2 | 900 | 300 | 3 | 26 | 6 / 19 / 0 / 0 | nv-v32a |
+| [V100 · PCIe · 32 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/v100-pcie-32) | 已发布 | 公布 2018-03-27 | — | — | 32 | HBM2 | 900 | 250 | 3 | 26 | 6 / 19 / 0 / 0 | nv-v32a |
+| [V100 · SXM2 · 16 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/v100-sxm-16) | 已发布 | 公布 2017-05-10 | — | — | 16 | HBM2 | 900 | 300 | 3 | 26 | 6 / 19 / 0 / 0 | nv-dv |
+| [V100 · SXM2 · 32 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/v100-sxm-32) | 已发布 | 公布 2018-03-27 | — | — | 32 | HBM2 | 900 | 300 | 3 | 26 | 6 / 19 / 0 / 0 | nv-v32a |
 
 ### 华为
 
 | 型号与版本 | 状态 | 排序依据 | 上市 | 供货 | 容量 GB | 存储类型 | 带宽 GB/s | 功耗 W | 峰值 | 操作 | 精度 | 时间资料编号 |
 | --- | --- | --- | --- | --- | ---: | --- | ---: | ---: | ---: | ---: | --- | --- |
-| [昇腾 310 · 初代 · 推理 SoC](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-310) | 已发布 | 发布 2018-10-10 | — | — | — | — | — | 8 | 0 | 2 | 2 / 0 / 0 / 23 | v-asc-hc18、v-hc25 |
-| [昇腾 310B · 200I A2 · 12 GB · 20 TOPS](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-310b-12g-20t) | 已发布 | 公开记录 2024-11 | — | — | 12 | LPDDR4X | — | 25 | 2 | 7 | 6 / 0 / 0 / 19 | v-asc-200-guide |
-| [昇腾 310B · 200I A2 · 4 GB · 20 TOPS](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-310b-4g-20t) | 已发布 | 公开记录 2024-11 | — | — | 4 | LPDDR4X | — | 23.2 | 2 | 7 | 6 / 0 / 0 / 19 | v-asc-200-guide |
-| [昇腾 310B · 200I A2 · 4 GB · 8 TOPS](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-310b-4g-8t) | 已发布 | 公开记录 2024-11 | — | — | 4 | LPDDR4X | — | 21 | 2 | 7 | 6 / 0 / 0 / 19 | v-asc-200-guide |
-| [昇腾 310B · 200I A2 · 8 GB · 20 TOPS](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-310b-8g-20t) | 已发布 | 公开记录 2024-11 | — | — | 8 | LPDDR4X | — | 24.5 | 2 | 7 | 6 / 0 / 0 / 19 | v-asc-200-guide |
-| [昇腾 310P · Atlas 300I Pro · 24 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-310p) | 已发布 | 公开记录 2022 | — | — | 24 | LPDDR4X | 204.8 | 72 | 2 | 5 | 5 / 0 / 0 / 20 | v-a300、v-asc-300-catalog |
-| [昇腾 910 · 初代 · SoC](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-910) | 已发布 | 发布 2018-10-10 | — | — | — | HBM2 | 1200 | 300 | 2 | 4 | 4 / 0 / 0 / 21 | v-asc-hc18 |
-| [昇腾 910B · 910B1 · 64 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-910b1) | 已发布 | 公开记录 2022-11 | — | — | 64 | HBM | — | — | 0 | 16 | 6 / 8 / 0 / 11 | v-asc-soc-2022、v-b12、v-turbo |
-| [昇腾 910B · 910B2 · 64 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-910b2) | 已发布 | 公开记录 2022-11 | — | — | 64 | HBM | — | — | 0 | 16 | 6 / 8 / 0 / 11 | v-asc-soc-2022、v-b12、v-b2 |
+| [昇腾 310 · 初代 · 推理 SoC](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-310) | 已发布 | 公布 2018-10-10 | — | — | — | — | — | 8 | 0 | 2 | 2 / 0 / 0 / 23 | v-asc-hc18、v-hc25 |
+| [昇腾 310B · 200I A2 · 12 GB · 20 TOPS](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-310b-12g-20t) | 已发布 | 公开记录 2024-11 | — | — | 12 | LPDDR4X | — | 25 | 2 | 14 | 6 / 7 / 0 / 12 | v-asc-200-guide |
+| [昇腾 310B · 200I A2 · 4 GB · 20 TOPS](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-310b-4g-20t) | 已发布 | 公开记录 2024-11 | — | — | 4 | LPDDR4X | — | 23.2 | 2 | 14 | 6 / 7 / 0 / 12 | v-asc-200-guide |
+| [昇腾 310B · 200I A2 · 4 GB · 8 TOPS](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-310b-4g-8t) | 已发布 | 公开记录 2024-11 | — | — | 4 | LPDDR4X | — | 21 | 2 | 14 | 6 / 7 / 0 / 12 | v-asc-200-guide |
+| [昇腾 310B · 200I A2 · 8 GB · 20 TOPS](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-310b-8g-20t) | 已发布 | 公开记录 2024-11 | — | — | 8 | LPDDR4X | — | 24.5 | 2 | 14 | 6 / 7 / 0 / 12 | v-asc-200-guide |
+| [昇腾 310P · Atlas 300I Pro · 24 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-310p) | 已发布 | 公开记录 2022 | — | — | 24 | LPDDR4X | 204.8 | 72 | 2 | 13 | 5 / 8 / 0 / 12 | v-a300、v-asc-300-catalog |
+| [昇腾 910 · 初代 · SoC](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-910) | 已发布 | 公布 2018-10-10 | — | — | 32 | HBM2 | 1200 | 300 | 2 | 12 | 4 / 8 / 0 / 13 | v-asc-hc18 |
+| [昇腾 910B · 910B1 · 64 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-910b1) | 已发布 | 公开记录 2022-11 | — | — | 64 | HBM | 1800 | — | 0 | 16 | 6 / 8 / 0 / 11 | v-asc-soc-2022、v-b12、v-turbo |
+| [昇腾 910B · 910B2 · 64 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-910b2) | 已发布 | 公开记录 2022-11 | — | — | 64 | HBM | 1800 | — | 0 | 16 | 6 / 8 / 0 / 11 | v-asc-soc-2022、v-b12、v-b2 |
 | [昇腾 910B · 910B3 · 64 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-910b3) | 已发布 | 公开记录 2022-11 | — | — | 64 | HBM | 1600 | — | 1 | 16 | 6 / 8 / 0 / 11 | v-asc-soc-2022、v-dual |
 | [昇腾 910B · 910B4 · 32 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-910b4) | 已发布 | 公开记录 2022-11 | — | — | 32 | HBM | 800 | — | 0 | 16 | 6 / 8 / 0 / 11 | v-asc-soc-2022、v-dual |
 | [昇腾 910C · CloudMatrix384 · 128 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-910c) | 已发布 | 供货 2025-03 | — | 2025-03 | 128 | 片上堆叠内存 | 3200 | — | 2 | 16 | 6 / 8 / 0 / 11 | v-hc25 |
-| [昇腾 950DT · 144 GB · 芯片上限](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-950dt) | 已发布 | 发布 2025-09-18 | — | — | 144 | HBM · HiZQ 2.0 | 4000 | — | 12 | 26 | 15 / 0 / 0 / 10 | v-hc25 |
-| [昇腾 950PR · 128 GB · 芯片上限](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-950pr) | 已发布 | 发布 2025-09-18 | — | — | 128 | HBM · HiBL 1.0 | 1600 | — | 12 | 26 | 15 / 0 / 0 / 10 | v-hc25 |
-| [昇腾 960DT · 芯片规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-960dt) | 路线图 | 发布 2026-09-17 | — | — | — | — | — | — | 0 | 1 | 0 / 0 / 1 / 24 | v-hc26 |
-| [昇腾 960PR · 芯片规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-960pr) | 路线图 | 发布 2026-09-17 | — | — | — | — | — | — | 0 | 1 | 0 / 0 / 1 / 24 | v-hc26 |
-| [昇腾 970 · 芯片规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-970) | 路线图 | 发布 2025-09-18 | — | — | — | — | — | — | 0 | 0 | 0 / 0 / 0 / 25 | v-hc25 |
-| [昇腾 980 · 芯片规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-980) | 路线图 | 发布 2026-09-17 | — | — | — | — | — | — | 0 | 0 | 0 / 0 / 0 / 25 | v-hc26 |
-| [昇腾 950PR · Atlas 350 · 112 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/atlas-350) | 已上市 | 发布 2026-03-20 | 2026-03-20 | — | 112 | HBM | 1400 | 600 | 0 | 27 | 16 / 0 / 0 / 9 | v-a350launch |
+| [昇腾 950DT · 144 GB · 芯片上限](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-950dt) | 已发布 | 公布 2025-09-18 | — | — | 144 | HBM · HiZQ 2.0 | 4000 | — | 12 | 27 | 15 / 0 / 0 / 10 | v-hc25 |
+| [昇腾 950PR · 128 GB · 芯片上限](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-950pr) | 已发布 | 公布 2025-09-18 | — | — | 128 | HBM · HiBL 1.0 | 1600 | — | 12 | 27 | 15 / 0 / 0 / 10 | v-hc25 |
+| [昇腾 960DT · 芯片规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-960dt) | 路线图 | 公布 2026-09-17 | — | — | — | — | — | — | 0 | 1 | 0 / 0 / 1 / 24 | v-hc26 |
+| [昇腾 960PR · 芯片规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-960pr) | 路线图 | 公布 2026-09-17 | — | — | — | — | — | — | 0 | 1 | 0 / 0 / 1 / 24 | v-hc26 |
+| [昇腾 970 · 芯片规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-970) | 路线图 | 公布 2025-09-18 | — | — | — | — | — | — | 0 | 0 | 0 / 0 / 0 / 25 | v-hc25 |
+| [昇腾 980 · 芯片规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-980) | 路线图 | 公布 2026-09-17 | — | — | — | — | — | — | 0 | 0 | 0 / 0 / 0 / 25 | v-hc26 |
+| [昇腾 950PR · Atlas 350 · 112 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/atlas-350) | 已上市 | 公布 2026-03-20 | 2026-03-20 | — | 112 | HBM | 1400 | 600 | 0 | 28 | 16 / 0 / 0 / 9 | v-a350launch |
 
 ### 壁仞
 
@@ -130,10 +130,10 @@
 | [DCU BW1100 · 144 GB · 部署配置](https://mikusilicon.mirena125194847.chatgpt.site/hardware/bw1100) | 已发布 | 公开记录 2026-10 | — | — | 144 | — | — | — | 0 | 8 | 6 / 0 / 1 / 18 | v-h-bw144 |
 | [DCU BW1100 · 96 GB · 部署配置](https://mikusilicon.mirena125194847.chatgpt.site/hardware/bw1100-96) | 已发布 | 公开记录 2026-11 | — | — | 96 | — | — | — | 0 | 8 | 6 / 0 / 1 / 18 | v-h-bw96 |
 | [DCU BW150 · 加速卡](https://mikusilicon.mirena125194847.chatgpt.site/hardware/bw150) | 已发布 | 公开记录 2026-09 | — | — | — | — | — | — | 0 | 1 | 1 / 0 / 0 / 24 | v-dcu-guide、v-h-rune |
-| [深算一号 · 8100 · 系列上限](https://mikusilicon.mirena125194847.chatgpt.site/hardware/dcu-1) | 已上市 | 发布 2021-03 | — | 2021 | 32 | HBM2 | 1000 | — | 0 | 5 | 5 / 0 / 0 / 20 | v-h-8100-launch、v-h-8100-sales、v-ipo |
-| [深算二号 · 代际记录](https://mikusilicon.mirena125194847.chatgpt.site/hardware/dcu-2) | 已上市 | 发布 2023 | — | — | — | — | — | — | 0 | 1 | 1 / 0 / 0 / 24 | v-dc2launch |
+| [深算一号 · 8100 · 系列上限](https://mikusilicon.mirena125194847.chatgpt.site/hardware/dcu-1) | 已上市 | 公布 2021-03 | — | 2021 | 32 | HBM2 | 1000 | — | 0 | 5 | 5 / 0 / 0 / 20 | v-h-8100-launch、v-h-8100-sales、v-ipo |
+| [深算二号 · 代际记录](https://mikusilicon.mirena125194847.chatgpt.site/hardware/dcu-2) | 已上市 | 公布 2023 | — | — | — | — | — | — | 0 | 1 | 1 / 0 / 0 / 24 | v-dc2launch |
 | [深算三号 · 代际记录](https://mikusilicon.mirena125194847.chatgpt.site/hardware/dcu-3) | 已上市 | 供货 2025 | — | 2025 | — | — | — | — | 0 | 7 | 6 / 0 / 1 / 18 | v-dc3 |
-| [深算四号 · DCU-4G · 工程样片](https://mikusilicon.mirena125194847.chatgpt.site/hardware/dcu-4) | 已发布 | 发布 2026-12-15 | — | — | — | — | — | — | 0 | 2 | 0 / 0 / 2 / 23 | v-dc4 |
+| [深算四号 · DCU-4G · 工程样片](https://mikusilicon.mirena125194847.chatgpt.site/hardware/dcu-4) | 已发布 | 公布 2026-12-15 | — | — | — | — | — | — | 0 | 2 | 0 / 0 / 2 / 23 | v-dc4 |
 | [DCU K100 · 加速卡](https://mikusilicon.mirena125194847.chatgpt.site/hardware/k100) | 已发布 | 公开记录 2024-08 | — | — | — | — | — | — | 0 | 1 | 1 / 0 / 0 / 24 | v-h-ihep-date、v-ihep |
 | [DCU K100-AI · 64 GB · JuZhou 配置](https://mikusilicon.mirena125194847.chatgpt.site/hardware/k100-ai) | 已发布 | 公开记录 2024-11 | — | — | 64 | HBM3 | 896 | — | 0 | 6 | 6 / 0 / 0 / 19 | v-h-bupt |
 | [DCU Z100 · 加速卡](https://mikusilicon.mirena125194847.chatgpt.site/hardware/z100) | 已发布 | 公开记录 2024-08 | — | — | — | — | — | — | 0 | 1 | 1 / 0 / 0 / 24 | v-h-ihep-date、v-ihep |
@@ -143,53 +143,53 @@
 
 | 型号与版本 | 状态 | 排序依据 | 上市 | 供货 | 容量 GB | 存储类型 | 带宽 GB/s | 功耗 W | 峰值 | 操作 | 精度 | 时间资料编号 |
 | --- | --- | --- | --- | --- | ---: | --- | ---: | ---: | ---: | ---: | --- | --- |
-| [燧原 L600 · OAM · 700 W](https://mikusilicon.mirena125194847.chatgpt.site/hardware/enflame-l600) | 已发布 | 发布 2025 | — | — | — | — | — | 700 | 0 | 3 | 0 / 0 / 3 / 22 | v-enflame、v-enflame-register |
-| [燧原 S60 · PCIe · 风冷](https://mikusilicon.mirena125194847.chatgpt.site/hardware/enflame-s60) | 已发布 | 发布 2024 | — | — | — | — | — | 300 | 0 | 3 | 3 / 0 / 0 / 22 | v-enflame、v-enflame-register |
-| [云燧 i20 · 风冷 · P2110 部署](https://mikusilicon.mirena125194847.chatgpt.site/hardware/yunsui-i20) | 已发布 | 发布 2021-12-07 | — | — | — | HBM2E | 819 | 150 | 0 | 5 | 5 / 0 / 0 / 20 | v-gcu-i20 |
-| [云燧 T20 · 风冷 · P2010 部署](https://mikusilicon.mirena125194847.chatgpt.site/hardware/yunsui-t20) | 已发布 | 发布 2021-07-07 | — | — | — | — | — | 300 | 0 | 5 | 5 / 0 / 0 / 20 | v-gcu-t2 |
-| [云燧 T21 · 液冷 · P2000-L 部署](https://mikusilicon.mirena125194847.chatgpt.site/hardware/yunsui-t21) | 已发布 | 发布 2021-07-07 | — | — | — | — | — | 300 | 0 | 5 | 5 / 0 / 0 / 20 | v-gcu-t2 |
+| [燧原 L600 · OAM · 700 W](https://mikusilicon.mirena125194847.chatgpt.site/hardware/enflame-l600) | 已发布 | 公布 2025 | — | — | — | — | — | 700 | 0 | 3 | 0 / 0 / 3 / 22 | v-enflame、v-enflame-register |
+| [燧原 S60 · PCIe · 风冷](https://mikusilicon.mirena125194847.chatgpt.site/hardware/enflame-s60) | 已发布 | 公布 2024 | — | — | — | — | — | 300 | 0 | 3 | 3 / 0 / 0 / 22 | v-enflame、v-enflame-register |
+| [云燧 i20 · 风冷 · P2110 部署](https://mikusilicon.mirena125194847.chatgpt.site/hardware/yunsui-i20) | 已发布 | 公布 2021-12-07 | — | — | — | HBM2E | 819 | 150 | 0 | 5 | 5 / 0 / 0 / 20 | v-gcu-i20 |
+| [云燧 T20 · 风冷 · P2010 部署](https://mikusilicon.mirena125194847.chatgpt.site/hardware/yunsui-t20) | 已发布 | 公布 2021-07-07 | — | — | — | — | — | 300 | 0 | 5 | 5 / 0 / 0 / 20 | v-gcu-t2 |
+| [云燧 T21 · 液冷 · P2000-L 部署](https://mikusilicon.mirena125194847.chatgpt.site/hardware/yunsui-t21) | 已发布 | 公布 2021-07-07 | — | — | — | — | — | 300 | 0 | 5 | 5 / 0 / 0 / 20 | v-gcu-t2 |
 
 ### Intel
 
 | 型号与版本 | 状态 | 排序依据 | 上市 | 供货 | 容量 GB | 存储类型 | 带宽 GB/s | 功耗 W | 峰值 | 操作 | 精度 | 时间资料编号 |
 | --- | --- | --- | --- | --- | ---: | --- | ---: | ---: | ---: | ---: | --- | --- |
-| [Gaudi 2 · HL-225H · OAM 1.1](https://mikusilicon.mirena125194847.chatgpt.site/hardware/gaudi2) | 已发布 | 发布 2022-05-10 | — | — | 96 | HBM2E | 2460 | 600 | 3 | 13 | 7 / 1 / 1 / 16 | v-g2launch |
-| [Gaudi 3 · HL-325L · OAM 2.0](https://mikusilicon.mirena125194847.chatgpt.site/hardware/gaudi3) | 已发布 | 发布 2024-04-09 | — | — | 128 | HBM2E | 3700 | 900 | 9 | 12 | 8 / 0 / 0 / 17 | v-g3launch |
+| [Gaudi 2 · HL-225H · OAM 1.1](https://mikusilicon.mirena125194847.chatgpt.site/hardware/gaudi2) | 已发布 | 公布 2022-05-10 | — | — | 96 | HBM2E | 2460 | 600 | 3 | 13 | 7 / 1 / 1 / 16 | v-g2launch |
+| [Gaudi 3 · HL-325L · OAM 2.0](https://mikusilicon.mirena125194847.chatgpt.site/hardware/gaudi3) | 已发布 | 公布 2024-04-09 | — | — | 128 | HBM2E | 3700 | 900 | 9 | 12 | 8 / 0 / 0 / 17 | v-g3launch |
 | [Gaudi 3 · HL-338 · PCIe](https://mikusilicon.mirena125194847.chatgpt.site/hardware/gaudi3-pcie) | 已发布 | 公开记录 2024-09 | — | — | 128 | HBM2E | 3700 | 600 | 0 | 12 | 8 / 0 / 0 / 17 | v-g3pcie-ett |
 
 ### AMD
 
 | 型号与版本 | 状态 | 排序依据 | 上市 | 供货 | 容量 GB | 存储类型 | 带宽 GB/s | 功耗 W | 峰值 | 操作 | 精度 | 时间资料编号 |
 | --- | --- | --- | --- | --- | ---: | --- | ---: | ---: | ---: | ---: | --- | --- |
-| [Instinct MI100 · PCIe · 32 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi100) | 已上市 | 发布 2020-11-16 | 2020-11-16 | — | 32 | HBM2 | 1200 | 300 | 7 | 16 | 6 / 8 / 0 / 11 | v-mi100、v-mi100-release |
-| [Instinct MI250X · OAM · 128 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi250x) | 已上市 | 发布 2021-11-08 | 2021-11-08 | — | 128 | HBM2E | 3200 | 500 | 8 | 17 | 6 / 8 / 0 / 11 | v-mi250x、v-mi250x-release |
-| [Instinct MI300A · SH5 · APU · 128 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi300a) | 已上市 | 发布 2023-12-06 | 2023-12-06 | — | 128 | HBM3 | 5300 | 550 | 14 | 18 | 9 / 5 / 0 / 11 | v-mi300a、v-mi300a-release |
-| [Instinct MI300X · OAM · 192 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi300x) | 已上市 | 发布 2023-06-13 | 2023-12-06 | — | 192 | HBM3 | 5300 | 750 | 14 | 22 | 9 / 8 / 0 / 8 | v-mi300-announce、v-mi300x |
-| [Instinct MI325X · OAM · 256 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi325x) | 已上市 | 发布 2024-10-10 | 2024-10-10 | — | 256 | HBM3E | 6000 | 1000 | 14 | 22 | 9 / 8 / 0 / 8 | v-mi325x、v-mi325x-release |
-| [Instinct MI350P · PCIe · 144 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi350p) | 已发布 | 发布 2026-05-07 | — | — | 144 | HBM3E | 4000 | 600 | 16 | 25 | 16 / 2 / 0 / 7 | v-mi350p-date |
-| [Instinct MI350X · OAM · 288 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi350x) | 已上市 | 发布 2025-06-12 | 2025-06-12 | — | 288 | HBM3E | 8000 | 1000 | 16 | 25 | 16 / 2 / 0 / 7 | v-mi350-release、v-mi350x |
-| [Instinct MI355X · OAM · 288 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi355x) | 已上市 | 发布 2025-06-12 | 2025-06-12 | — | 288 | HBM3E | 8000 | 1400 | 16 | 25 | 16 / 2 / 0 / 7 | v-mi350-release、v-mi355x |
-| [Instinct MI430X · HPC · 预告](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi430x) | 已公布 | 发布 2025-10-27 | — | — | — | — | — | — | 0 | 2 | 2 / 0 / 0 / 23 | v-mi430-ann |
-| [Instinct MI440X · 企业平台预告](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi440x) | 已公布 | 发布 2026-01-05 | — | — | — | — | — | — | 0 | 0 | 0 / 0 / 0 / 25 | v-ces26 |
-| [Instinct MI450X · EAM · 288 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi450x) | 已上市 | 发布 2026-11-12 | 2026-11-12 | — | 288 | HBM4 | 23300 | — | 15 | 13 | 10 / 0 / 0 / 15 | v-mi400-update、v-mi450x |
-| [Instinct MI455X · EAM · 432 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi455x) | 已上市 | 发布 2026-07-23 | 2026-07-23 | — | 432 | HBM4 | 23300 | — | 15 | 13 | 10 / 0 / 0 / 15 | v-mi455x、v-mi455x-release |
-| [Instinct MI500 · 系列规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi500) | 路线图 | 发布 2026-01-05 | — | — | — | — | — | — | 0 | 0 | 0 / 0 / 0 / 25 | v-ces26 |
-| [Radeon Instinct MI60 · PCIe · 32 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi60) | 已发布 | 发布 2018-11-06 | — | — | 32 | HBM2 | 1000 | 300 | 3 | 5 | 5 / 0 / 0 / 20 | v-vega |
-| [Radeon AI PRO R9700 · 桌面版 · 32 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/r9700) | 已发布 | 发布 2025-05-20 | — | — | 32 | GDDR6 | 640 | 300 | 10 | 15 | 8 / 6 / 0 / 11 | v-computex |
-| [Radeon RX 5700 XT · 标准版 · 8 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rx-5700-xt) | 已上市 | 发布 2019-06-10 | 2019-07-07 | — | 8 | GDDR6 | 448 | 225 | 2 | 3 | 3 / 0 / 0 / 22 | v-rx57、v-rx57-announce |
-| [Radeon RX 6900 XT · 桌面版 · 16 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rx-6900-xt) | 已上市 | 发布 2020-10-28 | 2020-12-08 | — | 16 | GDDR6 | 512 | 300 | 2 | 14 | 6 / 8 / 0 / 11 | v-rx6、v-rx69 |
-| [Radeon RX 7900 XTX · 桌面版 · 24 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rx-7900-xtx) | 已上市 | 发布 2022-11-03 | 2022-12-13 | — | 24 | GDDR6 | 960 | 355 | 5 | 15 | 6 / 8 / 0 / 11 | v-rx79、v-rx79-announce |
+| [Instinct MI100 · PCIe · 32 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi100) | 已上市 | 公布 2020-11-16 | 2020-11-16 | — | 32 | HBM2 | 1200 | 300 | 7 | 16 | 6 / 8 / 0 / 11 | v-mi100、v-mi100-release |
+| [Instinct MI250X · OAM · 128 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi250x) | 已上市 | 公布 2021-11-08 | 2021-11-08 | — | 128 | HBM2E | 3200 | 500 | 8 | 17 | 6 / 8 / 0 / 11 | v-mi250x、v-mi250x-release |
+| [Instinct MI300A · SH5 · APU · 128 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi300a) | 已上市 | 公布 2023-12-06 | 2023-12-06 | — | 128 | HBM3 | 5300 | 550 | 14 | 18 | 9 / 5 / 0 / 11 | v-mi300a、v-mi300a-release |
+| [Instinct MI300X · OAM · 192 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi300x) | 已上市 | 公布 2023-06-13 | 2023-12-06 | — | 192 | HBM3 | 5300 | 750 | 14 | 22 | 9 / 8 / 0 / 8 | v-mi300-announce、v-mi300x |
+| [Instinct MI325X · OAM · 256 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi325x) | 已上市 | 公布 2024-10-10 | 2024-10-10 | — | 256 | HBM3E | 6000 | 1000 | 14 | 22 | 9 / 8 / 0 / 8 | v-mi325x、v-mi325x-release |
+| [Instinct MI350P · PCIe · 144 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi350p) | 已发布 | 公布 2026-05-07 | — | — | 144 | HBM3E | 4000 | 600 | 16 | 25 | 16 / 2 / 0 / 7 | v-mi350p-date |
+| [Instinct MI350X · OAM · 288 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi350x) | 已上市 | 公布 2025-06-12 | 2025-06-12 | — | 288 | HBM3E | 8000 | 1000 | 16 | 25 | 16 / 2 / 0 / 7 | v-mi350-release、v-mi350x |
+| [Instinct MI355X · OAM · 288 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi355x) | 已上市 | 公布 2025-06-12 | 2025-06-12 | — | 288 | HBM3E | 8000 | 1400 | 16 | 25 | 16 / 2 / 0 / 7 | v-mi350-release、v-mi355x |
+| [Instinct MI430X · HPC · 预告](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi430x) | 已公布 | 公布 2025-10-27 | — | — | — | — | — | — | 0 | 2 | 2 / 0 / 0 / 23 | v-mi430-ann |
+| [Instinct MI440X · 企业平台预告](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi440x) | 已公布 | 公布 2026-01-05 | — | — | — | — | — | — | 0 | 0 | 0 / 0 / 0 / 25 | v-ces26 |
+| [Instinct MI450X · EAM · 288 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi450x) | 已上市 | 公布 2026-11-12 | 2026-11-12 | — | 288 | HBM4 | 23300 | — | 15 | 13 | 10 / 0 / 0 / 15 | v-mi400-update、v-mi450x |
+| [Instinct MI455X · EAM · 432 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi455x) | 已上市 | 公布 2026-07-23 | 2026-07-23 | — | 432 | HBM4 | 23300 | — | 15 | 13 | 10 / 0 / 0 / 15 | v-mi455x、v-mi455x-release |
+| [Instinct MI500 · 系列规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi500) | 路线图 | 公布 2026-01-05 | — | — | — | — | — | — | 0 | 0 | 0 / 0 / 0 / 25 | v-ces26 |
+| [Radeon Instinct MI60 · PCIe · 32 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi60) | 已发布 | 公布 2018-11-06 | — | — | 32 | HBM2 | 1000 | 300 | 3 | 5 | 5 / 0 / 0 / 20 | v-vega |
+| [Radeon AI PRO R9700 · 桌面版 · 32 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/r9700) | 已发布 | 公布 2025-05-20 | — | — | 32 | GDDR6 | 640 | 300 | 10 | 15 | 8 / 6 / 0 / 11 | v-computex |
+| [Radeon RX 5700 XT · 标准版 · 8 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rx-5700-xt) | 已上市 | 公布 2019-06-10 | 2019-07-07 | — | 8 | GDDR6 | 448 | 225 | 2 | 3 | 3 / 0 / 0 / 22 | v-rx57、v-rx57-announce |
+| [Radeon RX 6900 XT · 桌面版 · 16 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rx-6900-xt) | 已上市 | 公布 2020-10-28 | 2020-12-08 | — | 16 | GDDR6 | 512 | 300 | 2 | 14 | 6 / 8 / 0 / 11 | v-rx6、v-rx69 |
+| [Radeon RX 7900 XTX · 桌面版 · 24 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rx-7900-xtx) | 已上市 | 公布 2022-11-03 | 2022-12-13 | — | 24 | GDDR6 | 960 | 355 | 5 | 15 | 6 / 8 / 0 / 11 | v-rx79、v-rx79-announce |
 
 ### 寒武纪
 
 | 型号与版本 | 状态 | 排序依据 | 上市 | 供货 | 容量 GB | 存储类型 | 带宽 GB/s | 功耗 W | 峰值 | 操作 | 精度 | 时间资料编号 |
 | --- | --- | --- | --- | --- | ---: | --- | ---: | ---: | ---: | ---: | --- | --- |
-| [MLU370-X4 · 单槽](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mlu370-x4) | 已发布 | 发布 2021 | — | — | 24 | LPDDR5 | 307.2 | 150 | 0 | 5 | 5 / 0 / 0 / 20 | v-mlu370-year |
-| [MLU370-X8 · 双芯 · 双槽](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mlu370-x8) | 已发布 | 发布 2022-03-21 | — | — | 48 | LPDDR5 | 614.4 | 250 | 0 | 5 | 5 / 0 / 0 / 20 | v-mlu370-launch |
+| [MLU370-X4 · 单槽](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mlu370-x4) | 已发布 | 公布 2021 | — | — | 24 | LPDDR5 | 307.2 | 150 | 0 | 5 | 5 / 0 / 0 / 20 | v-mlu370-year |
+| [MLU370-X8 · 双芯 · 双槽](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mlu370-x8) | 已发布 | 公布 2022-03-21 | — | — | 48 | LPDDR5 | 614.4 | 250 | 0 | 5 | 5 / 0 / 0 / 20 | v-mlu370-launch |
 
 ### 摩尔线程
 
 | 型号与版本 | 状态 | 排序依据 | 上市 | 供货 | 容量 GB | 存储类型 | 带宽 GB/s | 功耗 W | 峰值 | 操作 | 精度 | 时间资料编号 |
 | --- | --- | --- | --- | --- | ---: | --- | ---: | ---: | ---: | ---: | --- | --- |
-| [MTT S4000 · 双槽 · 48 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mtt-s4000) | 已发布 | 发布 2023-09 | — | — | 48 | GDDR6 | 768 | 450 | 6 | 7 | 6 / 0 / 0 / 19 | v-mt-date |
+| [MTT S4000 · 双槽 · 48 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mtt-s4000) | 已发布 | 公布 2023-09 | — | — | 48 | GDDR6 | 768 | 450 | 6 | 7 | 6 / 0 / 0 / 19 | v-mt-date |
 | [MTT S5000 · 80 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mtt-s5000) | 已上市 | 供货 2025 | — | 2025 | 80 | — | 1600 | — | 0 | 10 | 9 / 0 / 0 / 16 | v-mt-delivery |

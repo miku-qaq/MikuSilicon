@@ -10,7 +10,9 @@ export function supportText(s: Support) {
 function scopeLabel(entry?: Support) {
   if (!entry) return levels.unknown
   if (entry.level === 'unknown') return '线索待核'
+  if (entry.level === 'conditional' && entry.operation === '带缩放矩阵乘的元素输入') return '需缩放'
   if (entry.level !== 'no') return levels[entry.level]
+  if (entry.instruction === 'Mmad' && entry.operation === '矩阵乘加输入') return 'Mmad ×'
   if (entry.operation === '无缩放矩阵乘') return '无缩放 ×'
   if (entry.operation?.includes('矩阵')) return '矩阵 ×'
   return entry.operation?.includes('原生') ? '原生 ×' : '不支持 ×'
@@ -118,6 +120,7 @@ export function Cap({
     s = rows[0],
     level = s?.level || 'unknown'
   const desc = s ? rows.map(supportText).join(' / ') : '暂无对应记录。' + evidenceNeeded(id)
+  const label = scopeLabel(s)
   return (
     <button
       className={'cap ' + level}
@@ -127,6 +130,7 @@ export function Cap({
         ' ' +
         fmt(id) +
         ' ' +
+        (level === 'conditional' && label !== levels[level] ? label + ' · ' : '') +
         (level === 'unknown' && s ? '线索待核' : levels[level]) +
         ' ' +
         desc
@@ -134,7 +138,7 @@ export function Cap({
       onClick={() => open('精度能力与条件', <Capability d={d} id={id} members={members} />)}
     >
       {named && fmt(id) + ' · '}
-      {scopeLabel(s)}
+      {label}
       {rows.length > 1 && ' +' + (rows.length - 1)}
     </button>
   )
