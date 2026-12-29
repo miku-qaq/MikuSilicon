@@ -322,6 +322,104 @@ async function navigation(p: Page) {
   }
 }
 
+async function transitions(p: Page) {
+  await visit(p, '/')
+  const mobile = p.viewportSize()!.width < 500
+  const origin = await p.evaluate(() => performance.timeOrigin)
+  // Observe the commit itself. A slow browser can finish an entire transition
+  // between the click and the next Playwright command.
+  const trace = await p.evaluateHandle(() => {
+    const seen = new Set<Animation>()
+    const observer = new MutationObserver(() => {
+      for (const animation of document.getAnimations()) {
+        if (animation.id?.startsWith('ms-')) seen.add(animation)
+      }
+    })
+    observer.observe(document.body, { childList: true, attributes: true, subtree: true })
+    return { observer, seen }
+  })
+  const take = () =>
+    trace.evaluate(async ({ seen }) => {
+      const batch = [...seen]
+      await Promise.allSettled(batch.filter((a) => a.playState !== 'idle').map((a) => a.finished))
+      seen.clear()
+      return batch.map((animation) => {
+        const frames = (animation.effect as KeyframeEffect).getKeyframes()
+        const start = frames[0].transform
+        const end = frames.at(-1)!.transform
+        const dx = new DOMMatrix(String(end ?? 'none')).m41 - new DOMMatrix(String(start ?? 'none')).m41
+        return { id: animation.id, dx }
+      })
+    })
+  const aligned = async (nav = 'nav.tabs') => {
+    const line = p.locator(nav + ' a.active .navLine')
+    assert(
+      await line.evaluate((el) => {
+        const mark = el.getBoundingClientRect()
+        const link = el.closest('a')!.getBoundingClientRect()
+        return (
+          mark.height > 0 &&
+          Math.abs(mark.left - link.left) < 2 &&
+          Math.abs(mark.right - link.right) < 2 &&
+          Math.abs(mark.bottom - link.bottom) < 2
+        )
+      }),
+      nav + ' 的下划线未对齐当前标签',
+    )
+  }
+  const tab = async (name: string) => {
+    const link = p.locator('nav.tabs').getByRole('link', { name, exact: true })
+    if (mobile) await link.tap()
+    else await link.click()
+    await p.locator('nav.tabs a.active').filter({ hasText: name }).waitFor()
+  }
+  try {
+    await p.emulateMedia({ reducedMotion: 'no-preference' })
+    if (mobile) await button(p, '导航菜单').tap()
+    await p.locator('header nav a[href="/formats"]').click()
+    await p.locator('.formatIndex').first().waitFor()
+    const page = await take()
+    assert(page.some((a) => a.id === 'ms-page'))
+    if (!mobile) {
+      assert(page.some((a) => a.id === 'ms-line' && a.dx > 0))
+      await aligned('header nav')
+    }
+
+    await tab('精度支持矩阵')
+    await p.locator('.scrollTable.matrix').waitFor()
+    const matrix = await take()
+    assert(matrix.some((a) => a.id === 'ms-line' && a.dx > 0))
+    await aligned()
+    await field(p, '搜索').fill('V100')
+    assert.equal(query(p, 'q'), 'V100')
+    assert.deepEqual(await take(), [], '筛选不应重播页面动画')
+    await tab('格式百科')
+    assert((await take()).some((a) => a.id === 'ms-line' && a.dx < 0))
+
+    await p.locator('.formatIndex a[href="/formats/nvfp4"]').click()
+    await p.locator('.labTabs').waitFor()
+    await take()
+    await tab('支持硬件')
+    await tab('定义与编码')
+    const detail = await take()
+    assert(detail.some((a) => a.id === 'ms-panel'))
+    // On narrow screens the final tab can wrap onto a second row.
+    assert(detail.filter((a) => a.id === 'ms-line').length >= 2)
+    await aligned()
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0)
+    await p.emulateMedia({ reducedMotion: 'reduce' })
+    await tab('浮点编码器')
+    await p.locator('.pl-bits').waitFor()
+    assert.deepEqual(await take(), [])
+    await aligned()
+    assert.equal(await p.evaluate(() => performance.timeOrigin), origin)
+  } finally {
+    await trace.evaluate(({ observer }) => observer.disconnect())
+    await trace.dispose()
+    await p.emulateMedia({ reducedMotion: 'reduce' })
+  }
+}
+
 async function matrixCsv(p: Page, ids: string[], formats: string[]) {
   const csv = (await download(p, '导出 CSV', 'csv')).toString()
   // Multiple operations can share a format. Compare the set of exported device × format pairs.
@@ -749,6 +847,7 @@ async function suite(b: Browser, mobile: boolean) {
       compare,
       precisionHub,
       navigation,
+      transitions,
       matrixColumns,
       matrixVariants,
       matrixCoverage,
