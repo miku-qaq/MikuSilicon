@@ -1,3 +1,11 @@
+## MikuSilicon v2.1.2 · 2026-12-29
+
+[试用混合精度标签](https://mikusilicon.mirena125194847.chatgpt.site/formats) · [验收记录](https://github.com/miku-qaq/MikuSilicon/blob/v2.1.2/docs/acceptance.md) · [本次差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.1.1...v2.1.2)
+
+- 站内切换页面时正文轻微上移并淡入。切换标签时，下方内容从对应方向滑入，连续点选可直接转向新的目标。
+- 顶栏、混合精度、格式详情、科研工具、实测数据和芯片架构示意图的绿色下划线会跟随选择滑动，并适应目标文字宽度。窄屏跨行切换时，绿线在原处收起，再在目标行展开。
+- 首页切换精选和最新硬件、量化实验切换子页时只过渡对应内容。搜索和筛选不会触发整页过渡。开启系统“减少动态效果”后直接显示结果。
+
 ## MikuSilicon v2.1.1 · 2026-12-29
 
 [试用 NVFP4 目录](https://mikusilicon.mirena125194847.chatgpt.site/formats/nvfp4?tab=definition) · [验收记录](https://github.com/miku-qaq/MikuSilicon/blob/v2.1.1/docs/acceptance.md) · [本次差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.1.0...v2.1.1)
