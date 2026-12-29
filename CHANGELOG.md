@@ -1,3 +1,13 @@
+## MikuSilicon v2.3.1 · 2026-12-29
+
+[深算代际概览](https://mikusilicon.mirena125194847.chatgpt.site/hardware?vendor=%E6%B5%B7%E5%85%89&dcu=generations) · [逐卡依据](https://github.com/miku-qaq/MikuSilicon/blob/v2.3.1/docs/hygon-precision.md) · [版本差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.3.0...v2.3.1)
+
+- 海光共 12 个型号、14 种配置。按代际列出型号、记录年、显存和编译目标。每行可打开来源，BW10 标注为按系列推定。
+- 保留 K100 32 GB，新增 K100 64 GB。两者的 gfx926 与 K100-AI 的 gfx928 分开核对。Z100L 32 GB 的日期追溯至 2023 年的训练脚本。
+- 补录 BW100 在 gfx936 设备上的指令和转换路径，以及 BW150 的 64 GB HBM 方案。公开记录日期和正式发布日期单独列示。
+- 补录深算四号 S1000、S2000 与 S4000。288 GB、7.2 TB/s 和 MXFP4、NVFP4 仅按 S4000 设计表记录。未将设计峰值作为性能实测。
+- 新增 25 份资料和 23 条操作记录。API 增加可选字段 generationBasis，保留原有 121 个条目 ID。
+
 ## MikuSilicon v2.3.0 · 2026-12-29
 
 [海光型号矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E6%B5%B7%E5%85%89) · [深算代际概览](https://mikusilicon.mirena125194847.chatgpt.site/hardware?vendor=%E6%B5%B7%E5%85%89&dcu=generations) · [版本差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.2.0...v2.3.0)

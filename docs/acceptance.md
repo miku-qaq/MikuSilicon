@@ -1,6 +1,13 @@
-# MikuSilicon v2.3.0 交付与验收
+# MikuSilicon v2.3.1 交付与验收
 
 2026-12-29，在 Apple Silicon macOS 本地验收。网站入口为[生产预览](http://127.0.0.1:4173)，服务停止后在项目目录执行 `npm run preview`。首次从源码运行见 [README](../README.md)。公开站点见 [ChatGPT Sites](https://mikusilicon.mirena125194847.chatgpt.site)，版本归档见 [GitHub Releases](https://github.com/miku-qaq/MikuSilicon/releases)。下文的浏览器检查和截图均来自本地生产预览。
+
+## v2.3.1 海光逐型号复核
+
+- [169 项单元测试](unit-test.txt)、[97 项浏览器检查](browser-test.txt)及[84 组跨浏览器回归](cross-test.txt)。[静态检查](pages-test.txt)覆盖 221 个入口与 441 个 HTML 响应，另在 360 像素宽度禁用脚本检查 221 页。
+- [代际概览](https://mikusilicon.mirena125194847.chatgpt.site/hardware?vendor=%E6%B5%B7%E5%85%89&dcu=generations)分列 K100 两种容量、K100-AI 和 BW1100 两种容量。检查 Z100L 的 2023 年训练记录、BW100 的 gfx936、BW10 的推定标记以及 S4000 的 288 GB。核对 320、390、1280 与 1440 像素视口、详情跳转和 CSV 导出。
+- 海光默认 14 列中有 83 / 196 个组合可查到适用依据，全部 25 列时为 83 / 350。36 个组合有原生矩阵指令依据。样片设计指标、软件转换和有条件的部署未计入这 36 个组合。公开资料与源码的检查不包含实体加速卡实测，触屏使用 WebKit 模拟。
+- 对照 v2.3.0 校验 125 个硬件记录、日期及来源、SQLite 代际关联和 134 个 API 文件。新增 4 条海光配置。其余 107 条非海光记录除版本字段外保持不变。
 
 ## v2.3.0 硬件范围和海光型号
 

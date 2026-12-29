@@ -19,17 +19,17 @@
 | `mlperf.json`          | `rows`      | 冻结的 MLPerf 单节点整机推理记录，含上游提交与原始文件摘要     |
 | `metal.json`           | `rows`      | 本地 Metal FP32 方阵 GEMM 的尺寸、批次、耗时样本与抽样误差     |
 
-硬件集合和详情的 `scope` 标明资料范围。集合保留 121 个稳定 ID，查询产品时使用 `configuration` 与 `chip`，合计 106 条。其余 15 条不计入产品精度覆盖率。
+硬件集合和详情的 `scope` 标明资料范围。集合保留 125 个稳定 ID，查询产品时使用 `configuration` 与 `chip`，合计 110 条。其余 15 条不计入产品精度覆盖率。
 
 | scope | 范围 | 条数 |
 | --- | --- | ---: |
-| `configuration` | 板卡、模组、部署配置等 | 101 |
+| `configuration` | 板卡、模组、部署配置等 | 105 |
 | `chip` | 芯片或 SoC 级参数 | 5 |
 | `plan` | 预告与路线图 | 10 |
 | `generation` | 海光深算代际概览 | 4 |
 | `series` | 壁仞 BR2xx 系列概览 | 1 |
 
-海光的 10 种配置对应 9 个型号。配置的可选字段 `generationId` 指向已查证的代际概览，详情的 `evidence.arch` 给出依据。未核实归属时省略该字段，不能从型号前缀或相同的编译目标推断。原有 `generationOverview: true` 继续保留在 4 条代际概览上。
+海光的 14 种配置对应 12 个型号。配置的可选字段 `generationId` 指向代际概览，详情的 `evidence.arch` 给出依据。若 `generationBasis` 为 `inferred`，该关联来自间接证据。BW10 按系列推定，SQLite 可用 `json_extract(document, '$.generationBasis')` 读取判断依据类型。无法确定归属时省略 `generationId`，不能从型号前缀或相同的编译目标推断。原有 `generationOverview: true` 继续保留在 4 条代际概览上。
 
 前端目录在“更多筛选”里提供条目范围，`scope=plan` 可查看预告和规划。旧参数 `dcu=generations` 打开独立的深算代际概览。
 
