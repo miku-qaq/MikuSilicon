@@ -15,6 +15,16 @@ export const earlySources: Source[] = [
     '平台部署资料',
   ),
   src(
+    'h-zl-atmos',
+    'Yuze Sun 等',
+    'Deploying Atmospheric and Oceanic AI Models on Chinese Hardware and Framework: Migration Strategies, Performance Optimization and Analysis',
+    'https://arxiv.org/pdf/2510.17852v1#page=4',
+    'arXiv:2510.17852v1 · 2025-10-14',
+    '第 3–4 页 · 实验环境与表 1 Hardware Configuration',
+    '作者称设备为 Sugon DCU Z100L，表 1 列出 32 GB 配置。只用于核对具名配置的公开时间，不能确定上海大学的部署日期或厂商首发日。',
+    '原始论文',
+  ),
+  src(
     'h-zl-shaanxi',
     '陕西省水旱灾害防御中心',
     '政府采购项目采购需求',
@@ -151,11 +161,16 @@ export function enrichEarly(d: Device): Device {
     case 'z100l':
       return {
         ...d,
-        variant: '32 GB · 上海大学配置',
+        variant: '32 GB · 实验与平台配置',
         summary:
-          '上海大学自强 5000 平台部署了单卡 32 GB 的 Z100L。社区另有四卡推理实验，精度说明仅适用于该实验的软件版本和实现。',
+          '大气与海洋模型迁移论文和上海大学自强 5000 平台均列出单卡 32 GB 的 Z100L。社区四卡推理实验的精度说明仅适用于该实验的软件版本和实现。',
         memory: 32,
         storage: [
+          fact(
+            '论文配置',
+            '2025 年 10 月的实验论文表 1 列出 Z100L 32 GB。正文还提及 16 GB，表中规格仅适用于 32 GB 配置。',
+            'h-zl-atmos',
+          ),
           fact(
             '节点配置',
             '上海大学列出 5 个 Z100L 节点，每节点 8 卡，单卡 32 GB。页面未注明部署时间。',
@@ -175,8 +190,8 @@ export function enrichEarly(d: Device): Device {
             'h-zl-dtk',
           ),
         ],
-        refs: [...d.refs, ...refs('h-shu', 'h-zl-dtk', 'h-zl-shaanxi')],
-        evidence: { ...d.evidence, memory: refs('h-shu') },
+        refs: [...d.refs, ...refs('h-shu', 'h-zl-atmos', 'h-zl-dtk', 'h-zl-shaanxi')],
+        evidence: { ...d.evidence, memory: refs('h-shu', 'h-zl-atmos') },
       }
     case 'k100':
       return {

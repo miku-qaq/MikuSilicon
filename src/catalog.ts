@@ -1,3 +1,4 @@
+import { isOverview, isProduct, scopeLabels, scopeOf } from './scope'
 import { compareTime, releaseTime } from './chronology'
 import * as nv from './data/nvidia'
 import * as v from './data/vendors'
@@ -10,6 +11,16 @@ export const devices: Device[] = [...nv.devices, ...v.devices],
   arches: Arch[] = [...nv.arches, ...v.arches],
   sources: Source[] = [...nv.sources, ...v.sources, ...precision.sources, ...tech],
   formats: Format[] = precision.formats
+// Keep archive URLs resolvable, but do not count reference pages as physical products.
+export const overviews = devices.filter(isOverview)
+export const products = devices.filter(isProduct)
+export const plans = devices.filter((d) => scopeOf(d) === 'plan')
+export const comparable = devices.filter((d) => !isOverview(d))
+export const generationOf = (d: Device) =>
+  d.vendor === '海光' && isProduct(d)
+    ? overviews.find((g) => g.generationOverview && g.arch === d.arch)
+    : undefined
+export const cardGeneration = (d: Device) => generationOf(d)?.name ?? '代际未确认'
 export const changes = [...nv.changes, ...v.changes]
 export function index<T extends { id: string }>(a: T[]): Record<string, T> {
   return Object.assign(Object.create(null), Object.fromEntries(a.map((i) => [i.id, i])))
@@ -19,6 +30,7 @@ export const D = index(devices),
   F = index(formats),
   S = index(sources),
   T = index(terms)
+export const canCompare = (id: string) => !!D[id] && !isOverview(D[id])
 export const unique = <T>(a: T[]) => [...new Set(a)]
 // The interactive source drawer and the static references must cover the same nested evidence.
 export function sourceIds(item: unknown): string[] {
@@ -125,7 +137,7 @@ function entry(
 export const entries: Entry[] = [
   ...devices.map((d) =>
     entry(
-      '硬件',
+      isOverview(d) || scopeOf(d) === 'plan' ? scopeLabels[scopeOf(d)] : '硬件',
       titleOf(d),
       '/hardware/' + d.id,
       [d.variant, d.family, d.date?.slice(0, 4) ?? releaseTime(d)?.label].filter(Boolean).join(' · '),

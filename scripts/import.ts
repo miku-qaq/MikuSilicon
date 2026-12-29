@@ -1,3 +1,5 @@
+import { scopeOf } from '../src/scope'
+import { generationOf } from '../src/catalog'
 import { before, eventKeys, validTime } from '../src/chronology'
 import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs'
@@ -288,7 +290,7 @@ export function validate(data: Catalog) {
 
 const schema = `
 PRAGMA foreign_keys=ON;
-PRAGMA user_version=2;
+PRAGMA user_version=3;
 BEGIN IMMEDIATE;
 CREATE TABLE source(
  id TEXT PRIMARY KEY,title TEXT NOT NULL,org TEXT NOT NULL,url TEXT NOT NULL,
@@ -312,10 +314,12 @@ CREATE TABLE variant(
  id TEXT PRIMARY KEY,product_id TEXT NOT NULL REFERENCES product,
  arch_id TEXT NOT NULL REFERENCES architecture,chip_id TEXT REFERENCES chip,
  name TEXT NOT NULL,family TEXT NOT NULL,role TEXT NOT NULL,status TEXT NOT NULL,
+ record_scope TEXT NOT NULL, generation_id TEXT REFERENCES variant(id) DEFERRABLE INITIALLY DEFERRED,
  announced TEXT,released TEXT,model_documented_by TEXT,documented_by TEXT,launch TEXT,supply TEXT,expected TEXT,updated TEXT NOT NULL,
  memory_gb REAL, memory_type TEXT, bandwidth_gbs REAL, power_w REAL, duplex_gbs REAL, cc TEXT,
  document TEXT NOT NULL CHECK(json_valid(document)), UNIQUE(product_id,name)
 ) STRICT;
+CREATE VIEW hardware_product AS SELECT * FROM variant WHERE record_scope IN ('configuration','chip');
 CREATE TABLE format(
  id TEXT PRIMARY KEY,name TEXT NOT NULL UNIQUE,family TEXT NOT NULL,bits INTEGER NOT NULL,
  document TEXT NOT NULL CHECK(json_valid(document))
@@ -449,6 +453,8 @@ function populate(db: DatabaseSync, data: Catalog) {
       family: d.family,
       role: d.role,
       status: d.status,
+      record_scope: scopeOf(d),
+      generation_id: generationOf(d)?.id,
       announced: d.date,
       released: d.released,
       model_documented_by: d.modelDocumentedBy,
@@ -582,7 +588,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
     (onlyCheck ? '校验通过' : '已重建 .cache/catalog.sqlite 和 .cache/search.json') +
       ' · ' +
       devices.length +
-      ' 个变体 · ' +
+      ' 条硬件记录 · ' +
       arches.length +
       ' 项架构 · ' +
       formats.length +

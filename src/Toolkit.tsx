@@ -1,3 +1,4 @@
+import { isProduct, scopeLabels, scopeOf } from './scope'
 import { NavLink } from './motion'
 import { Planner } from './Planner'
 import { fabric } from './parallel'
@@ -639,6 +640,14 @@ function Comm({ d }: { d: Device }) {
 export default function Toolkit({ id }: { id: string }) {
   const deviceId = get('device', 'b200')
   const d = D[deviceId]
+  if (id && d && !isProduct(d))
+    return (
+      <Empty text={d.name + ' 属于' + scopeLabels[scopeOf(d)] + '，请使用已核实的产品配置估算。'}>
+        <a className="btn" href={'/hardware?vendor=' + encodeURIComponent(d.vendor)}>
+          选择具体型号
+        </a>
+      </Empty>
+    )
   if (
     id &&
     (!Object.hasOwn(D, deviceId) ||

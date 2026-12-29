@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Arch, Device } from './model'
-import { A, devices, fmt, unique, variantOf } from './catalog'
+import { A, products as devices, fmt, unique, variantOf } from './catalog'
 import { Ref, display } from './ui'
 import { LocalPanel } from './localMotion'
 import { slideLine } from './motion'

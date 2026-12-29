@@ -1,3 +1,5 @@
+import { scopeLabels, scopeOf, isProduct } from './scope'
+import { HygonOverview, hygonCards } from './Overview'
 import {
   compareTime,
   eventKeys,
@@ -23,7 +25,9 @@ import {
 } from 'lucide-react'
 import {
   A,
-  devices,
+  comparable as devices,
+  overviews,
+  cardGeneration,
   arches,
   formats,
   fmt,
@@ -375,7 +379,8 @@ function Matrix({
                             </span>
                           </span>
                           <small>
-                            {d.vendor} · {description}
+                            {d.vendor} · {d.vendor === '海光' ? cardGeneration(d) + ' · ' : ''}
+                            {description}
                           </small>
                           {showDate && <small>{timeLabel(d, showDate)}</small>}
                         </button>
@@ -457,12 +462,17 @@ function input(key: string, type = 'number') {
   )
 }
 export default function Directory() {
+  if (get('dcu') === 'generations' && (!get('vendor') || get('vendor') === '海光')) return <HygonOverview />
+  return <HardwareDirectory />
+}
+function HardwareDirectory() {
   const { stars } = useApp()
   const matrix = path() === '/matrix',
     view = get('view'),
     ids = list('formats')
   const [more, expand] = useState(() =>
       [
+        'scope',
         'software',
         'status',
         'precision',
@@ -497,11 +507,7 @@ export default function Directory() {
   const visible = unique([...fields, ...(get('chip') ? ['chip'] : []), ...(peakActive ? ['peak'] : [])])
   const visibility = useHiddenDevices()
   const { hidden, hide, restore } = visibility
-  const showDcu = dcuDirectory()
-  const dcu = showDcu && ['cards', 'generations'].includes(get('dcu')) ? get('dcu') : ''
-  const filtered = devices.filter((d) => {
-    if (dcu === 'cards' && d.generationOverview) return false
-    if (dcu === 'generations' && !d.generationOverview) return false
+  const matched = devices.filter((d) => {
     if (!filter(d, ids, stars)) return false
     if (peakActive) {
       const p = candidate(d)
@@ -514,6 +520,19 @@ export default function Directory() {
     }
     return true
   })
+  const showDcu =
+    dcuDirectory() ||
+    get('arch').startsWith('dcu-') ||
+    (!!matched.length && matched.every((d) => d.vendor === '海光'))
+  const pending = matched.filter((d) => scopeOf(d) === 'plan')
+  const current = matched.filter(isProduct)
+  const scope = get('scope')
+  const planning = scope === 'plan' || (!scope && !current.length && pending.length > 0)
+  const filtered = planning
+    ? pending
+    : ['chip', 'configuration'].includes(scope)
+      ? current.filter((d) => scopeOf(d) === scope)
+      : current
   const sortable = (d: Device) => {
     if (mode) return releaseTime(d, mode)?.value
     if (['power', 'memory', 'bandwidth'].includes(sort) && scopeIssue(d)) return undefined
@@ -535,7 +554,10 @@ export default function Directory() {
       )
     })
   const rows = filtered.filter((d) => !hidden.has(d.id))
-  const dateNote = mode && timeNote(rows, mode)
+  const dateNote =
+    mode === 'released' && showDcu && rows.length > 0 && rows.every((d) => !d.released)
+      ? '这些板卡尚无可独立确认的正式发布日期。选择“型号记录”或“公开记录”可查到带时间的资料。'
+      : mode && timeNote(rows, mode)
   // Hiding a row must not change the selected columns, even for instruction links.
   const subset = ids.length
     ? ids
@@ -543,7 +565,13 @@ export default function Directory() {
       ? unique(filtered.flatMap((d) => byInstruction(d).map((s) => s.format)))
       : []
   const columnMode = get('cols')
-  const selection = matrixSelection(columnMode, subset)
+  // Keep a stable selection for DCU even when the user hides a row or narrows the search.
+  const focusDcu = showDcu && !ids.length && !instruction && !columnMode
+  const selection = matrixSelection(
+    columnMode,
+    focusDcu ? unique(hygonCards.flatMap((d) => d.support.map((s) => s.format))) : subset,
+  )
+  const focusedColumns = selection.columns.join(',')
   const resetFilters = matrix && columnMode ? '/matrix?' + new URLSearchParams({ cols: columnMode }) : path()
   const matrixQuery = params()
   // Old format and instruction links without a column setting open on their relevant formats.
@@ -551,7 +579,8 @@ export default function Directory() {
   if (!matrix && !columnMode && (ids.length || instruction)) matrixQuery.set('cols', 'all')
   function toggleFormat(id: string) {
     const next = toggle(ids, id).join(',')
-    if (matrix && !columnMode && !ids.length && !instruction) patch({ formats: next, cols: 'all' })
+    if (matrix && !columnMode && !ids.length && !instruction)
+      patch({ formats: next, cols: focusDcu ? focusedColumns : 'all' })
     else patch({ formats: next })
   }
   function changeColumns(next: string[] | null) {
@@ -565,6 +594,15 @@ export default function Directory() {
     for (const d of rows) {
       const group = '硬件规格',
         device = d
+      out.push({ group, device, key: '条目类型', value: scopeLabels[scopeOf(d)], refs: d.refs })
+      if (d.vendor === '海光')
+        out.push({
+          group,
+          device,
+          key: '产品代际',
+          value: cardGeneration(d),
+          refs: d.evidence?.arch ?? d.refs,
+        })
       if (visible.includes('date') || mode) {
         const time = releaseTime(d, mode)
         out.push({
@@ -666,6 +704,18 @@ export default function Directory() {
         </div>
         {more && (
           <div className="fields advanced">
+            <label>
+              条目范围
+              <select
+                value={planning ? 'plan' : scope === 'chip' || scope === 'configuration' ? scope : ''}
+                onChange={(e) => patch({ scope: e.target.value })}
+              >
+                <option value="">产品与芯片</option>
+                <option value="configuration">具体配置</option>
+                <option value="chip">独立芯片</option>
+                <option value="plan">预告与规划</option>
+              </select>
+            </label>
             {selectField(
               'year',
               devices
@@ -734,26 +784,33 @@ export default function Directory() {
         )}
         {showDcu && (
           <div className="row dcuScope">
-            <div className="seg" role="group" aria-label="海光 DCU 条目类型">
-              {[
-                ['', '全部'],
-                ['cards', '具体型号'],
-                ['generations', '代际概览'],
-              ].map(([key, title]) => (
-                <button
-                  type="button"
-                  key={key}
-                  aria-pressed={dcu === key}
-                  className={dcu === key ? 'on' : ''}
-                  onClick={() => patch({ dcu: key })}
-                >
-                  {title}
-                </button>
-              ))}
-            </div>
-            <small>代际概览仅列代表配置，单卡规格请看具体型号。</small>
+            <button
+              className="more openGenerations"
+              onClick={() => patch({ dcu: 'generations' }, false, false)}
+            >
+              深算代际概览 →
+            </button>
+            <small>
+              海光共 {unique(hygonCards.map((d) => d.name)).length} 个型号，{hygonCards.length} 种配置。
+              {focusDcu && matrix ? '默认显示有记录的精度列，可在“显示列”中全选。' : '代际概览单独列出。'}
+            </small>
           </div>
         )}
+        {overviews
+          .filter(
+            (d) =>
+              !d.generationOverview &&
+              (d.vendor === get('vendor') ||
+                d.arch === get('arch') ||
+                d.family === get('family') ||
+                (get('q') && normalized(d.name).includes(normalized(get('q'))))),
+          )
+          .map((d) => (
+            <div className="row dcuScope" key={d.id}>
+              <a href={'/hardware/' + d.id}>{d.name} · 系列概览 →</a>
+              <small>系列披露单独列出。</small>
+            </div>
+          ))}
         <div className="row precisionBar">
           <strong>{matrix ? '按精度筛选' : '精度格式'}</strong>
           {['mxfp8', 'mxfp4', 'nvfp4', 'bf16', 'hifloat8'].map(formatOption)}
@@ -831,15 +888,34 @@ export default function Directory() {
           </div>
         )}
       </section>
+      {planning && (
+        <p className="muted">当前仅列预告与规划。产品尚未按此配置核实交付，不计入现有产品的精度覆盖率。</p>
+      )}
+      {!planning && (scope === 'chip' || scope === 'configuration') && (
+        <button className="chip on" onClick={() => patch({ scope: '' })}>
+          {scopeLabels[scope]} <X />
+        </button>
+      )}
       <div className="toolbar row between">
         <div className="directoryCount">
           <strong data-testid="count" tabIndex={-1}>
             <span className="resultNumber" key={rows.length}>
               {rows.length}
             </span>{' '}
-            个变体
+            {planning ? '项规划或预告' : showDcu ? '种配置' : '个变体'}
           </strong>
-          {matrix && rows.length > 0 && (
+          {planning ? (
+            <button className="more" onClick={() => patch({ scope: 'product' }, false)}>
+              返回具体产品
+            </button>
+          ) : (
+            pending.length > 0 && (
+              <button className="more" onClick={() => patch({ scope: 'plan' }, false)}>
+                另有 {pending.length} 项预告与规划 →
+              </button>
+            )
+          )}
+          {matrix && !planning && rows.length > 0 && (
             <MatrixCoverage
               rows={rows}
               columns={selection.columns}

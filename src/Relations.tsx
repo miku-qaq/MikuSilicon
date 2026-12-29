@@ -2,7 +2,7 @@ import { SiliconMap } from './SiliconMap'
 import { useState } from 'react'
 import { ChevronRight, Cpu, Braces, Layers3, Network, ArrowRight } from 'lucide-react'
 import type { Arch } from './model'
-import { devices, normalized, fmt, unique } from './catalog'
+import { products as devices, normalized, fmt, unique } from './catalog'
 import { Section, Empty } from './ui'
 export function CrossIndex() {
   const [q, set] = useState('')

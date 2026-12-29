@@ -123,7 +123,24 @@ test('独立目录连续重建，检查 SQLite 外键、全文查询和坏输入
         { ...card },
         { announced: null, released: null, model_documented_by: '2025-12-19', documented_by: '2026-02-04' },
       )
-      assert.equal(db.prepare('PRAGMA user_version').get()?.user_version, 2)
+      assert.equal(db.prepare('PRAGMA user_version').get()?.user_version, 3)
+      assert.equal(db.prepare('SELECT COUNT(*) n FROM hardware_product').get()?.n, 106)
+      assert.equal(
+        db.prepare("SELECT generation_id FROM hardware_product WHERE id='bw1000'").get()?.generation_id,
+        'dcu-3',
+      )
+      assert.equal(
+        db.prepare("SELECT generation_id FROM hardware_product WHERE id='k100-ai'").get()?.generation_id,
+        null,
+      )
+      assert.equal(
+        db
+          .prepare(
+            "SELECT COUNT(*) n FROM hardware_product WHERE record_scope IN ('plan','series','generation')",
+          )
+          .get()?.n,
+        0,
+      )
       assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), [])
       assert.equal(db.prepare('SELECT COUNT(*) n FROM variant').get()?.n, catalog.devices.length)
       assert.equal(

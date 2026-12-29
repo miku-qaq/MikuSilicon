@@ -1,3 +1,5 @@
+import { scopeOf, scopeLabels, isOverview } from './scope'
+import { hygonIndex, OverviewArticle } from './Overview'
 import { displayTime } from './chronology'
 import { SupportList } from './Capability'
 import { DeviceProfile } from './SiliconMap'
@@ -5,7 +7,9 @@ import { ChevronRight } from 'lucide-react'
 import {
   A,
   F,
-  devices,
+  products as devices,
+  cardGeneration,
+  generationOf,
   fmt,
   terms,
   peakLabel,
@@ -45,7 +49,9 @@ export function specsOf(d: Device) {
   return {
     基础规格: [
       item('别名', 'aliases', d.aliases?.join('、')),
+      item('条目类型', 'variant', scopeLabels[scopeOf(d)]),
       item('产品系列', 'family'),
+      ...(d.vendor === '海光' ? [item('产品代际', 'arch', cardGeneration(d))] : []),
       item('芯片', 'chip'),
       item('架构', 'arch', A[d.arch].name),
       item('产品定位', 'role', d.role + ' · ' + d.uses.join('、')),
@@ -128,6 +134,7 @@ export function Peaks({ d }: { d: Device }) {
   )
 }
 export default function Article({ d }: { d: Device }) {
+  if (isOverview(d)) return <OverviewArticle d={d} />
   const a = A[d.arch],
     same = variants(d),
     specs = specsOf(d)
@@ -159,7 +166,7 @@ export default function Article({ d }: { d: Device }) {
     network: '互联与通信',
     software: '软件生态',
     related: '相关内容',
-    tools: '科研工具',
+    ...(scopeOf(d) === 'plan' ? {} : { tools: '科研工具' }),
   })
   const subject = variantOf(d)
   return (
@@ -186,6 +193,19 @@ export default function Article({ d }: { d: Device }) {
             </a>
           </div>
           <h1>{d.name}</h1>
+          {d.vendor === '海光' && (
+            <p className="row">
+              <a href={hygonIndex}>海光深算</a> /
+              {generationOf(d) ? (
+                <a href={'/hardware/' + generationOf(d)!.id}>{cardGeneration(d)}</a>
+              ) : (
+                <span>{cardGeneration(d)}</span>
+              )}{' '}
+              <Ref ids={d.evidence?.arch ?? d.refs} context={d.name + ' · 代际依据'} />
+            </p>
+          )}
+          {scopeOf(d) === 'chip' && <p>芯片规格。单卡配置请另查对应板卡或模组。</p>}
+          {scopeOf(d) === 'plan' && <p>预告与规划 · 以下信息以披露时的版本为准。</p>}
           <div className="row">
             {same.length > 1 ? (
               <PickDevice
@@ -201,10 +221,14 @@ export default function Article({ d }: { d: Device }) {
             <span className="muted row dates">
               <span>{d.role}</span>
               {d.date && d.date !== d.released && <span>公布于 {displayTime(d.date)}</span>}
-              <span>{d.released ? '正式发布 ' + displayTime(d.released) : '正式发布时间待核实'}</span>
+              {d.released ? (
+                <span>正式发布 {displayTime(d.released)}</span>
+              ) : d.vendor === '海光' ? (
+                <span>未查到独立发布日</span>
+              ) : null}
               {d.documentedBy && <span>公开记录 {displayTime(d.documentedBy)}</span>}
               {d.modelDocumentedBy && <span>型号记录 {displayTime(d.modelDocumentedBy)}</span>}
-              <span>{d.launch ? '上市于 ' + displayTime(d.launch) : '上市日待核实'}</span>
+              {d.launch && <span>上市于 {displayTime(d.launch)}</span>}
               {d.supply && <span>供货于 {displayTime(d.supply)}</span>}
             </span>
           </div>
@@ -331,12 +355,14 @@ export default function Article({ d }: { d: Device }) {
           </small>
         </div>
       </div>
-      <section id="tools">
-        <div className="section">
-          <h2>{d.name} · 估算工具与实测资料</h2>
-        </div>
-        <ToolLinks device={d.id} />
-      </section>
+      {scopeOf(d) !== 'plan' && (
+        <section id="tools">
+          <div className="section">
+            <h2>{d.name} · 估算工具与实测资料</h2>
+          </div>
+          <ToolLinks device={d.id} />
+        </section>
+      )}
     </>
   )
 }

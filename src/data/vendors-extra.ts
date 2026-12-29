@@ -532,6 +532,7 @@ const br: Device[] = [
 ]
 
 const gcu = '燧原'
+const seriesPower: Record<string, number> = { '云燧 T2x': 300, '云燧 i2x': 150 }
 const podSpecs: Record<string, [string, number, number]> = {
   'yunsui-t20': ['P2010', 32, 1],
   'yunsui-t21': ['P2000-L', 64, 2],
@@ -547,11 +548,9 @@ const enflame: Device[] = [
     family: '云燧 T2x',
     arch: 'gcu-2',
     chip: '邃思 2.0',
-    power: 300,
     role: '云端训练卡',
     uses: ['训练'],
-    summary:
-      '云燧 T2x 训练系列。招股书列出使用 32 张 T20 的风冷 P2010 系统。300 W 为系列板卡功耗，单卡容量不从集群总量反推。',
+    summary: '云燧 T2x 训练系列。招股书列出使用 32 张 T20 的风冷 P2010 系统，未单列这款卡的显存容量和功耗。',
   },
   {
     id: 'yunsui-t21',
@@ -561,7 +560,6 @@ const enflame: Device[] = [
     family: '云燧 T2x',
     arch: 'gcu-2',
     chip: '邃思 2.0',
-    power: 300,
     role: '云端训练卡',
     uses: ['训练'],
     summary: '云燧 T2x 训练系列。P2000-L 采用 64 张 T21 和液冷方案。T21 在发布稿中明确列为 OAM 模组。',
@@ -576,11 +574,10 @@ const enflame: Device[] = [
     family: '云燧 i2x',
     arch: 'gcu-25',
     chip: '邃思 2.5',
-    power: 150,
     bus: 'PCIe',
     role: '云端推理卡',
     uses: ['推理'],
-    summary: '邃思 2.5 的云端推理产品。公司披露 64 卡 P2110 风冷部署，150 W 为 i2x 系列板卡指标。',
+    summary: '基于邃思 2.5 的云端推理卡。P2110 采用 64 张 i20 和风冷方案。',
   },
   {
     id: 'enflame-s60',
@@ -617,6 +614,7 @@ const enflame: Device[] = [
   const s60 = d.id === 'enflame-s60'
   const source = t2 ? 'gcu-t2' : i20 ? 'gcu-i20' : s60 ? 'gcu-s60' : 'l600'
   const pod = podSpecs[d.id]
+  const familyWatts = seriesPower[d.family]
   return {
     ...d,
     updated: reviewed,
@@ -626,7 +624,7 @@ const enflame: Device[] = [
     aliases: ['Enflame ' + d.name.split(' ')[1]],
     refs: refs('enflame', 'enflame-register', source),
     evidence: {
-      power: refs('enflame', 'enflame-register'),
+      ...(d.power !== undefined ? { power: refs('enflame', 'enflame-register') } : {}),
       date: t2 || i20 ? refs(source) : refs('enflame', 'enflame-register'),
       released: t2 || i20 ? refs(source) : refs('enflame', 'enflame-register'),
       ...(i20 ? { memoryType: refs(source), bandwidth: refs(source) } : {}),
@@ -640,6 +638,16 @@ const enflame: Device[] = [
               'enflame-register',
               'enflame',
             ),
+            ...(familyWatts
+              ? [
+                  fact(
+                    '系列功耗',
+                    `招股书列出${d.family} 系列板卡功耗为 ${familyWatts} W，未单列${d.name} 的功耗。该数值不参与单卡功耗筛选或能效比较。`,
+                    'enflame',
+                    'enflame-register',
+                  ),
+                ]
+              : []),
           ],
         }
       : {}),
@@ -716,7 +724,7 @@ const enflame: Device[] = [
           notes: [
             fact(
               '发布与部署',
-              '发布稿同时列明 T20 训练卡和 T21 OAM 模组。300 W 为 T2x 系列规格，冷却方式对应招股书列出的特定系统。',
+              '发布稿同时列明 T20 训练卡和 T21 OAM 模组。冷却方式对应招股书列出的特定系统。',
               source,
               'enflame',
             ),
@@ -787,6 +795,16 @@ const enflame: Device[] = [
 })
 
 export const extraChanges: Change[] = [
+  ...enflame
+    .filter((d) => seriesPower[d.family])
+    .map((d) => ({
+      id: d.id,
+      date: reviewed,
+      before: `单卡功耗 ${seriesPower[d.family]} W`,
+      after: `单卡功耗待核实，${d.family} 系列功耗仅作说明`,
+      reason: '招股书按系列披露功耗，未单列该型号。',
+      refs: refs('enflame', 'enflame-register'),
+    })),
   {
     id: 'br100',
     date: reviewed,

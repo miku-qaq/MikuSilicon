@@ -5,7 +5,8 @@ import type { Device } from './model'
 import {
   D,
   A,
-  devices,
+  comparable as devices,
+  canCompare,
   formats,
   levels,
   fmt,
@@ -56,7 +57,8 @@ const makeCell = (raw: string, node?: ReactNode, evidence?: Evidence[]): Cell =>
 const precisionKeys = (ds: Device[]) => unique(ds.flatMap((d) => d.peaks.map(peakLabel)))
 export default function Compare() {
   const { ids, setIds } = useApp()
-  const selected = params().has('ids') ? unique(list('ids').filter((id) => D[id])).slice(0, 6) : ids
+  const selected = params().has('ids') ? unique(list('ids').filter(canCompare)).slice(0, 6) : ids
+  const omitted = unique(list('ids')).filter((id) => D[id] && !canCompare(id))
   const chosen = selected.map((id) => D[id])
   const base = selected.includes(get('base')) ? get('base') : selected[0]
   const focusing = get('focus') === '1' && chosen.length > 2
@@ -84,7 +86,8 @@ export default function Compare() {
     )
   }
   useLayoutEffect(() => {
-    if (selected.length && (!get('ids') || get('base') !== base)) patch({ ids: selected, base })
+    if (selected.length && (!get('ids') || get('base') !== base))
+      patch({ ids: [...selected, ...omitted], base })
   }, [selected.join(','), base])
   const lines: Line[] = []
   function add(group: string, key: string, render: (d: Device) => Cell) {
@@ -244,6 +247,16 @@ export default function Compare() {
           base={base}
         />
       </Heading>
+      {!!omitted.length && (
+        <p className="muted">
+          系列和代际概览不参与单卡对比。可单独查看{' '}
+          {omitted.map((id) => (
+            <a key={id} href={'/hardware/' + id}>
+              {D[id].name} →　
+            </a>
+          ))}
+        </p>
+      )}
       <div className="compareControls row between">
         <div className="row">
           {chosen.length < 6 && (

@@ -25,8 +25,15 @@ test('云燧 T2x 的芯片上限、i20 的板卡参数和 S60 的软件条件分
 test('海光实验路径绑定环境和独立用例，不继承到同名前缀型号', () => {
   const z = D.z100l
   assert.equal(supports(z, 'bf16')[0].level, 'emulate')
-  assert.equal(new Set(supports(z, 'int8').map((r) => r.operation)).size, 2)
-  for (const r of z.support) {
+  assert.equal(
+    new Set(
+      supports(z, 'int8')
+        .filter((s) => s.level !== 'native')
+        .map((r) => r.operation),
+    ).size,
+    2,
+  )
+  for (const r of z.support.filter((s) => s.level !== 'native')) {
     assert.match(r.software!, /26\.04/)
     assert.equal(S[r.refs[0]].kind, '社区实验记录')
   }

@@ -1,4 +1,4 @@
-import type { Device, Arch, Support, Change } from '../model'
+import type { Device, Arch, Support, Change, Fact } from '../model'
 import { src, refs, fact, cap, verified } from './vendors-shared'
 
 import { earlySources, enrichEarly } from './hygonEarly'
@@ -287,8 +287,8 @@ export const hygonSources = [
       '首次公开发行股票并在科创板上市招股说明书',
       'https://static.cninfo.com.cn/finalpage/2022-08-09/1214251824.PDF',
       '2022-08-09',
-      '第 107–108 页主要规格、第 140–141 页深算一号对比配置、第 149 页规模化出货',
-      '8100 计算类型、功耗范围、通道、带宽及销售记录',
+      '第 107–108 页主要规格、第 111 和 322 页 DCU 代际、第 140–141 页深算一号对比配置、第 149 页规模化出货',
+      '深算一号和二号分别是前两代 DCU。8100 系列规格、对比配置和销售记录均未指明 Z100 板卡的首发日期。',
       '公司披露',
     ),
     checked: audited,
@@ -343,14 +343,14 @@ export const hygonSources = [
     '媒体规格与分版本路线图存在歧义，仅作待核验线索',
     '二手报道',
   ),
-  src(
+  reviewedSource(
     'dcu-line',
     org,
     '海光信息 2026 年半年度报告',
-    'https://big5.sse.com.cn/site/cht/www.sse.com.cn/disclosure/listedinfo/announcement/c/new/2026-08-14/688041_20260814_PPJC.pdf',
+    'https://big5.sse.com.cn/site/cht/www.sse.com.cn/disclosure/listedinfo/announcement/c/new/2026-08-14/688041_20260814_PPJC.pdf#page=15',
     '2026-08-14',
-    '海光 DCU、技术创新',
-    '8000 系列代际划分、GPGPU、DTK / DAS / DAP 平台',
+    '第 15 页 · （2）海光 DCU',
+    '海光以代际划分 DCU，每代再细分为 8000 系列的不同型号及模组。该页没有逐张列出加速卡的代际。',
     '公司披露',
   ),
   src(
@@ -363,24 +363,24 @@ export const hygonSources = [
     'Z100 / K100 的历史代际与 FP16 线索，仅作交叉参考；不使用对后续产品的预测',
     '研究机构报告',
   ),
-  src(
+  reviewedSource(
     'dcu-products',
     sf,
     '算力层与产品介绍',
     dev,
     '2026-12 页面',
-    '产品列表、K100-AI、BW1000',
-    '具体型号及 K100-AI 计算格式，BW1000 交换互联',
+    '算力层 · 加速卡、DCU 加速卡产品矩阵',
+    '列出 Z100、Z100L、K100、K100-AI、BW100、BW150、BW1000、BW1100、BW10。另介绍 K100-AI 的计算格式和 BW1000 的交换互联。',
     '开发者资料',
   ),
-  src(
+  reviewedSource(
     'dcu-guide',
     sf,
     '开发指南 · 产品信息与驱动推荐',
     dev + 'developer-channel',
     '2026-12 页面',
     '支持 DCU 产品信息、驱动 / 固件版本推荐',
-    'BW 系列与 Z100L / K100 产品分类',
+    '按部署环境分别列出 BW 系列、K100-AI、Z100L 与 K100。驱动适配分组不能证明卡型同代。',
     '开发者资料',
   ),
   src(
@@ -393,7 +393,7 @@ export const hygonSources = [
     'BW1100 相关 BLAS / MIOpen 优化。Z、K 的工具链适配不保证相同算子。',
     '版本说明',
   ),
-  src(
+  reviewedSource(
     'das',
     sf,
     'DAS 1.8 正式发布',
@@ -536,10 +536,9 @@ const history: typeof previousHistory = {
   bw100: ['2026-08', 'h-bw-code'],
   bw150: ['2026-08', 'h-bw-code'],
 }
-// Each record dates the evidence, not the first shipment. An undated configuration
-// (e.g. Shanghai University's Z100L) must not inherit a date from a model listing.
+// Date the record at the specificity of the source. A model listing cannot date a configuration.
 type Trace = [when: string, source: string]
-const boardHistory: Record<string, { model?: Trace; configuration?: Trace }> = {
+const history220: Record<string, { model?: Trace; configuration?: Trace }> = {
   z100: { model: ['2021-10-11', 'h-z100-paddle'], configuration: ['2023-09-01', 'h-z100-cugb'] },
   z100l: { model: ['2024-05', 'h-zl-shaanxi'] },
   k100: { model: ['2024-06-06', 'h-k100-buaa'], configuration: ['2025-04-09', 'h-k100-hosfem-v1'] },
@@ -551,6 +550,61 @@ const boardHistory: Record<string, { model?: Trace; configuration?: Trace }> = {
   bw150: { model: ['2026-08-21', 'h-bw-code'] },
   bw10: { model: ['2026-08-21', 'h-bw-code'] },
 }
+const boardHistory: typeof history220 = {
+  ...history220,
+  z100l: { ...history220.z100l, configuration: ['2025-10-14', 'h-zl-atmos'] },
+}
+
+// A product page names a card. A separate reference must connect it to a generation.
+const boardLineage: Record<string, Fact> = {
+  z100: fact(
+    '代际依据',
+    '中科院高能所的路线图将 Z100 列在深算一号下。8100 系列规格只作代际参考。',
+    'ihep',
+    'ipo',
+  ),
+  z100l: fact(
+    '代际依据',
+    '光合将 Z100L 和 K100 同列为高密度推理加速卡。用途相同不能确定两者属于同一代。',
+    'dcu-guide',
+  ),
+  k100: fact('代际依据', '中科院高能所的路线图将 K100 列在深算二号下。图中未标明 K100-AI 的代际。', 'ihep'),
+  'k100-ai': fact(
+    '代际依据',
+    '光合分别列出 K100-AI 和 K100。K100-AI 的产品介绍未标明所属代际。',
+    'dcu-products',
+    'dcu-guide',
+  ),
+  bw1000: fact(
+    '代际依据',
+    '南京麒麟科技创新园将上线型号写作深算三号 BW1000。平台上线时间与板卡发布日分开记录。',
+    'bw1000',
+  ),
+  bw1100: fact(
+    '代际依据',
+    '光合的 DAS 1.8 发布说明明确将 BW1100 列为深算三号升级产品。不同容量的部署记录分别核对。',
+    'das',
+  ),
+  bw100: fact(
+    '代际依据',
+    '光合在 BW 系列中分列 BW100 和 BW1000。型号相似不足以确定 BW100 的代际。',
+    'dcu-guide',
+  ),
+  bw150: fact(
+    '代际依据',
+    '光合将 BW150 列入 BW 系列。与 BW1000 共用编译目标不能确定两者属于同一代。',
+    'dcu-guide',
+    'h-edpp',
+    'h-dcgm',
+    'h-xla',
+  ),
+  bw10: fact(
+    '代际依据',
+    'BW10 在光合产品列表中单独列出。驱动推荐表将多款 BW 列在同一行，未注明代际。',
+    'dcu-products',
+    'dcu-guide',
+  ),
+}
 
 const core = { vendor, family, updated: audited } as const
 const dcu1: Device = {
@@ -558,6 +612,7 @@ const dcu1: Device = {
   generationOverview: true,
   id: 'dcu-1',
   evidence: {
+    arch: refs('ipo', 'h-8100-launch'),
     status: refs('h-8100-sales', 'ipo'),
     date: refs('h-8100-launch'),
     released: refs('h-8100-launch'),
@@ -641,6 +696,7 @@ const dcu2: Device = {
   generationOverview: true,
   id: 'dcu-2',
   evidence: {
+    arch: refs('ipo', 'dc2'),
     status: refs('h-dc2-sale'),
     date: refs('h-dc2-interactive', 'h-dc2-sale', 'dc2launch'),
     released: refs('h-dc2-interactive', 'h-dc2-sale', 'dc2launch'),
@@ -690,7 +746,11 @@ const dcu3: Device = {
   ...core,
   generationOverview: true,
   id: 'dcu-3',
-  evidence: { status: refs('h-dc3-sale', 'dc3'), documentedBy: refs('h-dc3-sale') },
+  evidence: {
+    arch: refs('h-dc3-sale', 'das', 'bw1000'),
+    status: refs('h-dc3-sale', 'dc3'),
+    documentedBy: refs('h-dc3-sale'),
+  },
   arch: 'dcu-gen3',
   name: '深算三号',
   variant: '代际记录',
@@ -700,7 +760,7 @@ const dcu3: Device = {
   status: '已上市',
   documentedBy: '2025-12-10',
   summary:
-    '截至 2025 年 12 月 10 日，海光已确认本代产品投入市场，未披露首次发布或供货日期。BW1000 有集群上线和分精度记录，BW1100 是官方 DAS 发布说明中的升级产品。下列格式结论标明了具体证据适用范围。',
+    '截至 2025 年 12 月 10 日，海光已确认本代产品投入市场，未披露首次发布或供货日期。BW1000 有集群上线和分精度记录，BW1100 是官方 DAS 发布说明中的升级产品。',
   compute: [
     fact(
       'FP8 证据',
@@ -720,7 +780,12 @@ const dcu4: Device = {
   ...core,
   generationOverview: true,
   id: 'dcu-4',
-  evidence: { status: refs('dc4'), date: refs('dc4'), released: refs('dc4', 'h-dc4-format') },
+  evidence: {
+    arch: refs('dc4'),
+    status: refs('dc4'),
+    date: refs('dc4'),
+    released: refs('dc4', 'h-dc4-format'),
+  },
   name: '深算四号',
   variant: 'DCU-4G · 工程样片',
   arch: 'dcu-gen4',
@@ -1164,20 +1229,26 @@ export const hygonDevices: Device[] = [
   bw('BW100', 64),
   ...otherDcu,
 ].map((d) => {
-  if (d.generationOverview) return d
+  const familyRefs = refs('dcu-line', 'ipo')
+  if (d.generationOverview) return { ...d, evidence: { ...d.evidence, family: familyRefs } }
   const { model, configuration } = boardHistory[d.id]
-  return identifyBoard(
+  const lineage = boardLineage[d.id === 'bw1100-96' ? 'bw1100' : d.id]
+  const card = identifyBoard(
     enrichEarly({
       ...d,
       ...(model && { modelDocumentedBy: model[0] }),
       ...(configuration && { documentedBy: configuration[0] }),
       evidence: {
         ...d.evidence,
+        family: familyRefs,
+        arch: lineage.refs,
+        name: refs('dcu-products'),
         ...(model && { modelDocumentedBy: refs(model[1]) }),
         ...(configuration && { documentedBy: refs(configuration[1]) }),
       },
     }),
   )
+  return { ...card, specs: [lineage, ...(card.specs ?? [])] }
 })
 export const hygonArches: Arch[] = [
   {
@@ -1290,6 +1361,32 @@ export const hygonArches: Arch[] = [
   },
 ]
 export const hygonChanges: Change[] = [
+  ...hygonDevices
+    .filter((d) => ['z100', 'z100l', 'bw150', 'bw1000', 'bw1100', 'bw1100-96'].includes(d.id))
+    .map((d) => ({
+      id: d.id,
+      date: '2026-12-29',
+      before: '未列此次核实的编译目标与算子路径',
+      after: d.id.startsWith('z')
+        ? '补入 FP16、INT8 向量点积'
+        : '分开记录 FP8 转换、MX 量化打包与旋转量化限制',
+      reason: '按卡型和编译目标核对操作，不从软件打包推断原生矩阵支持。',
+      refs: [
+        ...new Set(
+          d.support
+            .filter((s) => s.refs.some((id) => ['v-h-dot', 'v-h-quant-pack'].includes(id)))
+            .flatMap((s) => s.refs),
+        ),
+      ],
+    })),
+  {
+    id: 'z100l',
+    date: audited,
+    before: '32 GB 配置只有无日期的上海大学平台记录',
+    after: '2025-10-14 已有 Z100L 32 GB 实验配置记录',
+    reason: '首版论文表 1 同时列出型号和容量。论文时间不代表上海大学部署时间或板卡发布日期。',
+    refs: refs('h-zl-atmos', 'h-shu'),
+  },
   ...[dcu1, dcu4].map((d) => ({
     id: d.id,
     date: audited,
@@ -1298,7 +1395,7 @@ export const hygonChanges: Change[] = [
     reason: '按厂商披露的发布事件单列，送样、适配和销售进度另计。',
     refs: d.evidence!.released!,
   })),
-  ...Object.entries(boardHistory).map(([id, { model, configuration }]) => ({
+  ...Object.entries(history220).map(([id, { model, configuration }]) => ({
     id,
     date: audited,
     before: '公开记录 ' + history[id][0],

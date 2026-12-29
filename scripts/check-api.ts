@@ -1,3 +1,4 @@
+import { scopeOf } from '../src/scope'
 import { strict as assert } from 'node:assert'
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -11,7 +12,12 @@ import type mlperf from '../benchmarks/mlperf.json'
 import type metal from '../benchmarks/metal.json'
 
 type Collection<T> = { count: number; items: T[] }
-type Summary = Pick<Device, 'id' | 'arch' | EventKey> & { detail: string; sha256: string }
+type Summary = Pick<Device, 'id' | 'arch' | EventKey> & {
+  detail: string
+  sha256: string
+  scope: string
+  generationId?: string
+}
 type Asset = { url: string; sha256: string; count: number }
 type Manifest = {
   endpoints: Record<string, Asset>
@@ -105,6 +111,11 @@ export function checkApi(dist = resolve('dist')) {
     const d = read<ReturnType<typeof detail>>('devices/' + s.id + '.json', s.sha256)
     assert.equal(d.id, s.id)
     assert.equal(d.arch, s.arch)
+    assert.equal(d.scope, s.scope)
+    assert.equal(s.scope, scopeOf(d))
+    assert.equal(s.generationId, d.generationId)
+    if (s.generationId)
+      assert(list.some((g) => g.id === s.generationId && g.scope === 'generation' && g.arch === s.arch))
     for (const key of eventKeys) {
       assert.equal(d[key], s[key], s.id + ' 时间字段不一致 ' + key)
       if (d[key]) assert(d.evidence?.[key]?.length, s.id + ' 时间字段没有对应依据 ' + key)

@@ -1,7 +1,7 @@
 import { chromium, type Page } from 'playwright'
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { entries, pages, D, devices, matches } from '../src/catalog'
+import { entries, pages, D, devices, products, matches } from '../src/catalog'
 const base = process.env.BASE_URL || 'http://127.0.0.1:4173'
 const browser = await chromium.launch(process.env.PW_BUNDLED ? {} : { channel: 'chrome' })
 const failures: string[] = [],
@@ -131,7 +131,7 @@ try {
     await button(p, '同时满足').click()
     const all = await count()
     assert(any > all && all >= 2, [any, all].join('/'))
-    assert.equal(all, devices.filter((d) => (d.memory || 0) >= 48 && matches(d, fs, true, 'matrix')).length)
+    assert.equal(all, products.filter((d) => (d.memory || 0) >= 48 && matches(d, fs, true, 'matrix')).length)
     await p.locator('td .cap').first().click()
     await expectText(p, 'dialog', /查看依据/)
     await p.keyboard.press('Escape')
@@ -164,34 +164,52 @@ try {
     await p.locator('dialog summary').first().click()
     assert((await p.locator('dialog .sources a').count()) > 0)
     await p.keyboard.press('Escape')
-    const scope = p.getByRole('group', { name: '海光 DCU 条目类型' })
     const generations = p.locator('.matrix a.identity[href^="/hardware/dcu-"]')
-    const checkScope = async (name: string, value: string | null, count: number, overviews: number) => {
-      await scope.getByRole('button', { name, exact: true, pressed: true }).waitFor()
-      assert.equal(new URL(p.url()).searchParams.get('dcu'), value)
-      assert.equal(await p.getByTestId('count').locator('.resultNumber').innerText(), String(count))
-      assert.equal(await generations.count(), overviews)
-    }
-    await checkScope('全部', null, 14, 4)
-    await button(p, '具体型号').click()
-    await checkScope('具体型号', 'cards', 10, 0)
-    await button(p, '代际概览').click()
-    await checkScope('代际概览', 'generations', 4, 4)
-    await scope.getByRole('button', { name: '全部', exact: true }).click()
-    await checkScope('全部', null, 14, 4)
-    await button(p, '代际概览').click()
+    assert.equal(await p.getByTestId('count').locator('.resultNumber').innerText(), '10')
+    assert.equal(await generations.count(), 0)
+    await button(p, '深算代际概览 →').click()
+    await p.locator('.lineage').waitFor()
+    assert.equal(await p.locator('.lineageRow').count(), 4)
+    assert.equal(await p.locator('.matrix, .add').count(), 0)
+    await p.getByText('← 返回具体型号', { exact: true }).click()
+    await p.locator('.matrix .hideRow').first().waitFor()
     await p.getByLabel('厂商').selectOption('NVIDIA')
-    await scope.waitFor({ state: 'detached' })
     assert(!new URL(p.url()).searchParams.has('dcu'))
     await expectText(p, '.scrollTable.matrix', /NVIDIA/)
     await visit(p, '/matrix?family=深算+DCU&dcu=cards&cols=fp16,bf16&sort=date&dir=asc')
-    await checkScope('具体型号', 'cards', 10, 0)
-    await button(p, '代际概览').click()
-    await checkScope('代际概览', 'generations', 4, 4)
+    await button(p, '深算代际概览 →').click()
+    await p.locator('.lineage').waitFor()
+    assert.equal(await p.locator('.lineageRow').count(), 4)
     const query = new URL(p.url()).searchParams
     assert.equal(query.get('cols'), 'fp16,bf16')
     assert.equal(query.get('sort'), 'date')
     assert.equal(query.get('dir'), 'asc')
+  })
+  await test('概览、预告与产品的范围在检索、估算、对比和架构页保持一致', async () => {
+    const p = page
+    for (const link of ['/matrix?q=深算', '/hardware?arch=dcu-gen3', '/matrix?vendor=海光']) {
+      await visit(p, link)
+      await p.locator('a.identity').first().waitFor()
+      assert.equal(await p.locator('a.identity[href^="/hardware/dcu-"]').count(), 0)
+      assert.equal(
+        await p.getByTestId('count').locator('.resultNumber').innerText(),
+        link.includes('gen3') ? '3' : '10',
+      )
+    }
+    await visit(p, '/hardware/dcu-3')
+    await p.locator('.lineage a[href="/hardware/bw1000"]').waitFor()
+    assert.equal(await p.locator('.add, .metrics, #tools').count(), 0)
+    await visit(p, '/architectures/dcu-gen3')
+    await p.locator('a[href="/hardware/dcu-3"]').first().waitFor()
+    await visit(p, '/compare?ids=dcu-2,bw100,bw1000,br2xx')
+    await expectText(p, 'main', /概览不参与单卡对比/)
+    assert.equal(await p.locator('.compare thead th').count(), 3)
+    await visit(p, '/tools/planner?device=rubin-cpx')
+    await expectText(p, 'main', /预告与规划/)
+    await visit(p, '/hardware?scope=chip')
+    await p.getByLabel('厂商').selectOption('NVIDIA')
+    assert.equal(await p.getByTestId('count').locator('.resultNumber').innerText(), '1')
+    assert.equal(await p.locator('.identity[href="/hardware/rubin-gpu"]').count(), 1)
   })
   await test('05 B200 → Blackwell → NVFP4，同输入六方案、反查并加入对比', async () => {
     const p = await view()
@@ -275,7 +293,7 @@ try {
   })
   await test('六款、未知、路线图、图片失败、亮暗主题与收藏持久化', async () => {
     const p = page
-    await visit(p, '/compare?ids=b200,rtx-pro-5000,h100-sxm,ascend-950pr,ascend-980,dcu-1')
+    await visit(p, '/compare?ids=b200,rtx-pro-5000,h100-sxm,ascend-950pr,ascend-980,bw1000')
     assert.equal(await p.locator('.compare thead th').count(), 7)
     await expectText(p, '.compare', /待核实/)
     await p.route('**/*.webp', (r) => r.fulfill({ status: 200, contentType: 'image/webp', body: 'broken' }))

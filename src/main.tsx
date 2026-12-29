@@ -38,7 +38,8 @@ import {
   search,
   unique,
   variantOf,
-  devices,
+  products as devices,
+  canCompare,
   arches,
   formats,
   tools,
@@ -169,7 +170,7 @@ function Footer() {
       <div className="wrap row between">
         <Brand />
         <small>
-          {devices.length} 个硬件变体　/　{arches.length} 个架构条目　/　{formats.length} 种格式
+          {devices.length} 个产品配置　/　{arches.length} 个架构条目　/　{formats.length} 种格式
         </small>
         <a href="/about#versions">v{revision}</a>
         <a href="/about">数据来源与更新</a>
@@ -384,7 +385,7 @@ class Boundary extends React.Component<{ children: ReactNode }, { failed: boolea
 function App() {
   const [route, setRoute] = useState(currentRoute)
   const content = useRef<HTMLElement>(null)
-  const [ids, idsState] = useState(() => read<string[]>('ids', []).filter((i) => D[i]))
+  const [ids, idsState] = useState(() => read<string[]>('ids', []).filter(canCompare))
   const [stars, starState] = useState(() => read<string[]>('stars', []))
   const [mode, setMode] = useState(document.documentElement.dataset.theme || 'system')
   useLayoutEffect(() => {
@@ -419,7 +420,7 @@ function App() {
         entry?.summary || 'AI 硬件与计算架构百科，查询硬件、混合精度、科研工具和原始技术资料。',
       )
     if (entry) write('recent', unique([p, ...read<string[]>('recent', [])]).slice(0, 24))
-    if (p === '/compare' && params().has('ids')) setIds(unique(list('ids').filter((i) => D[i])).slice(0, 6))
+    if (p === '/compare' && params().has('ids')) setIds(unique(list('ids').filter(canCompare)).slice(0, 6))
   }, [route])
   useLayoutEffect(
     () =>

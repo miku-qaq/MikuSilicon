@@ -1,3 +1,4 @@
+import { isProduct } from './scope'
 import { available } from './catalog'
 import type { Device, Support } from './model'
 
@@ -14,7 +15,8 @@ const counts = () => ({ path: 0, excluded: 0, partial: 0, missing: 0 })
 export function matrixCoverage(rows: Device[], columns: string[], instruction = '') {
   const totals = counts()
   const formats = columns.map((id) => ({ id, ...counts() }))
-  for (const d of rows) {
+  const eligible = rows.filter(isProduct)
+  for (const d of eligible) {
     const records = instruction ? d.support.filter((s) => s.instruction === instruction) : d.support
     for (const column of formats) {
       const state = evidenceState(records.filter((s) => s.format === column.id))
@@ -22,5 +24,5 @@ export function matrixCoverage(rows: Device[], columns: string[], instruction = 
       totals[state]++
     }
   }
-  return { formats, totals, known: totals.path + totals.excluded, total: rows.length * columns.length }
+  return { formats, totals, known: totals.path + totals.excluded, total: eligible.length * columns.length }
 }

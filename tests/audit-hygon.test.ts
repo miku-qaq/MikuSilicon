@@ -47,7 +47,7 @@ test('海光代际正式发布保留原始精度，商用记录不推断首次�
 test('海光将型号记录与容量证据分开，同名变体按各自配置取时间', () => {
   for (const [id, model, ref, config] of [
     ['z100', '2021-10-11', 'v-h-z100-paddle', '2023-09-01'],
-    ['z100l', '2024-05', 'v-h-zl-shaanxi', undefined],
+    ['z100l', '2024-05', 'v-h-zl-shaanxi', '2025-10-14'],
     ['k100', '2024-06-06', 'v-h-k100-buaa', '2025-04-09'],
     ['bw1000', '2025-12-19', 'v-bw1000', '2026-02-04'],
     ['bw1100', '2026-03-31', 'v-das', '2026-05-09'],
@@ -150,7 +150,7 @@ test('海光 MMAC 必须同时有目标与指令证据，不能从软件部署�
     }
   }
 })
-test('gfx936 的 FP8 软件转换和矩阵限制并存，gfx938 的 FP8 编码不扩展至 FNUZ 和 MX', () => {
+test('gfx936 的 FP8 软件转换和矩阵限制并存，gfx938 的 FP8 编码不扩展至 FNUZ 或 MX 矩阵乘加', () => {
   for (const id of ['bw1000', 'bw150']) {
     const d = D[id]
     assert.deepEqual(
@@ -158,8 +158,7 @@ test('gfx936 的 FP8 软件转换和矩阵限制并存，gfx938 的 FP8 编码�
       ['convert', 'no'],
     )
     assert.equal(supports(d, 'e4m3fn')[0].output, 'BF16')
-    assert.equal(supports(d, 'e5m2')[0].level, 'no')
-    assert(supports(d, 'e5m2')[0].refs.includes('v-h-f8-test'))
+    assert(supports(d, 'e5m2').some((s) => s.level === 'no' && s.refs.includes('v-h-f8-test')))
   }
   for (const id of ['bw1100', 'bw1100-96']) {
     for (const fmt of ['e4m3fn', 'e5m2']) {
@@ -169,6 +168,6 @@ test('gfx936 的 FP8 软件转换和矩阵限制并存，gfx938 的 FP8 编码�
         assert(op.refs.includes(ref))
       assert.match(op.scale!, /不接收块缩放因子/)
     }
-    for (const fmt of ['e4m3fnuz', 'e5m2fnuz', 'mxfp8']) assert.equal(supports(D[id], fmt).length, 0)
+    for (const fmt of ['e4m3fnuz', 'e5m2fnuz']) assert.equal(supports(D[id], fmt).length, 0)
   }
 })

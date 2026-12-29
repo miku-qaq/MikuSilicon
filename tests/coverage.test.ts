@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert'
 import test from 'node:test'
-import { D, devices, formats, matches, supports } from '../src/catalog'
+import { D, devices, products, formats, matches, supports } from '../src/catalog'
 import { evidenceState, matrixCoverage } from '../src/coverageCounts'
 import { matrixRows } from '../src/matrixRows'
 import type { Support } from '../src/model'
@@ -39,13 +39,13 @@ test('目录核实统计与每个变体的完整记录和列合计一致', () =>
   )
   assert.equal(
     summary.known,
-    devices.reduce(
+    products.reduce(
       (n, d) => n + new Set(d.support.filter((s) => s.level !== 'unknown').map((s) => s.format)).size,
       0,
     ),
   )
   for (const row of summary.formats)
-    assert.equal(row.path + row.excluded + row.partial + row.missing, devices.length)
+    assert.equal(row.path + row.excluded + row.partial + row.missing, products.length)
   assert.equal(summary.total, summary.known + summary.totals.partial + summary.totals.missing)
   for (const d of devices)
     for (const s of d.support) {

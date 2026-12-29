@@ -16,7 +16,7 @@ import {
   Search,
   SquareStack,
 } from 'lucide-react'
-import { D, F, arches, datesort, devices, entries, tools, unique, vendors } from './catalog'
+import { D, F, arches, datesort, products as devices, entries, tools, unique, vendors } from './catalog'
 import { Card, Section, useApp } from './ui'
 import { LocalPanel } from './localMotion'
 export const examples = ['B200', 'RTX PRO 5000', '昇腾 950PR', 'NVFP4']

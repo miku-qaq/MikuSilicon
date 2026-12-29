@@ -1,3 +1,4 @@
+import { isOverview, scopeLabels, scopeOf } from '../src/scope'
 // This is a build-only reading view. React escapes every piece of catalogue text.
 // The interactive bundle still owns #root, which never contains this markup.
 import { displayTime } from '../src/chronology'
@@ -12,7 +13,9 @@ import {
   T,
   S,
   arches,
-  devices,
+  products as devices,
+  overviews,
+  plans,
   formats,
   terms,
   levels,
@@ -200,7 +203,10 @@ function Hardware({ d, page }: { d: Device; page: StaticPage }) {
   })
   const withUnit = (label: string, key: Property, suffix: string) =>
     field(label, key, d[key] === undefined ? '待核实' : d[key] + ' ' + suffix)
-  const related = devices.filter((x) => x.id !== d.id && x.vendor === d.vendor && x.family === d.family)
+  const related = devices.filter(
+    (x) =>
+      x.id !== d.id && x.vendor === d.vendor && (isOverview(d) ? x.arch === d.arch : x.family === d.family),
+  )
   const revisions = changes.filter((c) => c.id === d.id)
   return (
     <>
@@ -210,35 +216,49 @@ function Hardware({ d, page }: { d: Device; page: StaticPage }) {
       </p>
       <Facts
         page={page}
-        heading="变体规格"
-        items={[
-          field('厂商', 'vendor'),
-          field('产品系列', 'family'),
-          field('形态与版本', 'variant'),
-          ...(d.aliases?.length ? [field('别名', 'aliases', d.aliases.join('、'))] : []),
-          field('芯片', 'chip'),
-          field('公布时间', 'date', d.date ? displayTime(d.date) : undefined),
-          field('正式发布', 'released', d.released ? displayTime(d.released) : undefined),
-          ...(d.modelDocumentedBy
-            ? [field('型号记录（不含配置）', 'modelDocumentedBy', displayTime(d.modelDocumentedBy))]
-            : []),
-          ...(d.documentedBy
-            ? [field('公开记录（非首发日）', 'documentedBy', displayTime(d.documentedBy))]
-            : []),
-          ...(d.launch ? [field('上市日期', 'launch')] : []),
-          ...(d.expected ? [field('计划时间', 'expected')] : []),
-          ...(d.supply ? [field('实际供货', 'supply', d.supply ? displayTime(d.supply) : undefined)] : []),
-          ...(d.uses.length ? [field('用途', 'uses', d.uses.join('、'))] : []),
-          ...(d.vendor === 'NVIDIA' ? [field('计算能力', 'cc')] : []),
-          withUnit('显存容量', 'memory', 'GB'),
-          field('存储类型', 'memoryType'),
-          withUnit('峰值带宽', 'bandwidth', 'GB/s'),
-          withUnit('功耗', 'power', 'W'),
-          field('主机总线', 'bus'),
-          ...(d.link ? [field('加速器互联', 'link')] : []),
-          ...(d.duplexGBs ? [withUnit('互联双向带宽', 'duplexGBs', 'GB/s')] : []),
-          ...(d.specs || []),
-        ]}
+        heading={isOverview(d) ? scopeLabels[scopeOf(d)] : '变体规格'}
+        items={
+          isOverview(d)
+            ? [
+                field('范围', 'variant', d.variant + ' · 不参与单卡统计'),
+                ...(d.released ? [field('正式发布', 'released', displayTime(d.released))] : []),
+                ...(d.date && d.date !== d.released ? [field('公布', 'date', displayTime(d.date))] : []),
+                ...(d.documentedBy ? [field('公开记录', 'documentedBy', displayTime(d.documentedBy))] : []),
+                ...(d.supply ? [field('供货', 'supply', displayTime(d.supply))] : []),
+                ...(d.specs ?? []),
+              ]
+            : [
+                field('条目类型', 'variant', scopeLabels[scopeOf(d)]),
+                field('厂商', 'vendor'),
+                field('产品系列', 'family'),
+                field('形态与版本', 'variant'),
+                ...(d.aliases?.length ? [field('别名', 'aliases', d.aliases.join('、'))] : []),
+                field('芯片', 'chip'),
+                field('公布时间', 'date', d.date ? displayTime(d.date) : undefined),
+                field('正式发布', 'released', d.released ? displayTime(d.released) : undefined),
+                ...(d.modelDocumentedBy
+                  ? [field('型号记录（不含配置）', 'modelDocumentedBy', displayTime(d.modelDocumentedBy))]
+                  : []),
+                ...(d.documentedBy
+                  ? [field('公开记录（非首发日）', 'documentedBy', displayTime(d.documentedBy))]
+                  : []),
+                ...(d.launch ? [field('上市日期', 'launch')] : []),
+                ...(d.expected ? [field('计划时间', 'expected')] : []),
+                ...(d.supply
+                  ? [field('实际供货', 'supply', d.supply ? displayTime(d.supply) : undefined)]
+                  : []),
+                ...(d.uses.length ? [field('用途', 'uses', d.uses.join('、'))] : []),
+                ...(d.vendor === 'NVIDIA' ? [field('计算能力', 'cc')] : []),
+                withUnit('显存容量', 'memory', 'GB'),
+                field('存储类型', 'memoryType'),
+                withUnit('峰值带宽', 'bandwidth', 'GB/s'),
+                withUnit('功耗', 'power', 'W'),
+                field('主机总线', 'bus'),
+                ...(d.link ? [field('加速器互联', 'link')] : []),
+                ...(d.duplexGBs ? [withUnit('互联双向带宽', 'duplexGBs', 'GB/s')] : []),
+                ...(d.specs || []),
+              ]
+        }
       />
       <Facts page={page} heading="计算单元" items={d.compute} />
       <Facts page={page} heading="存储层次" items={d.storage} />
@@ -344,6 +364,13 @@ function Architecture({ a, page }: { a: Arch; page: StaticPage }) {
       <section>
         <h2>相关产品与变体</h2>
         <HardwareLinks cards={devices.filter((d) => d.arch === a.id)} />
+        {overviews
+          .filter((d) => d.arch === a.id)
+          .map((d) => (
+            <p key={d.id}>
+              {scopeLabels[scopeOf(d)]} · <Link to={'/hardware/' + d.id} />
+            </p>
+          ))}
       </section>
     </>
   )
@@ -553,7 +580,7 @@ function Directory({ page }: { page: StaticPage }) {
     case '/hardware':
       return (
         <>
-          <p>使用浏览器页内查找可定位型号。每个入口对应一条变体记录。</p>
+          <p>按厂商查询产品与芯片。系列、代际概览和规划单独列出。</p>
           <nav aria-label="厂商">
             {vendors.map((v, i) => (
               <a key={v} href={'#vendor-' + i}>
@@ -565,6 +592,18 @@ function Directory({ page }: { page: StaticPage }) {
             <section key={v} id={'vendor-' + i}>
               <h2>{v}</h2>
               <HardwareLinks cards={devices.filter((d) => d.vendor === v)} />
+              {overviews.some((d) => d.vendor === v) && (
+                <>
+                  <h3>系列与代际概览</h3>
+                  <HardwareLinks cards={overviews.filter((d) => d.vendor === v)} />
+                </>
+              )}
+              {plans.some((d) => d.vendor === v) && (
+                <>
+                  <h3>预告与规划</h3>
+                  <HardwareLinks cards={plans.filter((d) => d.vendor === v)} />
+                </>
+              )}
             </section>
           ))}
         </>

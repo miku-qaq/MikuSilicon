@@ -1,3 +1,4 @@
+import { isOverview, scopeOf } from './scope'
 import { compareTime } from './chronology'
 import { A, levels, fmt, peakLabel, unique, unit } from './catalog'
 import type { Device, Peak, Support } from './model'
@@ -34,6 +35,8 @@ export const sourcesFor = (d: Device, k: keyof Device) =>
 
 // Absence of public evidence never implies a zero or a known matrix output.
 export function scopeIssue(d: Device) {
+  if (isOverview(d)) return '代际或系列概览'
+  if (scopeOf(d) === 'chip') return '芯片、系统或样片口径'
   if (!['已上市', '已发布', '已部署'].includes(d.status)) return '状态为' + d.status
   if (/芯片上限|系列上限|集群|整机|代际记录|工程样片|SoC|APU|CloudMatrix/.test(d.variant))
     return '芯片、系统或样片口径'

@@ -1,3 +1,5 @@
+import { scopeOf } from '../src/scope'
+import { generationOf } from '../src/catalog'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -15,6 +17,8 @@ export function detail(d: Device) {
   return {
     ...meta,
     ...d,
+    scope: scopeOf(d),
+    generationId: generationOf(d)?.id,
     page: '/hardware/' + d.id,
     peaks: d.peaks.map((p) => ({
       ...p,
@@ -61,6 +65,8 @@ export function buildApi() {
       updated,
     } = d
     return {
+      scope: scopeOf(d),
+      generationId: generationOf(d)?.id,
       id,
       vendor,
       name,

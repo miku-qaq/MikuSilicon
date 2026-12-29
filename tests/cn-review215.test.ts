@@ -41,7 +41,18 @@ test('燧原系统容量只标记整机柜，L600 回片状态不推定实际供
   ] as const) {
     const d = D[id]
     assert.equal(d.memory, undefined)
-    assert(d.evidence?.power?.includes('v-enflame-register'))
+    const series = d.specs?.find((s) => s.label === '系列功耗')
+    if (id === 'enflame-s60') {
+      assert.equal(series, undefined)
+      assert.equal(d.power, 300)
+      assert(d.evidence?.power?.includes('v-enflame-register'))
+    } else {
+      assert.equal(d.power, undefined)
+      assert.equal(d.evidence?.power, undefined)
+      assert(series && series.value.includes(d.family))
+      assert(series.value.includes(id === 'yunsui-i20' ? '150 W' : '300 W'))
+      assert.deepEqual(series.refs, ['v-enflame', 'v-enflame-register'])
+    }
     const pod = d.specs?.find((s) => s.label === '整机柜配置')
     assert(
       pod?.value.includes(model) && pod.value.includes(cards + ' 张') && pod.value.includes(capacity + ' TB'),
@@ -49,6 +60,8 @@ test('燧原系统容量只标记整机柜，L600 回片状态不推定实际供
     assert(pod?.refs?.includes('v-enflame-register'))
   }
   const mod = D['enflame-l600']
+  assert.equal(mod.power, 700)
+  assert(mod.evidence?.power?.includes('v-enflame-register'))
   assert.equal(mod.date, '2025')
   assert.equal(mod.supply, undefined)
   assert(mod.support.every((r) => r.level === 'unknown'))

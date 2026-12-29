@@ -1,3 +1,4 @@
+import { canCompare } from './catalog'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { EyeOff, Undo2 } from 'lucide-react'
@@ -13,7 +14,7 @@ function loadHidden(): Set<string> {
   if (fallback) return fallback
   try {
     const list: unknown = JSON.parse(sessionStorage.getItem(storageKey) ?? '[]')
-    if (Array.isArray(list)) return new Set(list.filter((id) => typeof id === 'string' && D[id]))
+    if (Array.isArray(list)) return new Set(list.filter((id) => typeof id === 'string' && canCompare(id)))
   } catch {}
   return new Set()
 }

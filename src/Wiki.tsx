@@ -1,3 +1,4 @@
+import { hygonIndex, OverviewLinks } from './Overview'
 import { NavLink } from './motion'
 import { Cap } from './Capability'
 import { formatTab, precisionTabs } from './precision/hub'
@@ -14,7 +15,8 @@ import {
   T,
   arches,
   checked,
-  devices,
+  products as devices,
+  plans,
   formats,
   fmt,
   available,
@@ -348,6 +350,11 @@ function ArchArticle({ a }: { a: Arch }) {
         <Star id={a.id} />
       </Heading>
       <p className="lead">{a.summary}</p>
+      <div className="row">
+        <OverviewLinks arch={a.id} />
+        {a.vendor === '海光' && <a href={hygonIndex}>深算各代与型号 →</a>}
+        {plans.some((d) => d.arch === a.id) && <a href={'/hardware?scope=plan&arch=' + a.id}>预告与规划 →</a>}
+      </div>
       <div className="reader">
         <Toc
           items={Object.entries({
@@ -393,7 +400,7 @@ function ArchArticle({ a }: { a: Arch }) {
                 </a>
               ))}
               {!fs.length && '具体操作与编码尚待核实。'}
-              <a href={'/matrix?arch=' + a.id}>按变体查看矩阵 →</a>
+              {!!rows.length && <a href={'/matrix?arch=' + a.id}>按变体查看矩阵 →</a>}
             </div>
           </section>
           <section id="family">
@@ -443,6 +450,11 @@ function Architectures() {
           </select>
         </div>
       </div>
+      {vendor === '海光' && (
+        <p>
+          <a href={hygonIndex}>海光深算 · 代际概览与型号归属 →</a>
+        </p>
+      )}
       {!rows.length && (
         <Empty>
           <a href="/architectures">重置筛选</a>
@@ -465,6 +477,10 @@ function Architectures() {
               </h2>
               <p>{a.summary}</p>
               <div className="row">
+                <OverviewLinks arch={a.id} />
+                {plans.some((d) => d.arch === a.id) && (
+                  <a href={'/hardware?scope=plan&arch=' + a.id}>预告与规划 →</a>
+                )}
                 {devices
                   .filter((d) => d.arch === a.id)
                   .slice(0, 4)

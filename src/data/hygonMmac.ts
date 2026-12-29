@@ -29,6 +29,68 @@ function code(id: string, repo: keyof typeof projects, file: string, section: st
   }
 }
 export const instructionSources = [
+  {
+    ...src(
+      'h-z100-gfx',
+      'DeepGenGroup',
+      'DeepGen v1.3.1 · 目标平台清单',
+      'https://github.com/DeepGenGroup/DeepGen/releases/tag/v1.3.1',
+      'v1.3.1 · 178f76b',
+      'Version overview · Support platforms',
+      '公开编译器项目明确列出 Hygon DCU Z100 的编译目标 gfx906，具体指令另据海光的 HYTLASS。',
+      '开源项目发布记录',
+    ),
+    checked: '2026-12-29',
+  },
+  code(
+    'h-quant-api',
+    'aiter-das',
+    'aiter/ops/quant.py#L220-L311',
+    'per_group_quant_hip 与 per_1x32_f4_quant_hip',
+    '前者的 E4M3FN 输出可显式指定 32 元素组和 E8M0，后者每 32 个元素写入 16 字节 FP4 和一个 E8M0 缩放因子。',
+  ),
+  code(
+    'h-quant-pack',
+    'aiter-das',
+    'csrc/kernels/quant_kernels.cu#L140-L258',
+    '第 38–47 行、140–258 行、1312–1436 行',
+    '核对 E8M0 指数写入、E2M1 软件舍入与双元素打包、gfx936 的 E4M3 软件转换和两种入口的实际分发。',
+  ),
+  code(
+    'h-block-cast',
+    'aiter-das',
+    'csrc/kernels/blockwise_scaled_cast_transpose.cu#L113-L202',
+    'd6c_fp8_e5m2_sw 与 d6c_fp8_x4',
+    'gfx938 经打包指令转出 E5M2，其他目标使用软件舍入分支。这里只核对 gfx936、gfx938。',
+  ),
+  code(
+    'h-block-spec',
+    'aiter-das',
+    'docs/blockwise_scaling_cast_transpose.md#L43-L81',
+    '输入、输出、分块参数与硬件转换',
+    '此入口以 128 个值分块，反量化缩放因子存为 FP32。允许输出 float8_e5m2。',
+  ),
+  code(
+    'h-rotate-fp4',
+    'aiter-das',
+    'docs/dsv4_rotate_quant.md#L60-L75',
+    '第 2 节 · 架构裁剪',
+    'gfx936 和 gfx938 缺少原生 E2M1 硬件，未移植旋转后输出 FP4 的接口。独立分组量化另有软件实现。',
+  ),
+  code(
+    'h-rms-quant',
+    'aiter-das',
+    'docs/rmsnorm_quant.md#L335-L349',
+    '第 2 节架构裁剪、第 335–349 行分组量化测试',
+    'gfx938 有 BF16 输入、组长 32 的 FP8 与 E8M0 输出测试。gfx936 无此融合输出，独立分组量化另查。',
+  ),
+  code(
+    'h-rms-mx',
+    'aiter-das',
+    'csrc/kernels/rmsnorm_quant_kernels.cu#L280-L326',
+    '分组最大值、E4M3FN 与缩放因子写回',
+    '使用最大有限值 448 的 E4M3FN，分组写入缩放因子的八位指数。组长 32 时另有可选重排。',
+  ),
   code(
     'h-xla',
     'xla-das',
@@ -154,6 +216,8 @@ const codes: Record<string, string> = {
   'bw1100-96': '6430',
 }
 const profiles: Record<string, [string, ...string[]]> = {
+  z100: ['gfx906', 'h-z100-gfx'],
+  z100l: ['gfx906', 'z100l-exp'],
   k100: ['gfx926', 'h-xla'],
   'k100-ai': ['gfx928', 'h-xla'],
   bw150: ['gfx936', 'h-dcgm', 'h-edpp', 'bw150-exp'],
@@ -193,16 +257,19 @@ function operations(target: string, ids: string[]): Support[] {
   }
   if (target === 'gfx926')
     return [mmac('fp32', 4, 'v_mmac_16x16x4_f32', '普通 K100 的汇编路径独立于 K100-AI。', ['h-926'])]
-  const rows = shapes.map(([format, k, token]) =>
-    mmac(
-      format,
-      k,
-      '__builtin_hcu_mmac_' + (format === 'int8' ? 'i32' : 'f32') + '_16x16x' + k + token,
-      '累加和输出均按矩阵指令的寄存器类型记录，最终写回类型由算子决定。',
-      ['h-mmac'],
-    ),
-  )
-  if (target !== 'gfx936' && target !== 'gfx938') return rows
+  const rows: Support[] =
+    target === 'gfx906'
+      ? []
+      : shapes.map(([format, k, token]) =>
+          mmac(
+            format,
+            k,
+            '__builtin_hcu_mmac_' + (format === 'int8' ? 'i32' : 'f32') + '_16x16x' + k + token,
+            '累加和输出均按矩阵指令的寄存器类型记录，最终写回类型由算子决定。',
+            ['h-mmac'],
+          ),
+        )
+  if (target !== 'gfx906' && target !== 'gfx936' && target !== 'gfx938') return rows
   for (const [format, instruction, n, acc] of [
     ['fp16', 'v_dot2_f32_f16', 2, 'FP32'],
     ['int8', 'v_dot4_i32_i8', 4, 'INT32'],
@@ -224,6 +291,7 @@ function operations(target: string, ids: string[]): Support[] {
       ),
     )
   }
+  if (target === 'gfx906') return rows
   const packed = target === 'gfx938'
   for (const format of ['e4m3fn', 'e5m2']) {
     const type = format.toUpperCase(),
@@ -235,7 +303,7 @@ function operations(target: string, ids: string[]): Support[] {
           format,
           32,
           '__builtin_hcu_mmac_f32_16x16x32_' + token + '_' + token + '_lit_lts',
-          '另有与 ' + other + ' 交叉输入的两种顺序。这里确认元素格式，未确认 FNUZ 或 MXFP8。',
+          '另有与 ' + other + ' 交叉输入的两种顺序。这里只确认元素格式，未确认 FNUZ 或 MXFP8 矩阵乘加。',
           ['h-f8', 'h-traits', 'h-f8-encoding', 'h-f8-test', 'h-moe'],
           {
             instruction: 'LIT MMAC',
@@ -277,7 +345,82 @@ function operations(target: string, ids: string[]): Support[] {
       },
     ),
   )
-  return rows
+  return rows.concat(quantization(target, ids))
+}
+
+// Standalone group quantization, fused RMSNorm and the rotation kernel have
+// separate dispatch rules. Output formats do not imply any MMAC instruction.
+function quantization(target: 'gfx936' | 'gfx938', ids: string[]): Support[] {
+  const packed = target === 'gfx938'
+  const software = 'AITER 98c21f4 · ' + target
+  const mx = [...ids, 'h-quant-api', 'h-quant-pack']
+  const scale = '每 32 个元素共享 1 个 E8M0 缩放因子'
+  const input = 'FP16 或 BF16'
+  return [
+    cap(
+      'e5m2',
+      'convert',
+      (packed ? '使用硬件打包转换。' : '用软件舍入和打包写入 E5M2。') +
+        '仅确认分块转换输出，不代表原生矩阵乘加。',
+      [...ids, 'h-block-spec', 'h-block-cast'],
+      {
+        software,
+        operation: '分块量化与转置',
+        instruction: packed ? '__builtin_hcu_cvt_pk_bf8_f32' : 'd6c_fp8_e5m2_sw',
+        input: 'FP32、FP16 或 BF16',
+        output: 'E5M2',
+        scale: '每 128 个元素一组，反量化缩放因子存为 FP32',
+      },
+    ),
+    cap(
+      'mxfp8',
+      'convert',
+      '独立分组量化须显式指定组长 32、E4M3FN 和 E8M0。' +
+        (packed
+          ? '融合 RMSNorm 另有组长 32 的 BF16 输入测试。'
+          : '元素经软件转换。融合 RMSNorm 不提供此输出。') +
+        '仅确认量化输出，未确认 MXFP8 矩阵乘加。',
+      [...mx, 'h-rms-quant', ...(packed ? ['h-rms-mx'] : [])],
+      {
+        software,
+        operation: '分组量化',
+        instruction: 'per_group_quant_hip',
+        input,
+        output: 'MXFP8（E4M3FN）',
+        scale,
+      },
+    ),
+    cap('e8m0', 'convert', '分组量化将缩放因子的八位指数写入单独的字节数组。仅作为缩放因子输出。', mx, {
+      software,
+      operation: '写入缩放因子',
+      input,
+      output: 'E8M0',
+      scale,
+    }),
+    ...['mxfp4', 'e2m1'].map((format) =>
+      cap(
+        format,
+        'convert',
+        '先按块缩放，再用软件就近舍入为 E2M1，中点取偶。每两个值打包为一字节。未确认原生 FP4 矩阵乘加。',
+        mx,
+        {
+          software,
+          operation: '分组量化与打包',
+          instruction: 'per_1x32_f4_quant_hip',
+          input,
+          output: 'MXFP4（E2M1）',
+          scale,
+        },
+      ),
+    ),
+    cap(
+      'e2m1',
+      'no',
+      '按 AITER 该版本的说明，此目标未提供原生 E2M1 旋转量化接口。独立的分组量化仍可软件打包。',
+      [...ids, 'h-rotate-fp4'],
+      { software, operation: '原生旋转量化输出', instruction: 'rotate_activation_fp4quant', output: 'E2M1' },
+    ),
+  ]
 }
 
 export function identifyBoard(device: Device): Device {

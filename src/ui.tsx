@@ -1,3 +1,4 @@
+import { scopeOf, isOverview } from './scope'
 import { displayTime } from './chronology'
 import {
   createContext,
@@ -23,7 +24,7 @@ import {
   X,
 } from 'lucide-react'
 import { sectionId } from './navigation'
-import { A, S, devices, unique, variantOf } from './catalog'
+import { A, S, products as devices, cardGeneration, unique, variantOf } from './catalog'
 import { bibliography, saveText, referenceText } from './cite'
 import type { Device, Fact } from './model'
 
@@ -159,6 +160,7 @@ export function Star({ id, full = false }: { id: string; full?: boolean }) {
 export function Add({ d, full = false }: { d: Device; full?: boolean }) {
   const { ids, setIds } = useApp(),
     on = ids.includes(d.id)
+  if (isOverview(d)) return null
   const label = on ? '移出对比' : '加入对比'
   return (
     <button
@@ -386,7 +388,9 @@ export function Identity({ d, meta = true, time }: { d: Device; meta?: boolean; 
       {d.name}
       {meta && (
         <small>
-          {d.vendor} · {d.variant}
+          {d.vendor} · {scopeOf(d) === 'chip' && !/芯片|SoC/.test(d.variant) ? '芯片 · ' : ''}
+          {d.vendor === '海光' ? cardGeneration(d) + ' · ' : ''}
+          {d.variant}
         </small>
       )}
       {time && <small>{time}</small>}
@@ -460,7 +464,7 @@ export function Card({
         </div>
         <div className="cardText">
           <small>
-            {d.vendor} <i /> {A[d.arch]?.name}
+            {d.vendor} <i /> {d.vendor === '海光' ? cardGeneration(d) : A[d.arch]?.name}
           </small>
           <h3>{d.name}</h3>
           {detail && <small>{d.variant}</small>}

@@ -13,6 +13,7 @@ function scopeLabel(entry?: Support) {
   if (entry.level === 'conditional' && entry.operation === '带缩放矩阵乘的元素输入') return '需缩放'
   if (entry.level !== 'no') return levels[entry.level]
   if (entry.instruction === 'Mmad' && entry.operation === '矩阵乘加输入') return 'Mmad ×'
+  if (entry.instruction === 'rotate_activation_fp4quant') return '旋转量化 ×'
   if (entry.operation === '无缩放矩阵乘') return '无缩放 ×'
   if (entry.operation?.includes('矩阵')) return '矩阵 ×'
   return entry.operation?.includes('原生') ? '原生 ×' : '不支持 ×'
@@ -87,7 +88,9 @@ function Capability({ d, id, members }: { d: Device; id: string; members?: Devic
           )}
           {s.instruction && (
             <p>
-              <a href={'/matrix?instruction=' + encodeURIComponent(s.instruction)}>核对使用此指令的硬件 →</a>
+              <a href={'/matrix?instruction=' + encodeURIComponent(s.instruction)}>
+                查看同指令或接口的记录 →
+              </a>
             </p>
           )}
           <details>

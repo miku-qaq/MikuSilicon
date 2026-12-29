@@ -1,3 +1,5 @@
+import { isProduct, isOverview, scopeLabels, scopeOf } from '../src/scope'
+import { cardGeneration } from '../src/catalog'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -18,7 +20,10 @@ const byId = (a: Device, b: Device) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
 // Keep a separate evidence column beside each date, even when dates coincide.
 export function timeEvidence(rows: Device[]) {
   const header = [
-    '变体 ID',
+    '记录 ID',
+    '条目类型',
+    '代际归属',
+    '代际依据',
     '厂商',
     '型号',
     '版本',
@@ -27,6 +32,9 @@ export function timeEvidence(rows: Device[]) {
   ]
   const data = [...rows].sort(byId).map((d) => [
     d.id,
+    scopeLabels[scopeOf(d)],
+    d.vendor === '海光' && isProduct(d) ? cardGeneration(d) : '',
+    d.vendor === '海光' && isProduct(d) ? (d.evidence?.arch ?? []).map((id) => S[id].url).join('\n') : '',
     d.vendor,
     d.name,
     d.variant,
@@ -50,13 +58,13 @@ export function auditReport(rows: Device[]) {
   const lines = [
     '# 硬件数据核对表',
     '',
-    '按具体变体列出当前可追溯的记录，包括已公布的规划项。空栏以「—」表示，涵盖尚未核实、未披露和不适用的字段，不能按零值或不支持处理。点击型号查阅原始资料。维护方法见[数据指南](data.md)。',
+    '所有记录保留稳定 ID。预告、规划、系列及代际概览均单列，不参与产品精度覆盖统计。空栏以「—」表示，涵盖尚未核实、未披露和不适用的字段，不能按零值或不支持处理。点击型号查阅原始资料。维护方法见[数据指南](data.md)。',
     '',
-    '## 覆盖情况',
+    '## 全部资料（含概览与规划）',
     '',
     '各时间栏独立统计，同一变体可有多项时间。时间待核实表示连参考时间也没有。型号记录只能确认型号，公开记录说明在相应时间已有资料。规格栏统计已经填入数值或类型的变体数，未把整机总量或限定条件下的估计值补入单卡字段。',
     '',
-    '| 厂商 | 变体 | 公布 | 正式发布 | 公开记录 | 型号记录 | 上市 | 供货 | 时间待核实 | 容量 | 存储类型 | 带宽 | 功耗 |',
+    '| 厂商 | 记录 | 公布 | 正式发布 | 公开记录 | 型号记录 | 上市 | 供货 | 时间待核实 | 容量 | 存储类型 | 带宽 | 功耗 |',
     '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
   ]
   for (const group of [...groups, sorted]) {
@@ -78,6 +86,26 @@ export function auditReport(rows: Device[]) {
   const unknown = sorted.filter((d) => !releaseTime(d))
   const noDecision = sorted.filter((d) => !d.support.some((s) => s.level !== 'unknown'))
   lines.push(
+    '',
+    '## 产品与芯片',
+    '',
+    '仅统计具体配置和芯片。具体配置包括板卡、模组和有独立资料的部署配置。代际归属和时间原文见[证据表](time-evidence.csv)。',
+    '',
+    '| 厂商 | 产品与芯片 | 其中芯片 | 已核正式发布 | 预告与规划 | 系列及代际概览 |',
+    '| --- | ---: | ---: | ---: | ---: | ---: |',
+    ...[...groups, sorted].map(
+      (g) =>
+        '| ' +
+        [
+          g === sorted ? '合计' : g[0].vendor,
+          g.filter(isProduct).length,
+          g.filter((d) => scopeOf(d) === 'chip').length,
+          g.filter((d) => isProduct(d) && d.released).length,
+          g.filter((d) => scopeOf(d) === 'plan').length,
+          g.filter(isOverview).length,
+        ].join(' | ') +
+        ' |',
+    ),
     '',
     '## 优先复核',
     '',
@@ -106,7 +134,7 @@ export function auditReport(rows: Device[]) {
       const { path, excluded, partial, missing } = matrixCoverage([d], columns).totals
       const ids = unique(eventKeys.flatMap((k) => d.evidence?.[k] ?? [])).sort()
       const values = [
-        link(d),
+        link(d) + ' · ' + scopeLabels[scopeOf(d)],
         d.status,
         timeLabel(d),
         d.modelDocumentedBy,
@@ -118,7 +146,7 @@ export function auditReport(rows: Device[]) {
         ...keys.map((k) => d[k]),
         d.peaks.length,
         d.support.length,
-        [path, excluded, partial, missing].join(' / '),
+        isProduct(d) ? [path, excluded, partial, missing].join(' / ') : '不计入',
         ids.join('、') || undefined,
       ]
       lines.push('| ' + values.map((v) => String(v ?? '—').replaceAll('|', '\\|')).join(' | ') + ' |')
