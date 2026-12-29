@@ -1,3 +1,10 @@
+## MikuSilicon v2.1.7 · 2026-12-29
+
+[试用矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix?q=V100) · [临时隐藏硬件](https://github.com/miku-qaq/MikuSilicon/blob/v2.1.7/docs/precision.md#临时隐藏硬件) · [版本差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.1.6...v2.1.7)
+
+- 点型号旁的 × 暂时隐藏硬件。可隐藏合并行，或展开后只隐藏某个变体。支持撤销、单项恢复和批量恢复。
+- 同一标签页内，矩阵、表格和画廊共享隐藏状态。统计和导出只包含可见变体，筛选、选列、对比和分享链接保持不变。
+
 ## MikuSilicon v2.1.6 · 2026-12-29
 
 [昇腾精度矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E5%8D%8E%E4%B8%BA&cols=fp16,bf16,e4m3fn,e5m2,hifloat8,mxfp8,e2m1,e1m2,mxfp4&sort=date&dir=asc&view=matrix) · [分型号依据](https://github.com/miku-qaq/MikuSilicon/blob/v2.1.6/docs/vendors.md) · [本次差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.1.5...v2.1.6)
