@@ -50,7 +50,8 @@ test('支持条件、指令、不同精度或证据的任一差异都阻止合�
     assert.equal(matrixRows([v100[0], other]).length, 2, JSON.stringify(change))
   }
   assert.equal(matrixRows(model('H800')).length, 3)
-  assert.equal(matrixRows(model('H100')).length, 3)
+  assert.equal(D['h100-sxm-94'].status, '有公开记录')
+  assert.equal(matrixRows(model('H100')).length, 4)
   assert.equal(matrixRows(model('昇腾 910B')).length, 4)
 })
 

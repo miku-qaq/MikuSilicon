@@ -17,7 +17,7 @@ import { matrixCoverage } from '../src/coverageCounts'
 import { buildApi } from '../scripts/api'
 
 test('概览、规划与产品分开计数，仍可从 API、搜索和旧详情链接追溯', () => {
-  assert.equal(products.length, 110)
+  assert.equal(products.length, 112)
   assert.deepEqual(
     overviews.map((d) => d.id),
     ['dcu-1', 'dcu-2', 'dcu-3', 'dcu-4', 'br2xx'],
@@ -41,16 +41,16 @@ test('概览、规划与产品分开计数，仍可从 API、搜索和旧详情�
   }
 })
 
-test('海光分母只含 12 个型号的 14 种配置，推定关系单列', () => {
+test('海光分母只含 12 个型号的 15 种配置，推定关系单列', () => {
   const cards = products.filter((d) => d.vendor === '海光')
-  assert.equal(cards.length, 14)
+  assert.equal(cards.length, 15)
   assert.equal(unique(cards.map((d) => d.name)).length, 12)
   assert.equal(cards.filter((d) => !generationOf(d)).length, 0)
   const all = formats.map((f) => f.id)
   assert.equal(matrixCoverage([...plans, ...overviews], all).total, 0)
   assert.deepEqual(matrixCoverage(devices, all), matrixCoverage(products, all))
   const c = matrixCoverage(cards, all)
-  assert.deepEqual([c.total, c.known, c.formats.filter((x) => x.path > 0).length], [350, 83, 14])
+  assert.deepEqual([c.total, c.known, c.formats.filter((x) => x.path > 0).length], [375, 86, 14])
   assert.deepEqual(
     cards
       .filter((d) => generationOf(d)?.id === 'dcu-3')

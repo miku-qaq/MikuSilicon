@@ -174,6 +174,18 @@ export const extraSources = [
     '张量浮点运算单元、对比测试环境',
     '张量引擎支持范围与 X4 软件环境',
   ),
+  {
+    ...src(
+      'mlu370-s',
+      '寒武纪',
+      'MLU370-S4/S8 智能加速卡',
+      cam + '365&m=content',
+      '2026-12 页面',
+      '产品规格 · 板卡型号、内存、功耗及峰值',
+      'S4 与 S8 合并列示，未分别标出容量。仅用于同架构下推理卡的规格说明。',
+    ),
+    checked: reviewed,
+  },
   src(
     'mlu370-x4',
     '寒武纪',
@@ -426,6 +438,11 @@ const mlu: Device[] = [false, true].map((dual) => {
     refs: refs('mlu370', 'mlu370-x4', 'mlu370-x8', dual ? 'mlu370-launch' : 'mlu370-year'),
     evidence: {
       memory: refs(id),
+      memoryType: refs(id),
+      chip: refs(id),
+      bus: refs(id),
+      status: refs(dual ? 'mlu370-launch' : 'mlu370-year'),
+      ...(dual ? { link: refs(id), duplexGBs: refs(id) } : {}),
       power: refs(id),
       bandwidth: refs(id),
       date: refs(dual ? 'mlu370-launch' : 'mlu370-year'),
@@ -455,6 +472,13 @@ const br: Device[] = [
       date: refs('br100-launch', 'br100-event'),
       released: refs('br100-launch', 'br100-event'),
       documentedBy: refs('br100'),
+      memory: refs('br100'),
+      memoryType: refs('br100'),
+      power: refs('br100'),
+      chip: refs('br100'),
+      bus: refs('br100'),
+      link: refs('br100'),
+      status: refs('br100-launch', 'br100-event'),
     },
     summary:
       'BR100 将向量计算交给 V-core，张量计算交给 T-core。TF32+ 保留 15 个显式尾数位，在比较矩阵算力时应单列。',
@@ -510,7 +534,7 @@ const br: Device[] = [
     id: 'br2xx',
     updated: reviewed,
     documentedBy: '2026-07-18',
-    evidence: { documentedBy: refs('br2') },
+    evidence: { documentedBy: refs('br2'), link: refs('br2'), status: refs('br2') },
     name: 'BR2xx',
     aliases: ['Biren BR2xx'],
     variant: '系列披露',
@@ -521,7 +545,13 @@ const br: Device[] = [
     summary:
       '壁仞在 2026 年 7 月 18 日的 WAIC 演讲中介绍使用 BR2xx GPU 的超节点方案，披露 FP8、FP4 与芯粒设计。具体编码、单卡参数及量产情况需另行确认。',
     link: 'BLink 2.0',
-    network: [fact('扩展规模', '1,024 卡是 NPO 光互联超节点的方案规模，不能解读为每卡端口数。', 'br2')],
+    network: [
+      fact(
+        '扩展规模',
+        '电互联方案有 16 卡服务器与 128 卡整机柜两种，NPO 光互联方案为 1024 卡分布式超节点。卡数表示系统规模。',
+        'br2',
+      ),
+    ],
     software: [fact('SUPACODE', '厂商将模型适配和集群运维纳入该工具。具体框架和算子支持待核。', 'br2')],
     peaks: [],
     support: ['e4m3fn', 'e5m2', 'e2m1', 'mxfp4', 'nvfp4'].map((f) =>
@@ -628,6 +658,10 @@ const enflame: Device[] = [
       date: t2 || i20 ? refs(source) : refs('enflame', 'enflame-register'),
       released: t2 || i20 ? refs(source) : refs('enflame', 'enflame-register'),
       ...(i20 ? { memoryType: refs(source), bandwidth: refs(source) } : {}),
+      chip: t2 ? refs(source) : refs('enflame-register'),
+      status: t2 || i20 ? refs(source) : refs('enflame-register'),
+      ...(i20 || s60 ? { bus: refs('enflame-register') } : {}),
+      ...(t2 || l600 ? { link: refs(t2 ? source : 'enflame-register') } : {}),
     },
     ...(pod
       ? {
@@ -995,7 +1029,18 @@ const mt: Device[] = [
       cap('fp64', 'conditional', '产品介绍列出 FP64，规格书未细分执行途径和峰值。', ['s4000-intro']),
     ],
     refs: refs('s4000', 'mt-driver', 'mt-date'),
-    evidence: { date: refs('mt-date'), released: refs('mt-date') },
+    evidence: {
+      date: refs('mt-date'),
+      released: refs('mt-date'),
+      status: refs('mt-date'),
+      memory: refs('s4000'),
+      memoryType: refs('s4000'),
+      bandwidth: refs('s4000'),
+      power: refs('s4000'),
+      chip: refs('s4000'),
+      bus: refs('s4000'),
+      link: refs('s4000'),
+    },
   },
   {
     vendor: '摩尔线程',
@@ -1029,8 +1074,22 @@ const mt: Device[] = [
     memory: 80,
     bandwidth: 1600,
     link: 'MTLink',
-    specs: [fact('散热', '提供风冷和液冷形态。两种形态的额定功耗和频率需分别核实。', 'mt-driver')],
-    network: [fact('卡间带宽', '年报写约 800 GB/s，未明确方向，不作为单向通信带宽。', 'mt-report')],
+    specs: [
+      fact(
+        '模组与散热',
+        '厂商列出风冷和液冷两种 OAM 模组。年报的容量和带宽未按散热方案细分。',
+        's5000',
+        'mt-report',
+      ),
+    ],
+    network: [
+      fact(
+        '卡间互联',
+        'MGX 平台以 MTLink 连接 8 颗 S5000 OAM 模组。年报列卡间带宽约 800 GB/s，未明确方向，不作为单向通信带宽。',
+        's5000',
+        'mt-report',
+      ),
+    ],
     compute: [
       fact(
         '稠密算力',
@@ -1134,6 +1193,9 @@ const mt: Device[] = [
       modelDocumentedBy: refs('mt-ipo-2025'),
       memory: refs('mt-report', 's5000-bridge'),
       bandwidth: refs('mt-report'),
+      status: refs('mt-delivery'),
+      chip: refs('mt-driver'),
+      link: refs('mt-driver'),
     },
   },
 ]
@@ -1146,10 +1208,11 @@ export const extraArches: Arch[] = [
     summary: '思元 370 使用张量浮点运算单元，同时集成编解码资源。具体封装会改变整卡内存和互联。',
     units: '张量浮点单元，X8 双芯四芯粒',
     isa: '张量浮点支持 FP32、FP16、BF16，整数详情见板卡。',
-    memory: 'X4 / X8 分别为 24 / 48 GB LPDDR5。',
+    memory:
+      'X4 与 X8 分别为 24 和 48 GB LPDDR5。另有 75 W 半高半长推理卡 S4 / S8，合并规格表列出 24 和 48 GB 两档，带宽为 307.2 GB/s，未逐型号标明容量。',
     link: 'X8 引出 MLU-Link，PCIe 4.0 ×16。',
     change: 'X4 与 X8 为同代不同配置。X8 扩展容量与多卡接口，不能按芯片数推算算力。',
-    refs: refs('mlu370', 'mlu370-x4', 'mlu370-x8', 'mlu370-launch'),
+    refs: refs('mlu370', 'mlu370-x4', 'mlu370-x8', 'mlu370-launch', 'mlu370-s'),
   },
   {
     id: 'biren-br100',

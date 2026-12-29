@@ -1,3 +1,4 @@
+import { specFields, specLabels } from '../src/specFields'
 import { isProduct, isOverview, scopeLabels, scopeOf } from '../src/scope'
 import { cardGeneration } from '../src/catalog'
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -11,6 +12,7 @@ import type { Device } from '../src/model'
 
 const location = resolve('docs/catalog-audit.md')
 const timeFile = resolve('docs/time-evidence.csv')
+const specFile = resolve('docs/spec-evidence.csv')
 const keys = ['memory', 'memoryType', 'bandwidth', 'power'] as const
 const link = (d: Device) =>
   `[${d.name} · ${d.variant}](https://mikusilicon.mirena125194847.chatgpt.site/hardware/${d.id})`
@@ -28,6 +30,7 @@ export function timeEvidence(rows: Device[]) {
     '型号',
     '版本',
     '状态',
+    '状态依据',
     ...eventKeys.flatMap((k) => [events[k], events[k] + '依据']),
   ]
   const data = [...rows].sort(byId).map((d) => [
@@ -39,11 +42,39 @@ export function timeEvidence(rows: Device[]) {
     d.name,
     d.variant,
     d.status,
+    unique((d.evidence?.status ?? []).map((id) => S[id].url))
+      .sort()
+      .join('\n'),
     ...eventKeys.flatMap((k) => [
       d[k],
       unique(d.evidence?.[k] ?? [])
         .sort()
         .map((id) => S[id].url)
+        .join('\n'),
+    ]),
+  ])
+  return csvText([header, ...data]).replaceAll('\r\n', '\n') + '\n'
+}
+
+export function specEvidence(rows: Device[]) {
+  const header = [
+    '记录 ID',
+    '条目类型',
+    '厂商',
+    '型号',
+    '版本',
+    ...specFields.flatMap((k) => [specLabels[k], specLabels[k] + '依据']),
+  ]
+  const data = [...rows].sort(byId).map((d) => [
+    d.id,
+    scopeLabels[scopeOf(d)],
+    d.vendor,
+    d.name,
+    d.variant,
+    ...specFields.flatMap((k) => [
+      String(d[k] ?? ''),
+      unique((d.evidence?.[k] ?? []).map((id) => S[id].url))
+        .sort()
         .join('\n'),
     ]),
   ])
@@ -89,7 +120,7 @@ export function auditReport(rows: Device[]) {
     '',
     '## 产品与芯片',
     '',
-    '仅统计具体配置和芯片。具体配置包括板卡、模组和有独立资料的部署配置。代际归属和时间原文见[证据表](time-evidence.csv)。',
+    '仅统计具体配置和芯片。具体配置包括板卡、模组和有独立资料的部署配置。可分别核对[代际与时间](time-evidence.csv)和[九项硬件规格](spec-evidence.csv)的原文。空白表示没有统一取值，分平台规格和冲突说明见详情页。',
     '',
     '| 厂商 | 产品与芯片 | 其中芯片 | 已核正式发布 | 预告与规划 | 系列及代际概览 |',
     '| --- | ---: | ---: | ---: | ---: | ---: |',
@@ -159,6 +190,8 @@ export function checkReport() {
   const expected = auditReport(devices)
   const actual = readFileSync(location, 'utf8').replaceAll('\r\n', '\n')
   if (actual === expected) {
+    if (readFileSync(specFile, 'utf8').replaceAll('\r\n', '\n') !== specEvidence(devices))
+      throw new Error('规格与原文链接有变化，请核查后执行 npm run audit:catalog -- --write 并审阅 CSV。')
     if (readFileSync(timeFile, 'utf8').replaceAll('\r\n', '\n') !== timeEvidence(devices))
       throw new Error('时间与原文链接有变化，请核查后执行 npm run audit:catalog -- --write 并审阅 CSV。')
     return
@@ -177,6 +210,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   if (process.argv.includes('--write')) {
     writeFileSync(location, auditReport(devices))
     writeFileSync(timeFile, timeEvidence(devices))
+    writeFileSync(specFile, specEvidence(devices))
   }
   checkReport()
   console.log('核对表一致，共 ' + devices.length + ' 个变体')

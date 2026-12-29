@@ -24,7 +24,7 @@ function timing(id: keyof typeof announcements, evidence?: Device['evidence']) {
     date,
     launch,
     updated: reviewed,
-    evidence: { ...evidence, date: refs(press), launch: refs(product) },
+    evidence: { ...evidence, date: refs(press), launch: refs(product), status: refs(product) },
   }
 }
 
@@ -498,9 +498,13 @@ export const amdSources = [
     [
       'rdna3-shader-instruction-set-architecture-feb-2023',
       '2023-08-15',
-      'V_ADD_F64、V_WMMA_F32_16X16X16_BF16',
+      'V_ADD_F64、V_DOT 点积与 V_WMMA 指令表（PDF 第 363–368 页，F16、BF16、IU8、IU4）',
     ],
-    ['rdna4-instruction-set-architecture', '2025-04-07', 'V_ADD_F64、V_WMMA_F32_16X16X16_BF16'],
+    [
+      'rdna4-instruction-set-architecture',
+      '2025-04-07',
+      'V_ADD_F64、V_DOT 点积与 V_WMMA 指令表（PDF 第 403–413 页，F16、BF16、IU8、IU4、FP8、BF8）',
+    ],
   ].map(([file, date, section], i) =>
     src(
       'rdna-isa' + (i + 1),
@@ -545,7 +549,7 @@ export const amdSources = [
       'CDNA ' + (i + 1) + ' Instruction Set Architecture',
       docs + 'instruction-set-architectures/' + base + '-instruction-set-architecture.pdf',
       ['2020-12-14', '2022-02-04', '2025-08-05', '2025-08-05'][i],
-      'VOP2 · V_DOT4C_I32_I8、V_DOT8C_I32_I4（PDF 第 ' +
+      'V_PK_FMA_F16、VOP2 · V_DOT4C_I32_I8、V_DOT8C_I32_I4（PDF 第 ' +
         ['131', '130', '184–185', '196–197'][i] +
         ' 页），' +
         (i < 2
@@ -563,8 +567,8 @@ export const amdSources = [
     'AMD Instinct MI350P PCIe GPUs',
     root + 'en/blogs/2026/amd-instinct-mi350p-pcie-gpus-run-enterprise-ai-on-your.html',
     '2026-05-07',
-    '企业 PCIe 部署',
-    '该卡公开介绍的日期，未指定首批交付',
+    '企业 PCIe 部署、Available in air-cooled systems',
+    '该卡公开介绍日及最多八卡的风冷系统配置，未指定首批交付日期',
   ),
   src(
     'mi430-ann',
@@ -629,7 +633,16 @@ export const amdSources = [
       '859/amd-unveils-worlds-first-7nm-datacenter-gpus----powering-the-next-era-of-artificial-intelligence-cloud-computing-and-high-performance-computing-hpc',
     '2018-11-06',
     'Optimized Deep Learning Operations、MI60 与脚注 1、4',
-    'Vega 7 nm 峰值、功耗、面积及计数方法，脚注 4 的双向带宽',
+    'Vega 7 nm 理论峰值、面积及计数方法，脚注 4 的双向带宽',
+  ),
+  reviewedSource(
+    'mi60-spec',
+    vendor,
+    'Instinct MI60 · Product Specifications',
+    root + 'en/support/downloads/drivers.html/accelerators/instinct/instinct-mi-series/instinct-mi60.html',
+    '2026-12 页面',
+    'Product Basics、GPU Specifications、Requirements、GPU Memory、Board Specifications',
+    'MI60 标注的上市日、向量峰值、300 W 峰值功耗、32 GB HBM2、1 TB/s 和接口规格',
   ),
   src(
     'rx57',
@@ -746,6 +759,40 @@ function signedDotProducts(product: string, instructionSet: string, cdnaTarget?:
   })
 }
 
+// Give a dense instruction example. Sparse peaks require a different input layout.
+function rdnaMatrix(format: string, generation: number, source: string): Support {
+  const suffix = {
+    fp16: 'F16',
+    bf16: 'BF16',
+    e4m3fn: 'FP8_FP8',
+    e5m2: 'BF8_BF8',
+    int8: 'IU8',
+    int4: 'IU4',
+  }[format]
+  if (!suffix) throw new Error('缺少 WMMA 指令映射 ' + format)
+  const integer = format.startsWith('int')
+  const fp8 = format === 'e4m3fn' || format === 'e5m2'
+  const acc = integer ? 'INT32' : 'FP32'
+  return cap(
+    format,
+    'matrix',
+    integer
+      ? 'WMMA 的 NEG[0]、NEG[1] 分别控制 A、B 输入的符号，两位均为 1 时使用有符号整数。累加和写回为 INT32。'
+      : fp8
+        ? 'R9700 规格列出 E4M3 和 E5M2 矩阵吞吐。gfx1201 使用 OCP 编码，指令名中的 FP8 对应 E4M3FN，BF8 对应 E5M2。此例使用两个同格式的输入块。'
+        : '一个波前协同执行两个 16×16 输入块的矩阵乘加。此例使用 FP32 累加和写回。',
+    [source, 'amd-specs', 'rdna-isa' + generation, ...(fp8 ? ['amd-hip'] : [])],
+    {
+      instruction: 'V_WMMA_' + (integer ? 'I32' : 'F32') + '_16X16X16_' + suffix,
+      operation: '波前矩阵乘加',
+      input: format.toUpperCase() + ' × ' + format.toUpperCase(),
+      acc,
+      output: acc,
+      layout: '16×16×16',
+    },
+  )
+}
+
 function rdnaDouble(g: number, source: string): Support {
   return cap(
     'fp64',
@@ -789,11 +836,28 @@ function cdnaCaps(g: number, id: string): Support[] {
       ),
     )
   }
-  for (const f of ['fp32', ...(g > 1 ? ['fp64'] : []), ...(g >= 3 ? ['fp16'] : [])]) {
+  for (const f of ['fp32', ...(g > 1 ? ['fp64'] : []), ...(g === 5 ? ['fp16'] : [])]) {
     result.push(
       cap(f, 'native', '官方规格将向量单元与矩阵路径区分。此处只计通用向量运算。', references, {
         operation: '向量计算',
       }),
+    )
+  }
+  if (g <= 4) {
+    result.push(
+      cap(
+        'fp16',
+        'native',
+        '每个源寄存器打包两个 FP16 值，高、低两半分别做乘加。结果仍为 FP16，与 FP32 累加的矩阵乘加分开记录。',
+        [id, isa(g), 'amd-prec'],
+        {
+          operation: '打包向量乘加',
+          instruction: 'V_PK_FMA_F16',
+          input: 'FP16 × FP16',
+          acc: 'FP16',
+          output: 'FP16',
+        },
+      ),
     )
   }
   // Each of the four CDNA ISA manuals lists VOP2 opcodes 57 and 58.
@@ -1066,6 +1130,8 @@ const instinct: Device[] = instData.map(
       memory: refs(id),
       memoryType: refs(id),
       bandwidth: refs(id),
+      ...(g !== 5 ? { bus: refs(id) } : {}),
+      ...(id !== 'mi350p' ? { link: refs(id) } : {}),
       ...(power ? { power: refs(id) } : {}),
       ...(peer ? { duplexGBs: peer.refs } : {}),
     }
@@ -1091,9 +1157,17 @@ const instinct: Device[] = instData.map(
               date,
               launch: date,
               updated: reviewed,
-              evidence: { date: refs(press), launch: refs(id), ...productEvidence },
+              evidence: { date: refs(press), launch: refs(id), status: refs(id), ...productEvidence },
             }
-          : { date, updated: reviewed, evidence: { date: refs('mi350p-date'), ...productEvidence } }
+          : {
+              date,
+              updated: reviewed,
+              evidence: {
+                date: refs('mi350p-date'),
+                status: refs('mi350p-date', 'mi350p'),
+                ...productEvidence,
+              },
+            }
     const preview = modelPreviews[id]
     return {
       id,
@@ -1306,30 +1380,62 @@ const instinct: Device[] = instData.map(
 const vega: Device = {
   id: 'mi60',
   updated: reviewed,
-  evidence: { date: refs('vega'), duplexGBs: refs('vega') },
+  evidence: {
+    date: refs('vega'),
+    launch: refs('mi60-spec'),
+    status: refs('mi60-spec'),
+    chip: refs('mi60-spec'),
+    memory: refs('mi60-spec'),
+    memoryType: refs('mi60-spec'),
+    bandwidth: refs('mi60-spec'),
+    power: refs('mi60-spec'),
+    bus: refs('mi60-spec'),
+    link: refs('mi60-spec'),
+    duplexGBs: refs('vega'),
+  },
   vendor,
   name: 'Radeon Instinct MI60',
+  chip: 'Vega20',
   arch: 'gcn',
   family: 'Radeon Instinct',
   variant: 'PCIe · 32 GB',
   aliases: ['MI60', 'gfx906'],
   date: '2018-11-06',
-  status: '已发布',
+  launch: '2018-11-18',
+  status: '已上市',
   role: '高性能计算',
   uses: ['训练', '推理', '科学计算'],
-  summary:
-    '7 nm Vega 数据中心卡，使用流处理器进行半、单和双精度运算。AMD 按最高 DPM 状态和每时钟操作数计算理论值。',
+  summary: '7 nm Vega 数据中心卡，使用流处理器进行半、单和双精度运算。INT8 峰值对应向量路径。',
   memory: 32,
   memoryType: 'HBM2',
   power: 300,
   bandwidth: 1000,
-  bus: 'PCIe 4.0',
+  bus: 'PCIe 4.0 ×16',
   link: 'Infinity Fabric',
   duplexGBs: 200,
-  specs: [fact('芯片', '7 nm FinFET，132 亿晶体管，331.46 mm²。')],
+  specs: [
+    fact('芯片', '7 nm FinFET，132 亿晶体管，331.46 mm²。', 'vega'),
+    fact('功耗与散热', '产品页标注峰值 300 W，被动散热。', 'mi60-spec'),
+  ],
   compute: [fact('计算单元', '64 CU，gfx906，Wave64。', 'amd-specs')],
   storage: [fact('缓存', 'LDS 64 KiB，L2 4 MiB。', 'amd-specs')],
-  network: [fact('P2P', '单卡两条 Infinity Fabric 链路双向合计 2 × 100 = 200 GB/s，最多四卡环形。', 'vega')],
+  network: [
+    fact('P2P', '首发稿脚注 4 以每条双向 100 GB/s 计算，单卡两条链路合计 200 GB/s，最多四卡环形。', 'vega'),
+    fact(
+      '链路规格差异',
+      '后续产品页标注每条链路峰值 92 GB/s，低于首发稿的理论值。两者未说明差异原因，单卡双向值沿用明确列出计算过程的首发稿。',
+      'mi60-spec',
+      'vega',
+    ),
+  ],
+  notes: [
+    fact(
+      '单精度峰值',
+      '规格页列 14.7 TFLOPS，首发稿脚注 1 列 14.8 TFLOPS。比较时采用产品规格页数值。',
+      'mi60-spec',
+      'vega',
+    ),
+  ],
   software: [
     fact(
       'ROCm',
@@ -1340,8 +1446,9 @@ const vega: Device = {
   ],
   peaks: [
     peak('fp16', 29.5, false, 'vega', '每流处理器每周期 4 运算。'),
-    peak('fp32', 14.8, false, 'vega', '每流处理器每周期 2 运算。'),
+    peak('fp32', 14.7, false, 'mi60-spec', '单精度向量理论峰值。'),
     peak('fp64', 7.4, false, 'vega', '脚注 1 理论值。'),
+    peak('int8', 59, false, 'mi60-spec', '产品规格的 INT8 理论峰值，按向量路径记录。'),
   ],
   support: [
     ...['fp16', 'fp32', 'fp64'].map((f) =>
@@ -1351,7 +1458,7 @@ const vega: Device = {
     ),
     ...signedDotProducts('vega', 'vega-isa'),
   ],
-  refs: refs('vega', 'amd-specs'),
+  refs: refs('vega', 'mi60-spec', 'amd-specs'),
 }
 const graphics: Device[] = [
   {
@@ -1366,6 +1473,7 @@ const graphics: Device[] = [
       memoryType: refs('rx57-spec'),
       power: refs('rx57-spec'),
       bandwidth: refs('rx57-spec'),
+      bus: refs('rx57'),
     }),
     status: '已上市',
     role: '桌面图形',
@@ -1436,7 +1544,7 @@ const gfxRows = [
     'Radeon AI PRO R9700',
     'Radeon AI PRO R9000',
     'r9700',
-    { date: '2025-05-20', evidence: { date: refs('computex') } },
+    { date: '2025-05-20', evidence: { date: refs('computex'), status: refs('r9700-event', 'computex') } },
     4,
     64,
     4096,
@@ -1478,17 +1586,9 @@ for (const [
       )
     for (const format of fmt === 'fp8' ? ['e4m3fn', 'e5m2'] : [fmt]) {
       support.push(
-        cap(
-          format,
-          matrix ? 'matrix' : 'native',
-          fmt === 'fp8'
-            ? 'R9700 产品页明确给出两种 FP8 的矩阵吞吐，gfx1201 对应 HIP 的 OCP 类型。'
-            : matrix
-              ? '产品表列出独立矩阵峰值。'
-              : '产品规格列出独立向量峰值。',
-          [source, ...(fmt === 'fp8' ? ['amd-specs', 'amd-hip'] : [])],
-          { operation: matrix ? '矩阵计算' : '向量计算' },
-        ),
+        matrix
+          ? rdnaMatrix(format, g, source)
+          : cap(format, 'native', '产品规格列出独立向量峰值。', [source], { operation: '向量计算' }),
       )
     }
   }
@@ -1512,22 +1612,7 @@ for (const [
       ),
     )
   } else {
-    support.push(
-      cap(
-        'bf16',
-        'matrix',
-        'WMMA 使用两个 16×16 的 BF16 输入块，累加和写回均为 FP32。数据按波前协同分布。',
-        [source, 'amd-specs', 'rdna-isa' + g],
-        {
-          instruction: 'V_WMMA_F32_16X16X16_BF16',
-          operation: '波前矩阵乘加',
-          input: 'BF16 × BF16',
-          acc: 'FP32',
-          output: 'FP32',
-          layout: '16×16×16',
-        },
-      ),
-    )
+    support.push(rdnaMatrix('bf16', g, source))
   }
   if (g === 3) {
     add('fp16', 123, true)
@@ -1540,6 +1625,34 @@ for (const [
     add('int8', 383, true, 766)
     add('int4', 766, true, 1531)
   }
+  if (g >= 3) {
+    for (const [format, instruction, acc] of [
+      ['int4', 'V_DOT8_I32_IU4', 'INT32'],
+      ['int8', 'V_DOT4_I32_IU8', 'INT32'],
+      ['bf16', 'V_DOT2_F32_BF16', 'FP32'],
+      ['fp16', 'V_DOT2_F32_F16', 'FP32'],
+    ]) {
+      support.push(
+        cap(
+          format,
+          'native',
+          acc === 'INT32'
+            ? '每个源寄存器打包 ' +
+                (format === 'int4' ? 8 : 4) +
+                ' 个整数，NEG[0] 和 NEG[1] 均置 1 时对两组有符号整数做点积并加到 INT32 上。'
+            : '两个源寄存器各打包两个 16 位浮点数。对应元素相乘后求和，再加上第三个 FP32 输入。',
+          [source, 'rdna-isa' + g],
+          {
+            operation: '向量点积',
+            instruction,
+            input: format.toUpperCase() + ' × ' + format.toUpperCase(),
+            acc,
+            output: acc,
+          },
+        ),
+      )
+    }
+  }
   graphics.push({
     id,
     vendor,
@@ -1551,6 +1664,13 @@ for (const [
     ...(pro
       ? {
           specs: [
+            fact(
+              'FP8 向量点积',
+              'RDNA 4 指令手册第 409 页列出 V_DOT4_F32_FP8_FP8 和 V_DOT4_F32_BF8_BF8。ROCm 精度表在计算单元一栏将两种 FP8 标为不支持。此处只计入产品页和指令手册均确认的矩阵路径。',
+              'rdna-isa4',
+              'amd-prec',
+              source,
+            ),
             fact(
               '活动时区',
               'AMD 美国稿发表于 5 月 20 日 23:00（EDT），对应台北时间 5 月 21 日 11:00。两处日期指同一场发布活动。',
@@ -1567,6 +1687,7 @@ for (const [
       memoryType: refs(source),
       power: refs(source),
       bandwidth: refs(source),
+      ...(pro ? { bus: refs(source) } : {}),
     },
     status: pro ? '已发布' : '已上市',
     role: pro ? '工作站 AI' : '桌面图形',
@@ -1655,7 +1776,7 @@ const previews: Device[] = [
     ],
     peaks: [],
     refs: refs('mi430x', 'aai26', 'cdna', 'mi430-ann', 'mi400-update', 'mi430-design'),
-    evidence: { date: refs('mi430-ann'), expected: refs('mi430x') },
+    evidence: { date: refs('mi430-ann'), status: refs('mi430-ann'), expected: refs('mi430x') },
     notes: [
       fact(
         '时间口径',
@@ -1669,7 +1790,7 @@ const previews: Device[] = [
   {
     id: 'mi440x',
     updated: reviewed,
-    evidence: { date: refs('ces26') },
+    evidence: { date: refs('ces26'), status: refs('ces26') },
     vendor,
     name: 'Instinct MI440X',
     family: 'Instinct MI400',
@@ -1689,7 +1810,7 @@ const previews: Device[] = [
   {
     id: 'mi500',
     updated: reviewed,
-    evidence: { date: refs('ces26'), expected: refs('ces26') },
+    evidence: { date: refs('ces26'), status: refs('ces26'), expected: refs('ces26') },
     vendor,
     name: 'Instinct MI500',
     family: 'Instinct MI500',

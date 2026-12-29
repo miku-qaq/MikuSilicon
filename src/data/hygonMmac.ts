@@ -218,6 +218,7 @@ const codes: Record<string, string> = {
 const profiles: Record<string, [string, ...string[]]> = {
   z100: ['gfx906', 'h-z100-gfx'],
   z100l: ['gfx906', 'z100l-exp'],
+  'z100l-16': ['gfx906', 'h-zl-nodes'],
   k100: ['gfx926', 'h-xla'],
   'k100-64': ['gfx926', 'h-xla', 'h-k100-64-cluster'],
   bw100: ['gfx936', 'h-bw100-host', 'h-bw100-run'],

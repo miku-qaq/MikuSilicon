@@ -44,7 +44,7 @@ export function specsOf(d: Device) {
   const item = (label: string, k: keyof Device, v?: string): Fact => ({
     label,
     value: v || String(d[k] || '待核实'),
-    refs: sourceOf(d, k),
+    refs: d[k] === undefined ? [] : sourceOf(d, k),
   })
   return {
     基础规格: [
@@ -56,6 +56,7 @@ export function specsOf(d: Device) {
       item('架构', 'arch', A[d.arch].name),
       item('产品定位', 'role', d.role + ' · ' + d.uses.join('、')),
       item('形态 / 版本', 'variant'),
+      item('产品状态', 'status'),
       item('公布时间', 'date', d.date ? displayTime(d.date) : undefined),
       item('正式发布', 'released', d.released ? displayTime(d.released) : undefined),
       ...(d.modelDocumentedBy
@@ -245,14 +246,21 @@ export default function Article({ d }: { d: Device }) {
         </div>
       </div>
       <div className="metrics">
-        {[
-          ['显存容量', display(d.memory, 'GB')],
-          ['存储带宽', display(d.bandwidth, 'GB/s')],
-          ['功耗', display(d.power, 'W')],
-          d.vendor === 'NVIDIA' ? ['CUDA 计算能力', d.cc] : ['互联技术', d.link],
-        ].map(([k, v]) => (
+        {(
+          [
+            ['显存容量', display(d.memory, 'GB'), d.evidence?.memory],
+            ['显存带宽', display(d.bandwidth, 'GB/s'), d.evidence?.bandwidth],
+            ['功耗', display(d.power, 'W'), d.evidence?.power],
+            d.vendor === 'NVIDIA'
+              ? (['CUDA 计算能力', d.cc, d.evidence?.cc] as const)
+              : (['互联技术', d.link, d.evidence?.link] as const),
+          ] as const
+        ).map(([k, v, ids]) => (
           <div key={k}>
-            <small>{k}</small>
+            <small>
+              {k}
+              <Ref ids={ids} context={subject + ' · ' + k} />
+            </small>
             <strong>{v || '待核实'}</strong>
           </div>
         ))}

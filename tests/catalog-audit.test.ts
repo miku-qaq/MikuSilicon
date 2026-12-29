@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { auditReport, checkReport, timeEvidence } from '../scripts/catalog-audit'
+import { auditReport, checkReport, timeEvidence, specEvidence } from '../scripts/catalog-audit'
 import { routeInfo } from '../scripts/static-pages'
 import { changes, devices, D, sourceIds, search, S } from '../src/catalog'
 import { releaseTime } from '../src/chronology'
@@ -105,4 +105,14 @@ test('NVIDIA 日期采用匹配变体的公布稿，驱动与技术简报仅作�
   assert.equal(D.b100.launch, undefined)
   assert.equal(D['v100-sxm-16'].date, '2017-05-10')
   assert.equal(D['a100-sxm-80'].date, '2020-11-16')
+})
+
+test('单项规格引用与时间引用分开校验，值不变而出处变化也能检出', () => {
+  assert.equal(specEvidence(devices), specEvidence([...devices].reverse()))
+  const card = structuredClone(D.z100l)
+  const start = specEvidence([card])
+  assert(start.includes('"1024","' + S['v-h-zl-atmos'].url + '"'))
+  card.evidence!.bandwidth = ['v-h-zl-nodes']
+  assert.notEqual(start, specEvidence([card]))
+  assert.equal(timeEvidence([card]), timeEvidence([D.z100l]))
 })

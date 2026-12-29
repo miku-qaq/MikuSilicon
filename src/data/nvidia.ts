@@ -1,5 +1,6 @@
 import type { Device, Peak, Support } from '../model'
 import { publicRecords, configurationRecords, productReleases } from './nvidiaTimeline'
+import { boardEvidence, chipRecords, statusEvidence } from './nvidiaReview232'
 import { checked } from './nvidiaSources'
 import { changes } from './nvidiaChanges'
 import { f, refs, cuda } from './nvidiaCapabilities'
@@ -77,9 +78,28 @@ const pciTargets: Record<string, [string, 'GA100' | 'GH100' | 'GB203', ...string
   'rtx-pro-5000-laptop': ['2C38', 'GB203'],
 }
 function record(d: RecordInput, cc?: string, ccSource?: string): Device {
-  const evidence = { ...d.evidence }
+  const evidence = { ...boardEvidence(d.id), ...d.evidence }
+  const die = chipRecords[d.id]
+  if (die) {
+    const [chip, pci, range] = die
+    evidence.chip = refs('linux-ids', 'pci-chip')
+    d = {
+      ...d,
+      chip,
+      compute: [
+        f(
+          '芯片识别',
+          '驱动中的 PCI 设备 ' + pci + ' 属于 ' + range + '，对应 ' + chip + '。',
+          'linux-ids',
+          'pci-chip',
+        ),
+        ...(d.compute ?? []),
+      ],
+    }
+  }
   const release = productReleases.get(d.id)
   if (release) evidence.released = release.refs
+  evidence.status = statusEvidence(d.id, d.status ?? '已发布', evidence)
   const recordDate = publicRecords[d.id]
   const configuration = configurationRecords[d.id]
   if (recordDate) evidence.documentedBy = configuration?.refs ?? recordDate.refs
@@ -194,7 +214,7 @@ const b200 = record(
     chip: 'GB100',
     aliases: ['HGX B200', 'B200 SXM', 'Blackwell B200'],
     date: '2024-03-18',
-    status: '已上市',
+    status: '已部署',
     role: dc,
     summary:
       'B200 将两颗计算裸片封装为一块逻辑 GPU，使用 HBM3e 和第五代 NVLink。训练或推理用到 NVFP4 时，应同时检查块级缩放因子的布局和内核目标。这里收录 HGX 上的一块 SXM 模组，和搭配 Grace CPU 的 GB200 分开计算。',
@@ -275,7 +295,7 @@ const b300 = record(
     aliases: ['Blackwell Ultra', 'HGX B300'],
     role: dc,
     date: '2025-03-18',
-    status: '已上市',
+    status: '已发布',
     summary:
       'B300 属于 Blackwell Ultra。相对 HGX B200，单 GPU 的标称 HBM 容量增大，厂商给出的稠密 FP4 峰值提高。稀疏倍率也随之变化，不能将所有稀疏值固定除以二。',
     memory: 288,
@@ -327,6 +347,7 @@ const b300 = record(
 const dell = record(
   {
     id: 'b300-dell',
+    status: '有公开记录',
     name: 'B300',
     variant: 'SXM6 · Dell 270 GB',
     family: bw,
@@ -542,9 +563,21 @@ const server = record(
     memoryType: 'GDDR7',
     bandwidth: 1597,
     power: 600,
+    bus: pcie(5),
     storage: ram(512),
     specs: [f('散热与功耗', '风冷为双槽，液冷为单槽，功耗可配置至 600 W。', 'p6s')],
-    compute: [...cores(24064), f('MIG', '最多 4 个实例。', 'mig')],
+    compute: [
+      ...cores(24064),
+      f('Tensor Core', '752 个，第五代。', 'p6s-lenovo'),
+      f('MIG', '最多 4 个实例。', 'mig'),
+    ],
+    network: [
+      f(
+        'Lenovo 选件',
+        '4X67B09287 采用 PCIe 5.0 ×16，不支持 NVLink。该被动散热选件可将 600 W 功耗上限调至 450 W。',
+        'p6s-lenovo',
+      ),
+    ],
     peaks: [s('fp32', 120)],
     notes: [
       f(
@@ -606,7 +639,7 @@ const rubin = record(
   {
     id: 'rubin-gpu',
     name: 'Rubin GPU',
-    variant: '288 GB HBM4',
+    variant: '单 GPU · 288 GB HBM4',
     family: 'Rubin',
     arch: 'rubin',
     role: dc,
@@ -616,6 +649,14 @@ const rubin = record(
     summary:
       'Rubin 是 Vera Rubin 平台中的 GPU。这里按官方单 GPU 栏记录训练和推理峰值。配套的 Vera CPU、交换网络和整机内存另计。2026 年 11 月财报确认 Vera Rubin NVL72 已交付。',
     memory: 288,
+    storage: [
+      f(
+        '单 GPU 规格',
+        'HGX Rubin NVL8 表的单 GPU 栏列 288 GB HBM4 和 22 TB/s。芯片资料将两项标为上限。此处不含主机内存，也不按机架总量平分。',
+        'hgx',
+        'rubi',
+      ),
+    ],
     memoryType: 'HBM4',
     bandwidth: 22000,
     bus: pcie(6),
@@ -895,6 +936,7 @@ const h100pcie = record(
 const h100sxm94 = record(
   {
     id: 'h100-sxm-94',
+    status: '有公开记录',
     name: 'H100',
     variant: 'SXM5 · 94 GB',
     family: 'Hopper',
@@ -904,6 +946,14 @@ const h100sxm94 = record(
     summary:
       'MIG 产品表单列了 94 GB 的 H100 SXM5。该项与同容量的 H100 NVL PCIe 分列，暂不挪用 PCIe 的功率、峰值和互联。',
     memory: 94,
+    specs: [
+      f(
+        'Lenovo BUBB 选件',
+        'LP1732 的订购表列出 94 GB HBM2e。规格表同列标为 94 GB 板卡，容量栏却写 90 GB。该列还列出 2.4 TB/s、700 W 和水冷，限于这一选件。通用容量采用 NVIDIA 的 94 GB。',
+        'hpc2',
+        'mig',
+      ),
+    ],
     storage: [
       f(
         '四路 HGX 配置',
@@ -926,24 +976,26 @@ const researchH800 = f(
 )
 const h800s = record({
   id: 'h800-sxm',
+  status: '已部署',
   name: 'H800',
   family: 'Hopper',
   arch: 'hopper',
   variant: 'SXM5 · 80 GB',
   role: dc,
   summary:
-    'NVIDIA vGPU 列表确认有 H800 SXM5 80 GB，DeepSeek-V3 则记录了基于 H800 的混合精度训练。功耗、带宽由第三方板卡库补充，未将 H100 的峰值直接套用。',
+    'NVIDIA vGPU 列表确认有 H800 SXM5 80 GB，DeepSeek-V3 则记录了基于 H800 的混合精度训练。功耗、显存带宽由第三方板卡库补充，未将 H100 的峰值直接套用。',
   memory: 80,
   memoryType: 'HBM3',
   power: 700,
   bandwidth: 3350,
-  link: 'NVLink 4',
+  ...nv(400, 'NVLink 4'),
   peaks: [],
   compute: [f('Tensor Core', '第三方资料列 528 个第四代单元。', 'h8xtra')],
   network: [
     f(
       'NVLink',
-      '板卡库列 400 GB/s，未在同表核实方向。DeepSeek 报告中的集群通信值不可直接替换此数字。',
+      '北京超级云计算中心的八卡 H800 SXM5 节点资料明确列出 400 GB/s 双向通信。该值为标称互联带宽，集群训练中的实际吞吐受通信模式影响。',
+      'bjcloud-202408',
       'h8xtra',
       'ds',
     ),
@@ -1048,10 +1100,20 @@ const h20xl = record({
   arch: 'hopper',
   role: dc,
   variant: 'SXM5 · 141 GB',
-  status: '已公布',
+  status: '已部署',
   summary:
-    'NVIDIA AI Enterprise 的 vGPU 支持列表独立列出 H20 SXM5 141 GB。NIM 支持表将 141 GB 的 H20-3e 对应到 232C，具体交付时间待核。相同容量的 H200 不能作为规格替身。',
+    'NVIDIA AI Enterprise 的 vGPU 支持列表独立列出 H20 SXM5 141 GB。NIM 支持表将 141 GB 的 H20-3e 对应到 232C，Pliops 已有八卡部署记录，首次交付时间待核。相同容量的 H200 不能作为规格替身。',
   memory: 141,
+  memoryType: 'HBM3e',
+  storage: [
+    f(
+      '部署配置',
+      'Pliops 的八卡 H20-3e 系统每卡配有 141 GB HBM3e。SXM5 形态由 NVIDIA 的 vGPU 表独立确认。',
+      'h20-pliops',
+      'h20l',
+      'h20-id',
+    ),
+  ],
   peaks: [],
   aliases: ['H20-3e'],
   software: [switchedVGPU('H20X-141C')],
@@ -1089,6 +1151,7 @@ const r4090 = record(
     memoryType: 'GDDR6X',
     bandwidth: 1008,
     power: 450,
+    bus: 'PCIe 4.0',
     specs: chip('TSMC 4N', 76.3, 608.5),
     compute: [...cores(16384, 512, 128), f('GPU Boost', '2520 MHz')],
     storage: [...ram(384, false), f('L2', '72 MB'), f('显存速率', '21 Gb/s / 针脚')],
@@ -1517,7 +1580,7 @@ function pascal(memory: number, pcieBoard: boolean) {
       memoryType: 'HBM2',
       bandwidth: legacy ? 549 : 732,
       power: pcieBoard ? 250 : 300,
-      bus: pcieBoard ? 'PCIe ×16' : 'SXM2',
+      bus: pcieBoard ? pcie(3) : 'SXM2',
       ...(pcieBoard ? {} : nv(160, 'NVLink 1')),
       compute: [
         ...cores(3584, undefined, 56),
@@ -1657,20 +1720,22 @@ function t4() {
       memory: 16,
       memoryType: 'GDDR6',
       power: 70,
-      bandwidth: 300,
+      bandwidth: 320,
       bus: pcie(3),
+      storage: [f('L2', '4096 KB', 'ge'), f('ECC', '支持。', 'ge')],
       compute: cores(2560, 320),
       peaks: [s('fp32', 8.1), m('fp16', 65, { acc: 'FP32' }), m('int8', 130), m('int4', 260)],
       notes: [
         f(
           '带宽版本',
-          '采用 T4 数据表 951643 的 300 GB/s。现行网页给出 320+ GB/s，为开放区间，不将其改写为精确值。',
+          '采用 NVIDIA Ada 白皮书表 5 中 T4 的 320 GB/s。同表 L4 为 300 GB/s。T4 早期数据表 951643 也写作 300 GB/s，现行 T4 网页写作 320+ GB/s。',
+          'ge',
           't4',
           't4sp',
         ),
       ],
-      refs: refs('t4', 't4d', 't4sp'),
-      evidence: { bandwidth: refs('t4'), date: refs('t4d') },
+      refs: refs('t4', 't4d', 't4sp', 'ge'),
+      evidence: { date: refs('t4d') },
     },
     '7.5',
   )

@@ -30,7 +30,8 @@ export const timelineSources: Source[] = [
     title: 'Pliops XDP LightningAI · H20-3e Setup',
     version: '2025-05',
     url: 'https://pliops.com/wp-content/uploads/2025/05/Pliops-XDP-LightningAI-LLM-WHite-Paper-May-2025.pdf#page=3',
-    section: '第 3 页列出八张 H20-3e，每张 141 GB HBM3e。只据此确认型号及容量，SXM5 形态另查 NVIDIA 配置表。',
+    section:
+      '第 3 页列出八张 H20-3e，每张 141 GB HBM3e。据此确认部署时的型号、容量及显存类型，SXM5 形态另查 NVIDIA 配置表。',
   },
 
   launchNote(
@@ -55,7 +56,8 @@ export const timelineSources: Source[] = [
     title: 'AI 算力服务 助力地学学科创新',
     url: 'https://www.dess.tsinghua.edu.cn/__local/E/CF/9E/0C92A1C18B75407812C4224621D_39428620_52A621.pdf#page=9',
     version: '2024-08',
-    section: '第 9 页 H800 SXM5 80 GB，另见第 18、20、21 页 H20 96 GB 实测，仅用于核对配置已见于资料的时间。',
+    section:
+      '第 9 页分别列出 H800 SXM5 和 A800 SXM4 的 80 GB 八卡节点，NVLink 均为双向 400 GB/s。第 18、20、21 页列 H20 96 GB 实测。部署记录不作首发日期。',
   },
 
   launchNote(

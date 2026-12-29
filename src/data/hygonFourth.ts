@@ -63,7 +63,7 @@ function design(model: string, count: number, role: string, uses: string[]): Dev
     arch: 'dcu-gen4',
     role,
     uses,
-    status: '已发布',
+    status: '已公布',
     date: presented,
     updated: checked,
     summary: `${model} 属于深算四号，采用 ${count} 个计算芯粒，面向${role}。该型号的显存、功耗与精度规格仍待核实。`,

@@ -189,3 +189,40 @@ test('gfx936 的 FP8 软件转换和矩阵限制并存，gfx938 的 FP8 编码�
     for (const fmt of ['e4m3fnuz', 'e5m2fnuz']) assert.equal(supports(D[id], fmt).length, 0)
   }
 })
+
+test('Z100L 四卡 16 GB 设备只按 gfx906 核对向量指令，不复制 32 GB 模型实验', () => {
+  const small = D['z100l-16']
+  assert.equal(small.memory, 16)
+  assert.deepEqual(small.evidence?.memory, ['v-h-zl-atmos', 'v-h-zl-nodes'])
+  assert.equal(small.modelDocumentedBy, '2023-06-07')
+  assert.equal(small.documentedBy, '2025-10-14')
+  assert.equal(small.bandwidth, undefined)
+  assert.equal(small.power, undefined)
+  assert.equal(small.support.length, 2)
+  assert(
+    small.support.every(
+      (s) => s.level === 'native' && s.operation === '向量点积' && s.refs.includes('v-h-zl-nodes'),
+    ),
+  )
+  assert.equal(D.z100l.bandwidth, 1024)
+  assert.deepEqual(D.z100l.evidence?.bandwidth, ['v-h-zl-atmos'])
+  assert(
+    supports(D['k100-ai'], 'bf16').some(
+      (s) => s.operation === '模型微调' && s.level === 'conditional' && s.refs.includes('v-juzhou'),
+    ),
+  )
+  assert(
+    hygonDevices.filter((d) => d.id.startsWith('hygon-s')).every((d) => d.status === '已公布' && !d.released),
+  )
+})
+
+test('BW1000 两套带宽均保留原文，采购条款和平台典型值不进入排名', () => {
+  const d = D.bw1000
+  assert.equal(d.memoryType, 'HBM2e')
+  assert.equal(d.bandwidth, undefined)
+  assert.equal(d.duplexGBs, undefined)
+  assert.equal(d.power, undefined)
+  assert.deepEqual(d.evidence?.link, ['v-dcu-products'])
+  assert(d.storage?.some((f) => f.value.includes('1.6 TB/s') && f.refs?.includes('v-h-moark')))
+  assert(d.storage?.some((f) => f.value.includes('1.8 TB/s') && f.refs?.includes('v-h-ihep-bw')))
+})

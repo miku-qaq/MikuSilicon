@@ -34,6 +34,13 @@ test('海光实验路径绑定环境和独立用例，不继承到同名前缀�
     2,
   )
   for (const r of z.support.filter((s) => s.level !== 'native')) {
+    if (r.operation === '论文所列计算规格') {
+      assert.equal(r.level, 'conditional')
+      assert.equal(r.format, 'fp32')
+      assert.deepEqual(r.refs, ['v-h-zl-atmos'])
+      assert.equal(r.software, undefined)
+      continue
+    }
     if (r.operation === '模型微调') {
       assert.equal(r.level, 'conditional')
       assert.equal(r.software, 'DeepSpeed-Chat · 3c4cfea')

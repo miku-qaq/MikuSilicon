@@ -1,3 +1,4 @@
+import { specFields } from '../src/specFields'
 import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -51,7 +52,12 @@ test('不完整日期按已知粒度比较，状态、日期和单位冲突有�
     c.devices.find((d) => d.id === 'a800-active')!.date = '2024'
   }, /公开记录早于公布日期/)
   const fixture = structuredClone(catalog)
-  Object.assign(fixture.devices[0], { date: '2024', launch: '2024-02-29', supply: '2024-03' })
+  Object.assign(fixture.devices[0], {
+    status: '已上市',
+    date: '2024',
+    launch: '2024-02-29',
+    supply: '2024-03',
+  })
   const d = fixture.devices[0]
   d.evidence = { ...d.evidence, launch: d.refs, supply: d.refs }
   assert.deepEqual(validate(fixture), [])
@@ -124,7 +130,7 @@ test('独立目录连续重建，检查 SQLite 外键、全文查询和坏输入
         { announced: null, released: null, model_documented_by: '2025-12-09', documented_by: '2026-02-04' },
       )
       assert.equal(db.prepare('PRAGMA user_version').get()?.user_version, 3)
-      assert.equal(db.prepare('SELECT COUNT(*) n FROM hardware_product').get()?.n, 110)
+      assert.equal(db.prepare('SELECT COUNT(*) n FROM hardware_product').get()?.n, 112)
       assert.equal(
         db.prepare("SELECT generation_id FROM hardware_product WHERE id='bw1000'").get()?.generation_id,
         'dcu-3',
@@ -186,4 +192,23 @@ test('时间字段需独立证据，季度仅与不重叠的区间判断先后',
   rejects((c) => {
     delete c.devices.find((d) => d.id === 'bw1000')!.evidence!.modelDocumentedBy
   }, /modelDocumentedBy缺少独立来源/)
+})
+
+test('整卡资料不能代替规格字段引用，配置日期不得早于同一型号记录', () => {
+  rejects((c) => {
+    delete c.devices[0].evidence!.status
+  }, /缺少状态依据/)
+  for (const key of specFields) {
+    rejects(
+      (c) => {
+        const d = c.devices.find((d) => d[key] !== undefined)!
+        assert(d.refs.length)
+        delete d.evidence![key]
+      },
+      new RegExp('/' + key + ' 缺少规格字段依据'),
+    )
+  }
+  rejects((c) => {
+    c.devices.find((d) => d.id === 'z100l-16')!.documentedBy = '2022'
+  }, /配置记录早于型号记录/)
 })

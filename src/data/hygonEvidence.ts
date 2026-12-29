@@ -83,7 +83,7 @@ export const boardSources = [
     'https://github.com/liudun20150508/dcu-vllm-deploy/blob/417a388e098e45403c4d616cd6ed8f72ee78be0e/README.md#L46-L50',
     '417a388',
     'DCU 架构与型号对照表',
-    '部署者将 gfx906、深算一号和 Z100L 对应。该文容量与 32 GB 节点不同，仅核对型号归属。',
+    '集群记录列出四张 16 GB Z100L，对应深算一号和 gfx906。容量仅用于这一配置。',
     '社区部署',
   ),
   reviewed(

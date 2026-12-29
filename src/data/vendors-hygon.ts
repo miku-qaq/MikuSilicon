@@ -1,7 +1,7 @@
 import type { Device, Arch, Support, Change, Fact } from '../model'
 import { src, refs, fact, cap, verified } from './vendors-shared'
 
-import { earlySources, enrichEarly } from './hygonEarly'
+import { earlySources, enrichEarly, z100l16 } from './hygonEarly'
 import { instructionSources, identifyBoard } from './hygonMmac'
 
 import { fourthCards, fourthChanges, fourthSources } from './hygonFourth'
@@ -87,7 +87,7 @@ const timeSources = [
     'https://www.ccgp.gov.cn/cggg/zygg/zbgg/202602/t20260204_26148974.htm',
     '2026-02-04',
     'GPU 并行运算服务器 2，X7950H0',
-    '明确列出 Hygon BW1000 64G OAM 八卡模组，未据此认定交付日期',
+    '中标公告列出 BW1000 64G OAM 八卡模组，单卡为 64 GB HBM2e，带宽要求为 1.8 TB/s。采购要求不代表实测结果或交付日期。',
     '采购公告',
   ),
   src(
@@ -136,8 +136,8 @@ const timeSources = [
     '海光 BW1000',
     'https://moark.com/docs/compute/clusters_gpu/hygon_gpu',
     '2026-12 核验',
-    '第 1 节 产品概述',
-    '云平台公布的 64 GB 部署规格，典型功耗为近似值，未查到厂商数据手册',
+    '产品概述与计算性能表',
+    '平台列出 64 GB HBM2e、1.6 TB/s 和分精度算力。典型功耗为近似值，未披露功耗上限和算力测试口径。',
     '平台部署资料',
   ),
 ].map((source) => ({ ...source, checked: audited }))
@@ -466,8 +466,8 @@ export const hygonSources = [
     'JuZhou 1.0 Technical Report',
     'https://arxiv.org/html/2606.28421v1',
     'arXiv:2606.28421v1',
-    '表 2、§4',
-    '作者在正文限定为 Hygon DCU K100 AI，参数仅归属该实验环境',
+    '表 2、§4、古诗文生图适配实验',
+    '正文限定为 Hygon DCU K100 AI，适配实验采用 BF16 混合精度。规格与训练设置仅归属该实验环境',
     '原始论文',
   ),
   src(
@@ -635,6 +635,8 @@ const dcu1: Device = {
     memory: refs('ipo', 'h-8100-launch'),
     memoryType: refs('ipo', 'h-8100-launch'),
     bandwidth: refs('ipo', 'h-8100-launch'),
+    bus: refs('ipo'),
+    link: refs('ipo'),
   },
   arch: 'dcu-gen1',
   name: '深算一号',
@@ -800,6 +802,7 @@ const dcu4: Device = {
     status: refs('dc4'),
     date: refs('dc4'),
     released: refs('dc4', 'h-dc4-format'),
+    link: refs('dc4'),
   },
   name: '深算四号',
   variant: 'DCU-4G · 工程样片',
@@ -915,7 +918,7 @@ const bw = (name: string, memory: number): Device => {
   const tp8Inference = memory !== 144
   const id = name.toLowerCase() + (memory === 96 ? '-96' : '')
   const info = first
-    ? '深算三号已有公开集群部署的型号，支持通过交换设备进行卡间互联。'
+    ? '深算三号已有公开集群部署的型号。模力方舟列出 1.6 TB/s，高能所采购的 OAM 模组要求 1.8 TB/s。'
     : upgrade
       ? '深算三号升级产品。DAS 1.8 和 DTK 26.04 均单独说明了适配范围。'
       : '光合社区收录的 BW 系列型号，需与多一个零的 BW1000 区分。'
@@ -967,7 +970,13 @@ const bw = (name: string, memory: number): Device => {
     ...(small ? { memoryType: 'HBM' } : {}),
     ...(first
       ? {
+          memoryType: 'HBM2e',
           storage: [
+            fact(
+              '采购要求',
+              '中科院高能所的中标公告列出八卡风冷 OAM 模组，单卡 64 GB HBM2e，显存带宽要求为 1.8 TB/s。',
+              'h-ihep-bw',
+            ),
             fact(
               '平台配置',
               '模力方舟列出 64 GB HBM2e 和 1.6 TB/s 显存带宽，适用于该平台的机型。',
@@ -975,6 +984,16 @@ const bw = (name: string, memory: number): Device => {
             ),
           ],
           specs: [
+            fact(
+              '八卡互联',
+              '采购要求写明任意两卡间互联带宽 440 GB/s，未注明方向。该数字不计入双向带宽。',
+              'h-ihep-bw',
+            ),
+            fact(
+              '平台计算规格',
+              '模力方舟列出 FP16 480、FP32 60、FP64 30 TFLOPS。未区分稠密和稀疏口径，未计入峰值排名。',
+              'h-moark',
+            ),
             fact('典型功耗', '模力方舟给出约 300 W。未确认板卡功耗上限，故不用于功耗排名。', 'h-moark'),
           ],
         }
@@ -1042,6 +1061,7 @@ const bw = (name: string, memory: number): Device => {
     ),
     evidence: {
       ...(small ? { memoryType: refs('h-bw-fly') } : {}),
+      ...(first ? { memoryType: refs('h-moark', 'h-ihep-bw'), link: refs('dcu-products') } : {}),
       status: first
         ? refs('bw1000', 'h-moark')
         : small
@@ -1281,7 +1301,7 @@ export const hygonDevices: Device[] = [
     )
     return { ...card, specs: [lineage, ...(card.specs ?? [])] }
   })
-  .concat(identifyBoard(k100large), fourthCards)
+  .concat(identifyBoard(k100large), identifyBoard(z100l16), fourthCards)
 export const hygonArches: Arch[] = [
   {
     vendor,
@@ -1394,6 +1414,46 @@ export const hygonArches: Arch[] = [
 export const hygonChanges: Change[] = [
   ...fourthChanges,
   ...largeHistory,
+  ...fourthCards.map((d) => ({
+    id: d.id,
+    date: '2026-12-29',
+    before: '已发布',
+    after: '已公布',
+    reason: '海光正式发布深算四号系列，演示页公布三个型号，未逐款披露正式发布日期。',
+    refs: refs('h-dc4-models', 'dc4'),
+  })),
+  {
+    id: 'z100l-16',
+    date: '2026-12-29',
+    before: '仅收录 32 GB',
+    after: '新增 16 GB 部署配置及 gfx906 向量点积依据',
+    reason: '论文正文与独立部署记录均提及 16 GB。表 1 仅适用于 32 GB。',
+    refs: refs('h-zl-atmos', 'h-zl-nodes'),
+  },
+  {
+    id: 'z100l',
+    date: '2026-12-29',
+    before: '实验参数未单列',
+    after: '补录 32 GB 的带宽与论文计算规格',
+    reason: '表 1 明列带宽和 FP16、FP32，未说明矩阵指令。',
+    refs: refs('h-zl-atmos'),
+  },
+  {
+    id: 'k100-ai',
+    date: '2026-12-29',
+    before: 'BF16 软件用例仅列推理',
+    after: '补录 JuZhou 适配训练',
+    reason: '论文明确列出该阶段的 BF16 混合精度设置。',
+    refs: refs('juzhou'),
+  },
+  {
+    id: 'bw1000',
+    date: '2026-12-29',
+    before: '显存类型与带宽仅列于备注',
+    after: '显存类型为 HBM2e，区分 1.6 TB/s 平台规格和 1.8 TB/s 采购要求',
+    reason: '采购公告未注明卡间带宽方向。保留两种显存带宽口径，不纳入通用排名。',
+    refs: refs('h-moark', 'h-ihep-bw'),
+  },
   ...boardChanges,
   ...hygonDevices
     .filter((d) => ['z100', 'z100l', 'bw150', 'bw1000', 'bw1100', 'bw1100-96'].includes(d.id))

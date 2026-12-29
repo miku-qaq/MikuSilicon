@@ -11,6 +11,24 @@ const reviewed = '2026-12-29'
 const reviewedSource = (...params: Parameters<typeof src>) => ({ ...src(...params), checked: reviewed })
 export const huaweiSources = [
   reviewedSource(
+    'asc-950-system',
+    vendor,
+    'Atlas 950 SuperPoD 液冷超节点',
+    cann + 'hardware/cluster',
+    '2026-12 页面',
+    '液冷超节点技术规格 · NPU、系统内存、片上内存、AI 算力、单柜总互联带宽',
+    '950DT 单颗 96 GB、片上内存带宽上限。单柜互联与整机算力分别列示。',
+  ),
+  reviewedSource(
+    'asc-product-map',
+    vendor,
+    'Ascend Product Forms',
+    cann + 'en-sg/document/detail/en/Glossary/productform/hardwaredesc_0001.html',
+    '2026-12 页面',
+    '产品系列与 NPU_ARCH、soc_series、soc_version 对照表',
+    'Atlas 950 液冷超节点、Atlas 350、Atlas 300I Pro 和 Atlas 200I A2 的处理器归属',
+  ),
+  reviewedSource(
     'asc-910-release',
     '华为 · MindSpore',
     'Huawei Launches Ascend 910 and MindSpore',
@@ -116,8 +134,8 @@ export const huaweiSources = [
     'Atlas 200I A2 加速模块用户指南',
     'https://www.hiascend.com/doc_center/source/zh/Atlas%20200I%20A2/24.1.RC3/intro/userguide/Atlas%20200I%20A2%20%E5%8A%A0%E9%80%9F%E6%A8%A1%E5%9D%97%20%E7%94%A8%E6%88%B7%E6%8C%87%E5%8D%97.pdf#page=12',
     '24.1.RC3 · 06 · 2024-11-29',
-    '表 3-1，各容量档的硬件基本规格',
-    '分别列出三款 20 TOPS 和一款 8 TOPS 的核心频率、内存位宽与典型功耗',
+    '表 3-1 和 §3.2，各容量档的硬件基本规格与接口限制',
+    '分别列出三款 20 TOPS 和一款 8 TOPS 的 Board ID、核心频率、内存位宽与典型功耗',
   ),
   reviewedSource(
     'asc-300-catalog',
@@ -415,7 +433,7 @@ export const huaweiSources = [
     orig + '6ca306adab0a4852bacffce25f5573ec.pdf',
     '2022-06',
     '表 5、§4.1、图 18–20、量产回顾',
-    '首版 910 封装、互联及 TDP；310 推理定位与年份',
+    '首版 910 封装、互联及 TDP，310 推理定位、每核末级缓存带宽与年份',
     '厂商论文',
   ),
   src(
@@ -972,9 +990,20 @@ const high = (dt: boolean): Device => {
     ],
     support: da3,
     software: da3soft,
-    refs: refs('da3', 'hc25', dt ? 'pod' : 'pr', dt ? 'hc26' : 'a350launch', ...(dt ? ['dt-live'] : [])),
+    refs: refs(
+      'da3',
+      'hc25',
+      'asc-product-map',
+      dt ? 'pod' : 'pr',
+      dt ? 'hc26' : 'a350launch',
+      ...(dt ? ['dt-live'] : []),
+    ),
     evidence: {
       date: refs('hc25'),
+      status: refs(dt ? 'pod' : 'a350launch', 'asc-product-map'),
+      chip: refs('hc25'),
+      bus: refs('da3'),
+      link: refs('da3'),
       memory: refs('da3'),
       bandwidth: refs('da3'),
       memoryType: refs('hc25'),
@@ -990,6 +1019,11 @@ const atlas350: Device = {
     date: refs('a350launch'),
     released: refs('a350launch'),
     launch: refs('a350launch'),
+    status: refs('a350launch'),
+    chip: refs('asc-product-map', 'hc25'),
+    bus: refs('a350'),
+    link: refs('a350'),
+    memoryType: refs('a350'),
     memory: refs('a350'),
     power: refs('a350'),
     bandwidth: refs('a350'),
@@ -1017,16 +1051,16 @@ const atlas350: Device = {
   bus: 'PCIe 5.0 ×16',
   link: '灵衢 UB',
   duplexGBs: 424,
-  specs: [fact('板型', '扩高、全长、双宽，最大功耗 ≤600 W')],
-  storage: [fact('内存', '112 GB HBM，1.4 TB/s，支持 ECC')],
+  specs: [fact('板型', '扩高、全长、双宽，最大功耗 ≤600 W', 'a350')],
+  storage: [fact('内存', '112 GB HBM，1.4 TB/s，支持 ECC', 'a350')],
   network: [
-    fact('双向聚合', '2 卡互联每卡 4 × x4，424 GB/s。4 卡全互联每卡 3 × x4，318 GB/s。'),
-    fact('主机接口', 'PCIe 5.0 ×16 双向 128 GB/s'),
+    fact('双向聚合', '2 卡互联每卡 4 × x4，424 GB/s。4 卡全互联每卡 3 × x4，318 GB/s。', 'a350'),
+    fact('主机接口', 'PCIe 5.0 ×16 双向 128 GB/s', 'a350'),
   ],
   compute: [
     fact(
       '整卡峰值',
-      'MXFP4 1561 TFLOPS，MXFP8 / HiF8 804 TFLOPS，FP16 / BF16 425 TFLOPS。对应白皮书 Cube + Vector 总量，未录为独立矩阵峰值。',
+      'MXFP4 为 1561 TFLOPS，MXFP8 / HiF8 / MXFP6 为 804 TFLOPS，FP16 / BF16 为 425 TFLOPS。产品页将 INT8 与 804 档合列，芯片白皮书以 TOPS 标注整数算力。整卡合计值不作为独立矩阵峰值。',
       'a350',
       'da3',
     ),
@@ -1043,7 +1077,73 @@ const atlas350: Device = {
       { operation: '整卡规格' },
     ),
   ],
-  refs: refs('a350', 'a350launch', 'da3', 'hc25'),
+  refs: refs('a350', 'a350launch', 'da3', 'hc25', 'asc-product-map'),
+}
+
+// One NPU installed in the liquid-cooled system. Do not divide aggregate performance by NPU count.
+const atlas950: Device = {
+  id: 'atlas-950-superpod-96',
+  updated: reviewed,
+  vendor,
+  name: '昇腾 950DT',
+  variant: 'Atlas 950 SuperPoD · 每颗 96 GB',
+  aliases: ['Ascend 950DT', 'Atlas 950 SuperPoD 液冷超节点'],
+  family,
+  arch: 'davinci-3',
+  chip: soc,
+  role: '大模型训练与推理',
+  uses: ['训练', '推理'],
+  status: '已上市',
+  launch: '2026-09-17',
+  summary:
+    'Atlas 950 液冷超节点最多搭载 1024 颗昇腾 950DT，每颗配备 96 GB 片上内存。上市时间指液冷超节点，芯片白皮书另列 144 GB 档。',
+  memory: 96,
+  memoryType: '片上内存',
+  bandwidth: 4000,
+  link: '灵衢 UB',
+  specs: [
+    fact(
+      '上市时间',
+      '华为在 2026 年 9 月 17 日的产业峰会上宣布液冷超节点上市，未单列该容量芯片的交付日期。',
+      'pod',
+    ),
+    fact(
+      '处理器',
+      '产品对照表将 Atlas 950 液冷超节点列入 950DT 系列，NPU_ARCH 为 3510，具体 SoC 版本需在设备上查询。',
+      'asc-product-map',
+    ),
+  ],
+  storage: [
+    fact(
+      '每颗 NPU',
+      '片上内存 96 GB，带宽最高 4.0 TB/s。系统另有 DDR 内存，容量不计入 NPU。',
+      'asc-950-system',
+    ),
+  ],
+  compute: [
+    fact(
+      '整机上限',
+      'MXFP8 / FP8 / HiF8 为 1 EFLOPS，MXFP4 为 2 EFLOPS。厂商未列出此配置每颗 NPU 的独立峰值。',
+      'asc-950-system',
+    ),
+  ],
+  network: [fact('单柜互联', '单柜总互联带宽最高为 64 × 1.68 TB/s（双向）。', 'asc-950-system')],
+  software: da3soft,
+  peaks: [],
+  support: da3.map((s) => ({ ...s, refs: [...s.refs, ...refs('asc-product-map')] })),
+  refs: refs('asc-950-system', 'asc-product-map', 'pod', 'da3', 'hc25'),
+  evidence: {
+    launch: refs('pod'),
+    status: refs('pod'),
+    name: refs('asc-950-system', 'asc-product-map'),
+    variant: refs('asc-950-system'),
+    arch: refs('asc-product-map', 'da3'),
+    chip: refs('asc-product-map', 'hc25'),
+    memory: refs('asc-950-system'),
+    memoryType: refs('asc-950-system'),
+    bandwidth: refs('asc-950-system'),
+    link: refs('asc-950-system'),
+  },
 }
 
 const future: Device[] = (['960DT', '960PR', '970', '980'] as const).map((suffix, i) => ({
@@ -1056,7 +1156,7 @@ const future: Device[] = (['960DT', '960PR', '970', '980'] as const).map((suffix
   arch: i < 2 ? 'ascend-960' : 'ascend-' + suffix,
   status: '路线图',
   updated: reviewed,
-  evidence: { date: refs(i === 2 ? 'hc25' : 'hc26'), expected: refs('hc26') },
+  evidence: { status: refs('hc26'), date: refs(i === 2 ? 'hc25' : 'hc26'), expected: refs('hc26') },
   date: i === 2 ? '2025-09-18' : '2026-09-17',
   expected: ['2027 Q1 就绪', '2027 Q3 就绪', '2028 年规划', '2029 年规划'][i],
   role: '数据中心 AI',
@@ -1313,6 +1413,9 @@ const bVariants: Device[] = bInfo.map(
       evidence: {
         modelDocumentedBy: refs('asc-soc-2022'),
         documentedBy: refs(dateSource),
+        status: refs(dateSource),
+        chip: refs('asc-soc-2022'),
+        ...(part === '910B4' ? { link: refs('mc') } : {}),
         memory: refs(...paperRefs, ...(hasA2Paper ? ['b12', ...bandwidthRefs] : [])),
         memoryType: refs(...paperRefs),
         bandwidth: refs(...bandwidthRefs),
@@ -1322,11 +1425,12 @@ const bVariants: Device[] = bInfo.map(
 )
 
 const edge: Device[] = [
-  [12, 20, 25, 96, 4266],
-  [8, 20, 24.5, 64, 4266],
-  [4, 20, 23.2, 64, 4266],
-  [4, 8, 21, 64, 3200],
-].map(([memory, tops, power, bits, rate]) => {
+  [12, 20, 25, 96, 4266, 0x42],
+  [8, 20, 24.5, 64, 4266, 0x43],
+  [4, 20, 23.2, 64, 4266, 0x48],
+  [4, 8, 21, 64, 3200, 0x44],
+].map(([memory, tops, power, bits, rate, board]) => {
+  const boardId = '0x' + board.toString(16)
   const spec = (format: string, value: number) =>
     peak(format, value, true, 'a200', '单模块 AI 算力标称值，未分列累加类型或疏密。')
   return {
@@ -1335,13 +1439,16 @@ const edge: Device[] = [
     documentedBy: '2024-11-29',
     evidence: {
       documentedBy: refs('asc-200-guide'),
+      status: refs('asc-200-guide'),
+      bus: refs('asc-200-guide'),
+      chip: refs('asc-product-map'),
       power: refs('asc-200-guide'),
       memory: refs('asc-200-guide'),
       memoryType: refs('asc-200-guide'),
     },
     vendor,
     name: '昇腾 310B',
-    aliases: ['Atlas 200I A2', 'Ascend 310B'],
+    aliases: ['Atlas 200I A2', 'Ascend 310B', 'Atlas 200I A2 Board ID ' + boardId],
     family: '昇腾 310',
     chip: 'Ascend 310B',
     arch: 'davinci-edge',
@@ -1356,7 +1463,12 @@ const edge: Device[] = [
     power,
     bus: 'PCIe Gen3 · 可配置',
     specs: [
-      fact('形态', 'Atlas 200I A2 加速模块，接口按板级 SerDes 配置复用。', 'asc-200-guide'),
+      fact('Board ID', boardId, 'asc-200-guide'),
+      fact(
+        '形态',
+        'Atlas 200I A2 加速模块，接口按板级 SerDes 配置复用。PCIe 与其他协议共用 Macro0 时最高为 Gen2。',
+        'asc-200-guide',
+      ),
       fact(
         '典型功耗',
         '用户指南表 3-1 按容量分档，本模块为 ' +
@@ -1367,7 +1479,19 @@ const edge: Device[] = [
         'a200',
       ),
     ],
-    storage: [fact('内存接口', bits + ' bit，' + rate + ' Mb/s，支持 ECC。', 'asc-200-guide')],
+    storage: [
+      fact('内存接口', bits + ' bit，' + rate + ' Mb/s，支持 ECC。', 'asc-200-guide'),
+      fact(
+        '理论带宽估算',
+        bits +
+          ' bit × ' +
+          rate +
+          ' Mb/s ÷ 8 = ' +
+          (bits * rate) / 8000 +
+          ' GB/s。按内存接口推算，未计协议开销，不作为实测带宽。',
+        'asc-200-guide',
+      ),
+    ],
     compute: [
       fact(
         'AI Core 与 CPU',
@@ -1389,7 +1513,7 @@ const edge: Device[] = [
     ],
     software: [fact('Ascend C', api + '，按 200I / 500 A2 推理产品查表。', 'mmad')],
     peaks: [spec('int8', tops), spec('fp16', tops / 2)],
-    refs: refs('a200', 'a200doc', 'atlas', 'asc-200-guide'),
+    refs: refs('a200', 'a200doc', 'atlas', 'asc-200-guide', 'asc-product-map'),
   }
 })
 const cmNote = 'CloudMatrix384 论文 v1 §3.3.1，单封装双 Die 稠密吞吐近似值。修订稿省略此数。'
@@ -1397,6 +1521,7 @@ export const huaweiDevices: Device[] = [
   high(false),
   high(true),
   atlas350,
+  atlas950,
   {
     id: 'ascend-910c',
     updated: reviewed,
@@ -1414,7 +1539,7 @@ export const huaweiDevices: Device[] = [
     summary:
       'CloudMatrix384 将 384 个双 Die 910C 通过灵衢互联，单个封装有独立的跨 Die 通路。这里采用论文 v1 中明确写出型号及数值的配置。后续修订稿用 910 统称，并略去多项数字，规格仅限该实验系统。',
     memory: 128,
-    memoryType: '片上堆叠内存',
+    memoryType: '封装内堆叠内存',
     bandwidth: 3200,
     link: '灵衢 UB 1.0',
     duplexGBs: 784,
@@ -1472,6 +1597,10 @@ export const huaweiDevices: Device[] = [
       bandwidth: refs('cm1'),
       duplexGBs: refs('cm1'),
       documentedBy: refs('cm1'),
+      status: refs('cm1'),
+      chip: refs('cm1'),
+      memoryType: refs('cm1'),
+      link: refs('cm1', 'hc25'),
     },
   },
   ...bVariants,
@@ -1490,6 +1619,8 @@ export const huaweiDevices: Device[] = [
     evidence: {
       date: refs('asc-hc18'),
       released: refs('asc-910-release'),
+      status: refs('asc-910-release'),
+      chip: refs('da1'),
       memory: refs('asc-910-accml', 'asc-910-atlas', 'asc-910-hpl'),
       memoryType: refs('asc-910-accml', 'da1'),
       bandwidth: refs('asc-910-hpl', 'da1'),
@@ -1574,7 +1705,13 @@ export const huaweiDevices: Device[] = [
     date: '2018-10-10',
     updated: reviewed,
     released: '2018',
-    evidence: { date: refs('asc-hc18', 'hc25'), released: refs('hc25') },
+    evidence: {
+      date: refs('asc-hc18', 'hc25'),
+      released: refs('hc25'),
+      status: refs('hc25'),
+      chip: refs('asc-hc18'),
+      power: refs('h83'),
+    },
     status: '已发布',
     role: '低功耗推理',
     uses: ['推理'],
@@ -1595,7 +1732,14 @@ export const huaweiDevices: Device[] = [
         },
       ),
     ],
-    compute: [fact('INT8', '16 TOPS，未细分矩阵和非矩阵。')],
+    compute: [fact('INT8', '16 TOPS，未细分矩阵和非矩阵。', 'h83')],
+    storage: [
+      fact(
+        '末级缓存',
+        '架构论文列出每个 Ascend Core 的末级缓存带宽为 96 GB/s，未将其计入片外访存带宽。',
+        'da1',
+      ),
+    ],
     peaks: [],
     refs: refs('h83', 'da1', 'hc25'),
   },
@@ -1608,6 +1752,10 @@ export const huaweiDevices: Device[] = [
       memory: refs('a300'),
       bandwidth: refs('a300'),
       power: refs('a300'),
+      chip: refs('asc-product-map'),
+      memoryType: refs('a300'),
+      bus: refs('a300'),
+      status: refs('asc-300-catalog'),
     },
     name: '昇腾 310P',
     vendor,
@@ -1626,8 +1774,8 @@ export const huaweiDevices: Device[] = [
     bandwidth: 204.8,
     power: 72,
     bus: 'PCIe 4.0 ×16',
-    specs: [fact('尺寸与环境', '169.5 × 68.9 mm，工作温度 0–55°C，最大功耗 72 W。')],
-    compute: [fact('CPU', '8 核，1.9 GHz')],
+    specs: [fact('尺寸与环境', '169.5 × 68.9 mm，工作温度 0–55°C，最大功耗 72 W。', 'a300')],
+    compute: [fact('CPU', '8 核，1.9 GHz', 'a300')],
     software: [fact('Ascend C', api + '，Atlas 推理系列 AI Core 路径。', 'mmad', 'atlas')],
     peaks: [
       peak('int8', 140, true, 'a300', '单卡 AI 标称值，未另列累加精度。'),
@@ -1639,7 +1787,7 @@ export const huaweiDevices: Device[] = [
       fp32Add,
       doubleCast,
     ],
-    refs: refs('a300', 'atlas'),
+    refs: refs('a300', 'atlas', 'asc-product-map'),
   },
   ...edge,
   ...future,
@@ -1768,6 +1916,23 @@ export const huaweiArches: Arch[] = [
   })),
 ]
 export const huaweiChanges: Change[] = [
+  ...edge.map((d) => ({
+    id: d.id,
+    date: reviewed,
+    before: '主要按容量与算力区分模块',
+    after:
+      'Board ID ' + d.specs!.find((row) => row.label === 'Board ID')!.value + '，单列内存接口理论带宽估算',
+    reason: '同容量的 4 GB 模块存在两种配置。按用户指南中的 Board ID 核对功耗、内存速率和算力。',
+    refs: refs('asc-200-guide'),
+  })),
+  {
+    id: atlas950.id,
+    date: reviewed,
+    before: '950DT 仅列芯片上限 144 GB',
+    after: '另列 Atlas 950 液冷超节点所用 96 GB 版本',
+    reason: '产品页将系统 DDR 和每颗 NPU 的片上内存分开列示。上市事件属于超节点，整机峰值不换算为单颗峰值。',
+    refs: refs('asc-950-system', 'asc-product-map', 'pod', 'da3', 'hc25'),
+  },
   ...[
     ...bVariants,
     ...edge,

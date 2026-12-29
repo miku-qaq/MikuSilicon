@@ -21,7 +21,7 @@ export const earlySources: Source[] = [
     'https://arxiv.org/pdf/2510.17852v1#page=4',
     'arXiv:2510.17852v1 · 2025-10-14',
     '第 3–4 页 · 实验环境与表 1 Hardware Configuration',
-    '作者称设备为 Sugon DCU Z100L，表 1 列出 32 GB 配置。只用于核对具名配置的公开时间，不能确定上海大学的部署日期或厂商首发日。',
+    '正文写明实验涉及 Z100L 16 GB 与 32 GB。表 1 仅列 32 GB 的计算规格和带宽。论文公开时间不能确定厂商首发日。',
     '原始论文',
   ),
   src(
@@ -162,9 +162,25 @@ export function enrichEarly(d: Device): Device {
       return {
         ...d,
         variant: '32 GB · 实验与平台配置',
+        bandwidth: 1024,
+        compute: [
+          ...(d.compute ?? []),
+          fact(
+            '论文计算规格',
+            '表 1 列出 FP16 24.5 TFLOPS、FP32 12.2 TFLOPS，未说明指令和累加类型。',
+            'h-zl-atmos',
+          ),
+        ],
         uses: ['推理', '训练'],
         support: [
           ...d.support,
+          cap(
+            'fp32',
+            'conditional',
+            '实验论文表 1 列出 32 GB Z100L 的 FP32 规格，未区分向量和矩阵路径。',
+            ['h-zl-atmos'],
+            { operation: '论文所列计算规格' },
+          ),
           cap(
             'fp16',
             'conditional',
@@ -185,7 +201,7 @@ export function enrichEarly(d: Device): Device {
           ),
           fact(
             '论文配置',
-            '2025 年 10 月的实验论文表 1 列出 Z100L 32 GB。正文还提及 16 GB，表中规格仅适用于 32 GB 配置。',
+            '2025 年 10 月的实验论文表 1 列出 Z100L 32 GB，带宽 1024 GB/s。正文还提及 16 GB，表中规格仅适用于 32 GB 配置。',
             'h-zl-atmos',
           ),
           fact(
@@ -208,7 +224,11 @@ export function enrichEarly(d: Device): Device {
           ),
         ],
         refs: [...d.refs, ...refs('h-shu', 'h-zl-atmos', 'h-zl-dtk', 'h-zl-shaanxi')],
-        evidence: { ...d.evidence, memory: refs('h-shu', 'h-zl-atmos', 'h-zl-glm') },
+        evidence: {
+          ...d.evidence,
+          memory: refs('h-shu', 'h-zl-atmos', 'h-zl-glm'),
+          bandwidth: refs('h-zl-atmos'),
+        },
       }
     case 'k100':
       return {
@@ -217,13 +237,18 @@ export function enrichEarly(d: Device): Device {
         role: '通用并行计算',
         uses: ['科学计算', '推理'],
         summary:
-          'HOSFEM 论文使用 32 GB GDDR6 的 K100 做科学计算。上海大学另列 64 GB 的 K100，尚无法确认完整型号。K100-AI 的规格单独收录。',
+          'HOSFEM 论文使用 32 GB GDDR6 的 K100 做科学计算。社区记录的 K100 64 GB 和编译目标不同的 K100-AI 分别建档。',
         memory: 32,
         memoryType: 'GDDR6',
         bandwidth: 768,
         bus: 'PCIe 4.0 ×16',
         power: 300,
         specs: [
+          fact(
+            '年份依据',
+            '论文作者称 K100 于 2024 年发布，尚未核对到海光给出的单卡首发日。',
+            'h-k100-hosfem',
+          ),
           fact('板卡规格', '全高全长双槽，单卡 TDP 为 300 W。', 'h-k100-hosfem'),
           fact('型号记录', '北航在 2024 年 6 月的采购清单中列出 K100，未披露容量。', 'h-k100-buaa'),
         ],
@@ -275,6 +300,16 @@ export function enrichEarly(d: Device): Device {
     case 'k100-ai':
       return {
         ...d,
+        support: [
+          ...d.support,
+          cap(
+            'bf16',
+            'conditional',
+            'JuZhou 1.0 的古诗文生图适配实验在 K100 AI 集群使用 BF16 混合精度。该结论限于适配阶段。',
+            ['juzhou'],
+            { operation: '模型微调', software: 'JuZhou 1.0 · PyTorch', input: 'BF16' },
+          ),
+        ],
         specs: [
           fact(
             '单卡配置',
@@ -295,4 +330,50 @@ export function enrichEarly(d: Device): Device {
     default:
       return d
   }
+}
+
+// The two Z100L sources agree on the small configuration. Table 1 only describes 32 GB.
+export const z100l16: Device = {
+  id: 'z100l-16',
+  vendor: '海光',
+  family: '深算 DCU',
+  name: 'DCU Z100L',
+  variant: '16 GB · 四卡部署配置',
+  aliases: ['海光 Z100L 16G', 'Hygon Z100L 16GB', '深算一号 Z100L 16 GB'],
+  arch: 'dcu-gen1',
+  role: '通用并行计算',
+  uses: ['推理'],
+  status: '已部署',
+  modelDocumentedBy: '2023-06-07',
+  documentedBy: '2025-10-14',
+  summary:
+    '大气与海洋模型迁移论文提到两种显存容量。社区部署记录另列出四张 Z100L，每卡 16 GB，编译目标为 gfx906。',
+  memory: 16,
+  specs: [
+    fact('代际依据', '部署者将 Z100L 列在深算一号下，编译目标为 gfx906。', 'h-zl-nodes'),
+    fact('型号记录', '2023 年的 ChatGLM 微调记录使用 32 GB 卡。16 GB 配置的公开记录单独计时。', 'h-zl-glm'),
+  ],
+  storage: [
+    fact(
+      '容量与带宽',
+      '论文正文写明实验覆盖 16 GB 和 32 GB。表 1 只列出 32 GB 卡，16 GB 卡的显存类型和带宽仍待核实。',
+      'h-zl-atmos',
+    ),
+  ],
+  software: [
+    fact('部署记录', '四卡集群记录列出 16 GB Z100L。32 GB 实验中的软件模拟路径需另行验证。', 'h-zl-nodes'),
+  ],
+  peaks: [],
+  support: [],
+  refs: refs('dcu-products', 'h-zl-atmos', 'h-zl-nodes', 'h-zl-glm'),
+  evidence: {
+    name: refs('dcu-products', 'h-zl-atmos'),
+    family: refs('dcu-line', 'ipo'),
+    arch: refs('h-zl-nodes'),
+    status: refs('h-zl-nodes'),
+    memory: refs('h-zl-atmos', 'h-zl-nodes'),
+    modelDocumentedBy: refs('h-zl-glm'),
+    documentedBy: refs('h-zl-atmos'),
+  },
+  updated: checked,
 }

@@ -1,9 +1,11 @@
+import { changes232 } from './nvidiaReview232'
 import type { Change } from '../model'
 import { checked } from './nvidiaSources'
 import { refs } from './nvidiaCapabilities'
 
 import { configurationChanges, productReleases, timelineChecked, timelineChanges } from './nvidiaTimeline'
 export const changes: Change[] = [
+  ...changes232,
   ...configurationChanges,
   ...[...productReleases]
     .filter(([id]) => id !== 'rubin-gpu')

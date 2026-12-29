@@ -20,7 +20,7 @@ test('指南和发布会中的十二个海光加速卡型号与深算代际分�
     'DCU Z100',
     'DCU Z100L',
   ])
-  assert.equal(cards.length, 14)
+  assert.equal(cards.length, 15)
   assert.deepEqual(
     cards
       .filter((d) => d.name === 'DCU BW1100')
@@ -45,6 +45,7 @@ test('代际关联可追溯至研究报告、平台或光合发布说明，型�
   const mapped: Record<string, [string, string]> = {
     z100: ['dcu-1', 'v-ihep'],
     z100l: ['dcu-1', 'v-h-zl-host'],
+    'z100l-16': ['dcu-1', 'v-h-zl-nodes'],
     'k100-64': ['dcu-2', 'v-h-k100-huaxi'],
     'k100-ai': ['dcu-2', 'v-h-kai-awe'],
     bw10: ['dcu-3', 'v-h-bw-series'],

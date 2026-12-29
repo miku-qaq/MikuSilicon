@@ -1,3 +1,4 @@
+import { specFields } from '../src/specFields'
 import { scopeOf } from '../src/scope'
 import { strict as assert } from 'node:assert'
 import { readdirSync, readFileSync } from 'node:fs'
@@ -122,6 +123,10 @@ export function checkApi(dist = resolve('dist')) {
     for (const key of eventKeys) {
       assert.equal(d[key], s[key], s.id + ' 时间字段不一致 ' + key)
       if (d[key]) assert(d.evidence?.[key]?.length, s.id + ' 时间字段没有对应依据 ' + key)
+    }
+    assert(d.evidence?.status?.length, s.id + ' 缺少状态依据')
+    for (const key of specFields) {
+      if (d[key] !== undefined) assert(d.evidence?.[key]?.length, s.id + ' 规格字段缺少依据 ' + key)
     }
     assert(archIds.has(d.arch), s.id + ' 架构不存在')
     checkReferences(d, refs, s.id)

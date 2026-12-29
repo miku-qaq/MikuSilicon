@@ -1,3 +1,4 @@
+import { specFields } from '../src/specFields'
 import { scopeOf } from '../src/scope'
 import { generationOf } from '../src/catalog'
 import { before, eventKeys, validTime } from '../src/chronology'
@@ -199,6 +200,10 @@ export function validate(data: Catalog) {
     if (d.cc !== undefined)
       check(d.vendor === 'NVIDIA' && /^\d+\.\d+$/.test(d.cc), name + ' CUDA 计算能力或厂商无效')
     refs(name, d.refs)
+    check(d.evidence?.status?.length, name + ' 缺少状态依据')
+    for (const k of specFields) {
+      if (d[k] !== undefined) check(d.evidence?.[k]?.length, name + '/' + k + ' 缺少规格字段依据')
+    }
     for (const [key, list] of Object.entries(d.evidence ?? {})) {
       check(d[key as keyof Device] !== undefined, name + ' 证据指向空字段 ' + key)
       refs(name + '/' + key, list)
@@ -218,6 +223,7 @@ export function validate(data: Catalog) {
     if (d.released)
       check(!['路线图', '未发布', '已取消', '有公开记录'].includes(d.status), name + ' 状态与正式发布冲突')
     if (d.documentedBy) {
+      check(!before(d.documentedBy, d.modelDocumentedBy), name + ' 配置记录早于型号记录')
       check(!before(d.documentedBy, d.date), name + ' 公开记录早于公布日期')
     }
     check(!before(d.launch, d.date) && !before(d.supply, d.date), name + ' 上市或供货早于公开日期')
@@ -473,10 +479,7 @@ function populate(db: DatabaseSync, data: Catalog) {
     })
     cite('variant', d.id, d.refs)
     for (const key of sections) citeFacts('variant', d.id, key, d[key], d.refs)
-    for (const key of new Set([...fields, ...Object.keys(d.evidence ?? {})])) {
-      const field = key as keyof NonNullable<Device['evidence']>
-      if (d[field] !== undefined) cite('variant', d.id, d.evidence?.[field] ?? d.refs, key)
-    }
+    for (const [field, ids] of Object.entries(d.evidence ?? {})) cite('variant', d.id, ids, field)
     for (const s of d.software) {
       insert(
         'variant_software',
