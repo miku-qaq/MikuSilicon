@@ -37,6 +37,7 @@ export function specsOf(d: Device) {
       item('产品定位', 'role', d.role + ' · ' + d.uses.join('、')),
       item('形态 / 版本', 'variant'),
       item('发布 / 公布', 'date'),
+      ...(d.documentedBy ? [item('公开记录（非首发日）', 'documentedBy')] : []),
       item('上市', 'launch'),
       item('实际供货', 'supply'),
       ...(d.expected ? [item('预计时间', 'expected')] : []),
@@ -182,6 +183,7 @@ export default function Article({ d }: { d: Device }) {
             <span className="muted row dates">
               <span>{d.role}</span>
               <span>{d.date ? '发布 / 公布于 ' + d.date : '发布日待核实'}</span>
+              {d.documentedBy && <span>{d.documentedBy} 已有公开记录</span>}
               <span>{d.launch ? '上市于 ' + d.launch : '上市日待核实'}</span>
             </span>
           </div>

@@ -1,4 +1,5 @@
 import type { Device, Peak, Support } from '../model'
+import { publicRecords, timelineChecked } from './nvidiaTimeline'
 import { checked } from './nvidiaSources'
 import { f, refs, cuda } from './nvidiaCapabilities'
 export { sources } from './nvidiaSources'
@@ -76,6 +77,8 @@ const pciTargets: Record<string, [string, 'GA100' | 'GH100' | 'GB203', ...string
 }
 function record(d: RecordInput, cc?: string, ccSource?: string): Device {
   const evidence = { ...d.evidence }
+  const recordDate = publicRecords[d.id]
+  if (recordDate) evidence.documentedBy = recordDate.refs
   const target = pciTargets[d.id]
   let proof = ccSource ? [ccSource] : []
   if (target) {
@@ -120,7 +123,8 @@ function record(d: RecordInput, cc?: string, ccSource?: string): Device {
   })
   return {
     vendor: 'NVIDIA',
-    updated: checked,
+    updated: recordDate ? timelineChecked : checked,
+    ...(recordDate ? { documentedBy: recordDate.month } : {}),
     uses: ai,
     status: '已发布',
     ...d,
@@ -1278,7 +1282,7 @@ function a800(pcieBoard: boolean) {
     notes: [
       f(
         '供货范围',
-        '2022 年已有 A800 系列销售报道，2023 年 NVIDIA 披露销售。这里不把系列报道日当作该选件上市日。',
+        '驱动清单记录的是 GPU 形态。Lenovo 选件的上市日仍待核实，不能从系列销售报道或驱动日期推断。',
         'altd',
         'seck',
       ),

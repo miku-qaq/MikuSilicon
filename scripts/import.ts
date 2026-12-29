@@ -207,7 +207,12 @@ export function validate(data: Catalog) {
       refs(name + '/' + key, list)
     }
     for (const key of sections) facts(name + '/' + key, d[key], d.refs)
-    for (const key of ['date', 'launch', 'supply', 'updated'] as const) date(name + '/' + key, d[key])
+    for (const key of ['date', 'documentedBy', 'launch', 'supply', 'updated'] as const)
+      date(name + '/' + key, d[key])
+    if (d.documentedBy) {
+      check(d.evidence?.documentedBy?.length, name + ' 公开记录缺少独立来源')
+      check(!before(d.documentedBy, d.date), name + ' 公开记录早于公布日期')
+    }
     check(!before(d.launch, d.date) && !before(d.supply, d.date), name + ' 上市或供货早于公开日期')
     check(status.includes(d.status), name + ' 无效发布状态')
     check(
@@ -299,7 +304,7 @@ CREATE TABLE variant(
  id TEXT PRIMARY KEY,product_id TEXT NOT NULL REFERENCES product,
  arch_id TEXT NOT NULL REFERENCES architecture,chip_id TEXT REFERENCES chip,
  name TEXT NOT NULL,family TEXT NOT NULL,role TEXT NOT NULL,status TEXT NOT NULL,
- announced TEXT,launch TEXT,supply TEXT,expected TEXT,updated TEXT NOT NULL,
+ announced TEXT,documented_by TEXT,launch TEXT,supply TEXT,expected TEXT,updated TEXT NOT NULL,
  memory_gb REAL, memory_type TEXT, bandwidth_gbs REAL, power_w REAL, duplex_gbs REAL, cc TEXT,
  document TEXT NOT NULL CHECK(json_valid(document)), UNIQUE(product_id,name)
 ) STRICT;
@@ -437,6 +442,7 @@ function populate(db: DatabaseSync, data: Catalog) {
       role: d.role,
       status: d.status,
       announced: d.date,
+      documented_by: d.documentedBy,
       launch: d.launch,
       supply: d.supply,
       expected: d.expected,

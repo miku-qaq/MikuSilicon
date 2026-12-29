@@ -72,6 +72,7 @@ export interface Device {
   uses: string[]
   status: '已发布' | '已公布' | '路线图' | '待核实' | '未发布' | '已取消' | '已上市'
   date?: string
+  documentedBy?: string // Publicly documented by this date. Never a claim of first announcement.
   launch?: string
   supply?: string
   expected?: string

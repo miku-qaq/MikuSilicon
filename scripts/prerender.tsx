@@ -210,6 +210,7 @@ function Hardware({ d, page }: { d: Device; page: StaticPage }) {
           ...(d.aliases?.length ? [field('别名', 'aliases', d.aliases.join('、'))] : []),
           field('芯片', 'chip'),
           field('公开时间', 'date'),
+          ...(d.documentedBy ? [field('公开记录（非首发日）', 'documentedBy')] : []),
           ...(d.launch ? [field('上市日期', 'launch')] : []),
           ...(d.expected ? [field('计划时间', 'expected')] : []),
           ...(d.supply ? [field('实际供货', 'supply')] : []),

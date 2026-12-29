@@ -1,4 +1,5 @@
 import type { Source } from '../model'
+import { timelineSources } from './nvidiaTimeline'
 
 // Keep canonical links, section anchors (for PDFs) and the date of the actual review.
 export const checked = '2026-12-28'
@@ -969,7 +970,7 @@ const entries: [string, string, string, string, string, string?, string?][] = [
     '第 26 页路线图',
   ],
 ]
-export const sources: Source[] = entries.map(
+const base: Source[] = entries.map(
   ([id, title, url, version, section, org = 'NVIDIA', kind = '厂商资料']) => ({
     id: 'nv-' + id,
     title,
@@ -981,3 +982,4 @@ export const sources: Source[] = entries.map(
     checked,
   }),
 )
+export const sources = [...base, ...timelineSources]

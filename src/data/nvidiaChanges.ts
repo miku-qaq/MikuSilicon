@@ -2,7 +2,9 @@ import type { Change } from '../model'
 import { checked } from './nvidiaSources'
 import { refs } from './nvidiaCapabilities'
 
+import { timelineChanges } from './nvidiaTimeline'
 export const changes: Change[] = [
+  ...timelineChanges,
   ...[
     'a800-sxm-80',
     'a800-pcie-80',

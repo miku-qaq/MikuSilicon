@@ -1,9 +1,10 @@
 import * as nv from './data/nvidia'
 import * as v from './data/vendors'
 import * as precision from './precision'
-import { sources as tech, terms, checked } from './data/terms'
+import { sources as tech, terms, checked as termsChecked } from './data/terms'
 import type { Device, Arch, Source, Format, Level, Peak, Support } from './model'
-export { terms, checked }
+export { terms }
+export const checked = '2026-12-29'
 export const devices: Device[] = [...nv.devices, ...v.devices],
   arches: Arch[] = [...nv.arches, ...v.arches],
   sources: Source[] = [...nv.sources, ...v.sources, ...precision.sources, ...tech],
@@ -88,7 +89,7 @@ function entry(
   summary: string,
   obj: unknown,
   aliases: string[] = [],
-  updated = checked,
+  updated = termsChecked,
 ): Entry {
   return {
     kind,

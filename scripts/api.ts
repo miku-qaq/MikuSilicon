@@ -52,6 +52,9 @@ export function buildApi() {
       bandwidth,
       power,
       date,
+      documentedBy,
+      launch,
+      supply,
       updated,
     } = d
     return {
@@ -67,6 +70,9 @@ export function buildApi() {
       bandwidth,
       power,
       date,
+      documentedBy,
+      launch,
+      supply,
       updated,
       detail: info.url,
       sha256: info.sha256,
