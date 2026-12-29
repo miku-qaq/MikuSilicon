@@ -1,3 +1,11 @@
+## MikuSilicon v2.1.6 · 2026-12-29
+
+[昇腾精度矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E5%8D%8E%E4%B8%BA&cols=fp16,bf16,e4m3fn,e5m2,hifloat8,mxfp8,e2m1,e1m2,mxfp4&sort=date&dir=asc&view=matrix) · [分型号依据](https://github.com/miku-qaq/MikuSilicon/blob/v2.1.6/docs/vendors.md) · [本次差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.1.5...v2.1.6)
+
+- 初代 910 补录 32 GB HBM2 与正式发布日。核对 910、310P、Atlas 200I A2 的 Mmad 输入组合，44 个待核实项有了该接口范围内的明确结论。
+- 910B1 至 B4 分开列出计算单元和显存带宽。910B2 的 FP16 峰值存在资料差异，详情保留两份依据。910C 分开说明本地与封装带宽。
+- 昇腾 950 的 E2M1、E1M2 显示“需缩放”，新增两侧 E8M0 缩放因子记录。排序和筛选标注公布时间，供货及上市依旧分列。
+
 ## MikuSilicon v2.1.5 · 2026-12-29
 
 [复核清单](https://github.com/miku-qaq/MikuSilicon/blob/v2.1.5/docs/source-review.md) · [逐项核对表](https://github.com/miku-qaq/MikuSilicon/blob/v2.1.5/docs/catalog-audit.md) · [本次差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.1.4...v2.1.5)
