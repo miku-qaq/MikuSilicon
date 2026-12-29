@@ -1,3 +1,11 @@
+## MikuSilicon v2.1.5 · 2026-12-29
+
+[复核清单](https://github.com/miku-qaq/MikuSilicon/blob/v2.1.5/docs/source-review.md) · [逐项核对表](https://github.com/miku-qaq/MikuSilicon/blob/v2.1.5/docs/catalog-audit.md) · [本次差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.1.4...v2.1.5)
+
+- 逐项复查上版自动请求异常的 60 个地址，新增 8 项来源。资料面板和无脚本页面标出核对方式、范围与日期。
+- [Dell B300 270 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/b300-dell) 采用 A04 规格表的修订月份排序，保留手册容量差异。121 个条目都有时间依据，其中 84 个有公布时间。
+- 补录 14 条 AMD 向量点积，核对 MI60 与 MI100 的双向互联、昇腾 910B4 理论带宽和深算一号发布记录。燧原整机柜容量与单卡显存分开记录。
+
 ## MikuSilicon v2.1.4 · 2026-12-29
 
 [逐项核对表](https://github.com/miku-qaq/MikuSilicon/blob/v2.1.4/docs/catalog-audit.md) · [验收记录](https://github.com/miku-qaq/MikuSilicon/blob/v2.1.4/docs/acceptance.md) · [本次差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.1.3...v2.1.4)

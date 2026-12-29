@@ -1,5 +1,5 @@
 
-> mikusilicon@2.1.4 check:pages
+> mikusilicon@2.1.5 check:pages
 > tsx scripts/check-pages.ts --browser
 
 217 个入口、433 个 HTML 响应通过标题、无脚本正文、证据、内链可达性、OG 与 JSON-LD 校验。已核对规范地址与站点地图。
