@@ -1,0 +1,221 @@
+import type { Device, Source } from '../model'
+import { cap, fact, refs, src } from './vendors-shared'
+
+const checked = '2026-12-29'
+
+export const earlySources: Source[] = [
+  src(
+    'h-z100-paddle',
+    '百度智能云',
+    '飞桨与海光人工智能加速卡 DCU 系列完成互证',
+    'https://cloud.baidu.com/support/news?action=detail&id=2619',
+    '2021-10-11',
+    '飞桨框架 ROCm 版安装说明及测试环境说明',
+    '飞桨和海光的联合测试明确使用 DCU-Z100。公告时间只用于确认当时已有该型号。',
+    '框架适配公告',
+  ),
+  src(
+    'h-z100-opt',
+    'Jie Kong 等',
+    'Opt-GPTQ: An Optimized GPTQ Combining Sparse Attention and Quantization Techniques',
+    'https://arxiv.org/pdf/2505.02351v2#page=4',
+    'arXiv:2505.02351v2 · 2025-07-10',
+    '第 4 页 §IV.A Experimental Environment',
+    '作者的 Z100 实验平台配备 3840 个计算核心和 32 GB HBM2。量化模型名称不能证明底层执行精度。',
+    '原始论文',
+  ),
+  src(
+    'h-zl-dtk',
+    '光合开发者社区',
+    '解决 Z100L & K100 上使用 vLLM 进行推理出错问题',
+    'https://forum.sourcefind.cn/thread/515',
+    '2024-06-21',
+    '主帖 · 解决方案与镜像版本',
+    '列出 Z100L 和 K100 适用的 FlashAttention 安装包。仅用作型号和软件环境记录。',
+    '社区技术帖',
+  ),
+  src(
+    'h-shu',
+    '上海大学',
+    '自强 5000 超级计算平台 · 计算资源',
+    'https://hpc5000.shu.edu.cn/visualization',
+    '2026-12 页面',
+    'GPU 计算节点类型 8、9 · 型号与显存',
+    '分别列出 Z100L 32 GB 和 K100 64 GB。后者缺少完整型号，无法判断是否为 K100-AI。',
+    '平台部署资料',
+  ),
+  src(
+    'h-k100-buaa',
+    '北京航空航天大学招标采购中心',
+    '法学院海光 K100 GPU 采购比价结果公示',
+    'https://zbcg.buaa.edu.cn/info/1048/52046.htm',
+    '2024-06-06',
+    '追踪号 202406050012 · 采购清单第 1 项',
+    '采购清单列出 3 张海光 K100。未列显存容量和交付日。',
+    '采购公告',
+  ),
+  src(
+    'h-k100-hosfem',
+    'Zijian Cao 等',
+    'Towards a Higher Roofline for Matrix-Vector Multiplication in Matrix-Free HOSFEM',
+    'https://arxiv.org/pdf/2504.07042v3#page=28',
+    'arXiv:2504.07042v3 · 2025-11-03',
+    'PDF 第 28–29 页 §5.1、表 4',
+    '四卡服务器中单张 K100 的硬件配置与计算规格。表 4 分列理论带宽与论文实测带宽。',
+    '原始论文',
+  ),
+  src(
+    'h-kai-nuaa',
+    '南京航空航天大学',
+    '关于高性能智算融合平台正式上线的通知',
+    'https://hpc.nuaa.edu.cn/2026/0128/c11757a392914/page.htm',
+    '2026-01-22',
+    '平台简介 · 牧星集群 k100 分区',
+    '分区名为 k100，设备一栏明确标注 Hygon K100_AI、64 GB 和 FP16 196 TFLOPS。',
+    '平台部署资料',
+  ),
+  src(
+    'h-kai-ctyun',
+    '天翼云',
+    '海光计算加速型云主机',
+    'https://www.ctyun.cn/document/10029787/11102130',
+    '2026-12-10',
+    'PKH1 型云主机 · 规格特点',
+    'K100-AI 单卡 64 GB，显存带宽 896 GB/s，FP16 196 TFLOPS。未列显存代际与 PCIe 版本。',
+    '云平台规格',
+  ),
+].map((source) => ({ ...source, checked }))
+
+// The dated records identify models. Capacities below refer to specific deployments.
+export function enrichEarly(d: Device): Device {
+  switch (d.id) {
+    case 'z100':
+      return {
+        ...d,
+        variant: '32 GB · Opt-GPTQ 配置',
+        uses: ['训练', '推理'],
+        summary:
+          '2021 年 10 月，飞桨与海光已在 Z100 上验证训练和推理。这里列出 Opt-GPTQ 论文所用的 32 GB HBM2 配置，8100 系列的带宽和功耗上限不能直接套用。',
+        memory: 32,
+        memoryType: 'HBM2',
+        compute: [fact('计算核心', 'Opt-GPTQ 作者列出 3840 个计算核心。', 'h-z100-opt')],
+        software: [
+          ...d.software,
+          fact('飞桨联合测试', 'CentOS 7.6、ROCm 4.0.1、PaddlePaddle 2.1.0。', 'h-z100-paddle'),
+        ],
+        research: [
+          ...(d.research ?? []),
+          fact(
+            'Opt-GPTQ',
+            '作者以 vLLM 为基线比较多种 GPTQ 模型的推理延迟和吞吐量，未说明量化权重对应的矩阵指令。',
+            'h-z100-opt',
+          ),
+        ],
+        refs: [...d.refs, ...refs('h-z100-paddle', 'h-z100-opt')],
+        evidence: { ...d.evidence, memory: refs('h-z100-opt'), memoryType: refs('h-z100-opt') },
+      }
+    case 'z100l':
+      return {
+        ...d,
+        variant: '32 GB · 上海大学配置',
+        summary:
+          '上海大学自强 5000 平台部署了单卡 32 GB 的 Z100L。社区另有四卡推理实验，精度说明仅适用于该实验的软件版本和实现。',
+        memory: 32,
+        storage: [fact('节点配置', '上海大学列出 5 个 Z100L 节点，每节点 8 卡，单卡 32 GB。', 'h-shu')],
+        software: [
+          ...d.software,
+          fact(
+            '早期适配记录',
+            '2024 年 6 月的社区方案为 Z100L 和 K100 提供 FlashAttention 2.0.4 安装包，配套 DTK 24.04.1 和 PyTorch 2.1.0。',
+            'h-zl-dtk',
+          ),
+        ],
+        refs: [...d.refs, ...refs('h-shu', 'h-zl-dtk')],
+        evidence: { ...d.evidence, memory: refs('h-shu') },
+      }
+    case 'k100':
+      return {
+        ...d,
+        variant: '32 GB · HOSFEM 配置',
+        role: '通用并行计算',
+        uses: ['科学计算', '推理'],
+        summary:
+          'HOSFEM 论文使用 32 GB GDDR6 的 K100 做科学计算。上海大学另列 64 GB 的 K100，尚无法确认完整型号。K100-AI 的规格单独收录。',
+        memory: 32,
+        memoryType: 'GDDR6',
+        bandwidth: 768,
+        bus: 'PCIe 4.0 ×16',
+        power: 300,
+        specs: [
+          fact('板卡规格', '全高全长双槽，单卡 TDP 为 300 W。', 'h-k100-hosfem'),
+          fact('型号记录', '北航在 2024 年 6 月的采购清单中列出 K100，未披露容量。', 'h-k100-buaa'),
+        ],
+        compute: [
+          fact(
+            '单卡计算规格',
+            '120 个计算单元。论文列出 FP64 24.5、FP32 49、FP16 100 TFLOPS 和 INT8 200 TOPS，未逐项说明指令和累加类型。',
+            'h-k100-hosfem',
+          ),
+        ],
+        storage: [
+          fact(
+            '显存带宽',
+            '论文列出的理论值为 768 GB/s，作者在实验平台测得 520 GB/s。规格栏采用理论值。',
+            'h-k100-hosfem',
+          ),
+          fact(
+            '同名配置',
+            '上海大学的 64 GB 记录只写 K100。南航的 k100 分区则明确使用 K100_AI，不能仅凭简称合并两条资料。',
+            'h-shu',
+            'h-kai-nuaa',
+          ),
+        ],
+        software: [
+          ...d.software,
+          fact('vLLM 推理', '光合社区列出适用于 K100 的 FlashAttention 2.0.4 安装包。', 'h-zl-dtk'),
+        ],
+        support: ['fp64', 'fp32', 'fp16', 'int8'].map((format) =>
+          cap(
+            format,
+            'conditional',
+            'HOSFEM 论文明确列出 K100 的 ' +
+              format.toUpperCase() +
+              ' 计算规格，未逐项给出矩阵指令和累加类型。',
+            format === 'fp16' ? ['h-k100-hosfem', 'ihep'] : ['h-k100-hosfem'],
+            { operation: '论文所列计算规格' },
+          ),
+        ),
+        refs: [...d.refs, ...refs('h-k100-hosfem', 'h-shu', 'h-zl-dtk', 'h-k100-buaa')],
+        evidence: {
+          ...d.evidence,
+          memory: refs('h-k100-hosfem'),
+          memoryType: refs('h-k100-hosfem'),
+          bandwidth: refs('h-k100-hosfem'),
+          bus: refs('h-k100-hosfem'),
+          power: refs('h-k100-hosfem'),
+        },
+      }
+    case 'k100-ai':
+      return {
+        ...d,
+        specs: [
+          fact(
+            '单卡配置',
+            '南航 k100 分区和天翼云 PKH1 均列出 K100-AI 64 GB、FP16 196 TFLOPS。天翼云还列出 896 GB/s 显存带宽，与 JuZhou 表 2 一致。',
+            'h-kai-nuaa',
+            'h-kai-ctyun',
+            'juzhou',
+          ),
+          fact('规格适用性', 'HBM3 和 PCIe 5.0 ×16 仅对应 JuZhou 论文中的实验设备。', 'juzhou'),
+        ],
+        refs: [...d.refs, ...refs('h-kai-nuaa', 'h-kai-ctyun')],
+        evidence: {
+          ...d.evidence,
+          memory: [...(d.evidence?.memory ?? []), ...refs('h-kai-nuaa', 'h-kai-ctyun')],
+          bandwidth: [...(d.evidence?.bandwidth ?? []), ...refs('h-kai-ctyun')],
+        },
+      }
+    default:
+      return d
+  }
+}

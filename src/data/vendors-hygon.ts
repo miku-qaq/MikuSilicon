@@ -1,13 +1,17 @@
 import type { Device, Arch, Support, Change } from '../model'
 import { src, refs, fact, cap, verified } from './vendors-shared'
 
+import { earlySources, enrichEarly } from './hygonEarly'
+import { instructionSources, identifyBoard } from './hygonMmac'
+
 const vendor = '海光'
 const family = '深算 DCU'
 const org = '海光信息'
 const sf = '光合开发者社区'
 const dev = 'https://developer.sourcefind.cn/'
 const release = dev + 'category/dynamics/detail?post_id='
-const cookbook = 'https://github.com/HYGON-AI/inference-cookbook-das/blob/main/docs/model-deployment/vllm/'
+const cookbook =
+  'https://github.com/HYGON-AI/inference-cookbook-das/blob/543cf0b298fcfa36823a8f837ef6e2749db423ff/docs/model-deployment/vllm/'
 const z100lRepo = 'https://github.com/sibadaaa/z100-vllm/blob/93c65b1263b767750a04b54a25d6b905a0ca43b0/'
 const audited = '2026-12-29'
 const reviewedSource = (...params: Parameters<typeof src>) => ({ ...src(...params), checked: audited })
@@ -134,6 +138,78 @@ const timeSources = [
   ),
 ].map((source) => ({ ...source, checked: audited }))
 export const hygonSources = [
+  ...earlySources,
+  ...instructionSources,
+  reviewedSource(
+    'h-dc2-sale',
+    org,
+    '投资者关系活动记录表 2023-02',
+    'https://np-snotice.eastmoney.com/pdf/H22_AN202309201599460178_1.pdf#page=2',
+    '2023-09-19 至 20 日',
+    '第 2 页 · 第 4、5 问',
+    '公司已确认深算二号商用。浮点与整数描述没有细分到矩阵指令。',
+    '公司披露',
+  ),
+  reviewedSource(
+    'h-dc3-sale',
+    org,
+    '投资者关系活动记录表 2025-07',
+    'https://dataclouds.cninfo.com.cn/shgonggao/investor/2025/20251210/0d17c6e844b64a66ab07bf268afaa827.PDF#page=7',
+    '2025-12-10',
+    '第 7 页 · 第 24、25 问',
+    '公司确认深算三号已投入市场，四号当时仍在研发。未给出首批供货日。',
+    '公司披露',
+  ),
+  reviewedSource(
+    'h-dc4-format',
+    '天津日报 · 天津政务网',
+    '深算四号发布报道',
+    'https://www.tj.gov.cn/sy/tjxw/202612/t20261216_7688641.html',
+    '2026-12-16',
+    '正文第 2、3 段',
+    '提及半精度、8 位和两种 4 位浮点及多种产品形态。未披露两种 4 位编码的名称。',
+    '报道',
+  ),
+  reviewedSource(
+    'h-bw-code',
+    'HYGON-AI',
+    'hcu-dcgm · 设备类型表',
+    'https://github.com/HYGON-AI/hcu-dcgm/blob/b223b72ee0c0079ad1b93a637fc96e00636f7a65/pkg/dcgm/structs.go#L751-L780',
+    'b223b72 · 2026-08-21',
+    'type2name',
+    'BW10、BW100、BW150 已见于该版本。日期按型号记录，未注明具体显存。',
+    '厂商开源代码',
+  ),
+  reviewedSource(
+    'h-bw144-may',
+    'HYGON-AI',
+    'MiniMax-M2.5 on SGLang',
+    'https://github.com/HYGON-AI/inference-cookbook-das/blob/f935b1d71d6a599884a54e07a2b3643ea2be934d/docs/model-deployment/sglang/minimax-m2.5.md#L13',
+    'f935b1d · 2026-05',
+    '部署表',
+    '该版已列出 BW1100 144 GB 的八卡配置，时间不外推到 96 GB。',
+    '厂商部署资料',
+  ),
+  reviewedSource(
+    'h-bw-build',
+    'lutianshu824',
+    'KTransformers DCU · README',
+    'https://github.com/lutianshu824/ktransformers-dcu/blob/238f012d06bb0e28d56b519c1a4f3a7d37e5ad1c/README.md#L30-L34',
+    '238f012',
+    'Compatibility、Build from source',
+    '作者以 BW100、BW150 为 gfx936 示例。只作为软件适配线索。',
+    '社区技术资料',
+  ),
+  reviewedSource(
+    'h-szbl',
+    '深圳湾实验室',
+    '计算设备采购变更材料',
+    'https://szbl.ac.cn/info/1047/10767.htm',
+    '2026-11-30',
+    '拟变更清单 · 序号 6',
+    '列有 BW150 与 BW100 的 64 GB 配置要求。未确认实际交付，采购指标不作为实测规格。',
+    '采购公告',
+  ),
   ...timeSources,
   src(
     'hytlass',
@@ -207,13 +283,13 @@ export const hygonSources = [
     ),
     checked: audited,
   },
-  src(
+  reviewedSource(
     'dc2',
     org,
-    '关于海光信息技术股份有限公司问询问题的回复',
+    '关于海光信息技术股份有限公司首次公开发行股票并在科创板上市的上市委会议意见落实函之回复报告',
     'https://static.sse.com.cn/stock/disclosure/announcement/c/202203/001043_20220331_EZ3U.pdf',
     '2022-03-31',
-    '深算二号 DCU 研发情况',
+    '第 20 页 · 海光 DCU 迭代研发情况说明',
     '相对一号的设计目标，不是出货配置',
     '公司披露',
   ),
@@ -227,25 +303,25 @@ export const hygonSources = [
     '二号于三季度发布，全精度浮点与常见整数能力的概述',
     '公司回复转引',
   ),
-  src(
+  reviewedSource(
     'dc3',
-    org,
-    '投资者关系活动记录表',
+    '中科曙光',
+    '投资者关系活动记录表 2025-009',
     'https://dataclouds.cninfo.com.cn/shgonggao/investor/2025/20251216/f796a43c04ae4ff5a32c3ca43bee6415.PDF',
     '2025-12-15',
-    '深算系列研发进展问题',
+    '第 1、4 页 · 海光管理层参与的联合交流',
     '深算三号已投入市场，四号在研发',
     '公司披露',
   ),
-  src(
+  reviewedSource(
     'dc4',
     org,
     '关于自愿披露公司发布新产品的公告',
-    'https://money.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?id=12760441&stockid=688041',
+    'https://static.cninfo.com.cn/finalpage/2026-12-15/1225725460.PDF',
     '2026-12-15',
     '一、（二）深算四号产品情况、（三）当前进展',
     'DCU-4G 芯粒方案、HSL 与工程样片阶段',
-    '公司公告全文转载',
+    '公司披露',
   ),
   src(
     'dc4check',
@@ -332,7 +408,7 @@ export const hygonSources = [
     'HYGON-AI',
     'Qwen3 on vLLM',
     cookbook + 'qwen3.md',
-    'main · 2026-12 快照',
+    '543cf0b · 2026-12-29',
     'Qwen3-0.6B 与 Qwen3-Next-80B-A3B-Instruct 部署表',
     'K100_AI、BW100、BW1000 64G 与 BW1100 96G / 144G 条目，部署容量不代表全系列',
     '厂商部署资料',
@@ -342,32 +418,32 @@ export const hygonSources = [
     'HYGON-AI',
     'DeepSeek-V4 on vLLM',
     cookbook + 'deepseek-v4.md',
-    'main · 2026-12 快照',
+    '543cf0b · 2026-12-29',
     'DeepSeek-V4-Flash 部署表',
     'FP8 W8A8、INT8 W8A8 与 0731 版 INT4 W4A8 的部署组合',
     '厂商部署资料',
   ),
-  src(
+  reviewedSource(
     'h-r1',
     'HYGON-AI',
     'DeepSeek-R1 on vLLM',
     cookbook + 'deepseek-r1.md',
-    'main · 2026-12 快照',
+    '543cf0b · 2026-12-29',
     'DeepSeek-R1-W4A8-V2_6 · K100_AI 64G 8x TP8EP8 mlx',
     '八卡 INT4 W4A8 推理命令和模型精度配置',
     '厂商部署资料',
   ),
-  src(
+  reviewedSource(
     'h-vl',
     'HYGON-AI',
     'Qwen2.5-VL on vLLM',
     cookbook + 'qwen2.5-vl.md',
-    'main · 2026-12 快照',
+    '543cf0b · 2026-12-29',
     '32B-Instruct BF16',
     'BW1100、BW1000 和 K100_AI 的推荐设备数',
     '厂商部署资料',
   ),
-  src(
+  reviewedSource(
     'juzhou',
     'JuZhou Team',
     'JuZhou 1.0 Technical Report',
@@ -399,11 +475,6 @@ const das = fact(
   '第三代 DCU 有 Triton、TVM、TileLang 等编译支持。算子库提供 W4A8、W4A16、W8A8 和按通道或分块缩放的路径，未据此推断原生 FP4。',
   'das',
 )
-const driver = fact(
-  '驱动推荐',
-  '开发指南所列 z-rock-6.3.28-1.3.0b 为推荐版本，安装前需核对系统与 VBIOS。',
-  'dcu-guide',
-)
 const declared = (formats: string[], name: string, source: string, ...additional: string[]): Support[] =>
   formats.map((format) =>
     cap(
@@ -419,8 +490,8 @@ const fp8Unknown = (): Support =>
   cap(
     'e4m3fn',
     'unknown',
-    'DAS 1.8 提及深算三号 B 系列的 FP8 软件算子，但未逐型号说明 E4M3FN、FNUZ 或 E5M2 的指令路径。',
-    ['das'],
+    '同代型号的 FP8 矩阵能力不同。请分别查阅 BW1000 和 BW1100 的编译目标与指令记录。',
+    ['h-xla', 'h-f8-test'],
   )
 const deployment = (name: string, memory: number): Support => {
   const v = name === 'BW1100' && memory === 144 ? '0.21' : '0.28.1'
@@ -433,7 +504,7 @@ const deployment = (name: string, memory: number): Support => {
   )
 }
 // Match dated records to the specific board and capacity; family-level dates remain separate.
-const history: Record<string, [string, string, ...string[]]> = {
+const previousHistory: Record<string, [string, string, ...string[]]> = {
   z100: ['2024-08', 'ihep', 'h-ihep-date'],
   k100: ['2024-08', 'ihep', 'h-ihep-date'],
   'k100-ai': ['2024-11', 'h-bupt'],
@@ -445,9 +516,20 @@ const history: Record<string, [string, string, ...string[]]> = {
   bw1100: ['2026-10', 'h-bw144'],
   bw100: ['2026-12', 'h-bw-capacity', 'h-qwen'],
 }
+const history: typeof previousHistory = {
+  ...previousHistory,
+  z100: ['2021-10', 'h-z100-paddle'],
+  k100: ['2024-06', 'h-k100-buaa'],
+  z100l: ['2024-06', 'h-zl-dtk'],
+  bw1100: ['2026-05', 'h-bw144-may'],
+  bw10: ['2026-08', 'h-bw-code'],
+  bw100: ['2026-08', 'h-bw-code'],
+  bw150: ['2026-08', 'h-bw-code'],
+}
 const core = { vendor, family, updated: audited } as const
 const dcu1: Device = {
   ...core,
+  generationOverview: true,
   id: 'dcu-1',
   evidence: {
     date: refs('h-8100-launch'),
@@ -527,6 +609,7 @@ const dcu1: Device = {
 }
 const dcu2: Device = {
   ...core,
+  generationOverview: true,
   id: 'dcu-2',
   evidence: { date: refs('dc2launch') },
   arch: 'dcu-gen2',
@@ -538,7 +621,7 @@ const dcu2: Device = {
   status: '已上市',
   date: '2023',
   summary:
-    '第二代 DCU 着重优化计算单元和 SoC 微结构。公司回复确认 2023 年第三季度发布并商用，但使用“全精度浮点”的概括表述；具体编码需继续查 K100 或 K100-AI 的资料。',
+    '2023 年第三季度发布。海光在 9 月的交流记录中确认已用于大数据和人工智能。具体编码、指令和累加类型按板卡分别核对。',
   compute: [
     fact(
       '精度边界',
@@ -559,12 +642,13 @@ const dcu2: Device = {
       { operation: 'K100 · FP16 路线图' },
     ),
   ],
-  refs: refs('dc2launch', 'dc2', 'ihep'),
+  refs: refs('dc2launch', 'h-dc2-sale', 'dc2', 'ihep'),
 }
 const dcu3: Device = {
   ...core,
+  generationOverview: true,
   id: 'dcu-3',
-  evidence: { supply: refs('dc3') },
+  evidence: { supply: refs('h-dc3-sale', 'dc3') },
   arch: 'dcu-gen3',
   name: '深算三号',
   variant: '代际记录',
@@ -574,21 +658,25 @@ const dcu3: Device = {
   status: '已上市',
   supply: '2025',
   summary:
-    '海光在 2025 年 12 月确认本代产品已投入市场。BW1000 有集群上线和分精度记录，BW1100 是官方 DAS 发布说明中的升级产品。下列格式结论标明了具体证据适用范围。',
+    '截至 2025 年 12 月 10 日，海光已确认本代产品投入市场。BW1000 有集群上线和分精度记录，BW1100 是官方 DAS 发布说明中的升级产品。下列格式结论标明了具体证据适用范围。',
   compute: [
     fact(
       'FP8 证据',
-      'DAS 1.8 同时提及 FP8 推理、KV Cache 量化和低精度训练。具体编码、累加类型与 ISA 层证据需分开核对。',
-      'das',
+      'BW1000 对应的 gfx936 可以软件解码 E4M3FN。BW1100 对应的 gfx938 另有 E4M3FN 和 E5M2 矩阵乘加。两者不能合并为全系列原生支持。',
+      'h-xla',
+      'h-upconvert',
+      'h-f8-test',
+      'h-f8',
     ),
   ],
   software: [das, dtk],
   peaks: [],
   support: [...declared(bwList, '深算三号 BW1000 上线资料', 'bw1000'), fp8Unknown()],
-  refs: refs('dc3', 'bw1000', 'das'),
+  refs: refs('h-dc3-sale', 'dc3', 'bw1000', 'das'),
 }
 const dcu4: Device = {
   ...core,
+  generationOverview: true,
   id: 'dcu-4',
   evidence: { date: refs('dc4') },
   name: '深算四号',
@@ -601,6 +689,14 @@ const dcu4: Device = {
   date: '2026-12-15',
   summary:
     '多芯粒 DCU，面向大模型训练、推理和智能体协作。发布公告记录的进度是向部分客户和生态伙伴送样并进行适配，未确认批量供货。',
+  compute: [
+    fact(
+      '浮点类型',
+      '发布报道提及半精度、8 位和两种 4 位浮点。两种 4 位格式的名称、缩放方式与指令输入尚未逐项披露。',
+      'h-dc4-format',
+      'dc4',
+    ),
+  ],
   link: 'HSL',
   network: [
     fact('Hygon System Link', '支持与海光 CPU 一致性互联。配合第二代 Scale-up 互连芯片可设计超节点。'),
@@ -620,7 +716,7 @@ const dcu4: Device = {
       format,
       'unknown',
       '报道混列当前产品和后续规划，公司公告未给出按版本区分的编码、分块和指令。该格式不计为已支持。',
-      ['dc4', 'dc4check'],
+      ['dc4', 'h-dc4-format', 'dc4check'],
     ),
   ),
   refs: refs('dc4'),
@@ -755,17 +851,36 @@ const bw = (name: string, memory: number): Device => {
           ],
         }
       : {}),
-    software: [dtk, driver, ...(small ? [] : [das, ...(upgrade ? [] : [tilelang])])],
+    software: [dtk, ...(small ? [] : [das, ...(upgrade ? [] : [tilelang])])],
     compute: upgrade
       ? [
           fact(
             'FP8 边界',
-            'DTK 对 BW1100 明确列出 FP8 GEMM 和卷积。已找到 vLLM 的 FP8 W8A8 推理配置，来源没有细分 E4M3FN 或 FNUZ 指令。',
+            'gfx938 支持 E4M3FN、E5M2 输入和 FP32 累加。vLLM 的 FP8 W8A8 配方只确认部署方式，具体指令依据 HYTLASS 核对。',
             'dtk',
+            'h-f8',
+            'h-traits',
+            'h-f8-test',
             'h-dsv4',
           ),
         ]
-      : [],
+      : small
+        ? [
+            fact(
+              '目标待核',
+              '社区构建说明把 BW100 列为 gfx936 示例。暂缺该板卡的厂商目标映射，硬件精度不套用 BW1000 的结论。',
+              'h-bw-build',
+            ),
+          ]
+        : [
+            fact(
+              'FP8 路径',
+              'gfx936 可读入 E4M3FN 并转成 BF16。AITER 排除了该目标的原生 FP8 矩阵乘加。',
+              'h-pool',
+              'h-upconvert',
+              'h-f8-test',
+            ),
+          ],
     research: [
       fact('Qwen3-0.6B', 'vLLM 单卡 BF16，张量并行为 1。', 'h-qwen'),
       ...(upgrade ? [fact('DeepSeek-V4-Flash', 'FP8 W8A8，vLLM 0.28.1，8 卡 DP8EP8。', 'h-dsv4')] : []),
@@ -789,14 +904,24 @@ const bw = (name: string, memory: number): Device => {
       ...numeric,
       ...(first ? declared(['fp64', 'fp32', 'fp16', 'tf32'], 'BW1000 集群上线资料', 'bw1000') : []),
       int8,
-      ...(small ? [] : [fp8Unknown()]),
     ],
     refs: refs(
       'h-qwen',
       'dcu-guide',
       ...(first ? ['bw1000', 'dcu-products'] : upgrade ? ['das', 'dtk'] : []),
     ),
-    evidence: { memory: refs('h-qwen', ...(first ? ['h-ihep-bw', 'h-moark'] : [])) },
+    evidence: {
+      memory: refs(
+        'h-qwen',
+        ...(first
+          ? ['h-ihep-bw', 'h-moark']
+          : small
+            ? ['h-bw-capacity']
+            : memory === 96
+              ? ['h-bw96']
+              : ['h-bw144', 'h-bw144-may']),
+      ),
+    },
   }
 }
 const tilelang = fact(
@@ -901,9 +1026,22 @@ const otherDcu: Device[] = ['Z100', 'Z100L', 'K100', 'BW150', 'BW10'].map((name)
         (z
           ? '8100 系列上限不能直接赋给所有 Z100 卡。'
           : 'K100 与 K100_AI 同时存在，AI 版的 64 GB 参数未移植到本条。')
-      : '光合开发指南中独立列出的 ' +
-        name +
-        '。现有资料确认产品名，缺少该型号独立规格表，暂不套用同前缀产品的精度或存储能力。',
+      : bw150
+        ? '设备类型 6320 对应 gfx936。BF16 矩阵乘加与语音合成部署分别记录，FP8 转换不计入原生矩阵计算。'
+        : '光合开发指南中独立列出的 ' +
+          name +
+          '。未找到具体编译目标及独立规格表，不套用其他 BW 型号的精度或存储能力。',
+    ...(bw150
+      ? {
+          storage: [
+            fact(
+              '容量线索',
+              '深圳湾实验室的采购变更材料列出 64 GB 要求。尚无对应交付或实机配置，暂不写入规格栏。',
+              'h-szbl',
+            ),
+          ],
+        }
+      : {}),
     software: [
       ...(zl
         ? [
@@ -915,7 +1053,6 @@ const otherDcu: Device[] = ['Z100', 'Z100L', 'K100', 'BW150', 'BW10'].map((name)
           ]
         : [dtk]),
       ...(bw150 ? [tilelang] : []),
-      ...(isBw ? [driver] : []),
       ...(z ? [fact('PaddleX 3.7', '安装文档明确覆盖 Z100，推荐使用预装 DTK 的飞桨镜像。', 'paddlex')] : []),
     ],
     research: zl
@@ -975,7 +1112,9 @@ export const hygonDevices: Device[] = [
   const record = history[d.id]
   if (!record) return d
   const [documentedBy, ...ids] = record
-  return { ...d, documentedBy, evidence: { ...d.evidence, documentedBy: refs(...ids) } }
+  return identifyBoard(
+    enrichEarly({ ...d, documentedBy, evidence: { ...d.evidence, documentedBy: refs(...ids) } }),
+  )
 })
 export const hygonArches: Arch[] = [
   {
@@ -1002,12 +1141,12 @@ export const hygonArches: Arch[] = [
     previous: 'dcu-gen1',
     summary:
       '公司说明本代优化了计算单元及 SoC 微结构。官方对格式的概括描述需由具体型号资料补足。高能所的历史路线图列出 K100。',
-    units: 'GPGPU 计算单元，启用规模待核实',
-    isa: '精确指令表待核实。DTK 覆盖 K100。',
-    memory: '缺少可验证的 K100 全型号存储层级。',
+    units: 'K100 论文配置列出 120 个计算单元',
+    isa: 'K100 对应 gfx926，有 FP32 16×16×4 矩阵乘加。K100-AI 的 gfx928 指令另列。',
+    memory: 'K100 论文配置为 32 GB GDDR6，不能据此确定全系列容量。',
     link: '具体板卡接口及方向需另查。',
     change: '相对第一代，披露了微结构优化方向。由于缺少同一基准和精度条件，不录入倍数。',
-    refs: refs('dc2', 'dc2launch', 'ihep', 'dtk'),
+    refs: refs('dc2', 'h-dc2-sale', 'dc2launch', 'ihep', 'dtk', 'h-k100-hosfem', 'h-xla', 'h-926'),
   },
   {
     vendor,
@@ -1015,14 +1154,25 @@ export const hygonArches: Arch[] = [
     name: '深算三号 · DCU',
     aliases: ['Hygon DCU 3'],
     previous: 'dcu-gen2',
-    summary:
-      'BW1000 有明确的第三代部署记录，BW1100 为本代升级产品。DAS 和 DTK 公布的是框架、库及编译器支持，需独立核实 ISA。',
+    summary: 'BW1000 有明确的第三代部署记录，BW1100 为本代升级产品。两者的编译目标和 FP8 数据路径不同。',
     units: 'GPGPU · DTK 提供专用矩阵计算接口',
-    isa: 'DCC 工具链与 TensorCore 接口。FP8 需区分算子与硬件证据。',
+    isa: 'gfx936 与 gfx938 共用 FP32、TF32、FP16、BF16、INT8 矩阵乘加接口。gfx938 额外支持 FP8 矩阵乘加。',
     memory: '部署资料列 BW1000 64G，BW1100 有 96G 与 144G。',
     link: 'BW1000 支持交换式卡间互联，网络方案由服务器决定。',
     change: '与二代相比，已有 BW1100 的 FP8 GEMM、卷积和训练框架适配记录。',
-    refs: refs('dc3', 'das', 'dtk', 'bw1000', 'dcu-products', 'h-qwen'),
+    refs: refs(
+      'h-dc3-sale',
+      'dc3',
+      'das',
+      'dtk',
+      'bw1000',
+      'dcu-products',
+      'h-qwen',
+      'h-xla',
+      'h-target',
+      'h-mmac',
+      'h-f8-test',
+    ),
   },
   {
     vendor,
@@ -1067,6 +1217,84 @@ export const hygonArches: Arch[] = [
   },
 ]
 export const hygonChanges: Change[] = [
+  ...Object.entries(history)
+    .filter(([id, [month]]) => previousHistory[id][0] !== month)
+    .map(([id, [month, ...ids]]) => ({
+      id,
+      date: audited,
+      before: '公开记录 ' + previousHistory[id][0],
+      after: '公开记录 ' + month,
+      reason:
+        id === 'bw1100'
+          ? '按 144 GB 的八卡部署表回溯，96 GB 仍按独立记录。'
+          : '型号已见于更早的资料，容量另行核对。不能用资料日期推定发售日期。',
+      refs: refs(...ids),
+    })),
+  ...[
+    ['dcu-2', '仅有发布季度', '补充 2023 年 9 月商用记录', 'h-dc2-sale'],
+    ['dcu-3', '联合交流记录署名不确', '补充海光原件，联合交流记录归属中科曙光', 'h-dc3-sale', 'dc3'],
+    ['dcu-4', '公告转载及精度线索', '改引原公告，保留未具名的两种 4 位浮点', 'dc4', 'h-dc4-format'],
+    ['z100', '容量待核', 'Opt-GPTQ 配置 32 GB HBM2', 'h-z100-opt'],
+    ['z100l', '容量待核', '上海大学配置 32 GB', 'h-shu'],
+    [
+      'k100',
+      '未区分同名配置',
+      '论文单卡 32 GB GDDR6，gfx926 的 FP32 MMAC',
+      'h-k100-hosfem',
+      'h-xla',
+      'h-926',
+    ],
+    [
+      'k100-ai',
+      '论文与推理配方',
+      '核对 64 GB、带宽及 gfx928 的五类 MMAC',
+      'h-kai-ctyun',
+      'h-xla',
+      'h-target',
+      'h-mmac',
+    ],
+    ['bw100', '推理配方', '额外记录社区编译目标线索', 'h-bw-build'],
+    [
+      'bw150',
+      '单卡语音实验',
+      '设备类型 6320 对应 gfx936，按指令区分矩阵与转换',
+      'h-edpp',
+      'h-dcgm',
+      'h-target',
+      'h-mmac',
+      'h-upconvert',
+      'h-f8-test',
+    ],
+    [
+      'bw1000',
+      '产品规格和部署配方',
+      'gfx936 矩阵乘加、FP8 排除及缓存转换',
+      'h-xla',
+      'h-target',
+      'h-mmac',
+      'h-upconvert',
+      'h-f8-test',
+    ],
+    ...['bw1100', 'bw1100-96'].map((id) => [
+      id,
+      '软件部署和卷积',
+      '按型号关联 gfx938 的七类矩阵乘加，含两种 FP8 输入',
+      'h-xla',
+      'h-target',
+      'h-mmac',
+      'h-f8',
+      'h-traits',
+      'h-f8-test',
+      id === 'bw1100' ? 'h-938-host' : 'h-bw96',
+    ]),
+  ].map(([id, before, after, ...ids]) => ({
+    id,
+    before,
+    after,
+    date: audited,
+    reason: '按具体配置区分文档、部署与指令证据。',
+    refs: refs(...ids),
+  })),
   {
     id: 'dcu-1',
     date: audited,
@@ -1083,7 +1311,7 @@ export const hygonChanges: Change[] = [
     reason: '申报稿第 93 页点名海光 8100。问询函回复补充首次销售所处的半年，未说明具体月份。',
     refs: refs('h-8100-launch', 'h-8100-sales', 'ipo'),
   },
-  ...Object.entries(history).map(([id, [month, ...ids]]) => ({
+  ...Object.entries(previousHistory).map(([id, [month, ...ids]]) => ({
     id,
     date: audited,
     before: '缺少变体级时间参考',

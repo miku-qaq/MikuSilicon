@@ -1,6 +1,6 @@
 # 昇腾、深算与其他厂商调查记录
 
-截至 2026-12-29，非 NVIDIA 部分包含 8 家厂商、65 条硬件记录、35 个架构与路线图节点、652 条操作能力、214 条理论峰值、193 条资料和 115 条修订。硬件记录包括系列、单芯片、模组、设备配置与规划产品，不能当作在售型号总数。NVIDIA 另见[逐项调查记录](nvidia.md)。
+截至 2026-12-29，非 NVIDIA 部分包含 8 家厂商、65 条硬件记录、35 个架构与路线图节点、698 条操作能力、214 条理论峰值、224 条资料和 134 条修订。硬件记录包括系列、单芯片、模组、设备配置与规划产品，不能当作在售型号总数。NVIDIA 另见[逐项调查记录](nvidia.md)。
 
 调查以公开资料为依据，未使用私人工作簿中的参数。下表中的标识用于站内路径 `/hardware/<id>`。详细版本、证据定位与核验日期在各厂商模块的 Source 中，来源标识统一加 `v-` 前缀。正文中的设备名、峰值和能力表分别提供证据入口。
 
@@ -50,24 +50,31 @@
 
 ## 海光 DCU
 
-共 14 条硬件记录。代际页说明公开时间和证据适用范围，型号页标明部署与软件条件。代码见 [vendors-hygon.ts](../src/data/vendors-hygon.ts)。
+海光共 14 条硬件记录、104 条操作记录，其中 30 条为原生矩阵乘加。4 条代际概览分别说明发布、商用和送样进展。比较精度可切到[具体板卡](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E6%B5%B7%E5%85%89&dcu=cards)，共 10 种配置。两组分开统计，系列上限不套用到单卡。数据见 [vendors-hygon.ts](../src/data/vendors-hygon.ts)、[早期板卡配置](../src/data/hygonEarly.ts)和[指令映射](../src/data/hygonMmac.ts)。
 
-| 调查对象     | 记录与核查结果                                                                                   | 证据边界                                                                                                                                                                                                                                                                                             |
-| ------------ | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 深算一号     | `dcu-1`，8100 系列，2021 年已有销售。最多 32 GB、1 TB/s。支持类型列 FP64、FP32、FP16、INT8、INT4 | [海光招股书](https://static.cninfo.com.cn/finalpage/2022-08-09/1214251824.PDF) 只给出区间、上限和计算格式，未确认逐类型矩阵指令                                                                                                                                                                      |
-| 深算二号     | `dcu-2`，2023 年第三季度发布并商用，`k100` 的 FP16 另有研究机构记录                              | [公司互动回复转引](https://www.stcn.com/article/detail/1008578.html) 概括全精度支持。细分编码按型号核实                                                                                                                                                                                              |
-| 深算三号     | `dcu-3`，2025 年已投入市场。另有 `bw1000` 64 GB、`bw1100` 144 GB、`bw1100-96` 96 GB              | [BW1000 上线记录](https://qilinpark.nanjing.gov.cn/xwzx/qydt/202512/t20251222_5748374.html) 与 [DAS 1.8](https://developer.sourcefind.cn/category/dynamics/detail?post_id=8f764df5-2cb6-11f1-854e-0242ac150003) 区分原产品与升级型号。FP8 GEMM、卷积或 W8A8 部署仍不足以判定 E4M3FN、FNUZ 及指令组合 |
-| 深算四号     | `dcu-4`，DCU-4G，2026-12-15 已发布，工程样片送样适配                                             | [公司公告全文转载](https://money.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?id=12760441&stockid=688041) 确认多芯粒与 HSL。二手报道中的 288 GB、MXFP4 和 NVFP4 未取得量产版本级证明，不参与筛选计算                                                                                      |
-| 早期型号     | `z100`、`z100l`、`k100`、`k100-ai` 分开                                                          | Z100、K100 代际映射参考研究机构材料。Z100L 与 K100-AI 在通用 DCU 架构下单列。JuZhou 表 2 简写 K100，第 4 节明确 K100 AI，64 GB 与 896 GB/s 仅限该论文配置                                                                                                                                            |
-| 其他 BW 型号 | `bw100`、`bw150`、`bw10` 以开发指南和部署表为线索                                                | [开发者指南](https://developer.sourcefind.cn/developer-channel) 列出的名字与版本不能证明共用硬件精度能力。BW100 与 BW1000 独立                                                                                                                                                                       |
+| 代际 | 已核实的时间 | 适用范围 |
+| --- | --- | --- |
+| 深算一号 `dcu-1` | 8100 系列于 [2021 年 3 月发布](https://big5.sse.com.cn/site/cht/www.sse.com.cn/stock/disclosure/announcement/c/202111/001043_20211108_ALLG.pdf#page=93)，当年下半年开始销售 | [招股书第 108 页](https://static.cninfo.com.cn/finalpage/2022-08-09/1214251824.PDF#page=108)列出 32 GB、1 TB/s 两项上限及 FP64、FP32、FP16、INT8、INT4 计算类型，未逐项给出矩阵指令 |
+| 深算二号 `dcu-2` | [2023 年第三季度发布](https://www.stcn.com/article/detail/1008578.html)，[9 月已商用](https://np-snotice.eastmoney.com/pdf/H22_AN202309201599460178_1.pdf#page=2) | 公司对浮点和整数能力的描述未细分到具体编码。K100 与 K100-AI 分开核对 |
+| 深算三号 `dcu-3` | [2025 年 12 月 10 日公司已确认投入市场](https://dataclouds.cninfo.com.cn/shgonggao/investor/2025/20251210/0d17c6e844b64a66ab07bf268afaa827.PDF#page=7)，首批供货日未披露 | [BW1000 已有集群部署](https://qilinpark.nanjing.gov.cn/xwzx/qydt/202512/t20251222_5748374.html)，[DAS 1.8](https://developer.sourcefind.cn/category/dynamics/detail?post_id=8f764df5-2cb6-11f1-854e-0242ac150003)将 BW1100 列为升级产品。两者的 FP8 矩阵能力不同 |
+| 深算四号 `dcu-4` | DCU-4G 于 [2026 年 12 月 15 日发布](https://big5.sse.com.cn/site/cht/www.sse.com.cn/disclosure/listedinfo/announcement/c/new/2026-12-15/688041_20261215_NDT4.pdf)，公告时处于工程样片送样与适配阶段 | 公司确认多芯粒架构及 HSL 一致性互联。[发布报道](https://www.tj.gov.cn/sy/tjxw/202612/t20261216_7688641.html)提到多种显存配置和两类 4 位浮点，未点明编码。暂不按全系列 288 GB 或原生 MXFP4、NVFP4 统计 |
 
-[DTK 26.04](https://developer.sourcefind.cn/category/dynamics/detail?post_id=7d3e64c0-2cd2-11f1-854e-0242ac150003) 记录工具链和按产品优化的算子。[Qwen3 部署表](https://github.com/HYGON-AI/inference-cookbook-das/blob/main/docs/model-deployment/vllm/qwen3.md)与 [DeepSeek-V4 部署表](https://github.com/HYGON-AI/inference-cookbook-das/blob/main/docs/model-deployment/vllm/deepseek-v4.md) 用于确认容量、框架版本、卡数和并行方式。软件可运行、产品规格明确列出、原生指令已核实三个层面的证据分开呈现。访问 main 分支时应核对上游更新。
+### 板卡配置与矩阵指令
 
-### 海光实验记录的适用条件
+先查 [XLA 型号表](https://github.com/HYGON-AI/xla-das/blob/d4b1411108b5ed3376092326eedb7b72a67d4278/xla/stream_executor/rocm/rocm_compute_capability.h#L94-L100)和 [hcu-dcgm 设备表](https://github.com/HYGON-AI/hcu-dcgm/blob/5aa0747f3aa303d9b2c80f8e2cf67dcaaf86821e/pkg/dcgm/structs.go#L788-L857)，再核对 [HYTLASS 0.2.0 的编译条件](https://github.com/HYGON-AI/hytlass/blob/e34ce4433f58f2b814ab03d0c15a91b0fd8b3a3d/include/hytlass/arch/config.h#L64-L115)。下表的原生矩阵乘加（MMAC）结论来自厂商代码，本站未做实机测试。
 
-- [Z100L 四卡实验](https://github.com/sibadaaa/z100-vllm/blob/93c65b1263b767750a04b54a25d6b905a0ca43b0/README.md) 使用 DTK 26.04、带定制补丁的 Triton 与 TP4。按该配置登记 FP16 解码与预填充、两种 INT8 用例和 BF16 模拟。[附带内核](https://github.com/sibadaaa/z100-vllm/blob/93c65b1263b767750a04b54a25d6b905a0ca43b0/csrc/rocm/fp8_emu_gemm.cu)另有 E4M3FN 与 E5M2 查表模拟，仅限 Z100L。
-- [BW150 语音合成实验](https://github.com/gugugu-b/gugugu-b/blob/254fb190463c2aae59127794c9a721f6cdbb17ee/docs/model-optimization.md) 明确是单卡的 Code2Wav 路径。vLLM-Omni 未标具体版本，BF16 仅记为条件支持。[TileLang Hygon](https://github.com/tile-ai/tilelang-hygon/blob/5ad9e91683e6b016b527c2d8b304d05dde88b216/README.md) 单独列出受测型号，未按该清单推断算子能力。
-- [HYTLASS 0.1.0](https://developer.sourcefind.cn/category/dynamics/detail?post_id=3a601e58-d59b-11f0-ae81-0242ac150003) 提供矩阵加载、乘加原语以及尾声融合和调度示例。未据此填充 BW10 的精度记录。
+| 型号与配置 | 编译目标 | 证据与限制 |
+| --- | --- | --- |
+| Z100、Z100L | 暂不据实验推定原生指令 | [Opt-GPTQ 第 4 页](https://arxiv.org/pdf/2505.02351v2#page=4)记录 Z100 的 32 GB HBM2。[上海大学](https://hpc5000.shu.edu.cn/visualization)列出 Z100L 32 GB。[Z100L 四卡实验](https://github.com/sibadaaa/z100-vllm/blob/93c65b1263b767750a04b54a25d6b905a0ca43b0/README.md)的 BF16 模拟和 [FP8 查表内核](https://github.com/sibadaaa/z100-vllm/blob/93c65b1263b767750a04b54a25d6b905a0ca43b0/csrc/rocm/fp8_emu_gemm.cu)仅适用于该实现 |
+| K100 32 GB | `gfx926` | [HOSFEM 表 4](https://arxiv.org/pdf/2504.07042v3#page=28)列出 GDDR6、理论带宽 768 GB/s，实测 520 GB/s。[汇编](https://github.com/HYGON-AI/hytlass/blob/e34ce4433f58f2b814ab03d0c15a91b0fd8b3a3d/include/hute/arch/mma_gfx926.hpp#L41-L73)确认 FP32 MMAC，其他计算规格单列 |
+| K100-AI 64 GB | `gfx928` | [南航](https://hpc.nuaa.edu.cn/2026/0128/c11757a392914/page.htm)和[天翼云](https://www.ctyun.cn/document/10029787/11102130)确认 64 GB、FP16 196 TFLOPS。天翼云另列 896 GB/s。[JuZhou](https://arxiv.org/html/2606.28421v1)中的 HBM3、PCIe 5.0 ×16 仅限论文配置 |
+| BW150（容量待核实）、BW1000（64 GB） | `gfx936` | BW150 按[设备类型 6320](https://github.com/HYGON-AI/hcu-dcgm/blob/5aa0747f3aa303d9b2c80f8e2cf67dcaaf86821e/pkg/dcgm/edpp.go#L54-L55)核对，[采购要求](https://szbl.ac.cn/info/1047/10767.htm)中的 64 GB 未计入实机规格。BW1000 的容量另有[八卡模组记录](https://www.ccgp.gov.cn/cggg/zygg/zbgg/202602/t20260204_26148974.htm) |
+| BW1100 144 GB、96 GB | `gfx938` | [八卡验证节点](https://github.com/HYGON-AI/vllm-plugin-das/blob/f40866137b71798df21ccd6efb4b4e7f2f152c11/docs/validation/v0281-gfx938-provenance.md#L78-L79)报告了编译目标。[96 GB 部署表](https://github.com/HYGON-AI/inference-cookbook-das/blob/2b1648c61ca51be3871be9a18993052a5b2693a2/docs/model-deployment/vllm/step5.md)未单列目标，按型号映射，需在设备上确认 |
+| BW100（64 GB）、BW10 | 待核实 | [部署表](https://github.com/HYGON-AI/inference-cookbook-das/blob/f8c6740a57c89bc6ef8b69cecfd1213a593b6539/docs/model-deployment/sglang/deepseek-v4.md)分列 BW100 和 BW1000。BW100 的 `gfx936` 仅见于[社区构建示例](https://github.com/lutianshu824/ktransformers-dcu/blob/238f012d06bb0e28d56b519c1a4f3a7d37e5ad1c/README.md#L30-L34)，BW10 尚缺目标映射。两者均不推定原生 MMAC |
+
+`gfx928`、`gfx936`、`gfx938` 共用[五类 MMAC](https://github.com/HYGON-AI/hytlass/blob/e34ce4433f58f2b814ab03d0c15a91b0fd8b3a3d/include/hytlass/arch/mmac_gfx9.h#L36-L100)。FP32、TF32、FP16、BF16 输入以 FP32 累加，有符号 INT8 以 INT32 累加。BW150 的 [BF16 语音合成实验](https://github.com/gugugu-b/gugugu-b/blob/254fb190463c2aae59127794c9a721f6cdbb17ee/docs/model-optimization.md)仅说明 Code2Wav 的部署条件。
+
+**FP8 需按操作区分。** [AITER 分组 GEMM 测试](https://github.com/HYGON-AI/aiter-das/blob/98c21f406c1e1b8f77cd0bc901c7f689f6dd43b7/op_tests/test_grouped_gemm.py#L62-L99)明确排除 `gfx936` 的原生 FP8 MMAC。该目标仍可[软件解码 E4M3FN 缓存](https://github.com/HYGON-AI/aiter-das/blob/98c21f406c1e1b8f77cd0bc901c7f689f6dd43b7/csrc/kernels/dsv4_gather_upconvert.cu#L50-L109)，以 FP32 乘缩放因子后转到 BF16。`gfx938` 的 [LIT MMAC](https://github.com/HYGON-AI/hytlass/blob/e34ce4433f58f2b814ab03d0c15a91b0fd8b3a3d/include/hute/arch/mma_gfx938.hpp#L191-L293)可直接接受 E4M3FN、E5M2 同型或混合输入，以 FP32 累加。该指令不接收块级缩放因子，不能据此确认 MXFP8 或 FNUZ。
 
 ## 其他厂商
 

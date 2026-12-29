@@ -34,8 +34,10 @@ test('海光实验路径绑定环境和独立用例，不继承到同名前缀�
   assert(!matches(z, ['e4m3fnuz'], false, ''))
   assert(!matches(z, ['e4m3fn', 'e5m2'], false, 'matrix'))
   assert(!matches(z, ['fp16', 'int8', 'bf16'], false, 'matrix'))
-  assert.equal(supports(D.bw150, 'bf16')[0].operation, '语音合成 · Code2Wav')
-  assert(!matches(D.bw150, ['bf16'], true, 'matrix'))
+  assert(
+    supports(D.bw150, 'bf16').some((s) => s.operation === '语音合成 · Code2Wav' && s.level === 'conditional'),
+  )
+  assert(matches(D.bw150, ['bf16'], true, 'matrix'))
   assert(!matches(D.bw10, ['bf16'], true, 'conditional'))
   assert(A['dcu-cards'].notes?.some((f) => f.refs?.includes('v-hytlass')))
 })
