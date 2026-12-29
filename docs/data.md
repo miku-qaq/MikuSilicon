@@ -25,16 +25,16 @@ npm run build
 1. 查需要的第一方证据。将 `Source` 写入已有厂商资料模块，记录唯一 `id`、标题、机构、URL、原文版本或日期、核验日 `checked`，以及可用的章节、页码、资料类型和适用范围。重复引用使用同一 ID。相同 URL 的不同版本或不同章节可分条。仅在实际复核后更新核验日。新一批核验日期晚于仓库基准日时，同步修改 `src/catalog.ts` 的 `checked`，保留其他来源的原核验日期。
 2. 已有架构复用其 `id`。新架构填写厂商、名称、技术概述、单元、指令、内存、互联、代际变化和证据。上一代存在时提供 `previous`，避免跨厂商或成环。全新厂商模块在 `src/data/vendors.ts` 合并到对应导出数组。
 3. 以 `src/data/nvidia.ts` 的 `b200` 或 `src/data/vendors-huawei.ts` 的 `ascend-950pr` 为例，向 `devices` 写入一条具有永久 `id` 的 `Device`。同一厂商的同名产品共用 `name`，不同散热、接口、容量或功耗条件写到不同 `variant` 和 `id`。不要按产品家族复制未知能力。芯片名不确定时省略 `chip`。
-4. `date` 表示公布时间，`launch` 表示上市，`supply` 表示实际供货，`expected` 记录官方预期与时间粒度。另以 `documentedBy`（SQLite 的 `documented_by`）表示具体变体已有公开资料的时间，四种时间都要有同名的字段级来源，例如 `evidence.date` 与 `evidence.documentedBy`。排序优先用 `date`，缺失时取公开记录、实际上市与实际供货中最早的可核实时间，仍缺失时双向置底。首页公布动态、公布年份筛选只认 `date`。若规划公布和正式发布日不同，保留两次事件的独立依据。例如昇腾 910 用 2018-10-10 排序，规格里另列正式发布日 2019-08-23。以上实际时间按可核实精度使用 `YYYY`、`YYYY-MM` 或 `YYYY-MM-DD`。只知道年份时不补月份。路线图保留公布时间和预计时间，实际上市与供货留空。
+4. `date` 表示公布，`released` 表示正式发布，`launch` 表示上市，`supply` 表示实际供货。`modelDocumentedBy` 只确认型号已有资料，`documentedBy` 对应当前条目的具体配置或代际范围。资料时间只表明当时已有记录。采用 `YYYY`、`YYYY-Q1` 至 `YYYY-Q4`、`YYYY-MM` 或 `YYYY-MM-DD`，不补齐未知月日。每个实际时间须有同名证据，如 `evidence.released`。路线图预期单独记作 `expected`。公布年份只读 `date`，正式发布年份只读 `released`。综合排序依次采用公布、正式发布、公开记录与上市及供货中最早的可核实时间，最后才采用仅覆盖型号的记录。独立排序只用选定事件，缺失项升降序均置底。
 5. 容量 `memory` 统一 GB，`bandwidth` 和 `duplexGBs` 分别为显存和双向互联 GB/s，`power` 为 W。无可靠数据时省略可选字段。原始规格、单位与适用条件写入对应的 `specs`、`storage`、`network`、`notes` 等事实记录。每个事实可用 `refs` 覆盖条目共同来源，数值字段可用 `evidence.memory` 等指向更精确的证据。
 6. `peaks` 仅收同变体的理论峰值。浮点为 TFLOP/s，整数为 TOPS。明确 `matrix`、`sparse`、输入格式、可核实的 `acc`、`output` 和限制。系统总量、单位或稀疏换算应记录 `formula` 和 `note`，包含原始输入、公式及假设。厂商只写 FP8 等精度族时，可在峰值使用 `fp8`、`fp6`、`fp4`，禁止由此推导具体元素的支持结论。
 7. 新增或修改 `support` 后补充变更记录。运行上面的检查、导入、测试与构建，打开 `/hardware/<id>`、检索相近名称、切换变体并验证对比与计算工具。无需单独修改列表页面。
 
 ## 检查变体是否缺项
 
-[逐项核对表](catalog-audit.md)按稳定的变体 ID 排列。执行 `npm run audit:catalog` 或 `npm test` 时会重新计算并对照已提交的文件。变体被删、容量或功耗变化、时间依据改变、精度操作数量下降等都会使检查失败。先回到原始资料确认变动。确认后执行 `npm run audit:catalog -- --write` 并审阅 `git diff -- docs/catalog-audit.md`，连同更正和来源一并提交。测试只比较记录与上次审阅版本，无法自动证明来源本身正确。
+[逐项核对表](catalog-audit.md)按稳定的变体 ID 排列。[时间与原始依据 CSV](time-evidence.csv)按同一 ID 列出六项时间和各自的原文链接。执行 `npm run audit:catalog` 或 `npm test` 时会重新计算并对照已提交的文件。变体被删、容量或功耗变化、时间依据改变、精度操作数量下降等都会使检查失败。先回到原始资料确认变动。确认后执行 `npm run audit:catalog -- --write` 并审阅 `git diff -- docs/catalog-audit.md docs/time-evidence.csv`，连同更正和来源一并提交。测试只比较记录与上次审阅版本，无法自动证明来源本身正确。
 
-时间字段必须逐项有据可查。变体名已写明单一容量时，需与 GB 字段一致。有双向带宽时要写清互联类型。更新日期不能早于对应修订。只复制站点构建文件时也要保留 `docs/catalog-audit.md` 以便运行测试。单项发布与预告的配置不同，按具体变体记录并在词条内解释差异。
+时间字段必须逐项有据可查。变体名已写明单一容量时，需与 GB 字段一致。有双向带宽时要写清互联类型。更新日期不能早于对应修订。只复制站点构建文件时也要保留 `docs/catalog-audit.md` 和 `docs/time-evidence.csv` 以便运行测试。单项发布与预告的配置不同，按具体变体记录并在词条内解释差异。
 
 ## 修正精度结论
 
@@ -49,7 +49,7 @@ npm run build
 
 ## 数据库结构与查询
 
-当前 `PRAGMA user_version` 为 1。升级结构时修改 `scripts/import.ts` 的 schema、导入映射和测试，递增版本并全量重建。没有用户私有数据迁移步骤，收藏与最近记录仅保留在浏览器本地。升级时维持公开 URL 和实体 ID。
+当前 `PRAGMA user_version` 为 2。变体表新增 `released` 和 `model_documented_by`，与原有的 `announced`、`documented_by`、`launch`、`supply` 并列，未知时间保留 NULL。升级结构时修改 `scripts/import.ts` 的 schema、导入映射和测试，递增版本并全量重建。没有用户私有数据迁移步骤，收藏与最近记录仅保留在浏览器本地。升级时维持公开 URL 和实体 ID。
 
 - `vendor → product → variant` 组织厂商、产品和变体。`architecture` 自连接上一代，`chip` 连接已核实芯片。芯片缺失的变体仍有独立的架构引用。
 - `format`、`scaling` 和 `scheme_element` 分别存储格式、分块方案与候选元素。方案与格式共享 ID。MXFP8 可有两种元素，默认元素通过 `is_default` 指明。

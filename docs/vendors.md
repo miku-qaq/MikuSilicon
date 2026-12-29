@@ -1,8 +1,12 @@
 # 昇腾、深算与其他厂商调查记录
 
-截至 2026-12-29，非 NVIDIA 部分包含 8 家厂商、65 条硬件记录、35 个架构与路线图节点、698 条操作能力、214 条理论峰值、224 条资料和 134 条修订。硬件记录包括系列、单芯片、模组、设备配置与规划产品，不能当作在售型号总数。NVIDIA 另见[逐项调查记录](nvidia.md)。
+截至 2026-12-29，非 NVIDIA 部分包含 8 家厂商、65 条硬件记录、35 个架构与路线图节点、698 条操作能力、214 条理论峰值、242 条资料和 197 条修订。硬件记录包括系列、单芯片、模组、设备配置与规划产品，不能当作在售型号总数。NVIDIA 另见[逐项调查记录](nvidia.md)。
 
 调查以公开资料为依据，未使用私人工作簿中的参数。下表中的标识用于站内路径 `/hardware/<id>`。详细版本、证据定位与核验日期在各厂商模块的 Source 中，来源标识统一加 `v-` 前缀。正文中的设备名、峰值和能力表分别提供证据入口。
+
+## v2.2.0 时间复核
+
+[时间依据表](time-evidence.csv)按变体记录每项日期和原文。65 条非 NVIDIA 硬件记录中有 30 条可确认正式发布时间。昇腾 910 的首次公布和正式发布分列。昇腾 910C 的整机交付不用于确定独立板卡供货日期。AMD MI325X 预告配置与最终发布的容量分开标注，Gaudi 3 的首次公布与发布活动也分列。海光各代及具体配置的证据见[海光 DCU](#海光-dcu)。
 
 ## v2.1.4 重点复核
 
@@ -55,9 +59,25 @@
 | 代际 | 已核实的时间 | 适用范围 |
 | --- | --- | --- |
 | 深算一号 `dcu-1` | 8100 系列于 [2021 年 3 月发布](https://big5.sse.com.cn/site/cht/www.sse.com.cn/stock/disclosure/announcement/c/202111/001043_20211108_ALLG.pdf#page=93)，当年下半年开始销售 | [招股书第 108 页](https://static.cninfo.com.cn/finalpage/2022-08-09/1214251824.PDF#page=108)列出 32 GB、1 TB/s 两项上限及 FP64、FP32、FP16、INT8、INT4 计算类型，未逐项给出矩阵指令 |
-| 深算二号 `dcu-2` | [2023 年第三季度发布](https://www.stcn.com/article/detail/1008578.html)，[9 月已商用](https://np-snotice.eastmoney.com/pdf/H22_AN202309201599460178_1.pdf#page=2) | 公司对浮点和整数能力的描述未细分到具体编码。K100 与 K100-AI 分开核对 |
-| 深算三号 `dcu-3` | [2025 年 12 月 10 日公司已确认投入市场](https://dataclouds.cninfo.com.cn/shgonggao/investor/2025/20251210/0d17c6e844b64a66ab07bf268afaa827.PDF#page=7)，首批供货日未披露 | [BW1000 已有集群部署](https://qilinpark.nanjing.gov.cn/xwzx/qydt/202512/t20251222_5748374.html)，[DAS 1.8](https://developer.sourcefind.cn/category/dynamics/detail?post_id=8f764df5-2cb6-11f1-854e-0242ac150003)将 BW1100 列为升级产品。两者的 FP8 矩阵能力不同 |
+| 深算二号 `dcu-2` | [2023 年第三季度发布](https://www.nbd.com.cn/articles/2023-09-05/3006234.html)，[9 月公司确认已发布并商用](https://np-snotice.eastmoney.com/pdf/H22_AN202309201599460178_1.pdf#page=2) | 公司对浮点和整数能力的描述未细分到具体编码。K100 与 K100-AI 分开核对 |
+| 深算三号 `dcu-3` | [2025 年 12 月 10 日公司已确认投入市场](https://dataclouds.cninfo.com.cn/shgonggao/investor/2025/20251210/0d17c6e844b64a66ab07bf268afaa827.PDF#page=7)，首次发布和首批供货日均未披露 | [BW1000 已有集群部署](https://qilinpark.nanjing.gov.cn/xwzx/qydt/202512/t20251222_5748374.html)，[DAS 1.8](https://developer.sourcefind.cn/category/dynamics/detail?post_id=8f764df5-2cb6-11f1-854e-0242ac150003)将 BW1100 列为升级产品。两者的 FP8 矩阵能力不同 |
 | 深算四号 `dcu-4` | DCU-4G 于 [2026 年 12 月 15 日发布](https://big5.sse.com.cn/site/cht/www.sse.com.cn/disclosure/listedinfo/announcement/c/new/2026-12-15/688041_20261215_NDT4.pdf)，公告时处于工程样片送样与适配阶段 | 公司确认多芯粒架构及 HSL 一致性互联。[发布报道](https://www.tj.gov.cn/sy/tjxw/202612/t20261216_7688641.html)提到多种显存配置和两类 4 位浮点，未点明编码。暂不按全系列 288 GB 或原生 MXFP4、NVFP4 统计 |
+
+### 型号与配置的时间证据
+
+以下 10 种板卡配置均缺少可核实的独立正式发布日期。型号记录单列只点名产品或仅列采购要求的资料。配置记录要求同时点名型号和容量，并有实验、平台、厂商部署表或中标清单为据。这些日期只说明资料当时已记载该产品，不能用作首次上市或供货时间。综合排序优先采用配置记录，缺少配置时间时保留型号记录。
+
+“已部署”表示有平台、实验或验证节点记录。“有公开记录”涵盖只有设备列表的 BW10，以及只查到对应容量部署表、尚未独立核实实际部署的 BW100 64 GB 和 BW1100 96 GB。
+
+| 型号 | 型号记录 | 配置记录及范围 |
+| --- | --- | --- |
+| Z100 | [2021-10-11 飞桨适配](https://cloud.baidu.com/support/news?action=detail&id=2619) | [2023-09-01 地大（北京）试运行通知](https://nic.cugb.edu.cn/fwzn/gxnjspt/ptzy/)列出 8 张 32 GB 的 Z100。HBM2 类型另据论文 |
+| Z100L | [2024-05 采购需求第 54 页](https://www.ccgp-shaanxi.gov.cn/gpx-bid-file/ZF_JGBM_000003/610001/2024/5/16/8a69c8b08e467aac018f7f080b7b2291/gpx-template/8a69c7159047f00f019077d7357573da.pdf#page=54) | 需求书的编制月份不能证明交付。[上海大学 32 GB 配置](https://hpc5000.shu.edu.cn/visualization)未署部署日期 |
+| K100 | [2024-06-06 北航采购公示](https://zbcg.buaa.edu.cn/info/1048/52046.htm) | [2025-04-09 HOSFEM 首版表 5](https://arxiv.org/pdf/2504.07042v1#page=8)列出 32 GB，后续修订补充规格 |
+| K100-AI | 与容量一同确认 | [2024-11-17 北邮平台测试回复修订](https://scc.bupt.edu.cn/forum/d/563)已列出 64 GB，无法据此推断 JuZhou 平台的部署日 |
+| BW1000 | [2025-12-19 集群上线报道](https://qilinpark.nanjing.gov.cn/xwzx/qydt/202512/t20251222_5748374.html) | [2026-02-04 中标公告](https://www.ccgp.gov.cn/cggg/zygg/zbgg/202602/t20260204_26148974.htm)列出 64 GB 八卡模组 |
+| BW1100 | [2026-03-31 DAS 1.8](https://developer.sourcefind.cn/category/dynamics/detail?post_id=8f764df5-2cb6-11f1-854e-0242ac150003) | [144 GB 见 2026-05-09 提交](https://github.com/HYGON-AI/inference-cookbook-das/blob/f935b1d71d6a599884a54e07a2b3643ea2be934d/docs/model-deployment/sglang/minimax-m2.5.md#L13)，[96 GB 见 2026-11-20 提交](https://github.com/HYGON-AI/inference-cookbook-das/blob/2b1648c61ca51be3871be9a18993052a5b2693a2/docs/model-deployment/vllm/step5.md#L14) |
+| BW10、BW100、BW150 | [2026-08-21 厂商设备类型表](https://github.com/HYGON-AI/hcu-dcgm/blob/b223b72ee0c0079ad1b93a637fc96e00636f7a65/pkg/dcgm/structs.go#L751-L760) | [2026-12-06 部署表](https://github.com/HYGON-AI/inference-cookbook-das/blob/f8c6740a57c89bc6ef8b69cecfd1213a593b6539/docs/model-deployment/sglang/deepseek-v4.md#L13)列出 BW100 64 GB，未据此推断 BW10、BW150 的容量 |
 
 ### 板卡配置与矩阵指令
 

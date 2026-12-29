@@ -21,7 +21,9 @@
 
 海光的 4 条代际概览在硬件集合及详情中带有 `generationOverview: true`。按具体配置统计时，先筛选 `vendor === '海光'`，再排除这 4 条。该字段只标记已划分的代际概览，其他厂商可能仍有系列、芯片上限或规划项。
 
-硬件集合和详情均可提供可选的 `date`（发布或公布）、`documentedBy`（截至该时已有公开记录）、`launch`（上市）、`supply`（实际供货）。日期沿用资料能确认的年、月或日。以 `a800-active` 为例，`documentedBy` 为 `2023-08`，`date` 缺省，详情的 `evidence.documentedBy` 指向对应的驱动清单和归档。按公布年份统计时只读 `date`。芯片正式发布与首次公布时间不同的情况见具体条目的 `specs`，如 `ascend-910`。
+硬件集合和详情中的时间字段均可缺省。`date` 表示公布，`released` 表示正式发布，`launch` 表示上市，`supply` 表示实际供货。`modelDocumentedBy` 只确认型号已有资料，`documentedBy` 对应当前条目的具体配置或代际范围。资料时间只表明当时已有记录。采用 `YYYY`、`YYYY-Q1` 至 `YYYY-Q4`、`YYYY-MM` 或 `YYYY-MM-DD`，不补齐未知月日。例如 `ascend-910` 的 `date` 为 `2018-10-10`，`released` 为 `2019-08-23`。在详情中通过 `evidence.date` 和 `evidence.released` 分别查找原文。状态“已部署”和“有公开记录”都无法单独证明正式发布时间。
+
+前端链接中 `sort=date` 仍为综合时间。仅按公布时间使用 `sort=announced`，其他五项按字段名排序。正式发布年份筛选 `releaseYear` 接受四位年份、`known` 或 `unknown`。这些参数只适用于站内列表和矩阵，静态 JSON 返回完整集合。
 
 集合与实测文件都有 `count`。详情中的缺失字段表示资料不足，不能按零值或明确不支持处理。显存以 GB 表示，显存带宽和双向互联带宽以 GB/s 表示，标称功耗以 W 表示。
 

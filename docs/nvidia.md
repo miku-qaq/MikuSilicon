@@ -1,5 +1,9 @@
 # NVIDIA 调查与复核记录
 
+### v2.2.0 型号与配置记录
+
+[时间依据表](time-evidence.csv)中 56 个 NVIDIA 变体有 23 个可核实正式发布。H800、H20 的驱动标识和容量配置分别记载。[北京超级云计算中心讲稿第 9、20 页](https://www.dess.tsinghua.edu.cn/__local/E/CF/9E/0C92A1C18B75407812C4224621D_39428620_52A621.pdf#page=20)在 2024 年 8 月列出 H800 SXM 80 GB 和 H20 96 GB。[Pliops 白皮书第 3 页](https://pliops.com/wp-content/uploads/2025/05/Pliops-XDP-LightningAI-LLM-WHite-Paper-May-2025.pdf#page=3)在 2025 年 5 月列出 H20-3e 141 GB，未指明接口版本。下方旧版驱动时间保留用于追溯。A800 三种变体的公开记录仍不能确定正式发布日期。
+
 ### v2.1.5 Dell XE9785
 
 [Dell 产品页](https://www.dell.com/en-gb/shop/ipovw/poweredge-xe9785)的 Accelerators 栏与 [Dell PowerEdge XE 系列规格表 A04 存档](https://secureserve.co.th/uploads/product-datasheet/2026-04-01/69cc9d92b815f.pdf#page=5)第 5 页均列出 XE9785 上单个 B300 SXM6 为 270 GB、1100 W。以规格表第 9 页的修订月份 2026-03 作为公开记录。首发及供货时间未确认。

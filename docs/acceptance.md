@@ -1,6 +1,12 @@
-# MikuSilicon v2.1.9 交付与验收
+# MikuSilicon v2.2.0 交付与验收
 
 2026-12-29，在 Apple Silicon macOS 本地验收。网站入口为[生产预览](http://127.0.0.1:4173)，服务停止后在项目目录执行 `npm run preview`。首次从源码运行见 [README](../README.md)。公开站点见 [ChatGPT Sites](https://mikusilicon.mirena125194847.chatgpt.site)，版本归档见 [GitHub Releases](https://github.com/miku-qaq/MikuSilicon/releases)。下文的浏览器检查和截图均来自本地生产预览。
+
+## v2.2.0 硬件时间与依据
+
+- 与 v2.1.9 数据分支逐项比对，121 个变体 ID 不变。82 条记录的时间字段有变化，显存、带宽、功耗、峰值和精度操作记录不变。对照 130 个 API 文件和 [CSV](time-evidence.csv)，六类时间与详情证据一一对应。SQLite 检查结构版本、外键及时间缺失值。
+- 155 项自动测试、84 组跨浏览器回归和 96 项浏览器检查通过。核对 217 个静态入口、433 个 HTML 响应。详细输出见[单元测试](unit-test.txt)、[跨浏览器](cross-test.txt)、[交互检查](browser-test.txt)和[静态页面](pages-test.txt)。
+- 在 WebKit 1280、390、320 像素及 Chromium 1440 像素视口检查时间排序、筛选及页面宽度。复核深算二号季度、深算三号缺失置底、昇腾 910 公布与正式发布的切换，另在桌面版导出 BW1000 的两类记录。视口模拟未覆盖 iPad 真机。
 
 ## v2.1.9 触屏筛选与工具栏
 

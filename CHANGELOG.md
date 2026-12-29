@@ -1,3 +1,12 @@
+## MikuSilicon v2.2.0 · 2026-12-29
+
+[仅看已核实正式发布的条目](https://mikusilicon.mirena125194847.chatgpt.site/matrix?sort=released&dir=asc&releaseYear=known) · [海光四代发布时间](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E6%B5%B7%E5%85%89&dcu=generations&sort=released&dir=asc) · [版本差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.1.9...v2.2.0)
+
+- 核对 9 家厂商的 121 个条目，修订 82 个条目的时间字段，新增 38 条资料和 92 条修订记录。53 个条目有正式发布时间依据，保留资料给出的年、季度、月或日。
+- 矩阵和硬件数据库提供 6 种独立时间排序及综合排序。支持只看已核实、待核实或指定发布年份。明确区分型号与具体配置的记录，未核实的时间双向置底。
+- 海光的代际信息与 10 个板卡配置分列。深算三号注明已投入市场的证据日期，撤去缺乏独立依据的供货年份。昇腾 910 区分首次公布与正式发布。H800、H20 和 MI325X 逐配置核对。
+- 新增[时间与原始依据 CSV](https://github.com/miku-qaq/MikuSilicon/blob/v2.2.0/docs/time-evidence.csv)。JSON API v1 补充可选字段。SQLite 结构版本升至 2，新增正式发布、型号记录两列。既有变体 ID、硬件数值、理论峰值与精度支持记录不变。
+
 ## MikuSilicon v2.1.9 · 2026-12-29
 
 [海光精度矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E6%B5%B7%E5%85%89&dcu=cards&cols=fp64,fp32,tf32,fp16,bf16,e4m3fn,e5m2,int8,int4&sort=date&dir=asc) · [版本差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.1.8...v2.1.9)

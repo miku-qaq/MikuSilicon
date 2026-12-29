@@ -4,9 +4,9 @@
 
 [打开 ChatGPT Sites 站点](https://mikusilicon.mirena125194847.chatgpt.site) · [下载发布包](https://github.com/miku-qaq/MikuSilicon/releases) · [查看构建结果](https://github.com/miku-qaq/MikuSilicon/actions/workflows/ci.yml)
 
-**v2.1.9**　[版本变更](CHANGELOG.md) · [数据清单](https://mikusilicon.mirena125194847.chatgpt.site/api/v1/index.json) · [四卡训练规划](https://mikusilicon.mirena125194847.chatgpt.site/tools/planner?device=rtx-a6000) · [实测数据库](https://mikusilicon.mirena125194847.chatgpt.site/benchmarks)
+**v2.2.0**　[版本变更](CHANGELOG.md) · [数据清单](https://mikusilicon.mirena125194847.chatgpt.site/api/v1/index.json) · [四卡训练规划](https://mikusilicon.mirena125194847.chatgpt.site/tools/planner?device=rtx-a6000) · [实测数据库](https://mikusilicon.mirena125194847.chatgpt.site/benchmarks)
 
-公开站点与 GitHub 仓库分别管理权限。本版含 9 家厂商、121 个变体与规划项、44 个架构节点、25 种数值格式、2,232 条按操作记录的能力与状态及 405 条来源记录。硬件页峰值和训练工具计算值属于理论口径。另设独立实测库，保留 240 条 MLPerf Inference v5.0 整机记录与 105 个 Apple M5 矩阵乘法计时样本。
+公开站点与 GitHub 仓库分别管理权限。本版含 9 家厂商、121 个变体与规划项、44 个架构节点、25 种数值格式、2,232 条按操作记录的能力与状态及 443 条来源记录。硬件页峰值和训练工具计算值属于理论口径。另设独立实测库，保留 240 条 MLPerf Inference v5.0 整机记录与 105 个 Apple M5 矩阵乘法计时样本。
 
 [精度支持矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix) 中，点击变体数量旁的“核实情况”可查看各列的证据。3,025 个组合中，934 个有路径，931 个仅确认某项操作不受支持，1,160 个仍待核实。存储、转换和软件模拟不代表原生矩阵加速。详见[逐项统计口径](docs/precision.md#核实情况与支持范围)。
 
@@ -16,11 +16,13 @@
 
 [查看昇腾九列精度矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E5%8D%8E%E4%B8%BA&cols=fp16,bf16,e4m3fn,e5m2,hifloat8,mxfp8,e2m1,e1m2,mxfp4&sort=date&dir=asc&view=matrix)。初代 910 按 Atlas 训练系列核对，Mmad × 只表示该接口不接受此输入。950 的 E2M1、E1M2 标明“需缩放”，点开可查两侧缩放因子的类型和布局。详见[分型号核查说明](docs/vendors.md#华为昇腾)。
 
-[逐项核对表](docs/catalog-audit.md)列出每个变体的时间、核心规格和精度记录覆盖情况。121 个条目中有 84 个给出公布日期或年份。另有 33 个使用公开记录，4 个使用已确认的上市或供货时间。
+[仅看已核实正式发布的条目](https://mikusilicon.mirena125194847.chatgpt.site/matrix?sort=released&dir=asc&releaseYear=known) · [海光四代发布时间](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E6%B5%B7%E5%85%89&dcu=generations&sort=released&dir=asc) · [时间与原始依据 CSV](docs/time-evidence.csv)
+
+[逐项核对表](docs/catalog-audit.md)列出每个变体的时间、核心规格和精度覆盖。121 个条目中，85 个有公布时间，53 个有正式发布时间，两组有重叠。其余 68 个条目的正式发布栏留空。已核实的发布时间中有 44 个精确到日，另有 2 个到月、2 个到季度、5 个到年。
 
 [资料复核清单](docs/source-review.md)并排列出自动请求结果、复核途径与证据范围。[Dell B300 270 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/b300-dell) 采用 Dell A04 规格表的修订月份排序，词条保留不同手册对显存容量的两种说法。
 
-[按公布时间查看 NVIDIA](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=NVIDIA&cols=tf32,bf16,e4m3fn,e4m3fnuz,e5m2,e5m2fnuz,hifloat8,mxfp8,e2m1,e1m2,mxfp4,nvfp4,hifloat4&sort=date&dir=asc&view=matrix)。选择“公布时间”后，矩阵会在型号下标注采用的时间。缺少公布日期时，优先使用能核实的最早公开记录、上市或供货时间。点进型号可核对原始依据。公布年份筛选只取已核实的公布日期。
+[按公布时间查看 NVIDIA](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=NVIDIA&cols=tf32,bf16,e4m3fn,e4m3fnuz,e5m2,e5m2fnuz,hifloat8,mxfp8,e2m1,e1m2,mxfp4,nvfp4,hifloat4&sort=announced&dir=asc&view=matrix)。单独选择公布、正式发布、上市、实际供货、型号记录或公开记录时，缺失项始终排在末尾。“综合时间”保留旧链接的排序方式，并在每个型号下写明所用事件。可通过“更多筛选”单独选择正式发布年份、已核实或待核实。
 
 ![首页预览](docs/screens/home-light-desktop.png)
 
