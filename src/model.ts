@@ -12,6 +12,12 @@ export interface Source {
   kind?: string
 }
 export interface Fact {
+  recipe?: {
+    format: ID
+    stage: 'Fprop' | 'Dgrad' | 'Wgrad'
+    library: string
+    scope: 'recipe'
+  }
   label: string
   value: string
   refs?: ID[]

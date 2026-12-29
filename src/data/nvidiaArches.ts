@@ -156,8 +156,12 @@ export const arches: Arch[] = [
     notes: [
       f(
         '训练框架',
-        'TE 2.22 在 CC 12.0 上尚未开放 MXFP8 配方，NVFP4 也有限制。CUTLASS 3.9 已有 SM120 对应的分块内核。',
+        'CC 12.0 可单独调用 MXFP8 TN 内核，TE 2.22 全布局配方仍受限。NVFP4 软件随机舍入和 RHT 已有实现，支持表仍标为部分支持。',
         'te',
+        'te-layout',
+        'lt-tn',
+        'te-sr',
+        'te-rel',
         'cut',
       ),
       f(

@@ -36,6 +36,11 @@ function evidenceNeeded(id: string) {
 }
 function Capability({ d, id, members }: { d: Device; id: string; members?: Device[] }) {
   const rows = supports(d, id)
+  const stages = d.software.filter((f) => f.recipe?.format === id)
+  const shared =
+    members?.every(
+      (m) => JSON.stringify(m.software.filter((f) => f.recipe?.format === id)) === JSON.stringify(stages),
+    ) ?? true
   return (
     <div className="capInfo">
       {members ? (
@@ -61,6 +66,21 @@ function Capability({ d, id, members }: { d: Device; id: string; members?: Devic
           <h3>{rows.length ? '已有线索，证据不足' : '暂无对应记录'}</h3>
           <p>{evidenceNeeded(id)}</p>
           <p>待核实项不计入支持结果，也不能据此判定不支持。</p>
+        </section>
+      )}
+      {shared && stages.length > 0 && (
+        <section>
+          <h3>训练配方 · {stages[0].recipe?.library}</h3>
+          {stages.map((f) => (
+            <p key={f.label}>
+              <b>{f.recipe?.stage}　</b>
+              {f.value}
+            </p>
+          ))}
+          <details>
+            <summary>查看配方依据</summary>
+            <References ids={[...new Set(stages.flatMap((f) => f.refs ?? []))]} />
+          </details>
         </section>
       )}
       {rows.map((s, i) => (

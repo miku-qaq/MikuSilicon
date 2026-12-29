@@ -10,6 +10,21 @@ const orig = 'https://www-file.huawei.com/admin/asset/v1/pro/view/'
 const reviewed = '2026-12-29'
 const reviewedSource = (...params: Parameters<typeof src>) => ({ ...src(...params), checked: reviewed })
 export const huaweiSources = [
+  ...['HcclAllGather', 'HcclAllReduce'].map((op) =>
+    reviewedSource(
+      op.toLowerCase(),
+      vendor,
+      'HCCL · ' + op,
+      cann +
+        'document/detail/en/CANNCommunityEdition/910/commlib/hcclug/docs/en/api_ref/comm_op_interface/' +
+        op +
+        '.md',
+      'CANN 社区版 9.1.X',
+      'Supported Products 与 Parameters · dataType',
+      op === 'HcclAllGather' ? '分别核对 950PR / DT 与 A2 / A3 的传输类型' : '核对 dataType 与 op 的组合限制',
+      'API 文档',
+    ),
+  ),
   reviewedSource(
     'asc-950-system',
     vendor,
@@ -526,6 +541,18 @@ export const huaweiSources = [
   ),
 ]
 
+const gather950 =
+  '950PR / DT 的 HcclAllGather 列出 uint8、float8-e4m3、float8-e5m2、float8-e8m0 和 HiFloat8。仅传输，未规定 E4M3 的特殊值语义或 MX 分块协议。'
+const reduce = fact(
+  'HcclAllReduce · CANN 9.1.X',
+  '950PR / DT 和 Atlas A2 / A3 的 dataType 未列 uint8、FP8 或 HiFloat8。支持 bfp16 求和，prod 排除 bfp16 和 int16。不能据字节传输推断原生分块规约。',
+  'hcclallreduce',
+)
+const byteGather = fact(
+  'HcclAllGather · CANN 9.1.X',
+  '仅当平台确属 Atlas A2 / A3，传输列表包含 uint8，未列 8 位浮点类型。封装字节时需自行约定编码与缩放因子。',
+  'hcclallgather',
+)
 const hccl = fact(
   'HCCL · CANN 9.1.X',
   '通信域资源管理接口覆盖 Atlas A2、A3 与 950PR / DT。集合通信还要匹配驱动、网络和拓扑。',
@@ -861,6 +888,14 @@ const da3: Support[] = [
     ['da3', 'asc-add'],
     { operation: 'Vector 计算' },
   ),
+  ...['hifloat8', 'e5m2', 'e8m0'].map((format) =>
+    cap(format, 'conditional', gather950, ['hcclallgather', 'hcclallreduce'], {
+      operation: '集合通信 · 仅传输',
+      instruction: 'HcclAllGather',
+      software: 'CANN 9.1.X · HCCL，AllReduce 未列该类型',
+      input: format === 'hifloat8' ? 'hifloat8' : 'float8-' + format,
+    }),
+  ),
 ]
 const da3soft = [
   fact(
@@ -869,6 +904,8 @@ const da3soft = [
     'mmad',
   ),
   hccl,
+  fact('HcclAllGather · CANN 9.1.X', gather950, 'hcclallgather'),
+  reduce,
   fact(
     'CANN 9.2.5',
     '公告列出 950PR / DT 多线程与 NDR 模式跨超节点通信问题的修复。Mmad 操作数组合仍按上列独立版本核对。',
@@ -1378,6 +1415,8 @@ const bVariants: Device[] = bInfo.map(
           ...(hasA2Paper ? ['b12'] : []),
         ),
         hccl,
+        byteGather,
+        reduce,
         ...(part === '910B3'
           ? [
               fact(
@@ -1577,6 +1616,8 @@ export const huaweiDevices: Device[] = [
         'cm',
       ),
       hccl,
+      byteGather,
+      reduce,
     ],
     support: [
       ...cardA2.map((s) => ({ ...s, refs: [...s.refs, ...refs('cm1')] })),

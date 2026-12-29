@@ -31,6 +31,32 @@ function code(id: string, repo: keyof typeof projects, file: string, section: st
 export const instructionSources = [
   {
     ...src(
+      'h-channel',
+      'HYGON-AI',
+      'adapter-das · Qwen3-0.6B Channel-FP8',
+      'https://github.com/HYGON-AI/adapter-das/blob/main/docs/history/l15-readiness-202611-log.md#L564-L651',
+      '2026-11 · 启动 0129b81 / 跟踪 306c11c dirty',
+      '真实 Channel-FP8 checkpoint 启动、FP8 实际路由与 CT 组件数值闭环',
+      'SGLang 0.5.22 · baa9bef，11 月 3 日启动。后续 eager trace 的 adapter 含未提交改动。',
+      '厂商实验日志',
+    ),
+    checked: '2026-12-29',
+  },
+  {
+    ...src(
+      'h-qwen35',
+      'HYGON-AI',
+      'inference-cookbook-das · Qwen3.5',
+      'https://github.com/HYGON-AI/inference-cookbook-das/blob/main/docs/model-deployment/vllm/qwen3.5.md',
+      'main · 2026-12 快照',
+      '平台支持 · 第一批 FP8 权重',
+      'Qwen3.5-27B-Channel-FP8 的 vLLM 命令限 BW1100。',
+      '厂商部署指南',
+    ),
+    checked: '2026-12-29',
+  },
+  {
+    ...src(
       'h-z100-gfx',
       'DeepGenGroup',
       'DeepGen v1.3.1 · 目标平台清单',
@@ -431,6 +457,27 @@ export function identifyBoard(device: Device): Device {
   const code = codes[id]
   const software = [
     ...(device.software ?? []),
+    ...(id === 'bw1100'
+      ? [
+          fact(
+            'Channel-FP8 · 推理实测',
+            'BW1100 / gfx938，日志未核定显存档。HIP 6.3.26113、Torch 2.11、SGLang 0.5.22，TP1、BF16 compute。Qwen3-0.6B 权重逐通道、激活动态逐 token，跳过 lm_head。eager 与 graph 均生成。后续 eager 跟踪（306c11c，工作区有改动）记录 gfx938 F8SS 共 1008 次，未据此推断硬件编码、累加类型、FP4 或训练。',
+            'h-channel',
+            'h-xla',
+          ),
+        ]
+      : []),
+    ...(['bw1000', 'bw1100'].includes(id)
+      ? [
+          fact(
+            'vLLM · Qwen3.5-27B-Channel-FP8',
+            id === 'bw1100'
+              ? '本版提供启动命令，未核实运行结果。'
+              : '本版明确不支持该权重。仅限此部署表，其他模型和算子另核。',
+            'h-qwen35',
+          ),
+        ]
+      : []),
     ...(code
       ? [fact('设备类型', code + ' · hcu-dcgm 名称回退表。请同时核对设备实际报告的型号。', 'h-dcgm')]
       : []),

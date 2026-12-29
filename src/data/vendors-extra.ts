@@ -12,6 +12,32 @@ const reviewed = '2026-12-29'
 export const extraSources = [
   {
     ...src(
+      's5000-layer',
+      '摩尔线程',
+      '宇万智能与摩尔线程 · 国产物理智能计算栈实践',
+      'https://developer.mthreads.com/news/124',
+      '2026-12-16',
+      '图 01、02 与 FP8 核心矩阵段',
+      'S5000 单层 FP8 训练测量，分母为自身实测参考峰值。',
+      '厂商联合实验',
+    ),
+    checked: reviewed,
+  },
+  {
+    ...src(
+      's5000-mp31',
+      'MooreThreads/mate 贡献者',
+      'MP31 kernel suite · PR #12',
+      'https://github.com/MooreThreads/mate/pull/12',
+      '2026-12-11 · MUSA 5.2.0',
+      'Summary of Included Operator Families · fp8_gemm',
+      '开放提案的 Mode A / B 配置，不代表 MATE 默认分发版本。',
+      '未合入提案',
+    ),
+    checked: reviewed,
+  },
+  {
+    ...src(
       'br100-launch',
       '壁仞科技',
       '壁仞科技发布首款通用 GPU 芯片，创全球算力新纪录',
@@ -1099,6 +1125,11 @@ const mt: Device[] = [
     ],
     software: [
       fact(
+        'MP31 · FP8 Wgrad',
+        'MUSA 5.2.0，MATE 提案 #12 的 Mode B 使用 (1, 1, 128) 分组，提供 TN 和 NT 权重梯度路径。Mode A 为 (1, 128, 128) 的 NT 和 NN。提案未合入，不能据此推断默认版本或 MXFP8 支持。',
+        's5000-mp31',
+      ),
+      fact(
         'TrainingSuite 2.2.0',
         '8 卡，每卡 80 GB。多模态示例使用 Megatron Bridge 0.4.2、Megatron Core 0.19、Python 3.12 与 training-musa-adaptor。',
         's5000-bridge',
@@ -1110,6 +1141,11 @@ const mt: Device[] = [
       ),
     ],
     research: [
+      fact(
+        'FP8 · Transformer 单层训练',
+        '厂商联合实验报告单层 FP8 核心矩阵达到自身实测参考峰值的 94.92%，包括权重梯度计算。该比例不能换算为理论 TFLOP/s，也未证明整模型 FP8 收敛或具体编码。',
+        's5000-layer',
+      ),
       fact(
         'Qwen3-VL-32B-Instruct',
         '文档记录 5 步 SFT 与 100 步随机初始化训练，未验证 FP8 收敛。',

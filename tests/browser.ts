@@ -155,6 +155,28 @@ try {
     await expectText(p, '.metrics', /144 GB/)
     await expectText(p, '#overview', /DT/)
   })
+  for (const mobile of [false, true])
+    await test('训练配方与通信边界 · ' + (mobile ? '手机' : '桌面'), async () => {
+      const p = await view(mobile)
+      try {
+        await visit(p, '/matrix?vendor=NVIDIA&cols=nvfp4,mxfp8')
+        await p.locator('.matrix button.cap[aria-label*="NVFP4"][aria-label*="cvt.rs"]').first().click()
+        await expectText(p, 'dialog .capInfo', /Fprop[\s\S]*Dgrad[\s\S]*Wgrad[\s\S]*软件随机舍入/)
+        await p.locator('dialog summary').first().click()
+        assert(await p.locator('dialog .sources a[href*="nvfp4.html"]').count())
+        await p.keyboard.press('Escape')
+        await visit(p, '/hardware/bw1100')
+        await expectText(p, '#software', /Channel-FP8[\s\S]*1008/)
+        await visit(p, '/hardware/ascend-950dt')
+        await expectText(p, '#software', /HcclAllGather[\s\S]*HcclAllReduce/)
+        await visit(p, '/compare?ids=b200,rtx-pro-6000')
+        await expectText(p, '.compare', /tcgen05/)
+        await expectText(p, '.compare', /mma.sync/)
+        await check(p)
+      } finally {
+        await p.close()
+      }
+    })
   await test('04 海光 DCU 矩阵、条件与证据', async () => {
     const p = page
     await visit(p, '/matrix?vendor=海光')

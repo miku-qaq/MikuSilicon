@@ -66,6 +66,7 @@ console.table(peak.refs.map((id) => sources.get(id)))
 - 以设备 `id` 标识具体变体，不能只按型号名称连接。设备的 `arch` 关联架构 ID。
 - `peaks[].id` 与科研工具使用同一规则。按格式、计算单元、稀疏性、累加和输出生成。峰值修订或数组重排均不影响 ID。跨设备唯一键由变体 ID 和峰值 ID 共同组成。`na` 表示该条件没有列出，不能据此认定两个矩阵峰值可直接相比。
 - 峰值和精度支持按各自的 `refs` 查资料。标量字段优先使用 `evidence[字段名]`，未单列时回退到变体的 `refs`。其他事实记录优先使用自己的 `refs`，缺失时使用所属条目的共同来源。
+- 设备详情的 `software[].recipe` 可选，包含 `format`、`stage`（Fprop、Dgrad、Wgrad）、`library` 和 `scope=recipe`。同项 `value` 给出缩放及舍入条件，`refs` 连接原文。配方描述不证明该型号端到端运行成功，缺项表示尚未结构化。
 - `support` 区分原生矩阵、非矩阵、转换、存储、软件模拟、条件限制等，具体层级含义见入口的 `supportLevels`。同一格式允许多条适用条件。入口 `genericPeakFormats` 列出的 FP4、FP6、FP8 是厂商未细分的峰值族，不能推断具体编码支持。
 
 ## 实测数据与复现

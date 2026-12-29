@@ -489,7 +489,7 @@ const dtk = fact(
 )
 const das = fact(
   'DAS 1.8',
-  '第三代 DCU 有 Triton、TVM、TileLang 等编译支持。算子库提供 W4A8、W4A16、W8A8 和按通道或分块缩放的路径，未据此推断原生 FP4。',
+  '发布说明重点适配 BW1100，列出推理 FP8 KV Cache 量化和训练框架 FP8 / INT8 支持。未逐型号列出训练配方、编码或收敛实测。第三代 DCU 有 Triton、TVM、TileLang 等编译支持。算子库提供 W4A8、W4A16、W8A8 和按通道或分块缩放的路径，未据此推断原生 FP4。',
   'das',
 )
 const declared = (formats: string[], name: string, source: string, ...additional: string[]): Support[] =>
@@ -828,7 +828,7 @@ const dcu4: Device = {
   network: [
     fact('Hygon System Link', '支持与海光 CPU 一致性互联。配合第二代 Scale-up 互连芯片可设计超节点。'),
   ],
-  software: [fact('生态适配', '公告称处于送样适配阶段。尚不能将 BW1100 的软件镜像直接列为受支持。')],
+  software: [fact('生态适配', '公告称处于送样适配阶段。尚不能将 BW1100 的软件镜像直接列为受支持。', 'dc4')],
   notes: [
     fact(
       '型号范围',

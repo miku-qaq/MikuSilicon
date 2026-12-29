@@ -103,7 +103,7 @@ H800 和 H20 的封装另查[子系统属性](https://github.com/NVIDIA/gpu-admi
 1. 先查 [MIG 产品表](https://docs.nvidia.com/datacenter/tesla/mig-user-guide/latest/supported-gpus.html) 与 [CUDA 型号表](https://developer.nvidia.com/cuda/gpus)。B200 对应 GB100、CC 10.0，RTX PRO 5000 48 GB 对应 GB202、CC 12.0。72 GB 依据共用工作站产品表与同名 CC 分组，MIG 产品表尚未单列其容量。这是变体映射中应优先复核的一项。
 2. 在 [CUDA 编程指南表 34–36](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html) 查目标支持的输入类型，再按 [PTX 9.5](https://docs.nvidia.com/cuda/parallel-thread-execution/#warp-level-matrix-instructions-mma) 核实操作数、块级缩放因子及目标后缀。B200 的示例采用 `sm_100a` 下的 `tcgen05.mma`，工作站用 `sm_120a` 下的 `mma.sync`。库内记录的是可定位指令族的限定符，省略寄存器、描述符和调用参数，不能直接粘贴编译。
 3. `kind::f8f6f4` 路径不使用块级缩放因子，单独列出 E2M1、E2M3、E3M2。MXFP4 的 K=64 示例使用两组 UE8M0，NVFP4 使用四组 UE4M3 并由软件处理 FP32 张量级缩放因子。转换条目的 `cvt` 仅证明所列数据转换与打包。
-4. [Transformer Engine 2.22 矩阵及脚注](https://docs.nvidia.com/deeplearning/transformer-engine/support_matrix.html) 允许 CC 10.0 / 10.3 使用 MXFP8 和完整 NVFP4 配方。CC 12.0 的 MXFP8 配方尚未开放，NVFP4 前向可用，训练需关闭随机 Hadamard 变换和随机舍入。因此按原生指令筛查后，还要复核目标框架和算子版本。
+4. [Transformer Engine 2.22 矩阵及脚注](https://docs.nvidia.com/deeplearning/transformer-engine/support_matrix.html) 允许 CC 10.0 / 10.3 使用 MXFP8 和完整 NVFP4 配方。CC 12.0 的全布局 MXFP8 配方受限，独立 TN 另见 [cuBLASLt 表 4](https://docs.nvidia.com/cuda/cublas/)。NVFP4 脚注仍限定训练关闭 RHT 和随机舍入，但[版本记录](https://github.com/NVIDIA/TransformerEngine/releases)已列出软件随机舍入、RHT 和后续修复。因此按原生指令筛查后，还要复核目标框架和算子版本。
 5. 以 NVIDIA、原生矩阵、MXFP8 + MXFP4 + NVFP4 和显存至少 48 GB 查询。本批在“任一满足”和“同时满足”下均有 9 个结果，包括 B200、两个 B300 配置、两个 RTX PRO 5000 工作站版、三个 RTX PRO 6000 和 Rubin GPU。这只说明当前录入条目恰好同时有三种指令路径。若改成 NVFP4 和 BF16 的组合，两种查询的集合会有差异。
 
 ## 计算口径与边界

@@ -401,6 +401,51 @@ const entries: [string, string, string, string, string, string?, string?][] = [
     '第 48–140 行，Array 的存储单元、位掩码及设备端逐元素读写',
   ],
   [
+    'te-sr',
+    'Transformer Engine · E2M1 随机舍入',
+    'https://github.com/NVIDIA/TransformerEngine/pull/3281',
+    '2026-08-12 · 合入',
+    'ptx.cuh · stochastic_round_fp4_e2m1，SM120 / SM121 软件分支',
+    'NVIDIA',
+    '合入代码',
+  ],
+  [
+    'te-rel',
+    'Transformer Engine · 版本变更',
+    'https://github.com/NVIDIA/TransformerEngine/releases',
+    '2.19 / 2.21 / 2.22',
+    '2026-09-11 #3281、#3265；11-10 #3300；12-18 #3669、#3708',
+    'NVIDIA',
+    '发布记录',
+  ],
+  [
+    'te-layout',
+    'Transformer Engine · PyTorch 配方检测',
+    'https://raw.githubusercontent.com/NVIDIA/TransformerEngine/v2.22/transformer_engine/pytorch/quantization.py',
+    'v2.22',
+    '第 155–156、272–273 行，所有 GEMM 布局与默认配方',
+    'NVIDIA',
+    '厂商开源代码',
+  ],
+  [
+    'te-roles',
+    'Transformer Engine · NVFP4',
+    'https://docs.nvidia.com/deeplearning/transformer-engine/features/low_precision_training/nvfp4/nvfp4.html',
+    '2.22.0',
+    '1D / 2D scaling、Stochastic rounding、Random Hadamard Transform，图 4',
+    'NVIDIA',
+    '训练库文档',
+  ],
+  [
+    'lt-tn',
+    'cuBLASLt · FP8 布局与块缩放',
+    'https://docs.nvidia.com/cuda/cublas/',
+    '13.5',
+    'Scaling Mode Support Overview、§3.1.4.4、cublasLtMatmul 表 4 前的 TN 条件',
+    'NVIDIA',
+    'API 文档',
+  ],
+  [
     'te',
     'Transformer Engine · Datatype and hardware support matrix',
     'https://docs.nvidia.com/deeplearning/transformer-engine/support_matrix.html',
@@ -1074,7 +1119,10 @@ const base: Source[] = entries.map(
     section,
     org,
     kind,
-    checked: reviewed.has(id) ? '2026-12-29' : checked,
+    checked:
+      ['te', 'te-sr', 'te-rel', 'te-layout', 'te-roles', 'lt-tn'].includes(id) || reviewed.has(id)
+        ? '2026-12-29'
+        : checked,
   }),
 )
 export const sources = [...base, ...timelineSources]

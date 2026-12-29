@@ -205,7 +205,7 @@ const gpuSource = (id: string, title: string, url: string) =>
     title,
     url,
     '2026-12 页面',
-    'GPU / Memory / Board Specifications',
+    'GPU / Memory / Board Specifications' + (['rx69', 'rx79'].includes(id) ? '、OS Support' : ''),
     '单加速器标称参数，稀疏按 Structured Sparsity 单列',
   )
 const platform = ['mi300x', 'mi325x', 'mi350x', 'mi355x']
@@ -336,7 +336,38 @@ const productAnnouncements = {
   mi455x: 'mi455x-release',
   mi450x: 'mi400-update',
 } as const
+const fluxGuide = 'https://rocm.docs.amd.com/projects/primus/en/v26.8/04-technical-guides/diffusion-models/'
 export const amdSources = [
+  reviewedSource(
+    'primus-mi300x',
+    vendor,
+    'Primus · FP8 training for Flux models',
+    fluxGuide + 'fp8_training.html',
+    '26.8',
+    'Quick start、FP8 model configuration',
+    'MI300X 延迟缩放配置，示例的 E4M3 / E5M2 名称不界定位流。',
+    '训练库文档',
+  ),
+  reviewedSource(
+    'primus-mi355x',
+    vendor,
+    'Primus · MXFP4 training for Flux models',
+    fluxGuide + 'mxfp4_training.html',
+    '26.8',
+    'Configuration、Knob semantics、Quick start、1000 iters 结果',
+    'MI355X 的 Flux 12B 单机八卡冒烟测试与两种反向配置。',
+    '训练库文档',
+  ),
+  reviewedSource(
+    'primus-backward',
+    vendor,
+    'Primus · MXFP4 local autograd',
+    'https://raw.githubusercontent.com/AMD-AGI/Primus/main/primus/backends/megatron/core/extensions/primus_turbo_mxfp4_local.py',
+    'main · 2026-12 快照',
+    'backward · ctx.backward_is_fp8，第 604–641 行',
+    '混合反向分支的 grad_input 和 grad_weight 两次调用。代码快照与 26.8 发行版分开核对。',
+    '厂商开源代码',
+  ),
   ...launchSources,
   {
     ...src(
@@ -1340,6 +1371,46 @@ const instinct: Device[] = instData.map(
                 'Linux 兼容表列 ' + family(g) + ' 系列，LLVM 目标 ' + cover + '。驱动与固件需配套。',
                 'rocm',
               ),
+              ...(id === 'mi300x'
+                ? [
+                    fact(
+                      'Primus 26.8 · Flux FP8',
+                      'TE 延迟缩放示例选 E4M3，amax 历史长度 1024、most_recent，启用 FP8 Wgrad。可选 hybrid 使用 E4M3 激活与 E5M2 梯度。配置名不能证明 OCP 位流，gfx942 原生路径按 FNUZ 解读。',
+                      'primus-mi300x',
+                      'amd-hip',
+                    ),
+                  ]
+                : []),
+              ...(id === 'mi355x'
+                ? [
+                    {
+                      ...fact(
+                        'MXFP4 · Fprop',
+                        'Flux 12B 的 local 配方只量化并行线性层 MMA 输入。权重与激活为 E2M1，每 32 个值共享 E8M0。注意力和跨卡通信保留 BF16。',
+                        'primus-mi355x',
+                      ),
+                      recipe: {
+                        format: 'mxfp4',
+                        stage: 'Fprop',
+                        library: 'AMD Primus 26.8',
+                        scope: 'recipe',
+                      },
+                    } as const,
+                    ...(['Dgrad', 'Wgrad'] as const).map(
+                      (stage) =>
+                        ({
+                          ...fact(
+                            'MXFP4 · ' + stage,
+                            (stage === 'Dgrad' ? '输出梯度与权重' : '激活与输出梯度') +
+                              '参与计算。配方默认 MXFP4 反向，梯度量化可选随机舍入。混合模式改用逐张量 E5M2 与 hipBLASLt。main 分支分别计算输入和权重梯度。',
+                            'primus-mi355x',
+                            'primus-backward',
+                          ),
+                          recipe: { format: 'mxfp4', stage, library: 'AMD Primus 26.8', scope: 'recipe' },
+                        }) as const,
+                    ),
+                  ]
+                : []),
               fact(
                 '框架与通信',
                 '该版兼容表列 RCCL 2.32.3 与 PyTorch 2.14.0 / 2.15.0，具体模型和低精度内核另受架构限制。',
@@ -1349,6 +1420,11 @@ const instinct: Device[] = instData.map(
       research:
         id === 'mi355x'
           ? [
+              fact(
+                'Flux 12B · 端到端冒烟测试',
+                'Primus 26.8 文档记录单机 8 张 MI355X、TP=1、FP4:AITER、调优 CSV，完成 1000 步。调优表来自内部渠道，公开默认表性能可能不同。不能据此判断收敛或相对 BF16 加速。',
+                'primus-mi355x',
+              ),
               fact(
                 'MLPerf Training 6.0',
                 'AMD 在 Llama 2 70B 微调及 Llama 3.1 8B 预训练中使用 MXFP4，提交涉及 Primus 编排。不同模型的收敛需要重新验证。',
@@ -1715,7 +1791,13 @@ for (const [
             'amd-specs',
           ),
         ]
-      : [fact('操作系统', '官方产品表列有 Windows 与 Linux x86-64。深度学习框架兼容性需另查。')],
+      : [
+          fact(
+            '操作系统',
+            '产品页列有 Windows 10 / 11 64 位和 Linux x86-64。深度学习框架兼容性需另查。',
+            source,
+          ),
+        ],
     support,
     peaks: rates,
     refs: refs(

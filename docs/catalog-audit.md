@@ -124,14 +124,14 @@
 | [昇腾 910B · 910B3 · 64 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-910b3) · 具体配置 | 已部署 | 公开记录 2026-02 | 2022-11-24 | 2026-02 | — | — | — | — | 64 | HBM | 1600 | — | 1 | 16 | 6 / 8 / 0 / 11 | v-asc-soc-2022、v-dual |
 | [昇腾 910B · 910B4 · 32 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-910b4) · 具体配置 | 已部署 | 公开记录 2026-02 | 2022-11-24 | 2026-02 | — | — | — | — | 32 | HBM | 800 | — | 0 | 16 | 6 / 8 / 0 / 11 | v-asc-soc-2022、v-dual |
 | [昇腾 910C · CloudMatrix384 · 128 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-910c) · 具体配置 | 已部署 | 公开记录 2025-06-15 | — | 2025-06-15 | — | — | — | — | 128 | 封装内堆叠内存 | 3200 | — | 2 | 16 | 6 / 8 / 0 / 11 | v-cm1 |
-| [昇腾 950DT · 144 GB · 芯片上限](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-950dt) · 芯片 | 已发布 | 公布 2025-09-18 | — | — | 2025-09-18 | — | — | — | 144 | HBM · HiZQ 2.0 | 4000 | — | 12 | 27 | 15 / 0 / 0 / 10 | v-hc25 |
-| [昇腾 950PR · 128 GB · 芯片上限](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-950pr) · 芯片 | 已发布 | 公布 2025-09-18 | — | — | 2025-09-18 | — | — | — | 128 | HBM · HiBL 1.0 | 1600 | — | 12 | 27 | 15 / 0 / 0 / 10 | v-hc25 |
+| [昇腾 950DT · 144 GB · 芯片上限](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-950dt) · 芯片 | 已发布 | 公布 2025-09-18 | — | — | 2025-09-18 | — | — | — | 144 | HBM · HiZQ 2.0 | 4000 | — | 12 | 30 | 15 / 0 / 0 / 10 | v-hc25 |
+| [昇腾 950PR · 128 GB · 芯片上限](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-950pr) · 芯片 | 已发布 | 公布 2025-09-18 | — | — | 2025-09-18 | — | — | — | 128 | HBM · HiBL 1.0 | 1600 | — | 12 | 30 | 15 / 0 / 0 / 10 | v-hc25 |
 | [昇腾 960DT · 芯片规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-960dt) · 预告与规划 | 路线图 | 公布 2026-09-17 | — | — | 2026-09-17 | — | — | — | — | — | — | — | 0 | 1 | 不计入 | v-hc26 |
 | [昇腾 960PR · 芯片规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-960pr) · 预告与规划 | 路线图 | 公布 2026-09-17 | — | — | 2026-09-17 | — | — | — | — | — | — | — | 0 | 1 | 不计入 | v-hc26 |
 | [昇腾 970 · 芯片规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-970) · 预告与规划 | 路线图 | 公布 2025-09-18 | — | — | 2025-09-18 | — | — | — | — | — | — | — | 0 | 0 | 不计入 | v-hc25 |
 | [昇腾 980 · 芯片规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-980) · 预告与规划 | 路线图 | 公布 2026-09-17 | — | — | 2026-09-17 | — | — | — | — | — | — | — | 0 | 0 | 不计入 | v-hc26 |
-| [昇腾 950PR · Atlas 350 · 112 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/atlas-350) · 具体配置 | 已上市 | 公布 2026-03-20 | — | — | 2026-03-20 | 2026-03-20 | 2026-03-20 | — | 112 | HBM | 1400 | 600 | 0 | 28 | 16 / 0 / 0 / 9 | v-a350launch |
-| [昇腾 950DT · Atlas 950 SuperPoD · 每颗 96 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/atlas-950-superpod-96) · 具体配置 | 已上市 | 上市 2026-09-17 | — | — | — | — | 2026-09-17 | — | 96 | 片上内存 | 4000 | — | 0 | 27 | 15 / 0 / 0 / 10 | v-pod |
+| [昇腾 950PR · Atlas 350 · 112 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/atlas-350) · 具体配置 | 已上市 | 公布 2026-03-20 | — | — | 2026-03-20 | 2026-03-20 | 2026-03-20 | — | 112 | HBM | 1400 | 600 | 0 | 31 | 16 / 0 / 0 / 9 | v-a350launch |
+| [昇腾 950DT · Atlas 950 SuperPoD · 每颗 96 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/atlas-950-superpod-96) · 具体配置 | 已上市 | 上市 2026-09-17 | — | — | — | — | 2026-09-17 | — | 96 | 片上内存 | 4000 | — | 0 | 30 | 15 / 0 / 0 / 10 | v-pod |
 
 ### 壁仞
 

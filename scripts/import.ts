@@ -240,6 +240,21 @@ export function validate(data: Catalog) {
       const override = (d as unknown as Record<string, unknown>)[field + 'Unit']
       check(override === undefined || override === units[field], name + '/' + field + ' 单位冲突')
     }
+    const stages = new Set<string>()
+    for (const fact of d.software) {
+      if (!fact.recipe) continue
+      const { format, stage, library, scope } = fact.recipe
+      const key = JSON.stringify([format, library, stage])
+      check(
+        formatIds.has(format) &&
+          filled(library) &&
+          scope === 'recipe' &&
+          ['Fprop', 'Dgrad', 'Wgrad'].includes(stage),
+        name + ' 训练配方无效',
+      )
+      check(!!fact.refs?.length && !stages.has(key), name + ' 训练配方重复或缺少独立证据')
+      stages.add(key)
+    }
     const seen = new Map<string, string>()
     for (const s of d.support) {
       const context = name + '/支持/' + s.format

@@ -150,6 +150,22 @@ function encodingPaths(code: number, hw: string[], block: boolean): Support[] {
   return paths
 }
 
+const sr12 =
+  'TE 2.22 支持表脚注 4 仍限定前向或关闭 RHT 与随机舍入的训练。SM120/121 自 2.19 有 E2M1 软件随机舍入，不能据此认定原生 cvt.rs。2.21 加入 RHT，2.22 修复列向 RHT 断言。完整训练需按构建验证。'
+const mx12 =
+  'TE 2.22 的 PyTorch 检测拒绝 CC 12.x 全布局 MXFP8 配方。独立 cuBLASLt 13.5 块缩放 FP8 可走 TN（A 转置、B 不转置），需 16 字节对齐、VEC32_UE8M0 和 FP32 计算。'
+const role = (stage: NonNullable<Fact['recipe']>['stage'], detail: string): Fact => ({
+  ...f('NVFP4 · ' + stage, detail, 'te-roles'),
+  recipe: { format: 'nvfp4', stage, library: 'Transformer Engine 2.22', scope: 'recipe' },
+})
+const roles = [
+  role('Fprop', 'TE 2.22 默认激活按 16 个值一组，权重按 16×16 分块。可关闭权重二维量化。'),
+  role('Dgrad', '输出梯度与权重参与输入梯度计算。梯度沿一维每 16 个值一组，默认仅梯度使用随机舍入。'),
+  role(
+    'Wgrad',
+    '沿列量化输入激活与输出梯度。RHT 要求两者为 BF16，可单独关闭。此处描述配方，未验证端到端收敛。',
+  ),
+]
 function scaled(cc: string, evidence: string[]): Support[] {
   const consumer = cc === '12.0'
   const target = consumer ? 'sm_120a' : cc === '10.0' ? 'sm_100a' : cc === '10.3' ? 'sm_103a' : 'sm_107a'
@@ -172,7 +188,7 @@ function scaled(cc: string, evidence: string[]): Support[] {
     cc === '10.7'
       ? '未在 TE 2.22 的产品分组中单列 Rubin，需按版本复核。'
       : consumer
-        ? 'TE 2.22 支持前向。训练须关闭随机 Hadamard 变换与随机舍入。'
+        ? sr12
         : 'TE 2.22 的 NVFP4BlockScaling 支持完整训练配方。'
   const api = consumer
     ? 'CUTLASS 3.9 的 SM120 实例'
@@ -219,12 +235,12 @@ function scaled(cc: string, evidence: string[]): Support[] {
         api +
         (format === 'mxfp8'
           ? consumer
-            ? '。TE 2.22 暂不支持 SM120 的 MXFP8 配方。'
+            ? '。' + mx12
             : cc === '10.7'
               ? '。TE 的 Rubin 支持待核。'
               : '。TE 2.22 支持 MXFP8BlockScaling。'
           : '。训练路径须另核具体算子。'),
-      refs: [...hw, ...refs('cut', 'te')],
+      refs: [...hw, ...refs('cut', 'te', ...(consumer && format === 'mxfp8' ? ['lt-tn', 'te-layout'] : []))],
     })),
     {
       ...block,
@@ -235,10 +251,10 @@ function scaled(cc: string, evidence: string[]): Support[] {
       scale: '沿 K 每 32 个值共享一个 UE8M0 缩放因子',
       software:
         cc === '10.7'
-          ? 'cuBLASLt 13.5 Update 1 提供 CUBLASLT_MATMUL_MATRIX_SCALE_VEC32_UE8M0。'
+          ? 'cuBLASLt 13.5 的 CC 10.7 FP4 路径提供 CUBLASLT_MATMUL_MATRIX_SCALE_VEC32_UE8M0。'
           : api + '。具体矩阵形状与库的实例化列表须分别核对。',
       detail: target + ' 的 mxf4 路径在 K=64 时使用两组块级缩放因子，其精度和共享粒度均与 NVFP4 不同。',
-      refs: [...hw, ...refs('cut')],
+      refs: [...hw, ...refs('cut', ...(cc === '10.7' ? ['lt-tn'] : []))],
     },
     {
       ...block,
@@ -251,7 +267,7 @@ function scaled(cc: string, evidence: string[]): Support[] {
         target +
         ' 的 mxf4nvf4 在 K=64 时使用四组块级缩放因子，张量级缩放因子由软件处理。算子若输出 BF16，还需写回转换。',
       software: api + '。' + te,
-      refs: [...hw, ...refs('nvfp', 'te', 'cut')],
+      refs: [...hw, ...refs('nvfp', 'te', 'cut', 'te-roles', ...(consumer ? ['te-sr', 'te-rel'] : []))],
     },
   ]
 }
@@ -316,11 +332,14 @@ export function cuda(
             : code === 90
               ? '支持逐张量 FP8。FP8 分块配方还要求 CUDA 12.9 或更新版本，和 MXFP8 是两种策略。'
               : code === 120
-                ? '逐张量 FP8 可用。MXFP8 配方未开放，NVFP4 训练要求关闭 RHT 与随机舍入。'
+                ? '逐张量 FP8 可用。' + mx12
                 : '支持 MXFP8BlockScaling 及 NVFP4BlockScaling。库默认配方和用户显式选择可能不同。',
         'te',
+        ...(code === 120 ? ['te-layout', 'lt-tn'] : []),
       ),
     )
+  if (code === 120) software.push(f('NVFP4 · SM120/121', sr12, 'te', 'te-sr', 'te-rel'))
+  if ([100, 103, 120].includes(code)) software.push(...roles)
   if ([100, 120].includes(code))
     software.push(
       f(
