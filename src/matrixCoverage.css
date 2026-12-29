@@ -113,44 +113,6 @@
     gap: 4px 10px;
   }
 }
-@media (max-width: 570px) {
-  .toolbar:has(.mcTrigger) {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .toolbar:has(.mcTrigger) .directoryCount {
-    flex-basis: 100%;
-    justify-content: space-between;
-  }
-  .toolbar:has(.mcTrigger) > .row:has(.mcTrigger) {
-    display: flex;
-    flex-wrap: wrap;
-    flex: 1;
-    justify-content: space-between;
-  }
-  .toolbar:has(.mcTrigger) select[aria-label='排序'] {
-    min-width: 0;
-    width: min(25vw, 100px);
-    padding-inline: 4px;
-  }
-  .toolbar:has(.mcTrigger) .mcTrigger {
-    padding-inline: 6px;
-    gap: 4px;
-  }
-  .toolbar:has(.mcTrigger) .seg a {
-    padding-inline: 6px;
-  }
-}
-@media (max-width: 370px) {
-  .toolbar:has(.mcTrigger) .seg a {
-    padding-inline: 5px;
-  }
-  .toolbar:has(.mcTrigger) .mcTrigger span {
-    display: none;
-  }
-}
-
 .sheet:has(> .coverage) > .row:first-child {
   position: sticky;
   top: 0;

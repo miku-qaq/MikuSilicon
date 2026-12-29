@@ -183,19 +183,25 @@ export function Scroller({ children, id, cls = '' }: { children: ReactNode; id: 
     </div>
   )
 }
-function Resize({ id, width, set }: { id: string; width: number; set: (n: number) => void }) {
+function Resize({ id, width, set }: { id: string; width?: number; set: (n: number) => void }) {
+  // Start resizing an automatic matrix column from its rendered width.
+  const currentWidth = (button: HTMLButtonElement) => width ?? button.closest('th')!.offsetWidth
   return (
     <button
       className="resize"
       aria-label={'调整列宽 ' + id}
       onKeyDown={(e) => {
-        if (['ArrowLeft', 'ArrowRight'].includes(e.key)) set(width + (e.key === 'ArrowLeft' ? -12 : 12))
+        if (['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+          e.preventDefault()
+          set(currentWidth(e.currentTarget) + (e.key === 'ArrowLeft' ? -12 : 12))
+        }
       }}
       onPointerDown={(e) => {
-        const start = e.clientX
+        const start = e.clientX,
+          initialWidth = currentWidth(e.currentTarget)
         e.currentTarget.setPointerCapture(e.pointerId)
         const t = e.currentTarget
-        t.onpointermove = (m) => set(width + m.clientX - start)
+        t.onpointermove = (m) => set(initialWidth + m.clientX - start)
         t.onlostpointercapture = () => {
           t.onpointermove = null
         }
@@ -300,11 +306,11 @@ function Matrix({
                 fold.includes(k)
                   ? [<th key={k}>{fs.length} 项</th>]
                   : fs.map((f) => (
-                      <th key={f.id} style={{ minWidth: size[f.id] || 108 }}>
+                      <th key={f.id} style={{ minWidth: size[f.id] }}>
                         <a href={'/formats/' + f.id}>{f.name}</a>
                         <Resize
                           id={f.name}
-                          width={size[f.id] || 108}
+                          width={size[f.id]}
                           set={(n) => {
                             const x = { ...size, [f.id]: Math.max(98, n) }
                             width(x)
@@ -664,7 +670,7 @@ export default function Directory() {
           </div>
         )}
         {showDcu && (
-          <div className="row formatPick">
+          <div className="row dcuScope">
             <div className="seg" role="group" aria-label="海光 DCU 条目类型">
               {[
                 ['', '全部'],
@@ -682,7 +688,7 @@ export default function Directory() {
                 </button>
               ))}
             </div>
-            <small>代际概览汇总代表配置，单卡规格请查看具体型号。</small>
+            <small>代际概览仅列代表配置，单卡规格请看具体型号。</small>
           </div>
         )}
         <div className="row precisionBar">
@@ -692,34 +698,37 @@ export default function Directory() {
             {pick ? '收起' : '所有格式'}
             <ChevronDown />
           </button>
-          <div className="seg">
-            {[
-              ['all', '同时满足'],
-              ['any', '任一满足'],
-            ].map(([k, v]) => (
-              <button
-                key={k}
-                className={get('match', 'all') === k ? 'on' : ''}
-                onClick={() => patch({ match: k })}
-              >
-                {v}
-              </button>
-            ))}
-          </div>
-          <select
-            aria-label="支持层级"
-            value={get('level')}
-            onChange={(e) => patch({ level: e.target.value })}
-          >
-            <option value="">全部支持层级</option>
-            {Object.entries(levels)
-              .filter(([k]) => k !== 'no' && k !== 'unknown')
-              .map(([k, v]) => (
-                <option key={k} value={k}>
+          <div className="precisionRules">
+            <div className="seg" role="group" aria-label="匹配方式">
+              {[
+                ['all', '同时满足'],
+                ['any', '任一满足'],
+              ].map(([k, v]) => (
+                <button
+                  key={k}
+                  aria-pressed={get('match', 'all') === k}
+                  className={get('match', 'all') === k ? 'on' : ''}
+                  onClick={() => patch({ match: k })}
+                >
                   {v}
-                </option>
+                </button>
               ))}
-          </select>
+            </div>
+            <select
+              aria-label="支持层级"
+              value={get('level')}
+              onChange={(e) => patch({ level: e.target.value })}
+            >
+              <option value="">全部支持层级</option>
+              {Object.entries(levels)
+                .filter(([k]) => k !== 'no' && k !== 'unknown')
+                .map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+            </select>
+          </div>
         </div>
         {pick &&
           families.map((f) => (
@@ -775,7 +784,7 @@ export default function Directory() {
           )}
           <HiddenDevices visibility={visibility} filtered={filtered} />
         </div>
-        <div className="row">
+        <div className="row directoryActions">
           <select
             aria-label="排序"
             value={sort}
@@ -789,7 +798,7 @@ export default function Directory() {
             ))}
           </select>
           {sort && (
-            <button className="btn" onClick={() => by(sort)}>
+            <button className="btn sortDirection" onClick={() => by(sort)}>
               {desc ? '降序' : '升序'}
             </button>
           )}

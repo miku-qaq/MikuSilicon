@@ -1,4 +1,10 @@
+.pl-presets:has(.pl-first-presets) {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  flex-basis: 332px;
+}
 .pl-first-presets {
+  grid-column: 1 / -1;
   color: var(--muted);
   font-size: 12px;
   font-weight: 520;
@@ -6,6 +12,9 @@
 .pl-peer-context {
   flex: 0 0 100%;
   min-width: 0;
+}
+.pl-peer-context .pl-context {
+  text-wrap: pretty;
 }
 .pl-peer-block {
   display: flex;
@@ -33,10 +42,15 @@
   color: var(--accent);
   font-weight: 600;
 }
-@media (max-width: 350px) {
-  .pl-first-presets {
-    flex-basis: 100%;
+@media (max-width: 780px) {
+  .pl-presets:has(.pl-first-presets) {
+    flex-basis: 296px;
   }
+  .pl-presets:has(.pl-first-presets) button {
+    padding-inline: 3px;
+  }
+}
+@media (max-width: 350px) {
   .pl-controls:has(.pl-peer-context) + .pl-bits .pl-segment:only-child button {
     width: 29px;
   }

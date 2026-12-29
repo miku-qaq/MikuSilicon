@@ -415,12 +415,12 @@ function Architectures() {
   return (
     <>
       <Heading title="架构图谱" description="按架构公开时间浏览计算单元的演进，沿芯片找到具体产品变体。" />
-      <div className="row between">
-        <div className="seg">
-          <button className={!tree ? 'on' : ''} onClick={() => patch({ view: '' })}>
+      <div className="row between archFilters">
+        <div className="seg" role="group" aria-label="架构视图">
+          <button aria-pressed={!tree} className={!tree ? 'on' : ''} onClick={() => patch({ view: '' })}>
             发展时间线
           </button>
-          <button className={tree ? 'on' : ''} onClick={() => patch({ view: 'tree' })}>
+          <button aria-pressed={tree} className={tree ? 'on' : ''} onClick={() => patch({ view: 'tree' })}>
             家族关系图
           </button>
         </div>

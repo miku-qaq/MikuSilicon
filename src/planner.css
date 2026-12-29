@@ -10,6 +10,7 @@
   align-items: start;
 }
 .planner details {
+  container-type: inline-size;
   border: 1px solid var(--line);
   border-radius: 10px;
   margin-bottom: 15px;
@@ -99,5 +100,11 @@
   }
   .strategy {
     grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@container (max-width: 374px) {
+  .planner .inputs label:has([data-snapshot='attention'], [data-snapshot='zero']) {
+    grid-column: 1 / -1;
   }
 }

@@ -17,6 +17,9 @@
   --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
   --max: 1250px;
   --head: 68px;
+  --control-h: 38px;
+  --control-radius: 8px;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23596978' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   color-scheme: light;
   font:
     14px/1.6 'Inter Variable',
@@ -40,6 +43,7 @@
   --hero: #101e20;
   --grid: #235453;
   --warning: #ffc377;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23b5c3ce' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   color-scheme: dark;
 }
 * {
@@ -78,10 +82,35 @@ input:not([type='checkbox'], [type='range'], [type='radio']),
 select,
 textarea {
   padding: 0 11px;
-  min-height: 38px;
+  min-height: var(--control-h);
+  margin: 0;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   background: var(--panel);
+}
+/* WebKit's native single-line menu can ignore min-height. Keep the
+   platform picker and keyboard semantics, drawing only the closed field. */
+select:where(:not([multiple], [size])) {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-inline-end: calc(var(--select-inset, 10px) + 20px);
+  background-image: var(--select-arrow);
+  background-repeat: no-repeat;
+  background-position: right var(--select-inset, 10px) center;
+  background-size: 16px 16px;
+  text-overflow: ellipsis;
+}
+@media (forced-colors: active) {
+  select:where(:not([multiple], [size])) {
+    appearance: auto;
+    background-image: none;
+    padding-inline-end: 4px;
+  }
+}
+@media (hover: hover) {
+  :is(select, textarea, input:not([type='checkbox'], [type='radio'], [type='range'])):enabled:hover {
+    border-color: var(--accent);
+  }
 }
 input[type='checkbox'],
 input[type='radio'] {
@@ -280,8 +309,8 @@ kbd,
 .btn,
 .icon,
 .chip {
-  border-radius: 8px;
-  height: 38px;
+  border-radius: var(--control-radius);
+  height: var(--control-h);
   padding: 0 14px;
   border: 1px solid var(--border);
   background: var(--panel);
@@ -1247,6 +1276,7 @@ footer .brand img {
 }
 .seg {
   display: inline-flex;
+  min-height: var(--control-h);
   gap: 2px;
   background: var(--soft);
   padding: 4px;
@@ -1256,12 +1286,21 @@ footer .brand img {
 }
 .seg button,
 .seg a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  line-height: 1.4;
   border-radius: 6px;
-  padding: 5px 11px;
+  padding: 4px 11px;
   white-space: nowrap;
   font-weight: 530;
   color: var(--muted);
   font-size: 13px;
+}
+.seg > :focus-visible {
+  outline-offset: -2px;
+  outline-width: 2px;
 }
 .seg .on {
   color: var(--accent);
@@ -1953,7 +1992,7 @@ dialog::backdrop {
 }
 .fields {
   display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr auto;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 13px;
   align-items: end;
 }
@@ -1974,8 +2013,15 @@ dialog::backdrop {
   font-weight: 430;
 }
 .fields.advanced {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  margin-top: 15px;
+  margin-top: 13px;
+}
+.fields label:has([type='checkbox']) {
+  align-items: center;
+  min-height: 30px;
+  cursor: pointer;
+}
+.fields [type='checkbox'] {
+  accent-color: var(--accent);
 }
 .precisionBar,
 .applied {
@@ -1983,14 +2029,50 @@ dialog::backdrop {
   padding-top: 16px;
   border-top: 1px solid var(--line);
 }
-.precisionBar .seg {
-  margin-left: auto;
-}
+.precisionBar,
 .formatPick {
-  padding-top: 12px;
+  display: grid;
+  grid-template-columns: 72px repeat(6, minmax(0, 90px)) minmax(300px, 1fr);
+  gap: 9px;
 }
-.formatPick small {
-  min-width: 70px;
+.precisionRules {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.filters .chip,
+.precisionBar .more {
+  min-height: var(--control-h);
+  height: auto;
+  border-radius: var(--control-radius);
+  padding: 4px 8px;
+}
+.precisionBar .more {
+  gap: 4px;
+  padding-inline: 0;
+}
+.precisionBar .more[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.precisionBar .more:not([aria-expanded='true']):hover svg {
+  transform: translateY(2px);
+}
+.precisionBar .chip.on,
+.formatPick .chip.on {
+  border-color: var(--accent);
+}
+.formatPick,
+.dcuScope {
+  padding-top: 10px;
+}
+.dcuScope small {
+  text-wrap: pretty;
+}
+.applied .chip {
+  max-width: 100%;
+  padding-inline: 12px;
+  overflow-wrap: anywhere;
 }
 .applied {
   margin-top: 14px;
@@ -2132,7 +2214,8 @@ dialog::backdrop {
   color: var(--accent);
   min-width: 85px;
 }
-.matrix tr:nth-child(2) th {
+.matrix thead tr:nth-child(2) th {
+  min-width: clamp(98px, 7.8vw, 108px);
   background: var(--panel);
   color: var(--text);
 }
@@ -2306,9 +2389,7 @@ dialog::backdrop {
   .fields.advanced {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .precisionBar .seg {
-    margin-left: 0;
-  }
+
   .product {
     gap: 25px;
     grid-template-columns: 30% minmax(0, 1fr);
@@ -2320,6 +2401,16 @@ dialog::backdrop {
     padding: 0 15px;
   }
 }
+@media (max-width: 1120px) {
+  .precisionBar,
+  .formatPick {
+    grid-template-columns: 72px repeat(6, minmax(0, 1fr));
+  }
+  .precisionRules {
+    grid-column: 2/-1;
+    justify-content: flex-start;
+  }
+}
 @media (max-width: 760px) {
   .filters {
     padding: 13px;
@@ -2329,24 +2420,53 @@ dialog::backdrop {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 9px;
   }
+  .fields label > :is(select, input) {
+    font-size: 13px;
+    padding-inline-start: 9px;
+  }
+  .fields select,
+  .precisionBar select {
+    --select-inset: 7px;
+  }
   .precisionBar,
   .applied,
-  .formatPick {
+  .formatPick,
+  .dcuScope {
     gap: 7px;
   }
+  .precisionBar,
+  .formatPick {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .precisionBar strong,
+  .formatPick small,
+  .precisionRules {
+    grid-column: 1/-1;
+  }
+  .precisionBar,
+  .applied {
+    margin-top: 13px;
+    padding-top: 13px;
+  }
   .precisionBar .chip,
+  .precisionBar .more,
   .formatPick .chip,
   .applied .chip {
     font-size: 12px;
-    padding: 0 8px;
+    padding-inline: 4px;
+  }
+  .applied .chip {
+    padding-inline: 9px;
+  }
+  .precisionRules {
+    gap: 7px;
   }
   .precisionBar select {
     font-size: 12px;
-    max-width: 126px;
   }
   .precisionBar .seg button {
     font-size: 12px;
-    padding: 5px 7px;
+    padding-inline: 6px;
   }
   .precisionBar strong {
     font-size: 12px;
@@ -2414,7 +2534,7 @@ dialog::backdrop {
     max-width: 100%;
   }
   .toolbar .seg a {
-    padding: 5px 8px;
+    padding-inline: 8px;
   }
   .cols {
     right: auto;
@@ -2458,6 +2578,97 @@ dialog::backdrop {
     padding-left: 0;
   }
 }
+@media (max-width: 620px) {
+  .precisionBar > :is(.chip, .more),
+  .formatPick .chip {
+    grid-column: span 2;
+  }
+  .precisionRules {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+  }
+  .precisionRules .seg button,
+  .dcuScope .seg button,
+  .archFilters .seg button {
+    flex: 1;
+  }
+  .archFilters > * {
+    width: 100%;
+  }
+  .archFilters > .row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dcuScope .seg,
+  .precisionRules select {
+    width: 100%;
+  }
+  .dcuScope small {
+    font-size: 12px;
+  }
+  .precisionRules select {
+    padding-inline-start: 8px;
+  }
+}
+
+/* Keep the sort pair and the three view actions together on phones. */
+@media (max-width: 570px) {
+  .toolbar:has(.directoryActions) {
+    gap: 8px;
+  }
+  .directoryCount {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .toolbar .directoryActions {
+    display: grid;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 6px;
+  }
+  .directoryActions:has(.sortDirection) {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+  }
+  .directoryActions select[aria-label='排序'] {
+    width: 100%;
+    padding-inline-start: 8px;
+    --select-inset: 6px;
+  }
+  .directoryActions .btn {
+    width: 100%;
+    padding-inline: 6px;
+    gap: 4px;
+  }
+  .directoryActions .seg a {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 440px) {
+  .directoryActions:has(.sortDirection) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .directoryActions .seg a {
+    flex: 1 0 auto;
+  }
+}
+@media (max-width: 370px) {
+  .fields label > input[type='search'] {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  .inputs label select {
+    font-size: 12px;
+    --select-inset: 4px;
+    padding-inline-start: 7px;
+  }
+  .directoryActions .seg a {
+    padding-inline: 4px;
+  }
+  .directoryActions:not(:has(.sortDirection)) .mcTrigger span {
+    display: none;
+  }
+}
+
 .toolDevice {
   margin: 22px 0;
 }
@@ -2485,6 +2696,7 @@ dialog::backdrop {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .inputs label {
+  align-content: end;
   font-size: 13px;
 }
 .inputs .footnote,
@@ -2493,6 +2705,9 @@ dialog::backdrop {
 }
 .inputs label select {
   font-size: 13px;
+}
+.inputs label:has([data-snapshot='metadata']) {
+  grid-column: 1 / -1;
 }
 .results {
   display: grid;
@@ -2865,15 +3080,6 @@ dialog::backdrop {
   border: 0;
   padding: 0;
   margin: 0;
-}
-.applied .chip {
-  height: auto;
-  min-height: 32px;
-  max-width: 100%;
-  word-break: break-word;
-}
-.fields .advanced {
-  min-width: 0;
 }
 @media (max-width: 690px) {
   .archDiagram {

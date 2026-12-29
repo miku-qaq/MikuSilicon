@@ -8,7 +8,8 @@
   padding: 6px 12px;
   font-size: 13px;
   border: 0;
-  min-height: 36px;
+  height: auto;
+  min-height: calc(var(--control-h) - 2px);
 }
 .cmpDownloads .btn + .btn {
   border-left: 1px solid var(--line);
@@ -196,6 +197,68 @@
 .cmpReason.limited {
   color: var(--warning);
 }
+.compareControls + .toolbar select {
+  flex: 1;
+}
+/* Keep each caption on the same line as its picker at tablet widths. */
+@media (min-width: 541px) and (max-width: 959px) {
+  .compareControls + .toolbar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .compareControls + .toolbar:has(.btn) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .compareControls + .toolbar select[aria-label] {
+    width: 100%;
+    max-width: none;
+  }
+  .compareControls + .toolbar select:last-child {
+    grid-column: 2 / -1;
+  }
+}
+@media (max-width: 760px) {
+  .compareControls > .row {
+    flex: 1 1 auto;
+  }
+  .compareControls > .row select {
+    flex: 1;
+    max-width: none;
+  }
+}
+@media (max-width: 620px) {
+  .compareControls > .row:has(select),
+  .compareControls > .row:has(select) + .seg {
+    width: 100%;
+  }
+  .compareControls .seg button {
+    flex: 1;
+  }
+}
+@media (max-width: 540px) {
+  .compareControls + .toolbar:has(.btn) {
+    grid-template-columns: 1fr auto;
+  }
+  .compareControls + .toolbar .btn {
+    grid-area: 1 / 2;
+  }
+  .compareControls + .toolbar select {
+    --select-inset: 6px;
+    padding-inline-start: 8px;
+    grid-column: 1 / -1;
+  }
+  .cmpPair label:has(select) {
+    display: grid;
+    gap: 4px;
+  }
+  .cmpPanel .cmpPair label select {
+    --select-inset: 5px;
+    width: 100%;
+    max-width: none;
+    font-size: 12px;
+    padding-inline-start: 6px;
+  }
+}
 @media (max-width: 1000px) {
   .cmpStats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -270,10 +333,11 @@
     padding: 8px 5px;
   }
   .compare.cmpTwo .dataTable th select {
+    --select-inset: 2px;
     max-width: 100%;
     font-size: 11px;
     width: 100%;
-    padding-inline: 2px;
+    padding-inline: 2px 19px;
   }
   .compare.cmpTwo .dataTable th button {
     font-size: 11px;

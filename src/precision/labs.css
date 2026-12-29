@@ -104,11 +104,16 @@
   padding-block: 9px;
   resize: vertical;
 }
+.pl-controls select {
+  --select-inset: 6px;
+  padding-inline-start: 8px;
+}
 .pl-seed {
   position: relative;
 }
 .pl-seed input[type='number'] {
-  padding-right: 36px;
+  /* Keep ten-digit seeds visible beside the shuffle button. */
+  padding-inline: 7px 34px;
   appearance: textfield;
   -moz-appearance: textfield;
 }
@@ -124,16 +129,16 @@
   border-radius: 6px;
 }
 .pl-presets {
-  gap: 6px;
+  gap: 5px 6px;
 }
 .pl-presets button,
 .pl-series button,
 .pl-twins button {
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: var(--control-radius);
   background: var(--panel);
-  min-width: 36px;
-  height: 38px;
+  min-width: var(--control-h);
+  height: var(--control-h);
   font-size: 13px;
   padding-inline: 10px;
 }
@@ -154,11 +159,12 @@
   background: var(--panel);
   padding: 3px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--control-radius);
 }
 .pl-group button {
-  height: 30px;
+  height: calc(var(--control-h) - 8px);
   padding: 0 12px;
+  white-space: nowrap;
   font-size: 13px;
   color: var(--muted);
   border-radius: 5px;
@@ -168,6 +174,25 @@
   color: var(--accent);
   font-weight: 620;
 }
+/* Equal tracks keep related settings aligned as the experiment adds fields. */
+.pl-experiment-body .pl-controls:where(:not(.pl-warning)) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(128px, 100%), 1fr));
+}
+.pl-experiment-body .pl-controls > .pl-field {
+  max-width: none;
+}
+.pl-controls > .pl-grow {
+  display: none;
+}
+.pl-controls > .pl-action {
+  min-height: var(--control-h);
+  justify-content: center;
+}
+.pl-controls > .pl-group button {
+  flex: 1;
+  padding-inline: 3px;
+}
 .pl-lab .pl-warning {
   background: color-mix(in srgb, var(--warning) 8%, var(--bg));
   border-left: 3px solid var(--warning);
@@ -175,6 +200,9 @@
   color: var(--warning);
   font-size: 13px;
   border-radius: 3px;
+}
+.pl-warning .pl-field {
+  flex-basis: 144px;
 }
 .pl-warning select {
   color: var(--text);
@@ -570,6 +598,16 @@
 .pl-minor {
   border-color: var(--border);
 }
+@media (min-width: 601px) and (max-width: 949px) {
+  .pl-experiment-body .pl-controls:where(:not(.pl-warning)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 700px) and (max-width: 1279px) {
+  .pl-experiment-body .pl-controls:has(> :nth-child(7 of :not(.pl-grow))) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
 @media (max-width: 780px) {
   .pl-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -585,6 +623,9 @@
   .pl-field input,
   .pl-field select {
     font-size: 16px;
+  }
+  .pl-seed input[type='number'] {
+    font-size: 14px;
   }
   .pl-controls .pl-field {
     max-width: none;
@@ -668,11 +709,11 @@
     gap: 5px 10px;
   }
   .pl-presets {
-    gap: 4px;
+    column-gap: 4px;
   }
   .pl-presets button {
-    min-width: 30px;
-    padding-inline: 7px;
+    min-width: 32px;
+    padding-inline: 6px;
   }
   .pl-segment > div {
     gap: 4px;
@@ -687,6 +728,24 @@
     font-size: 12px;
   }
 }
+@media (max-width: 600px) {
+  .pl-lab .pl-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pl-controls > :is(.pl-peer-context, .pl-presets, .pl-inline, p),
+  .pl-controls > :last-child:nth-child(odd):not(.pl-action),
+  .pl-controls > .pl-field:nth-child(odd):has(+ .pl-presets, + .pl-inline) {
+    grid-column: 1 / -1;
+  }
+  .pl-presets button {
+    flex: 1 0 auto;
+  }
+  .pl-controls .pl-inline .pl-group,
+  .pl-controls .pl-inline .pl-group button {
+    flex: 1;
+  }
+}
 @media (max-width: 420px) {
   .pl-field input,
   .pl-field select {
@@ -694,13 +753,6 @@
   }
   .pl-segment button {
     width: 32px;
-  }
-  .pl-lab .pl-group {
-    flex: 1 1 auto;
-    justify-content: space-around;
-  }
-  .pl-lab .pl-group button {
-    flex: 1;
   }
   .pl-plot .pl-tick:nth-child(3) em,
   .pl-plot .pl-tick:nth-child(7) em {
@@ -718,8 +770,9 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 8px 16px;
-  border-radius: 7px;
+  min-height: var(--control-h);
+  padding: 5px 16px;
+  border-radius: var(--control-radius);
   font-size: 13px;
   color: var(--muted);
   font-weight: 550;
