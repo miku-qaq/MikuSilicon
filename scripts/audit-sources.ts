@@ -181,14 +181,24 @@ export function changes(old: AuditRow | undefined, now: AuditRow) {
 }
 function report(previous: AuditRow[], rows: AuditRow[]) {
   const base = new Map(previous.map((r) => [r.url, r]))
-  const diff = rows
-    .map((r) => ({ old: base.get(r.url), current: r, changes: changes(base.get(r.url), r) }))
-    .filter((item) => item.changes.length || item.current.state !== 'ok')
+  const results = rows.map((r) => ({
+    old: base.get(r.url),
+    current: r,
+    changes: changes(base.get(r.url), r),
+  }))
+  const needsCheck = (item: (typeof results)[number]) =>
+    item.changes.length > 0 || item.current.state !== 'ok'
+  const diff = results.filter(needsCheck)
   const removed = previous.filter((r) => r.ids.length && !rows.some((n) => n.url === r.url))
   const stats = Object.entries(auditLabels)
     .map(([state, label]) => (label || '其他响应') + ' ' + rows.filter((r) => r.state === state).length)
     .join(' · ')
-  const checked = diff.flatMap(({ current }) => current.ids.map((id) => sourceReview(id))).filter(Boolean)
+  // The weekly report stays incremental. A published review also keeps notes on
+  // unchanged documents, even when the HTTP probe worked on its first attempt.
+  const entries = process.argv.includes('--all-reviews')
+    ? results.filter((r) => needsCheck(r) || r.current.ids.some((id) => sourceReview(id)))
+    : diff
+  const checked = entries.flatMap(({ current }) => current.ids.map((id) => sourceReview(id))).filter(Boolean)
   const md = [
     '# 资料监测报告',
     '',
@@ -207,7 +217,7 @@ function report(previous: AuditRow[], rows: AuditRow[]) {
     '| 资料 | 自动检查日期 | HTTP | 变化或状态 | 复核方式与日期 | 核对范围 |',
     '| --- | --- | --- | --- | --- | --- |',
   ]
-  for (const { current: r, changes: items } of diff) {
+  for (const { current: r, changes: items } of entries) {
     const reviews = r.ids.flatMap((id) => {
       const item = sourceReview(id)
       return item ? [item] : []

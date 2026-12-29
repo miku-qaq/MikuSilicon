@@ -45,7 +45,8 @@ npm run audit:sources
 
 1. 对照报告和原始文档审核各项变化。发现规格错误，通过「更正硬件数据或精度结论」模板提供原文和限定条件。新增型号请使用「新增硬件或产品变体」。
 2. 更新对应数据及变更记录，参考 [数据维护指南](data.md)。若新增或替换资料地址，执行 `npm run audit:sources -- --resume` 补齐检查。
-3. 确认候选快照后，执行以下命令。冻结是显式的本地维护操作，候选地址和来源 ID 必须与当前目录一致。
+3. 发布复核清单时，使用 `npm run audit:sources -- --resume --all-reviews` 将本次差异及已复核的历史条目汇总到 `.cache/source-audit/review.md`，核对后同步到 `docs/source-review.md`。新增和异常数量仍按本次差异统计。
+4. 确认候选快照后，执行以下命令。冻结是显式的本地维护操作，候选地址和来源 ID 必须与当前目录一致。
 
 ```sh
 npm run audit:sources -- --freeze

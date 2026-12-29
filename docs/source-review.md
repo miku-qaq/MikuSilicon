@@ -1,11 +1,11 @@
 # 资料监测报告
 
-361 个地址，68 个新增、变化或访问异常的地址，移除 0 个。
-链接可达 300 · 访问受限 9 · 需登录核对 0 · 站点限流，稍后重试 0 · 检查超时 18 · 上游服务异常 6 · 网络异常 28 · 疑似失效，待复核 0 · 连续两次返回未找到 0 · 其他响应 0
+371 个地址，61 个新增、变化或访问异常的地址，移除 0 个。
+链接可达 310 · 访问受限 9 · 需登录核对 0 · 站点限流，稍后重试 0 · 检查超时 18 · 上游服务异常 6 · 网络异常 28 · 疑似失效，待复核 0 · 连续两次返回未找到 0 · 其他响应 0
 
 自动检查只反映请求结果。复核栏记录最近一次查到的内容和日期，可能早于本次检查。摘录仅覆盖列出的段落。详见[核对方法](source-monitor.md)。
 
-本表中有 68 条资料附复核记录。
+本表中有 82 条资料附复核记录。
 
 | 资料 | 自动检查日期 | HTTP | 变化或状态 | 复核方式与日期 | 核对范围 |
 | --- | --- | --- | --- | --- | --- |
@@ -15,19 +15,33 @@
 | [nv-seck](https://www.sec.gov/Archives/edgar/data/1045810/000104581023000093/nvda-20230430.htm) | 2026-12-29 | 403 | 访问受限 | 原文复核 · 2026-12-29 | 财报确认 A800、H800 销售情况，未区分容量或接口。 |
 | [nv-h20m](https://investor.nvidia.com/news/press-release-details/2025/NVIDIA-Announces-Financial-Results-for-First-Quarter-Fiscal-2026/default.aspx) | 2026-12-29 | 403 | 访问受限 | 浏览器复核 · 2026-12-29 | 财报说明 H20 在出口许可调整前的销售情况，未拆分显存版本。 |
 | [nv-b3w](https://www.dell.com/en-gb/shop/ipovw/poweredge-xe9785) | 2026-12-29 | 403 | 访问受限 | 浏览器复核 · 2026-12-29 | 加速器栏列 270 GB、1100 W。安装维护手册另列 288 GB，两种口径并存。 |
-| [nv-xe9785-a04](https://secureserve.co.th/uploads/product-datasheet/2026-04-01/69cc9d92b815f.pdf#page=5) | 2026-12-29 | 206 | 新增资料地址 | 原文复核 · 2026-12-29 | 核对第 5 页的 270 GB SXM6 配置和第 9 页修订年月。该日期只说明有公开记录。 |
-| [nv-xe9785-ism](https://www.dell.com/support/manuals/en-au/poweredge-xe9785/xe9785_ism/gpu-specifications?guid=guid-d83763c6-5e2b-4c7f-9543-488455f7e908&lang=en-us) | 2026-12-29 | 403 | 新增资料地址 | 原文复核 · 2026-12-29 | 手册将 HGX B300 标为 288 GB，与产品页及 A04 规格表的 270 GB 不同。 |
+| [nv-xe9785-a04](https://secureserve.co.th/uploads/product-datasheet/2026-04-01/69cc9d92b815f.pdf#page=5) | 2026-12-29 | 206 | 链接可达 | 原文复核 · 2026-12-29 | 核对第 5 页的 270 GB SXM6 配置和第 9 页修订年月。该日期只说明有公开记录。 |
+| [nv-xe9785-ism](https://www.dell.com/support/manuals/en-au/poweredge-xe9785/xe9785_ism/gpu-specifications?guid=guid-d83763c6-5e2b-4c7f-9543-488455f7e908&lang=en-us) | 2026-12-29 | 403 | 访问受限 | 原文复核 · 2026-12-29 | 手册将 HGX B300 标为 288 GB，与产品页及 A04 规格表的 270 GB 不同。 |
+| [v-asc-910-release](https://www.mindspore.cn/news/en/172) | 2026-12-29 | 206 | 链接可达 | 原文复核 · 2026-12-29 | 2018 年公布规划，2019 年 8 月 23 日正式发布。公告给出 256 TFLOPS、512 TOPS 和 310 W。 |
+| [v-asc-910-atlas](https://www.eaiib.agh.edu.pl/wp-content/uploads/2021/02/Atlas-AI-Computing-Solution-Data-.pdf#page=10) | 2026-12-29 | 206 | 链接可达 | 原文复核 · 2026-12-29 | 两款 Atlas 800 训练服务器均列 8 颗 Ascend 910、8 × 32 GB HBM。主机 DDR4 另列。 |
+| [v-asc-910-accml](https://accml.dcs.gla.ac.uk/papers/2023/5th_AccML_paper_10.pdf#page=6) | 2026-12-29 | 206 | 链接可达 | 原文复核 · 2026-12-29 | 实验机有 8 颗 910，每颗 32 GB HBM2。L0A、L0B 各 64 KB。 |
+| [v-asc-910-hpl](https://edu.hicomputing.huawei.com/cloud_resource/edu_public/courseReviewAttachment/1754290511519-Low_Bit_NPUs_and_CPUs_for_HPL_MxP--%E8%8E%B7%E5%A5%96%E8%AE%BA%E6%96%87%EF%BC%88%E8%96%9B%E4%BC%9F%E8%AF%9A%EF%BC%89.pdf#page=4) | 2026-12-29 | 206 | 链接可达 | 原文复核 · 2026-12-29 | 全局内存 32 GB。GM 到 L1 和 GM 到 UB 的带宽各列为 1.2 TB/s，不能相加。 |
+| [v-asc-b-project](https://www.haizhu.gov.cn/hzdt/ztlm/tzhz/yshj/yshl/content/post_9401424.html) | 2026-12-29 | 200 | 链接可达 | 原文复核 · 2026-12-29 | 签约公告只提到昇腾 910B 系列，未列具体后缀、容量和上市日。 |
+| [v-asc-b-cores](https://github.com/Ascend/agent-skills/blob/155ac37bd169ddb89479af528297cfb2237400aa/skills/ascendc-operator-design/references/hardware-architecture.md#L9-L10) | 2026-12-29 | 206 | 链接可达 | 原文复核 · 2026-12-29 | B1 和 B2 分别列出 24 个 Cube、48 个 Vector。B3 和 B4 的 Cube 行单位有歧义，另查各自的实验论文。 |
+| [v-asc-b-mindvl](https://arxiv.org/pdf/2509.11662v3#page=15) | 2026-12-29 | 206 | 链接可达 | 原文复核 · 2026-12-29 | 两款均列 64 GB 和 1800 GB/s。910B2 的 FP16 数字与 AcceLLM 不同，保留两项说明。 |
+| [v-asc-b2-accellm](https://arxiv.org/pdf/2411.05555v1#page=7) | 2026-12-29 | 206 | 链接可达 | 原文复核 · 2026-12-29 | 64 GB、1.8 TB/s 与 MindVL 一致。FP16 一栏为 400 TFLOPS，未用作统一峰值。 |
+| [v-asc-b2-bench](https://arxiv.org/pdf/2607.20518v1#page=12) | 2026-12-29 | 206 | 链接可达 | 原文复核 · 2026-12-29 | 文中明确写出 910B2 有 24 组 AIC。硬件上限模型的数值不作为算子实测结果。 |
+| [v-asc-b3-pdlp](https://arxiv.org/pdf/2612.07691v1#page=3) | 2026-12-29 | 206 | 链接可达 | 原文复核 · 2026-12-29 | 实验用 910B3 有 20 个 AI Core，共 20 个 Cube 和 40 个 Vector。 |
 | [v-asc-soc-2022](https://github.com/Ascend/pytorch/blob/27c2d44b4c8eb8fa4f9e2eb41ab5f7c77ec9c5e2/torch_npu/csrc/core/npu/NpuVariables.cpp#L37-L40) | 2026-12-29 | — | 检查超时 | 浏览器复核 · 2026-12-29 | 源码逐项列出 910B1 至 B4，无法单凭枚举值判断容量。 |
+| [v-da3](https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf) | 2026-12-29 | 206 | 链接可达 | 原文复核 · 2026-12-29 | 表 3-1 中，950PR 容量为 128 / 112 GB，950DT 为 144 / 96 GB。没有将各容量档与核数一一绑定。 |
+| [v-mmad](https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/910beta2/API/ascendcopapi/atlasascendc_api_07_0249.html) | 2026-12-29 | 206 | 链接可达 | 原文复核 · 2026-12-29 | 表 4–6 分列初代训练系列、310P AI Core 和 200I A2。表 7、9 中，950 的两种 FP4 输入都需要两侧的 E8M0 缩放因子。 |
 | [v-cann-soc](https://github.com/hicann/cann-bench/blob/master/docs/guide/contributing.md) | 2026-12-29 | — | 检查超时 | 浏览器复核 · 2026-12-29 | 确认评测指南对 910B、910C 的低精度类型限制，结论限于所列操作。 |
 | [v-asc-sgl-mx](https://github.com/sgl-project/sglang/blob/main/docs/docs/hardware-platforms/ascend-npus/optimization/quantization.mdx) | 2026-12-29 | — | 检查超时 | 浏览器复核 · 2026-12-29 | 分开核对 Linear 和 MoE 的 MX 量化路径，开发中的路径不计入已支持。 |
+| [v-atlas](https://www.hiascend.com/doc_center/source/zh/mindx-dl/60rc2/description/productform/hardwaredesc_0001.html) | 2026-12-29 | 206 | 链接可达 | 原文复核 · 2026-12-29 | 表 1 区分了初代 Atlas 800 训练服务器、采用 310P 的推理系列与 Atlas 200I A2 加速模块。 |
 | [v-a2map](https://github.com/Ascend/agent-skills/blob/master/skills/npu-smi/references/device-queries.md) | 2026-12-29 | — | 检查超时 | 浏览器复核 · 2026-12-29 | 910B3 是芯片名称，不能据此判断整机为 Atlas A3。 |
+| [v-cm1](https://arxiv.org/pdf/2506.12708v1) | 2026-12-29 | 206 | 链接可达 | 原文复核 · 2026-12-29 | 第 11 页图 3 和 §3.3.1 明确 910C 的两个 Die 各有 64 GB 本地内存，另有封装内互联。 |
 | [v-b2](https://www.nature.com/articles/s40494-026-03097-z_reference.pdf) | 2026-12-29 | 503 | 上游服务异常 | 摘录复核 · 2026-12-29 | 实验环境列出 8 颗 910B2，每颗 64 GB。另与作者预印本第 10 页核对。 |
-| [v-b2-paper](https://arxiv.org/pdf/2608.07917v3#page=10) | 2026-12-29 | 206 | 新增资料地址 | 原文复核 · 2026-12-29 | 第 10 页实验环境给出每颗 64 GB HBM，不推断其他版本的容量。 |
+| [v-b2-paper](https://arxiv.org/pdf/2608.07917v3#page=10) | 2026-12-29 | 206 | 链接可达 | 原文复核 · 2026-12-29 | 第 10 页实验环境给出每颗 64 GB HBM，不推断其他版本的容量。 |
 | [v-b4](https://openreview.net/pdf?id=wPepcNWMhs) | 2026-12-29 | 403 | 访问受限 | 摘录复核 · 2026-12-29 | 对照作者预印本第 8 页，20 个 AI Core 和 800 GB/s 理论带宽仅用于 910B4。 |
-| [v-b4-paper](https://arxiv.org/pdf/2505.15112v2#page=8) | 2026-12-29 | 206 | 新增资料地址 | 原文复核 · 2026-12-29 | 第 8 页给出 20 个 Cube、40 个 Vector 及 800 GB/s 理论带宽。 |
-| [v-h-8100-launch](https://static.sse.com.cn/stock/disclosure/announcement/c/202111/001043_20211108_ALLG.pdf#page=93) | 2026-12-29 | 206 | 新增资料地址 | 原文复核 · 2026-12-29 | 第 93–94 页给出 2021 年 3 月发布记录，首次销售另见问询回复。 |
-| [v-h-8100-sales](https://static.sse.com.cn/stock/disclosure/announcement/c/202201/001043_20220124_DHH5.pdf#page=150) | 2026-12-29 | 206 | 新增资料地址 | 原文复核 · 2026-12-29 | 第 150 页确认 2021 年下半年首次销售，不补具体月份。 |
-| [v-h-8100-comparison](https://static.sse.com.cn/stock/disclosure/announcement/c/202206/001043_20220622_ATXX.pdf#page=131) | 2026-12-29 | 206 | 新增资料地址 | 原文复核 · 2026-12-29 | 第 131–132 页的带宽对应 64 CU 对比配置。 |
+| [v-b4-paper](https://arxiv.org/pdf/2505.15112v2#page=8) | 2026-12-29 | 206 | 链接可达 | 原文复核 · 2026-12-29 | 第 8 页给出 20 个 Cube、40 个 Vector 及 800 GB/s 理论带宽。 |
+| [v-h-8100-launch](https://static.sse.com.cn/stock/disclosure/announcement/c/202111/001043_20211108_ALLG.pdf#page=93) | 2026-12-29 | 206 | 链接可达 | 原文复核 · 2026-12-29 | 第 93–94 页给出 2021 年 3 月发布记录，首次销售另见问询回复。 |
+| [v-h-8100-sales](https://static.sse.com.cn/stock/disclosure/announcement/c/202201/001043_20220124_DHH5.pdf#page=150) | 2026-12-29 | 206 | 链接可达 | 原文复核 · 2026-12-29 | 第 150 页确认 2021 年下半年首次销售，不补具体月份。 |
+| [v-h-8100-comparison](https://static.sse.com.cn/stock/disclosure/announcement/c/202206/001043_20220622_ATXX.pdf#page=131) | 2026-12-29 | 206 | 链接可达 | 原文复核 · 2026-12-29 | 第 131–132 页的带宽对应 64 CU 对比配置。 |
 | [v-h-ihep-bw](https://www.ccgp.gov.cn/cggg/zygg/zbgg/202602/t20260204_26148974.htm) | 2026-12-29 | 403 | 访问受限 | 浏览器复核 · 2026-12-29 | X7950H0 的配置为 8 张 BW1000 64G OAM。中标时间不能代替交付时间。 |
 | [v-h-rune](https://docs.poxiaoshi.cn/ecosystem/hygon/driver-runtime/) | 2026-12-29 | 200 | 访问受限 | 浏览器复核 · 2026-12-29 | 驱动兼容表列出 BW150 与 BW10。表内版本号不用于推断单卡算力。 |
 | [v-h-bw96](https://github.com/HYGON-AI/inference-cookbook-das/blob/2b1648c61ca51be3871be9a18993052a5b2693a2/docs/model-deployment/vllm/step5.md) | 2026-12-29 | — | 检查超时 | 浏览器复核 · 2026-12-29 | Step-5-Preview 的 IFB 配置明确列出 96G，另外两项为 144GB。 |
@@ -73,7 +87,7 @@
 | [v-mlu370-year](https://static.cninfo.com.cn/finalpage/2022-03-30/1212745235.PDF#page=6) | 2026-12-29 | 555 | 上游服务异常 | 摘录复核 · 2026-12-29 | 第 6 页问题八和第 7 页注释区分 2021 年的 S4、X4 与 2022 年 3 月的 X8。 |
 | [v-mt-delivery](https://static.cninfo.com.cn/finalpage/2026-04-27/1225197717.PDF#page=23) | 2026-12-29 | 555 | 上游服务异常 | 摘录复核 · 2026-12-29 | 年报第 23 页确认 S5000 集群投入使用，未细分冷却方式与交付月份。 |
 | [v-enflame](https://static.cninfo.com.cn/finalpage/2026-09-08/1225552227.PDF) | 2026-12-29 | 555 | 上游服务异常 | 摘录复核 · 2026-12-29 | 产品表与上交所注册稿交叉核对，整柜容量未折算成单卡显存。 |
-| [v-enflame-register](https://static.sse.com.cn/stock/disclosure/announcement/c/202606/002175_20260618_55YX.pdf#page=136) | 2026-12-29 | 206 | 新增资料地址 | 原文复核 · 2026-12-29 | 产品表列出整机柜配置，未将整柜容量直接写入单卡字段。 |
+| [v-enflame-register](https://static.sse.com.cn/stock/disclosure/announcement/c/202606/002175_20260618_55YX.pdf#page=136) | 2026-12-29 | 206 | 链接可达 | 原文复核 · 2026-12-29 | 产品表列出整机柜配置，未将整柜容量直接写入单卡字段。 |
 | [v-l600](https://static.cninfo.com.cn/finalpage/2026-09-10/1225556294.PDF) | 2026-12-29 | 555 | 上游服务异常 | 摘录复核 · 2026-12-29 | 上市公告书第 8 页区分 L600 回片与大规模量产交付。 |
 | [fmt-brain](https://cloud.google.com/blog/products/ai-machine-learning/bfloat16-the-secret-to-high-performance-on-cloud-tpus) | 2026-12-29 | — | 检查超时 | 浏览器复核 · 2026-12-29 | 博文说明 BF16 的字段设计及 TPU 矩阵乘法的累加格式。 |
 | [fmt-bf](https://docs.cloud.google.com/tpu/docs/bfloat16) | 2026-12-29 | — | 检查超时 | 浏览器复核 · 2026-12-29 | Cloud TPU 使用 FP32 累加，转为 BF16 时就近舍入、中点取偶，非正规数归零。 |

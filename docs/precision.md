@@ -25,6 +25,22 @@
 
 ![NVIDIA 精度核实面板，列示 56 个变体的路径、排除与资料缺口](matrix-coverage.png)
 
+### v2.1.6 昇腾矩阵输入
+
+[按九种格式查看华为硬件](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E5%8D%8E%E4%B8%BA&cols=fp16,bf16,e4m3fn,e5m2,hifloat8,mxfp8,e2m1,e1m2,mxfp4&sort=date&dir=asc&view=matrix)。[CANN 9.1.0 beta2 的 Mmad](https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/910beta2/API/ascendcopapi/atlasascendc_api_07_0249.html) 按产品列出完整输入组合。下表中的排除仅涉及该版本接口的矩阵输入，存储和转换另查。INT4 不用于推断 FP4。
+
+| 设备 | 对应表 | 九列中的可用路径 | 本次新增的限定排除 |
+| --- | --- | --- | ---: |
+| 昇腾 910 初代 | 表 4 | FP16 | 8 |
+| Atlas 300I Pro（310P） | 表 5 | FP16 | 8 |
+| Atlas 200I A2 的四款模组 | 表 6 | FP16、BF16 | 4 × 7 |
+| 910B1–B4 与 910C | 表 6，另核对 CANN Bench | FP16、BF16 | 0 |
+| 950PR、950DT、Atlas 350 | 表 7、9 | FP16、BF16、E4M3FN、E5M2、HiFloat8、MXFP8、MXFP4。E2M1、E1M2 仅限带缩放的元素输入 | 0 |
+
+Mmad × 表示接口限定的排除。“需缩放”属于有条件路径。950 的左右矩阵分别经 LoadData2DMX 载入 E8M0 缩放因子，沿 K 维每 32 个元素共享一个。无缩放限制保留在另一条记录中。三项 E8M0 缩放因子记录没有重复增加已覆盖的组合。
+
+本版在 3,025 个组合中保留 921 个可用路径组合，929 个仅能排除特定操作。余下 1,175 个中，18 个有待验证的线索，1,157 个没有记录。
+
 ### v2.1.5 向量点积
 
 [AMD 的 INT4、INT8 记录](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=AMD&cols=int4,int8)按 CDNA 目标芯片区分矩阵和向量路径。核对指令表后新增 14 条操作，MI300A、MI350X、MI355X、MI350P 的 INT4 有了原生向量点积记录。MI300X 和 MI325X 保留原有软件路径，同一单元格只计一次。
