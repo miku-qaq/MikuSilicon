@@ -1,3 +1,11 @@
+## MikuSilicon v2.1.4 · 2026-12-29
+
+[逐项核对表](https://github.com/miku-qaq/MikuSilicon/blob/v2.1.4/docs/catalog-audit.md) · [验收记录](https://github.com/miku-qaq/MikuSilicon/blob/v2.1.4/docs/acceptance.md) · [本次差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.1.3...v2.1.4)
+
+- 复核 9 家厂商的 121 个条目。120 个有可追溯的排序时间，公布日、公开记录、上市和实际供货分别引用。Dell B300 270 GB 仍保留时间待核实。
+- 更正 A10、A30 的公布日，核对 H800、V100 各版本的记录。区分 AMD 预告与上市配置，按容量修正 Atlas 200I A2 的典型功耗，补上海光板卡的部署资料。
+- 硬件页的资料入口覆盖到字段、操作和修订记录。自动检查要求时间来源可追溯、变体容量与规格一致，逐项核对表可发现记录意外丢失。
+
 ## MikuSilicon v2.1.3 · 2026-12-29
 
 [查看 NVIDIA 时间排序](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=NVIDIA&cols=tf32,bf16,e4m3fn,e4m3fnuz,e5m2,e5m2fnuz,hifloat8,mxfp8,e2m1,e1m2,mxfp4,nvfp4,hifloat4&sort=date&dir=asc&view=matrix) · [验收记录](https://github.com/miku-qaq/MikuSilicon/blob/v2.1.3/docs/acceptance.md) · [本次差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.1.2...v2.1.3)
