@@ -1,3 +1,4 @@
+import { NavLink } from './motion'
 import { Planner } from './Planner'
 import { fabric } from './parallel'
 import HierarchicalRoof from './HierarchicalRoof'
@@ -717,11 +718,11 @@ export default function Toolkit({ id }: { id: string }) {
           复原示例
         </a>
       </Heading>
-      <nav className="tabs">
+      <nav className="tabs toolTabs" aria-label="科研工具">
         {tools.map(([key, n]) => (
-          <a className={key === id ? 'active' : ''} key={key} href={'/tools/' + key + '?device=' + d.id}>
+          <NavLink active={key === id} key={key} href={'/tools/' + key + '?device=' + d.id}>
             {n}
-          </a>
+          </NavLink>
         ))}
       </nav>
       {get('dataRev') && (

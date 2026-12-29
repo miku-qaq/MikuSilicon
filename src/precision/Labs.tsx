@@ -5,6 +5,7 @@ import Encoder from './Encoder'
 import Scaling from './Scaling'
 import { families, formats } from '../catalog'
 import { patch } from '../ui'
+import { LocalPanel } from '../localMotion'
 import { Field } from './common'
 import { replaceLabURL, useLabSearch } from './labLocation'
 import type { View } from './study'
@@ -41,14 +42,16 @@ function ScaleLab({ format, standalone }: LabProps) {
           </button>
         ))}
       </div>
-      {active === 'basic' && <Scaling format={format} standalone={standalone} />}
-      {study && (
-        <div className="pl-study-host" hidden={active === 'basic'}>
-          <Suspense fallback={<p>正在载入张量实验…</p>}>
-            <Study format={format} view={study} onView={open} />
-          </Suspense>
-        </div>
-      )}
+      <Suspense fallback={<p>正在载入张量实验…</p>}>
+        <LocalPanel className="pl-experiment-body" index={tabs.findIndex(([id]) => id === active)}>
+          {active === 'basic' && <Scaling format={format} standalone={standalone} />}
+          {study && (
+            <div className="pl-study-host" hidden={active === 'basic'}>
+              <Study format={format} view={study} onView={open} />
+            </div>
+          )}
+        </LocalPanel>
+      </Suspense>
     </>
   )
 }

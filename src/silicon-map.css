@@ -18,6 +18,7 @@
   border-bottom: 1px solid var(--line);
 }
 .dieMenu button {
+  position: relative;
   padding: 13px 5px;
   font-weight: 600;
   font-size: 14px;
@@ -25,8 +26,27 @@
 }
 .dieMenu button[aria-pressed='true'] {
   color: var(--accent);
-  border-color: var(--accent);
   background: var(--tint);
+}
+.dieLine {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 -2px;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left;
+  pointer-events: none;
+  visibility: hidden;
+}
+.dieMenu button[aria-pressed='true'] .dieLine {
+  visibility: visible;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dieMenu button {
+    transition:
+      color 0.15s,
+      background-color 0.15s;
+  }
 }
 .dieSheet,
 .profileBox {

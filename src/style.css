@@ -383,12 +383,13 @@ header {
   color: var(--accent);
   font-weight: 620;
 }
-.headerIn nav a.active:after {
+.navLine {
+  pointer-events: none;
+  transform-origin: left center;
   position: absolute;
   bottom: 0;
   background: var(--bright);
   height: 3px;
-  content: '';
   left: 0;
   right: 0;
   border-radius: 3px;
@@ -977,8 +978,17 @@ footer .brand img {
   border-bottom: 3px solid transparent;
 }
 .tabs a.active {
+  position: relative;
   color: var(--accent);
-  border-color: var(--bright);
+}
+.tabs .navLine {
+  bottom: -3px;
+}
+@media (forced-colors: active) {
+  .navLine {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
 }
 .tabs a:focus-visible {
   outline-offset: -3px;
@@ -1564,7 +1574,7 @@ dialog::backdrop {
   .headerIn nav a {
     padding: 10px;
   }
-  .headerIn nav a.active:after {
+  .headerIn nav .navLine {
     display: none;
   }
   .heroInner,

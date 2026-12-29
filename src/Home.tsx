@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import { D, F, arches, datesort, devices, entries, tools, unique, vendors } from './catalog'
 import { Card, Section, useApp } from './ui'
+import { LocalPanel } from './localMotion'
 export const examples = ['B200', 'RTX PRO 5000', '昇腾 950PR', 'NVFP4']
 export const featured = ['b200', 'rtx-pro-5000', 'ascend-950pr', 'l40s']
 export const combinations = [
@@ -155,11 +156,19 @@ export default function Home() {
         <section>
           <div className="section row between">
             <div className="switchTitle">
-              <button className={!latest ? 'chosen' : ''} onClick={() => setLatest(false)}>
+              <button
+                aria-pressed={!latest}
+                className={!latest ? 'chosen' : ''}
+                onClick={() => setLatest(false)}
+              >
                 精选硬件
               </button>
               <span />
-              <button className={latest ? 'chosen' : ''} onClick={() => setLatest(true)}>
+              <button
+                aria-pressed={latest}
+                className={latest ? 'chosen' : ''}
+                onClick={() => setLatest(true)}
+              >
                 最新发布
               </button>
             </div>
@@ -167,11 +176,11 @@ export default function Home() {
               全部硬件 <ArrowRight />
             </a>
           </div>
-          <div className="cards">
+          <LocalPanel className="cards" index={Number(latest)}>
             {top.map((d) => (
               <Card key={d.id} d={d} date={latest} />
             ))}
-          </div>
+          </LocalPanel>
           <div className="vendorLinks">
             <span>按厂商浏览</span>
             {vendors.map((v) => (

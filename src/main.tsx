@@ -25,7 +25,8 @@ import '@fontsource-variable/inter/index.css'
 import '@fontsource-variable/jetbrains-mono/index.css'
 import './style.css'
 import './motion.css'
-import { currentRoute, listenRoutes, positionPage, type Route } from './navigation'
+import { currentRoute, listenRoutes } from './navigation'
+import { NavLink, RouteMotion } from './motion'
 import { Tooltip } from './Tooltip'
 import {
   A,
@@ -96,24 +97,18 @@ function Header({ mode, theme }: { mode: string; theme: (s: string) => void }) {
     <header ref={ref}>
       <div className="wrap headerIn">
         <Brand />
-        <nav className={menu === 'mobile' ? 'open' : ''}>
+        <nav aria-label="主导航" className={menu === 'mobile' ? 'open' : ''}>
           {nav.map(([href, name]) => (
-            <a
-              href={href}
+            <NavLink
               key={href}
-              className={
-                href === '/'
-                  ? p === '/'
-                    ? 'active'
-                    : ''
-                  : p.startsWith(href) || (href === '/formats' && p === '/matrix')
-                    ? 'active'
-                    : ''
+              href={href}
+              active={
+                href === '/' ? p === '/' : p.startsWith(href) || (href === '/formats' && p === '/matrix')
               }
               onClick={() => setMenu('')}
             >
               {name}
-            </a>
+            </NavLink>
           ))}
         </nav>
         <div className="headActions">
@@ -386,10 +381,6 @@ class Boundary extends React.Component<{ children: ReactNode }, { failed: boolea
     )
   }
 }
-function PagePosition({ route }: { route: Route }) {
-  useLayoutEffect(() => positionPage(route), [route])
-  return null
-}
 function App() {
   const [route, setRoute] = useState(currentRoute)
   const content = useRef<HTMLElement>(null)
@@ -494,10 +485,8 @@ function App() {
       />
       <main ref={content} className={p === '/' ? '' : 'wrap content'}>
         <Suspense fallback={<p className="loading">载入词条与数据…</p>}>
-          <Boundary key={p}>
-            {p === '/' ? <Home /> : <Content />}
-            <PagePosition route={route} />
-          </Boundary>
+          <Boundary key={p}>{p === '/' ? <Home /> : <Content />}</Boundary>
+          <RouteMotion route={route} page={p} view={p === '/compare' ? get('scene', 'train') : get('view')} />
         </Suspense>
       </main>
       <Footer />

@@ -1,12 +1,27 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { Arch, Device } from './model'
 import { A, devices, fmt, unique, variantOf } from './catalog'
 import { Ref, display } from './ui'
+import { LocalPanel } from './localMotion'
+import { slideLine } from './motion'
 import './silicon-map.css'
 
 const steps = ['封装与互联', '存储层次', '计算单元', '指令路径']
 export function SiliconMap({ a }: { a: Arch }) {
   const [stage, select] = useState(2)
+  const line = useRef<HTMLSpanElement>(null)
+  const previous = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => {
+    const from = previous.current
+    const next = line.current
+    if (from && next && from !== next) {
+      const rect = from.getBoundingClientRect()
+      // A quick reversal needs the old tab's untransformed destination.
+      from.getAnimations?.().forEach((animation) => animation.cancel())
+      slideLine(next, rect)
+    }
+    previous.current = next
+  }, [stage])
   const parts = devices.filter((d) => d.arch === a.id)
   const nvidia = a.vendor === 'NVIDIA'
   const compute = nvidia ? 'SM' : a.vendor === 'AMD' ? 'CU' : a.vendor === '华为' ? 'AI Core' : '计算簇'
@@ -55,6 +70,7 @@ export function SiliconMap({ a }: { a: Arch }) {
         {steps.map((s, i) => (
           <button key={i} aria-pressed={stage === i} onClick={() => select(i)}>
             {s}
+            <span aria-hidden="true" className="dieLine" ref={stage === i ? line : null} />
           </button>
         ))}
       </div>
@@ -90,7 +106,7 @@ export function SiliconMap({ a }: { a: Arch }) {
           {node(1, 24, 214, 412, 34, memory.length > 30 ? '设备存储' : memory)}
           {node(0, 66, 263, 328, 41, '外部互联　/　主机与设备')}
         </svg>
-        <div aria-live="polite">
+        <LocalPanel aria-live="polite" index={stage}>
           <small>
             {a.vendor}　/　{a.name}
           </small>
@@ -122,7 +138,7 @@ export function SiliconMap({ a }: { a: Arch }) {
               估算集合通信
             </a>
           )}
-        </div>
+        </LocalPanel>
       </div>
       <small>
         选择图中模块查看依据。连线表示逻辑关系，省略物理布局与单元数量。存储类型和指令示例来自关联产品。

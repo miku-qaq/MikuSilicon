@@ -731,6 +731,21 @@
   background: var(--tint);
   color: var(--accent);
 }
+@media (prefers-reduced-motion: no-preference) {
+  .pl-experiments button {
+    transition:
+      color 0.15s,
+      background-color 0.15s;
+  }
+}
+.pl-experiment-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pl-gap);
+}
+.pl-experiment-body > * {
+  min-width: 0;
+}
 .pl-study-host:not([hidden]) {
   display: contents;
 }

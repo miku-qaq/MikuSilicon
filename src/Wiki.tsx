@@ -1,3 +1,4 @@
+import { NavLink } from './motion'
 import { Cap } from './Capability'
 import { formatTab, precisionTabs } from './precision/hub'
 import { articleLink, switchFormatLink, useLabSearch } from './precision/labLocation'
@@ -52,10 +53,9 @@ export function FormatNav({ matrix = false }: { matrix?: boolean }) {
   return (
     <nav className="tabs precisionTabs" aria-label="混合精度导航">
       {precisionTabs.map(({ id, title, href }) => (
-        <a
+        <NavLink
           key={id}
-          className={active === id ? 'active' : ''}
-          aria-current={active === id ? 'page' : undefined}
+          active={active === id}
           href={active === id && (id === 'scaling' || id === 'distribution') ? '/formats' + search : href}
           onClick={
             active === id && (id === 'scaling' || id === 'distribution')
@@ -68,7 +68,7 @@ export function FormatNav({ matrix = false }: { matrix?: boolean }) {
           }
         >
           {title}
-        </a>
+        </NavLink>
       ))}
     </nav>
   )
@@ -185,14 +185,9 @@ function FormatTabs({ format, active }: { format: string; active: string }) {
   return (
     <nav className="tabs labTabs" aria-label="格式详情">
       {articleTabs.map(([key, title]) => (
-        <a
-          key={key}
-          className={active === key ? 'active' : ''}
-          aria-current={active === key ? 'page' : undefined}
-          href={articleLink(format, key, search)}
-        >
+        <NavLink key={key} active={active === key} href={articleLink(format, key, search)}>
           {title}
-        </a>
+        </NavLink>
       ))}
     </nav>
   )

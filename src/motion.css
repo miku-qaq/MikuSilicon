@@ -73,18 +73,6 @@
   .pl-bits {
     animation: ms-fade 0.16s ease-out;
   }
-  .tabs a.active {
-    position: relative;
-    border-bottom-color: transparent;
-  }
-  .tabs a.active::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 -3px;
-    height: 3px;
-    background: var(--bright);
-    animation: ms-trace 0.22s var(--settle);
-  }
   .matrixGroupToggle svg {
     transition: transform 0.18s var(--settle);
   }
@@ -137,6 +125,7 @@
   .btn,
   .chip,
   .icon,
+  .headerIn nav a,
   .tabs a,
   .coverageTrigger,
   .mcGroup label {

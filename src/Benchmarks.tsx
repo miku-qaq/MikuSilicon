@@ -1,3 +1,4 @@
+import { NavLink } from './motion'
 import { Download, ChevronDown, ExternalLink } from 'lucide-react'
 import ml from '../benchmarks/mlperf.json'
 import metal from '../benchmarks/metal.json'
@@ -234,13 +235,13 @@ export default function Benchmarks() {
           导出 CSV
         </button>
       </Heading>
-      <nav aria-label="实测类型" className="tabs">
-        <a className={!local ? 'active' : ''} href="/benchmarks">
+      <nav aria-label="实测类型" className="tabs benchmarkTabs">
+        <NavLink active={!local} href="/benchmarks">
           MLPerf 推理
-        </a>
-        <a className={local ? 'active' : ''} href="/benchmarks?suite=metal">
+        </NavLink>
+        <NavLink active={local} href="/benchmarks?suite=metal">
           Metal 矩阵乘法
-        </a>
+        </NavLink>
       </nav>
       {local ? (
         <Metal />
