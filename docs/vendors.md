@@ -1,8 +1,12 @@
 # 昇腾、深算与其他厂商调查记录
 
-截至 2026-12-29，非 NVIDIA 部分包含 8 家厂商、65 条硬件记录、35 个架构与路线图节点、698 条操作能力、214 条理论峰值、242 条资料和 197 条修订。硬件记录包括系列、单芯片、模组、设备配置与规划产品，不能当作在售型号总数。NVIDIA 另见[逐项调查记录](nvidia.md)。
+截至 2026-12-29，非 NVIDIA 部分包含 8 家厂商、65 条硬件记录、35 个架构与路线图节点、726 条操作能力、214 条理论峰值、251 条资料和 207 条修订。硬件记录包括系列、单芯片、模组、设备配置与规划产品，不能当作在售型号总数。NVIDIA 另见[逐项调查记录](nvidia.md)。
 
 调查以公开资料为依据，未使用私人工作簿中的参数。下表中的标识用于站内路径 `/hardware/<id>`。详细版本、证据定位与核验日期在各厂商模块的 Source 中，来源标识统一加 `v-` 前缀。正文中的设备名、峰值和能力表分别提供证据入口。
+
+## v2.3.0 条目范围
+
+[八家厂商核对记录](hardware-scope.md)按 107 条非海光资料逐组标记配置、芯片、预告和系列。[海光精度复核](hygon-precision.md)对照 9 个卡名和 10 种配置，列明代际、编译目标、算子和证据限制。公开记录不能证明首次发布，软件打包不能证明原生矩阵支持。
 
 ## v2.2.0 时间复核
 
@@ -54,7 +58,7 @@
 
 ## 海光 DCU
 
-海光共 14 条硬件记录、104 条操作记录，其中 30 条为原生矩阵乘加。4 条代际概览分别说明发布、商用和送样进展。比较精度可切到[具体板卡](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E6%B5%B7%E5%85%89&dcu=cards)，共 10 种配置。两组分开统计，系列上限不套用到单卡。数据见 [vendors-hygon.ts](../src/data/vendors-hygon.ts)、[早期板卡配置](../src/data/hygonEarly.ts)和[指令映射](../src/data/hygonMmac.ts)。
+[海光型号矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E6%B5%B7%E5%85%89)列出 9 个型号的 10 种配置、117 条操作记录。[深算代际概览](https://mikusilicon.mirena125194847.chatgpt.site/hardware?vendor=%E6%B5%B7%E5%85%89&dcu=generations)保留 4 条代际和 15 条操作记录。海光合计 132 条操作，其中 30 条为原生矩阵乘加。[公司半年报第 15 页](https://big5.sse.com.cn/site/cht/www.sse.com.cn/disclosure/listedinfo/announcement/c/new/2026-08-14/688041_20260814_PPJC.pdf#page=15)说明每代细分为型号和模组。[开发者社区](https://developer.sourcefind.cn/)列出加速卡名称。Z100 与 K100 的归属参考[高能所讲稿第 30 页](https://indico.ihep.ac.cn/event/21331/contributions/160960/attachments/80676/101203/%E9%BD%90%E6%B3%95%E5%88%B6_%E9%AB%98%E8%83%BD%E7%89%A9%E7%90%86%E9%A2%86%E5%9F%9F%E8%AE%A1%E7%AE%97%E7%8E%AF%E5%A2%83.pdf#page=30)，不扩展至 Z100L 或 K100-AI。
 
 | 代际 | 已核实的时间 | 适用范围 |
 | --- | --- | --- |
@@ -72,7 +76,7 @@
 | 型号 | 型号记录 | 配置记录及范围 |
 | --- | --- | --- |
 | Z100 | [2021-10-11 飞桨适配](https://cloud.baidu.com/support/news?action=detail&id=2619) | [2023-09-01 地大（北京）试运行通知](https://nic.cugb.edu.cn/fwzn/gxnjspt/ptzy/)列出 8 张 32 GB 的 Z100。HBM2 类型另据论文 |
-| Z100L | [2024-05 采购需求第 54 页](https://www.ccgp-shaanxi.gov.cn/gpx-bid-file/ZF_JGBM_000003/610001/2024/5/16/8a69c8b08e467aac018f7f080b7b2291/gpx-template/8a69c7159047f00f019077d7357573da.pdf#page=54) | 需求书的编制月份不能证明交付。[上海大学 32 GB 配置](https://hpc5000.shu.edu.cn/visualization)未署部署日期 |
+| Z100L | [2024-05 采购需求第 54 页](https://www.ccgp-shaanxi.gov.cn/gpx-bid-file/ZF_JGBM_000003/610001/2024/5/16/8a69c8b08e467aac018f7f080b7b2291/gpx-template/8a69c7159047f00f019077d7357573da.pdf#page=54) | [2025-10-14 论文首版表 1](https://arxiv.org/pdf/2510.17852v1#page=4)明确 32 GB。采购需求的编制月份不能证明交付。[上海大学 32 GB 配置](https://hpc5000.shu.edu.cn/visualization)未署部署日期 |
 | K100 | [2024-06-06 北航采购公示](https://zbcg.buaa.edu.cn/info/1048/52046.htm) | [2025-04-09 HOSFEM 首版表 5](https://arxiv.org/pdf/2504.07042v1#page=8)列出 32 GB，后续修订补充规格 |
 | K100-AI | 与容量一同确认 | [2024-11-17 北邮平台测试回复修订](https://scc.bupt.edu.cn/forum/d/563)已列出 64 GB，无法据此推断 JuZhou 平台的部署日 |
 | BW1000 | [2025-12-19 集群上线报道](https://qilinpark.nanjing.gov.cn/xwzx/qydt/202512/t20251222_5748374.html) | [2026-02-04 中标公告](https://www.ccgp.gov.cn/cggg/zygg/zbgg/202602/t20260204_26148974.htm)列出 64 GB 八卡模组 |
@@ -85,7 +89,7 @@
 
 | 型号与配置 | 编译目标 | 证据与限制 |
 | --- | --- | --- |
-| Z100、Z100L | 暂不据实验推定原生指令 | [Opt-GPTQ 第 4 页](https://arxiv.org/pdf/2505.02351v2#page=4)记录 Z100 的 32 GB HBM2。[上海大学](https://hpc5000.shu.edu.cn/visualization)列出 Z100L 32 GB。[Z100L 四卡实验](https://github.com/sibadaaa/z100-vllm/blob/93c65b1263b767750a04b54a25d6b905a0ca43b0/README.md)的 BF16 模拟和 [FP8 查表内核](https://github.com/sibadaaa/z100-vllm/blob/93c65b1263b767750a04b54a25d6b905a0ca43b0/csrc/rocm/fp8_emu_gemm.cu)仅适用于该实现 |
+| Z100、Z100L | gfx906 · [向量点积依据](hygon-precision.md) | [Opt-GPTQ 第 4 页](https://arxiv.org/pdf/2505.02351v2#page=4)记录 Z100 的 32 GB HBM2。[上海大学](https://hpc5000.shu.edu.cn/visualization)列出 Z100L 32 GB。[Z100L 四卡实验](https://github.com/sibadaaa/z100-vllm/blob/93c65b1263b767750a04b54a25d6b905a0ca43b0/README.md)的 BF16 模拟和 [FP8 查表内核](https://github.com/sibadaaa/z100-vllm/blob/93c65b1263b767750a04b54a25d6b905a0ca43b0/csrc/rocm/fp8_emu_gemm.cu)仅适用于该实现 |
 | K100 32 GB | `gfx926` | [HOSFEM 表 4](https://arxiv.org/pdf/2504.07042v3#page=28)列出 GDDR6、理论带宽 768 GB/s，实测 520 GB/s。[汇编](https://github.com/HYGON-AI/hytlass/blob/e34ce4433f58f2b814ab03d0c15a91b0fd8b3a3d/include/hute/arch/mma_gfx926.hpp#L41-L73)确认 FP32 MMAC，其他计算规格单列 |
 | K100-AI 64 GB | `gfx928` | [南航](https://hpc.nuaa.edu.cn/2026/0128/c11757a392914/page.htm)和[天翼云](https://www.ctyun.cn/document/10029787/11102130)确认 64 GB、FP16 196 TFLOPS。天翼云另列 896 GB/s。[JuZhou](https://arxiv.org/html/2606.28421v1)中的 HBM3、PCIe 5.0 ×16 仅限论文配置 |
 | BW150（容量待核实）、BW1000（64 GB） | `gfx936` | BW150 按[设备类型 6320](https://github.com/HYGON-AI/hcu-dcgm/blob/5aa0747f3aa303d9b2c80f8e2cf67dcaaf86821e/pkg/dcgm/edpp.go#L54-L55)核对，[采购要求](https://szbl.ac.cn/info/1047/10767.htm)中的 64 GB 未计入实机规格。BW1000 的容量另有[八卡模组记录](https://www.ccgp.gov.cn/cggg/zygg/zbgg/202602/t20260204_26148974.htm) |

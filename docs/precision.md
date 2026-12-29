@@ -33,6 +33,12 @@
 
 ![NVIDIA 精度核实面板，列示 56 个变体的路径、排除与资料缺口](matrix-coverage.png)
 
+### v2.3.0 产品与概览分开统计
+
+[海光型号矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E6%B5%B7%E5%85%89)只计 10 种配置。默认展示至少有一条操作记录的 13 种格式，69 / 130 个组合有路径。手动全选时为 69 / 250。其余 181 个组合未确认，不等于不支持。[逐项依据](hygon-precision.md)区分矩阵、向量、打包和软件模拟。
+
+全库 106 条具体配置与芯片记录，乘以 25 种格式共 2,650 个组合。有路径 932 个，仅有明确排除 929 个，仅有线索 5 个，无记录 784 个。10 项预告与规划、5 条代际或系列概览均不计入。下方数字为对应版本的历史快照。
+
 ### v2.1.8 海光具体型号与代际概览
 
 在[海光矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E6%B5%B7%E5%85%89&dcu=cards&cols=fp64,fp32,tf32,fp16,bf16,e4m3fn,e5m2,int8,int4&sort=date&dir=asc)中选择“具体型号”可排除四条代际概览。只看代际时切到“代际概览”。切换视图、选列和临时隐藏会保留这个范围，切换到其他厂商时取消。详见[按型号核对的依据](vendors.md#海光-dcu)。
@@ -99,7 +105,7 @@ Mmad × 表示接口限定的排除。“需缩放”属于有条件路径。950
 
 ![在精度支持矩阵中选中 BF16、HiFloat8 和 NVFP4 三列](matrix-columns.png)
 
-“按精度筛选”决定保留哪些硬件行，“显示列”决定比较哪些精度。普通入口默认显示全部 25 列。更换厂商、修改精度条件或重置筛选都会保留自选列。例如，[筛选华为支持 MXFP8 的硬件，只看 BF16 和 HiFloat8](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E5%8D%8E%E4%B8%BA&formats=mxfp8&cols=bf16,hifloat8)。在 v2.0.5 的数据中，筛选后有 3 个变体。切换显示列时，这 3 个变体保持不变。
+“按精度筛选”决定保留哪些硬件行，“显示列”决定比较哪些精度。普通入口默认显示全部 25 列，海光单独查询时默认聚焦有记录的格式。更换厂商、修改精度条件或重置筛选都会保留自选列。例如，[筛选华为支持 MXFP8 的硬件，只看 BF16 和 HiFloat8](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E5%8D%8E%E4%B8%BA&formats=mxfp8&cols=bf16,hifloat8)。在 v2.0.5 的数据中，筛选后有 3 个变体。切换显示列时，这 3 个变体保持不变。
 
 如需让列随精度条件一起变化，选“跟随筛选”并应用（`cols=auto`）。点“全选”保留全部格式（`cols=all`）。已有的精度格式和指令直达链接未指定列时，仍聚焦相关格式。
 

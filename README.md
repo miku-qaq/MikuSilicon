@@ -4,21 +4,23 @@
 
 [打开 ChatGPT Sites 站点](https://mikusilicon.mirena125194847.chatgpt.site) · [下载发布包](https://github.com/miku-qaq/MikuSilicon/releases) · [查看构建结果](https://github.com/miku-qaq/MikuSilicon/actions/workflows/ci.yml)
 
-**v2.2.0**　[版本变更](CHANGELOG.md) · [数据清单](https://mikusilicon.mirena125194847.chatgpt.site/api/v1/index.json) · [四卡训练规划](https://mikusilicon.mirena125194847.chatgpt.site/tools/planner?device=rtx-a6000) · [实测数据库](https://mikusilicon.mirena125194847.chatgpt.site/benchmarks)
+**v2.3.0**　[版本变更](CHANGELOG.md) · [数据清单](https://mikusilicon.mirena125194847.chatgpt.site/api/v1/index.json) · [四卡训练规划](https://mikusilicon.mirena125194847.chatgpt.site/tools/planner?device=rtx-a6000) · [实测数据库](https://mikusilicon.mirena125194847.chatgpt.site/benchmarks)
 
-公开站点与 GitHub 仓库分别管理权限。本版含 9 家厂商、121 个变体与规划项、44 个架构节点、25 种数值格式、2,232 条按操作记录的能力与状态及 443 条来源记录。硬件页峰值和训练工具计算值属于理论口径。另设独立实测库，保留 240 条 MLPerf Inference v5.0 整机记录与 105 个 Apple M5 矩阵乘法计时样本。
+公开站点与 GitHub 仓库分别管理权限。本版含 9 家厂商、121 条硬件记录、44 个架构节点、25 种数值格式、2,260 条按操作记录的能力与状态及 452 条来源记录。硬件页峰值和训练工具计算值属于理论口径。另设独立实测库，保留 240 条 MLPerf Inference v5.0 整机记录与 105 个 Apple M5 矩阵乘法计时样本。
 
-[精度支持矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix) 中，点击变体数量旁的“核实情况”可查看各列的证据。3,025 个组合中，934 个有路径，931 个仅确认某项操作不受支持，1,160 个仍待核实。存储、转换和软件模拟不代表原生矩阵加速。详见[逐项统计口径](docs/precision.md#核实情况与支持范围)。
+[精度支持矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix) 中，点击变体数量旁的“核实情况”可查看各列的证据。现有产品包括 101 条配置和 5 条芯片记录。合计 2,650 个组合中，932 个有路径，929 个仅确认某项操作不受支持，789 个仍待核实。存储、转换和软件模拟不代表原生矩阵加速。详见[逐项统计口径](docs/precision.md#核实情况与支持范围)。
 
 想让结果更精简，可以点型号旁的 × 暂时隐藏一行。合并行展开后可单独隐藏某个变体。点“撤销”或“已隐藏”恢复。矩阵、表格和画廊共享当前标签页的隐藏记录，统计和导出只包含可见变体。详见[临时隐藏硬件](docs/precision.md#临时隐藏硬件)。
 
-[查看海光具体型号](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E6%B5%B7%E5%85%89&dcu=cards&cols=fp64,fp32,tf32,fp16,bf16,e4m3fn,e5m2,int8,int4&sort=date&dir=asc)，可切换至 4 条代际概览。K100 与 K100-AI 分列。点 BW1000、BW1100 的 E4M3FN 标签，可分别查看缓存转换与矩阵乘加的证据。详见[海光型号核对](docs/vendors.md#海光-dcu)。
+[海光型号矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E6%B5%B7%E5%85%89) · [深算代际概览](https://mikusilicon.mirena125194847.chatgpt.site/hardware?vendor=%E6%B5%B7%E5%85%89&dcu=generations) · [逐型号精度依据](docs/hygon-precision.md) · [其他厂商的记录范围](docs/hardware-scope.md)
+
+海光按 9 个型号、10 种配置展示，BW1100 的 96 GB 与 144 GB 分列。4 条深算代际概览和 1 条壁仞系列概览保留在架构与产品资料中。另有 10 项[预告与规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware?scope=plan)可单独查阅。概览和规划均不参与现有产品的精度统计。
 
 [查看昇腾九列精度矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E5%8D%8E%E4%B8%BA&cols=fp16,bf16,e4m3fn,e5m2,hifloat8,mxfp8,e2m1,e1m2,mxfp4&sort=date&dir=asc&view=matrix)。初代 910 按 Atlas 训练系列核对，Mmad × 只表示该接口不接受此输入。950 的 E2M1、E1M2 标明“需缩放”，点开可查两侧缩放因子的类型和布局。详见[分型号核查说明](docs/vendors.md#华为昇腾)。
 
-[仅看已核实正式发布的条目](https://mikusilicon.mirena125194847.chatgpt.site/matrix?sort=released&dir=asc&releaseYear=known) · [海光四代发布时间](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E6%B5%B7%E5%85%89&dcu=generations&sort=released&dir=asc) · [时间与原始依据 CSV](docs/time-evidence.csv)
+[仅看已核实正式发布的条目](https://mikusilicon.mirena125194847.chatgpt.site/matrix?sort=released&dir=asc&releaseYear=known) · [海光各代时间与证据](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E6%B5%B7%E5%85%89&dcu=generations&sort=released&dir=asc) · [时间与原始依据 CSV](docs/time-evidence.csv)
 
-[逐项核对表](docs/catalog-audit.md)列出每个变体的时间、核心规格和精度覆盖。121 个条目中，85 个有公布时间，53 个有正式发布时间，两组有重叠。其余 68 个条目的正式发布栏留空。已核实的发布时间中有 44 个精确到日，另有 2 个到月、2 个到季度、5 个到年。
+[逐项核对表](docs/catalog-audit.md)列出记录类型、时间、核心规格和精度覆盖。121 条记录中有 53 条能核实正式发布时间，其中 50 条为现有产品与芯片，3 条为深算代际。10 种海光配置都未查到独立正式发布日期，请分别查看型号和配置记录。
 
 [资料复核清单](docs/source-review.md)并排列出自动请求结果、复核途径与证据范围。[Dell B300 270 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/b300-dell) 采用 Dell A04 规格表的修订月份排序，词条保留不同手册对显存容量的两种说法。
 

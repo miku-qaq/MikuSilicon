@@ -1,3 +1,13 @@
+## MikuSilicon v2.3.0 · 2026-12-29
+
+[海光型号矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E6%B5%B7%E5%85%89) · [深算代际概览](https://mikusilicon.mirena125194847.chatgpt.site/hardware?vendor=%E6%B5%B7%E5%85%89&dcu=generations) · [版本差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.2.0...v2.3.0)
+
+- 按海光开发者文档列出 9 个型号、10 种配置。深算一至四号和壁仞 BR2xx 作为代际与系列概览，保留原地址。产品检索、对比、估算和精度统计不再把它们当作硬件变体。
+- 海光逐型号记录代际、资料时间与精度依据。确认 4 个型号与代际的对应关系，其余 5 个型号保留未确认标记。补充 Z100L 的 32 GB 配置资料，未将资料日期用作正式发布日期。
+- 核实向量点积、FP8 转换、MXFP8 和 MXFP4 量化等 28 条操作。海光默认显示有记录的 13 列，仍可自行选列或显示全部 25 列。
+- 核对其余 8 家厂商 107 条资料。10 项预告与规划单列，5 条芯片规格可独立筛选。撤回 3 处由燧原系列功耗推及配置的数值。
+- API v1 追加 scope、generationId。SQLite 结构版本升至 3，增加 hardware_product 视图。原有 121 个条目 ID 均保留。
+
 ## MikuSilicon v2.2.0 · 2026-12-29
 
 [仅看已核实正式发布的条目](https://mikusilicon.mirena125194847.chatgpt.site/matrix?sort=released&dir=asc&releaseYear=known) · [海光四代发布时间](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E6%B5%B7%E5%85%89&dcu=generations&sort=released&dir=asc) · [版本差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.1.9...v2.2.0)

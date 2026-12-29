@@ -19,7 +19,19 @@
 | `mlperf.json`          | `rows`      | 冻结的 MLPerf 单节点整机推理记录，含上游提交与原始文件摘要     |
 | `metal.json`           | `rows`      | 本地 Metal FP32 方阵 GEMM 的尺寸、批次、耗时样本与抽样误差     |
 
-海光的 4 条代际概览在硬件集合及详情中带有 `generationOverview: true`。按具体配置统计时，先筛选 `vendor === '海光'`，再排除这 4 条。该字段只标记已划分的代际概览，其他厂商可能仍有系列、芯片上限或规划项。
+硬件集合和详情的 `scope` 标明资料范围。集合保留 121 个稳定 ID，查询产品时使用 `configuration` 与 `chip`，合计 106 条。其余 15 条不计入产品精度覆盖率。
+
+| scope | 范围 | 条数 |
+| --- | --- | ---: |
+| `configuration` | 板卡、模组、部署配置等 | 101 |
+| `chip` | 芯片或 SoC 级参数 | 5 |
+| `plan` | 预告与路线图 | 10 |
+| `generation` | 海光深算代际概览 | 4 |
+| `series` | 壁仞 BR2xx 系列概览 | 1 |
+
+海光的 10 种配置对应 9 个型号。配置的可选字段 `generationId` 指向已查证的代际概览，详情的 `evidence.arch` 给出依据。未核实归属时省略该字段，不能从型号前缀或相同的编译目标推断。原有 `generationOverview: true` 继续保留在 4 条代际概览上。
+
+前端目录在“更多筛选”里提供条目范围，`scope=plan` 可查看预告和规划。旧参数 `dcu=generations` 打开独立的深算代际概览。
 
 硬件集合和详情中的时间字段均可缺省。`date` 表示公布，`released` 表示正式发布，`launch` 表示上市，`supply` 表示实际供货。`modelDocumentedBy` 只确认型号已有资料，`documentedBy` 对应当前条目的具体配置或代际范围。资料时间只表明当时已有记录。采用 `YYYY`、`YYYY-Q1` 至 `YYYY-Q4`、`YYYY-MM` 或 `YYYY-MM-DD`，不补齐未知月日。例如 `ascend-910` 的 `date` 为 `2018-10-10`，`released` 为 `2019-08-23`。在详情中通过 `evidence.date` 和 `evidence.released` 分别查找原文。状态“已部署”和“有公开记录”都无法单独证明正式发布时间。
 

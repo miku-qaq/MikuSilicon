@@ -1,6 +1,13 @@
-# MikuSilicon v2.2.0 交付与验收
+# MikuSilicon v2.3.0 交付与验收
 
 2026-12-29，在 Apple Silicon macOS 本地验收。网站入口为[生产预览](http://127.0.0.1:4173)，服务停止后在项目目录执行 `npm run preview`。首次从源码运行见 [README](../README.md)。公开站点见 [ChatGPT Sites](https://mikusilicon.mirena125194847.chatgpt.site)，版本归档见 [GitHub Releases](https://github.com/miku-qaq/MikuSilicon/releases)。下文的浏览器检查和截图均来自本地生产预览。
+
+## v2.3.0 硬件范围和海光型号
+
+- [166 项单元测试](unit-test.txt)、[97 项浏览器检查](browser-test.txt)、[84 组跨浏览器回归](cross-test.txt)均通过。[静态检查](pages-test.txt)覆盖 217 个入口、433 个 HTML 响应，并在 360 像素宽度禁用脚本检查全部入口。
+- 对照 v2.2.0 的 JSON 和新版 SQLite、时间依据表，核对 121 个稳定 ID、原有精度操作与日期记录。产品视图保留 101 条配置和 5 条芯片。10 条预告或规划、5 条系列或代际独立展示。详见[其他八家厂商核对表](hardware-scope.md)。
+- 选择海光，矩阵显示 9 个型号的 10 个配置，默认 13 列有 69 个组合可查到依据。切换到深算代际概览，检查四代时间和关联型号。旧链接、筛选、详情、比较、导出与工具入口分别验证收录范围。详见[海光逐卡记录](hygon-precision.md)。
+- 补测 Chromium 桌面和 WebKit 的 320、390、1280 像素视口。触屏布局用浏览器模拟。精度记录核对公开文档与源码，未在实物加速卡上运行算子。
 
 ## v2.2.0 硬件时间与依据
 
