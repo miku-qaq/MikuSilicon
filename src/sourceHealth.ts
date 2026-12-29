@@ -1,9 +1,10 @@
 import snapshot from './sourceHealth.snapshot.json'
+import reviews from './sourceReviews.json'
 import { S } from './catalog'
 
 export const auditLabels = {
   ok: '链接可达',
-  blocked: '访问受限，需人工核对',
+  blocked: '访问受限',
   login: '需登录核对',
   rate: '站点限流，稍后重试',
   timeout: '检查超时',
@@ -46,4 +47,19 @@ export function sourceHealth(id: string): string | undefined {
   const url = new URL(S[id].url)
   url.hash = ''
   return url.href === row.url ? auditLabel(row) : undefined
+}
+
+export const reviewLabels = {
+  browser: '浏览器复核',
+  document: '原文复核',
+  excerpt: '摘录复核',
+}
+// Keep observed HTTP status separate from the evidence actually read. A new
+// edition or a different page in the same PDF needs its own review.
+const byId = new Map(reviews.map((item) => [item.id, item]))
+export function sourceReview(id: string, source = S[id]) {
+  const item = byId.get(id)
+  if (!item || !source || item.url !== source.url || item.version !== source.version) return
+  if (!Object.hasOwn(reviewLabels, item.method)) return
+  return { ...item, label: reviewLabels[item.method as keyof typeof reviewLabels] }
 }

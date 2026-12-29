@@ -20,7 +20,11 @@ async function layout(p: Page) {
     }
   })
   assert(info.overflow <= 1, p.url() + ' 页面横向溢出 ' + info.overflow + ' px')
-  assert.doesNotMatch(info.text, /内容未能载入|此词条不存在|\bNaN\b|\bundefined\b/)
+  // The FNUZ encoding paragraph identifies 0x80 as NaN. Continue checking all computed output.
+  assert.doesNotMatch(
+    info.text.replaceAll('0x80 表示 NaN。', ''),
+    /内容未能载入|此词条不存在|\bNaN\b|\bundefined\b/,
+  )
 }
 async function visit(p: Page, path: string) {
   const url = new URL(path, base)
@@ -637,19 +641,28 @@ async function matrixVariants(p: Page) {
     '/matrix?vendor=NVIDIA&cols=tf32,bf16,e4m3fn,e4m3fnuz,e5m2,e5m2fnuz,hifloat8,mxfp8,e2m1,e1m2,mxfp4,nvfp4,hifloat4&sort=date&dir=asc&view=matrix',
   )
   const chronology = matrix.locator(
-    'tbody td:first-child:has(a[href^="/hardware/a800-"], a[href="/hardware/b300"])',
+    'tbody td:first-child:has(a[href^="/hardware/a800-"], a[href="/hardware/b300"], a[href="/hardware/b300-dell"])',
   )
   await chronology.first().waitFor()
   const ascending = await chronology.allInnerTexts()
-  assert.equal(ascending.length, 4)
+  assert.equal(ascending.length, 5)
   for (const row of ascending.slice(0, 2)) assert.match(row, /A800.*80 GB.*公开记录 2022-11/s)
   assert.match(ascending[2], /A800.*Active.*公开记录 2023-08/s)
-  assert.match(ascending[3], /B300/)
+  assert.match(ascending[3], /B300.*288 GB.*2025-03-18/s)
+  assert.match(ascending[4], /B300.*270 GB.*公开记录 2026-03/s)
   await button(p, '升序').click()
   await button(p, '降序').waitFor()
   const descending = await chronology.allInnerTexts()
-  assert.deepEqual(descending.slice(0, 2), [ascending[3], ascending[2]])
-  assert.deepEqual(new Set(descending.slice(2)), new Set(ascending.slice(0, 2)))
+  assert.deepEqual(descending.slice(0, 3), [ascending[4], ascending[3], ascending[2]])
+  assert.deepEqual(new Set(descending.slice(3)), new Set(ascending.slice(0, 2)))
+  await visit(p, '/hardware/b300-dell')
+  await p.locator('.product button[aria-label^="查看来源"]').first().click()
+  const dell = p.locator('.sources article').filter({ hasText: 'Accelerators，HGX B300' })
+  await dell.locator('.reviewNote').waitFor()
+  assert.match(await dell.innerText(), /浏览器复核.*270 GB.*288 GB/s)
+  assert.match(await dell.locator('.healthLine').innerText(), /自动检查/)
+  await layout(p)
+  await p.keyboard.press('Escape')
 }
 
 async function scales(p: Page) {

@@ -1,5 +1,6 @@
 // This is a build-only reading view. React escapes every piece of catalogue text.
 // The interactive bundle still owns #root, which never contains this markup.
+import { sourceReview } from '../src/sourceHealth'
 import { FormatDiagram, encodingRows } from '../src/precision/FormatDiagram'
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -48,6 +49,7 @@ function References({ ids }: { ids: string[] }) {
       <ol className="sr-sources">
         {ids.map((id) => {
           const s = S[id]
+          const review = sourceReview(id)
           const url = new URL(s.url)
           if (url.protocol !== 'https:' || url.username || url.password) throw Error('非公开参考资料 ' + id)
           return (
@@ -62,6 +64,11 @@ function References({ ids }: { ids: string[] }) {
                 </p>
                 {s.section && <p>{s.section}</p>}
                 {s.scope && <p>{s.scope}</p>}
+                {review && (
+                  <p>
+                    <strong>{review.label}</strong> · {review.checked}　{review.note}
+                  </p>
+                )}
                 <a href={s.url} rel="noreferrer noopener">
                   查看原始资料 ↗
                 </a>

@@ -2923,6 +2923,15 @@ dialog::backdrop {
     width: 94%;
   }
 }
+.sources .reviewNote {
+  margin: 6px 0;
+  color: var(--text);
+  line-height: 1.65;
+}
+.reviewNote strong {
+  color: var(--accent);
+  margin-right: 0.35em;
+}
 .healthLine {
   display: block;
   color: var(--muted);

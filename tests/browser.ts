@@ -85,7 +85,9 @@ try {
     await button(p, '全局搜索').click()
     await p.getByLabel('搜索型号').fill('B200')
     await p.keyboard.press('Enter')
-    await expectText(p, '.metrics', /10.0/)
+    await p.waitForURL('**/hardware/b200')
+    await p.getByRole('heading', { name: 'B200', level: 1, exact: true }).waitFor()
+    await expectText(p, '.metrics', /10\.0/)
     await p.locator('.product .primary').click()
     await p.locator('.tray a').click()
     await expectText(p, '.compare', /tcgen05/)
@@ -103,6 +105,18 @@ try {
     assert(new URL(p.url()).searchParams.get('ids')?.includes('5000-72'))
     const [file] = await Promise.all([p.waitForEvent('download'), button(p, '导出 CSV').click()])
     assert(!(await file.failure()))
+  })
+  await test('BF16 两份 Google 原文的复核范围分别显示，保留自动检查状态', async () => {
+    const p = page
+    await visit(p, '/formats/bf16')
+    await button(p, '查看来源 BF16').click()
+    const notes = p.locator('dialog .sources .reviewNote')
+    await notes.nth(1).waitFor()
+    const text = (await notes.allInnerTexts()).join(' ')
+    assert.match(text, /浏览器复核.*TPU/)
+    assert.match(text, /FP32 累加.*中点取偶/)
+    assert.equal(await p.locator('dialog .sources article:has(.reviewNote) .healthLine').count(), 2)
+    await p.keyboard.press('Escape')
   })
   await test('02 任一 / 同时、显存、原生矩阵、证据、无结果与视图恢复', async () => {
     const p = page

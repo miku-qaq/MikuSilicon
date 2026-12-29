@@ -6,7 +6,7 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { setTimeout as delay } from 'node:timers/promises'
 import { S, sources } from '../src/catalog'
-import { auditLabels, type AuditRow, type AuditState } from '../src/sourceHealth'
+import { auditLabels, sourceReview, type AuditRow, type AuditState } from '../src/sourceHealth'
 
 const folder = resolve('.cache/source-audit')
 const file = resolve('src/sourceHealth.snapshot.json')
@@ -58,6 +58,11 @@ export function sampleDigest(data: Buffer, mime: string) {
   }
   return { sample: 'binary-prefix', digest: sha(data) }
 }
+export function isChallenge(text: string) {
+  return /<title[^>]*>\s*(just a moment|access denied|verify (that )?you|verifying your browser|security check|captcha|attention required|robot check|人机验证|安全验证|请稍候…|我们需要确认您是人类)|\/cdn-cgi\/challenge-platform/i.test(
+    text,
+  )
+}
 const marker = '\n__MikuSilicon_audit__'
 const metadata = [
   marker + '%{http_code}',
@@ -108,10 +113,7 @@ function inspect(url: string, ids: string[]) {
         const target = end && URL.canParse(end) ? new URL(end) : undefined
         const destination = target ? target.origin + target.pathname : ''
         const type = mime.split(';')[0].trim().toLowerCase()
-        const challenge =
-          /<title[^>]*>\s*(just a moment|access denied|verify (that )?you|security check|captcha|attention required|robot check|人机验证|安全验证)|\/cdn-cgi\/challenge-platform/i.test(
-            body.toString('utf8'),
-          )
+        const challenge = isChallenge(body.toString('utf8'))
         const state = classify(code, error ? Number(error.code) || -1 : 0, destination, challenge)
         const row: AuditRow = {
           url,
@@ -186,18 +188,30 @@ function report(previous: AuditRow[], rows: AuditRow[]) {
   const stats = Object.entries(auditLabels)
     .map(([state, label]) => (label || '其他响应') + ' ' + rows.filter((r) => r.state === state).length)
     .join(' · ')
+  const checked = diff.flatMap(({ current }) => current.ids.map((id) => sourceReview(id))).filter(Boolean)
   const md = [
     '# 资料监测报告',
     '',
-    rows.length + ' 个地址，' + diff.length + ' 个待复核，移除 ' + removed.length + ' 个。',
+    rows.length +
+      ' 个地址，' +
+      diff.length +
+      ' 个新增、变化或访问异常的地址，移除 ' +
+      removed.length +
+      ' 个。',
     stats,
     '',
-    '样本、缓存标识或响应状态改变时，需回到原始资料复核。自动检查不更新词条。',
+    '自动检查只反映请求结果。复核栏记录最近一次查到的内容和日期，可能早于本次检查。摘录仅覆盖列出的段落。详见[核对方法](source-monitor.md)。',
     '',
-    '| 资料 | 日期 | 最终响应 | 变化与人工复核项 |',
-    '| --- | --- | --- | --- |',
+    '本表中有 ' + checked.length + ' 条资料附复核记录。',
+    '',
+    '| 资料 | 自动检查日期 | HTTP | 变化或状态 | 复核方式与日期 | 核对范围 |',
+    '| --- | --- | --- | --- | --- | --- |',
   ]
   for (const { current: r, changes: items } of diff) {
+    const reviews = r.ids.flatMap((id) => {
+      const item = sourceReview(id)
+      return item ? [item] : []
+    })
     const src = S[r.ids[0]]
     const link = '[' + r.ids.join(', ') + '](' + src.url.replaceAll(')', '%29') + ')'
     md.push(
@@ -210,6 +224,11 @@ function report(previous: AuditRow[], rows: AuditRow[]) {
         (r.repeatCode ? ' / ' + r.repeatCode : '') +
         ' | ' +
         (items.join('，') || auditLabels[r.state] || '其他响应') +
+        ' | ' +
+        (reviews.map((x) => (r.ids.length > 1 ? x.id + ' ' : '') + x.label + ' · ' + x.checked).join(' / ') ||
+          '—') +
+        ' | ' +
+        (reviews.map((x) => x.note.replaceAll('|', '&#124;')).join(' / ') || '—') +
         ' |',
     )
   }
@@ -217,7 +236,7 @@ function report(previous: AuditRow[], rows: AuditRow[]) {
   writeFileSync(resolve(folder, 'review.md'), md.join('\n') + '\n')
   writeFileSync(resolve(folder, 'changes.json'), JSON.stringify({ diff, removed }, null, 2) + '\n')
   console.log(stats)
-  console.log('待复核 ' + diff.length + ' 个，详见 .cache/source-audit/review.md')
+  console.log('新增、变化或访问异常的地址 ' + diff.length + ' 个，详见 .cache/source-audit/review.md')
 }
 function serialize(rows: AuditRow[]) {
   return '[\n' + rows.map((r) => '  ' + JSON.stringify(r)).join(',\n') + '\n]\n'

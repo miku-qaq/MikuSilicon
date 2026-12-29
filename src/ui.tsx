@@ -316,19 +316,28 @@ export function References({ ids, context }: { ids: string[]; context?: string }
       {unique(ids)
         .map((id) => S[id])
         .filter(Boolean)
-        .map((s) => (
-          <article key={s.id}>
-            <a href={s.url} target="_blank" rel="noreferrer">
-              {s.title} <ExternalLink size={14} />
-            </a>
-            <div>
-              {s.org} · {s.version} {s.kind && ' · ' + s.kind}
-            </div>
-            <div>{[s.section, s.scope].filter(Boolean).join(' / ')}</div>
-            <small>核验于 {s.checked}</small>
-            {health?.sourceHealth(s.id) && <small className="healthLine">{health.sourceHealth(s.id)}</small>}
-          </article>
-        ))}
+        .map((s) => {
+          const review = health?.sourceReview(s.id)
+          const status = health?.sourceHealth(s.id)
+          return (
+            <article key={s.id}>
+              <a href={s.url} target="_blank" rel="noreferrer">
+                {s.title} <ExternalLink size={14} />
+              </a>
+              <div>
+                {s.org} · {s.version} {s.kind && ' · ' + s.kind}
+              </div>
+              <div>{[s.section, s.scope].filter(Boolean).join(' / ')}</div>
+              {review && (
+                <div className="reviewNote">
+                  <strong>{review.label}</strong> {review.note}
+                </div>
+              )}
+              <small>{review ? '复核于 ' + review.checked : '核验于 ' + s.checked}</small>
+              {status && <small className="healthLine">{status}</small>}
+            </article>
+          )
+        })}
     </div>
   )
 }

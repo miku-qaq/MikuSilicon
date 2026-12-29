@@ -1,10 +1,16 @@
 # NVIDIA 调查与复核记录
 
+### v2.1.5 Dell XE9785
+
+[Dell 产品页](https://www.dell.com/en-gb/shop/ipovw/poweredge-xe9785)的 Accelerators 栏与 [Dell PowerEdge XE 系列规格表 A04 存档](https://secureserve.co.th/uploads/product-datasheet/2026-04-01/69cc9d92b815f.pdf#page=5)第 5 页均列出 XE9785 上单个 B300 SXM6 为 270 GB、1100 W。以规格表第 9 页的修订月份 2026-03 作为公开记录。首发及供货时间未确认。
+
+[Dell 安装维护手册](https://www.dell.com/support/manuals/en-au/poweredge-xe9785/xe9785_ism/gpu-specifications?guid=guid-d83763c6-5e2b-4c7f-9543-488455f7e908&lang=en-us)列 288 GB。两份资料未解释差异，保留原标注，不据此推算预留容量。TITAN Xp 另用 NVIDIA 驱动的设备号 1B02 和芯片表的 1B00–1B7F 区间交叉核对 GP102。
+
 ### v2.1.4 时间复核
 
 - [GTC 公告](https://nvidianews.nvidia.com/news/nvidia-and-global-computer-makers-launch-industry-standard-enterprise-server-platforms-for-ai)明确 A30、A10 于 2021-04-12 公布。4 月 21 日的后续稿介绍 MLPerf 成绩。
 - [ISC 公告](https://nvidianews.nvidia.com/news/nvidia-and-global-partners-launch-new-hgx-a100-systems-to-accelerate-industrial-ai-and-hpc)将 A100 PCIe 80 GB 的时间落实到 2021-06-28。[Hopper 架构说明](https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/)在 2022-03-22 同时列出 PCIe 和 SXM5 的 80 GB 配置。[B100 的 AWS 公告](https://nvidianews.nvidia.com/news/aws-nvidia-generative-ai-innovation)为 2024-03-18，实际交付情况仍未知。
-- H800 SXM5、80 GB PCIe 和 NVL 分开核对驱动设备号。前两款在 2023-03 已有记录，NVL 在 2023-08 已有记录。V100 PCIe 16 GB 的 2017-09 是技术简报首版月份。Dell 270 GB 配置没有可靠时间来源，保留空值。
+- H800 SXM5、80 GB PCIe 和 NVL 分开核对驱动设备号。前两款在 2023-03 已有记录，NVL 在 2023-08 已有记录。V100 PCIe 16 GB 的 2017-09 是技术简报首版月份。本版 Dell 270 GB 配置的时间留空，v2.1.5 已补入规格表的修订月份。
 - 56 个条目共 147 项来源、34 条修订。各变体见[核对表](catalog-audit.md)。
 
 ### v2.1.3 驱动记录

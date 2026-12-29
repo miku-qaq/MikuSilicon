@@ -25,6 +25,12 @@
 
 ![NVIDIA 精度核实面板，列示 56 个变体的路径、排除与资料缺口](matrix-coverage.png)
 
+### v2.1.5 向量点积
+
+[AMD 的 INT4、INT8 记录](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=AMD&cols=int4,int8)按 CDNA 目标芯片区分矩阵和向量路径。核对指令表后新增 14 条操作，MI300A、MI350X、MI355X、MI350P 的 INT4 有了原生向量点积记录。MI300X 和 MI325X 保留原有软件路径，同一单元格只计一次。
+
+全库 3025 个组合中，921 个有可用路径，885 个仅能排除特定操作。其余 1219 个里，18 个有待验证的线索，1201 个没有记录。
+
 ### v2.1.0 与 v2.0.6 的逐格差异
 
 | 厂商 | 组合数 | 原有结论 | 当前有结论 | 仍待核实 |
@@ -40,7 +46,7 @@
 | 摩尔线程 | 50 | 8 | 15 | 35 |
 | 合计 | 3025 | 1025 | 1802 | 1223 |
 
-原先 2000 个待核实组合中，210 个找到路径，567 个能明确排除特定操作。另有 3 个原先只排除无缩放操作的组合补充了带缩放的可用路径。当前有路径 917 个，仅确认排除 885 个，线索待核 18 个，暂无记录 1205 个。源数据见各版本的 JSON 离线包，统计函数和边界测试分别见 [coverageCounts.ts](../src/coverageCounts.ts) 与 [coverage.test.ts](../tests/coverage.test.ts)。
+原先 2000 个待核实组合中，210 个找到路径，567 个能明确排除特定操作。另有 3 个原先只排除无缩放操作的组合补充了带缩放的可用路径。v2.1.0 有路径 917 个，仅确认排除 885 个，线索待核 18 个，暂无记录 1205 个。源数据见各版本的 JSON 离线包，统计函数和边界测试分别见 [coverageCounts.ts](../src/coverageCounts.ts) 与 [coverage.test.ts](../tests/coverage.test.ts)。
 
 - [NVIDIA 变体与 PTX](nvidia.md) 单列了设备 ID 到 CC 的推导和适用条件。
 - [华为 Mmad 表 7、9](https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/910beta2/API/ascendcopapi/atlasascendc_api_07_0249.html) 的带缩放 E1M2/E2M1 路径和无缩放限制分别呈现。

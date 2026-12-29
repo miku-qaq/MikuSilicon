@@ -1,7 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { auditLabel, sourceHealth, type AuditRow } from '../src/sourceHealth'
-import { changes, classify, confirm, publicUrl, sampleDigest } from '../scripts/audit-sources'
+import { S } from '../src/catalog'
+import reviews from '../src/sourceReviews.json'
+import { auditLabel, sourceHealth, sourceReview, type AuditRow } from '../src/sourceHealth'
+import { changes, isChallenge, classify, confirm, publicUrl, sampleDigest } from '../scripts/audit-sources'
 
 const observation: AuditRow = {
   ids: ['example'],
@@ -66,4 +68,30 @@ test('公开 HTTPS 入口去重并拒绝本地与认证地址，未知状态不�
   assert.equal(sourceHealth('not-a-known-source'), undefined)
   assert.equal(auditLabel({ ...observation, state: 'unknown' }), undefined)
   assert.match(auditLabel(observation)!, /2026-12-28.*可达/)
+})
+
+test('作者资料的复核范围与自动请求结果独立，只有同一地址和版本才展示', () => {
+  assert.equal(new Set(reviews.map((item) => item.id)).size, reviews.length)
+  for (const item of reviews) {
+    const source = S[item.id]
+    assert(source)
+    assert.match(item.checked, /^\d{4}-\d{2}-\d{2}$/)
+    assert.equal(sourceReview(item.id)?.note, item.note)
+    assert(item.note.trim())
+    assert.equal(sourceReview(item.id, { ...source, url: source.url + '#page=900' }), undefined)
+    assert.equal(sourceReview(item.id, { ...source, version: '新版本' }), undefined)
+  }
+  assert.equal(sourceReview('missing-id'), undefined)
+  assert.equal(sourceReview('nv-b3w')?.method, 'browser')
+  assert.match(sourceReview('nv-b3w')!.note, /270 GB.*288 GB/)
+  assert.equal(sourceReview('v-b4')?.method, 'excerpt')
+  assert.equal(sourceReview('v-b4-paper')?.method, 'document')
+  assert.equal(sourceReview('fmt-bf')?.method, 'browser')
+})
+
+test('HTTP 成功但正文仍在验证浏览器，不能作为可达证据', () => {
+  for (const title of ['Verifying your browser | OpenReview', '请稍候…', '我们需要确认您是人类']) {
+    assert.equal(classify(200, 0, '', isChallenge('<title>' + title + '</title>')), 'blocked')
+  }
+  assert.equal(isChallenge('<title>FP8</title><p>security check</p>'), false)
 })
