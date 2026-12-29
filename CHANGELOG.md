@@ -1,3 +1,11 @@
+## MikuSilicon v2.1.1 · 2026-12-29
+
+[试用 NVFP4 目录](https://mikusilicon.mirena125194847.chatgpt.site/formats/nvfp4?tab=definition) · [验收记录](https://github.com/miku-qaq/MikuSilicon/blob/v2.1.1/docs/acceptance.md) · [本次差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.1.0...v2.1.1)
+
+- 在格式下拉框切换词条、从缩放因子图解进入“复现实验”时，站内直接切换内容。首次加载较慢时可以继续阅读原页面。同一词条切换标签时保留编码器输入。
+- 点击本页目录平滑滚动，高亮跟随当前章节，标题避开固定导航。修复带 `?tab=definition` 的链接点击目录时跳回顶部的问题。开启系统“减少动态效果”后直接定位。
+- 浏览器后退和前进会恢复阅读位置，以及硬件列表和精度矩阵的横向、纵向滚动位置。重复点击同一章不增加历史记录。
+
 ## MikuSilicon v2.1.0 · 2026-12-28
 
 [查看精度支持矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix) · [核实口径和分厂商变化](https://github.com/miku-qaq/MikuSilicon/blob/v2.1.0/docs/precision.md#核实情况与支持范围) · [本次差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.0.6...v2.1.0)

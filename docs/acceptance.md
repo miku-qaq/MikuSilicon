@@ -1,6 +1,12 @@
-# MikuSilicon v2.1.0 交付与验收
+# MikuSilicon v2.1.1 交付与验收
 
-2026-12-28，在 Apple Silicon macOS 本地验收。网站入口为[生产预览](http://127.0.0.1:4173)，服务停止后在项目目录执行 `npm run preview`。首次从源码运行见 [README](../README.md)。公开站点见 [ChatGPT Sites](https://mikusilicon.mirena125194847.chatgpt.site)，版本归档见 [GitHub Releases](https://github.com/miku-qaq/MikuSilicon/releases)。下文的浏览器检查和截图均来自本地生产预览。
+2026-12-29，在 Apple Silicon macOS 本地验收。网站入口为[生产预览](http://127.0.0.1:4173)，服务停止后在项目目录执行 `npm run preview`。首次从源码运行见 [README](../README.md)。公开站点见 [ChatGPT Sites](https://mikusilicon.mirena125194847.chatgpt.site)，版本归档见 [GitHub Releases](https://github.com/miku-qaq/MikuSilicon/releases)。下文的浏览器检查和截图均来自本地生产预览。
+
+## v2.1.1 站内切换和目录
+
+从精度矩阵进入 FP16，再切换到 NVFP4，检查文档时间原点保持不变。图解的“复现实验”另行检查文档和示例参数。在本地给百科与实验模块的响应各增加 1.65 秒延迟，确认等待时保留原内容，载入后能定位到指定章节。
+
+对带 `?tab=definition` 的网址，记录点击目录产生的实际滚动位置，并分别验证常规动效和系统减少动态效果。补测重复点击、键盘确认、页尾两个章节、浏览器前进和后退。精度矩阵内部横向 550 像素、纵向 1,288 像素后立即返回再前进，核对两个方向的坐标。触控检查使用浏览器仿真。
 
 ## v2.1.0 证据、交互与动画
 
@@ -62,9 +68,9 @@
 
 - Node.js 24.14.1、npm 11.11.0。在干净目录从版本快照执行 `npm ci --offline`、`npm run db -- --check`、`npm test`、`SITE_URL=https://mikusilicon.mirena125194847.chatgpt.site npm run build`。构建包含 SQLite、搜索索引、TypeScript 检查、静态正文与 API。未缓存依赖时使用普通 `npm ci`。
 - `npm run check:pages -- --browser` 验证 217 个入口的 433 个 HTML 响应，覆盖有无尾斜线两种形式、[无脚本正文](pages-test.txt)、证据、内链、OG、JSON-LD 以及 215 条规范地址。检索结果和个人资料库不收入站点地图。
-- [104 组单元与数据测试](unit-test.txt) 覆盖位型往返、舍入、分块与敏感性、模型边界、原始样本、引用、硬件口径和 API。130 个 JSON 文件通过版本、摘要、主外键与缺页检查。
+- [106 组单元与数据测试](unit-test.txt) 覆盖位型往返、舍入、分块与敏感性、模型边界、原始样本、引用、硬件口径和 API。130 个 JSON 文件通过版本、摘要、主外键与缺页检查。
 - `npm run e2e` 在 Chrome 中执行[95 项交互、截图及全站巡检](browser-test.txt)，涵盖全部入口、站内链接、锚点和控制台异常。另以 320、768、1024、1200、1728、3840 像素宽度检查重点页面。
-- [三引擎回归](cross-test.txt) 覆盖 Chromium、Firefox、WebKit，各使用桌面和触控窄屏，核对搜索、导出、矩阵选列与变体合并、精度实验入口、缩放因子图解、张量、分层算子、训练规划、实测筛选等 66 组交互。具体环境见[脚本说明](cross.md)。
+- [三引擎回归](cross-test.txt) 覆盖 Chromium、Firefox、WebKit，各使用桌面和触控窄屏，核对搜索、目录滚动、站内切换、导出、矩阵选列与变体合并、精度实验入口、缩放因子图解、张量、分层算子、训练规划、实测筛选等 72 组交互。具体环境见[脚本说明](cross.md)。
 - 通过固定版本汇总表核查 240 行整机记录及其上游结果目录、提交代码和性能日志路径。CSV 读回核对 105 个 Metal 原始计时。独立复算 7B、四卡 RTX A6000 预设，模型每卡 39,274,289,152 B。保留完整梯度时还需额外显存，见[训练预算](planner.md)。
 - `npm run screens` 生成四组截图总览。原始截图保存在 [screens](screens/) 目录。
 

@@ -1,11 +1,12 @@
 
-> mikusilicon@2.1.0 test:cross
+> mikusilicon@2.1.1 test:cross
 > tsx tests/cross.ts
 
 chromium 161.0.8219.4
 ✓ chromium-1366-home
 ✓ chromium-1366-compare
 ✓ chromium-1366-precisionHub
+✓ chromium-1366-navigation
 ✓ chromium-1366-matrixColumns
 ✓ chromium-1366-matrixVariants
 ✓ chromium-1366-matrixCoverage
@@ -17,6 +18,7 @@ chromium 161.0.8219.4
 ✓ chromium-360-home
 ✓ chromium-360-compare
 ✓ chromium-360-precisionHub
+✓ chromium-360-navigation
 ✓ chromium-360-matrixColumns
 ✓ chromium-360-matrixVariants
 ✓ chromium-360-matrixCoverage
@@ -29,6 +31,7 @@ firefox 162.0.1
 ✓ firefox-1366-home
 ✓ firefox-1366-compare
 ✓ firefox-1366-precisionHub
+✓ firefox-1366-navigation
 ✓ firefox-1366-matrixColumns
 ✓ firefox-1366-matrixVariants
 ✓ firefox-1366-matrixCoverage
@@ -40,6 +43,7 @@ firefox 162.0.1
 ✓ firefox-360-home
 ✓ firefox-360-compare
 ✓ firefox-360-precisionHub
+✓ firefox-360-navigation
 ✓ firefox-360-matrixColumns
 ✓ firefox-360-matrixVariants
 ✓ firefox-360-matrixCoverage
@@ -52,6 +56,7 @@ webkit 27.2
 ✓ webkit-1366-home
 ✓ webkit-1366-compare
 ✓ webkit-1366-precisionHub
+✓ webkit-1366-navigation
 ✓ webkit-1366-matrixColumns
 ✓ webkit-1366-matrixVariants
 ✓ webkit-1366-matrixCoverage
@@ -63,6 +68,7 @@ webkit 27.2
 ✓ webkit-360-home
 ✓ webkit-360-compare
 ✓ webkit-360-precisionHub
+✓ webkit-360-navigation
 ✓ webkit-360-matrixColumns
 ✓ webkit-360-matrixVariants
 ✓ webkit-360-matrixCoverage
@@ -71,4 +77,4 @@ webkit 27.2
 ✓ webkit-360-roofline
 ✓ webkit-360-planner
 ✓ webkit-360-benchmarks
-浏览器回归通过 66 组，失败 0 组
+浏览器回归通过 72 组，失败 0 组
