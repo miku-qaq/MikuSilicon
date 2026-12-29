@@ -17,7 +17,7 @@ export const extraSources = [
       '投资者关系活动记录表 · 思元 370 三款加速卡',
       cn + '2022-03-30/1212745235.PDF#page=6',
       '2022-03-30',
-      '问题八与回答末尾的注释',
+      '第 6 页问题八与第 7 页末尾的注释',
       '公司区分 2021 年推出的 S4、X4 和 2022 年 3 月推出的 X8',
       '公司披露',
     ),
@@ -181,26 +181,45 @@ export const extraSources = [
     '芯片、互联与系统',
     'BR2xx 系列与超节点方案',
   ),
-  src(
-    'enflame',
-    '燧原科技',
-    '首次公开发行股票并在科创板上市招股说明书',
-    cn + '2026-09-08/1225552227.PDF',
-    '2026-09-08',
-    '第五节 pp.136–145（产品演进图）、156–157、170–171',
-    '邃思与云燧产品表、GCU-CARA 架构、GCU-CARE 计算单元、驭算与系统部署',
-    '公司披露',
-  ),
-  src(
-    'l600',
-    '燧原科技',
-    '首次公开发行股票科创板上市公告书',
-    cn + '2026-09-10/1225556294.PDF',
-    '2026-09-10',
-    '第 8 页 · 产品交付风险',
-    'L600 回片和大规模量产交付情况',
-    '公司披露',
-  ),
+  {
+    ...src(
+      'enflame',
+      '燧原科技',
+      '首次公开发行股票并在科创板上市招股说明书',
+      cn + '2026-09-08/1225552227.PDF',
+      '2026-09-08',
+      'PDF 第 139–141 页产品与系统表、第 146 页产品演进图、第五节 pp.156–157 架构、第 171 页规格比较表',
+      '邃思与云燧产品表、GCU-CARA 架构、GCU-CARE 计算单元、驭算与系统部署',
+      '公司披露',
+    ),
+    checked: reviewed,
+  },
+  {
+    ...src(
+      'enflame-register',
+      '燧原科技',
+      '首次公开发行股票并在科创板上市招股说明书（注册稿）',
+      'https://static.sse.com.cn/stock/disclosure/announcement/c/202606/002175_20260618_55YX.pdf#page=136',
+      '2026-06-18',
+      'PDF 第 28 页交付风险、第 136–137 页板卡与系统表、第 143 页产品演进图、第 168 页规格比较表',
+      '板卡功耗、单机柜配置、S60 与 L600 发布年份。存储容量按整机柜披露。',
+      '公司披露',
+    ),
+    checked: reviewed,
+  },
+  {
+    ...src(
+      'l600',
+      '燧原科技',
+      '首次公开发行股票科创板上市公告书',
+      cn + '2026-09-10/1225556294.PDF',
+      '2026-09-10',
+      '第 8 页 · 产品交付风险',
+      'L600 回片和大规模量产交付情况',
+      '公司披露',
+    ),
+    checked: reviewed,
+  },
   src(
     'mt-date',
     '摩尔线程',
@@ -466,6 +485,12 @@ const br: Device[] = [
 ]
 
 const gcu = '燧原'
+const podSpecs: Record<string, [string, number, number]> = {
+  'yunsui-t20': ['P2010', 32, 1],
+  'yunsui-t21': ['P2000-L', 64, 2],
+  'yunsui-i20': ['P2110', 64, 1],
+  'enflame-s60': ['P3110', 32, 1.5],
+}
 const enflame: Device[] = [
   {
     id: 'yunsui-t20',
@@ -544,18 +569,31 @@ const enflame: Device[] = [
   const i20 = d.id === 'yunsui-i20'
   const s60 = d.id === 'enflame-s60'
   const source = t2 ? 'gcu-t2' : i20 ? 'gcu-i20' : s60 ? 'gcu-s60' : 'l600'
+  const pod = podSpecs[d.id]
   return {
     ...d,
-    ...(s60 || l600 ? { updated: reviewed } : {}),
+    updated: reviewed,
     vendor: gcu,
     status: '已发布',
     aliases: ['Enflame ' + d.name.split(' ')[1]],
-    refs: refs('enflame', source),
+    refs: refs('enflame', 'enflame-register', source),
     evidence: {
-      power: refs('enflame'),
-      date: refs(t2 || i20 ? source : 'enflame'),
+      power: refs('enflame', 'enflame-register'),
+      date: t2 || i20 ? refs(source) : refs('enflame', 'enflame-register'),
       ...(i20 ? { memoryType: refs(source), bandwidth: refs(source) } : {}),
     },
+    ...(pod
+      ? {
+          specs: [
+            fact(
+              '整机柜配置',
+              `${pod[0]} 配置 ${pod[1]} 张${d.name}，整机柜存储容量为 ${pod[2]} TB。资料未列出单卡显存容量。`,
+              'enflame-register',
+              'enflame',
+            ),
+          ],
+        }
+      : {}),
     software: [
       fact(
         '驭算 TopsRider',
@@ -650,7 +688,14 @@ const enflame: Device[] = [
     ...(l600
       ? {
           link: '单层最多 128 卡全互联',
-          notes: [fact('交付进展', '2026-09 披露已回片，尚未大规模量产交付。', 'l600')],
+          notes: [
+            fact(
+              '交付进展',
+              '2026 年 6 月的注册稿和 9 月的上市公告书均披露已回片，当时尚未大规模量产交付。',
+              'enflame-register',
+              'l600',
+            ),
+          ],
           specs: [fact('散热', '可采用风冷或液冷方案。', 'enflame')],
           network: [
             fact(
@@ -664,7 +709,10 @@ const enflame: Device[] = [
     peaks: [],
     support: l600
       ? ['e4m3fn', 'e5m2', 'mxfp8'].map((f) =>
-          cap(f, 'unknown', '产品表仅确认 FP8，未给出编码、缩放及指令细节。', ['enflame']),
+          cap(f, 'unknown', '产品表仅确认 FP8，未给出编码、缩放及指令细节。', [
+            'enflame',
+            'enflame-register',
+          ]),
         )
       : s60
         ? ['fp16', 'bf16', 'int8'].map((f) =>
@@ -690,6 +738,22 @@ const enflame: Device[] = [
 })
 
 export const extraChanges: Change[] = [
+  ...Object.entries(podSpecs).map(([id, [pod, count, capacity]]) => ({
+    id,
+    date: reviewed,
+    before: '部署记录只列板卡数与散热',
+    after: `${pod} 配置 ${count} 张卡，整机柜存储容量为 ${capacity} TB`,
+    reason: '对照注册稿板卡和系统两张表，单卡显存容量仍待核实。',
+    refs: refs('enflame-register', 'enflame'),
+  })),
+  {
+    id: 'enflame-l600',
+    date: reviewed,
+    before: '交付进度仅引用 9 月上市公告书',
+    after: '补充 6 月注册稿的交付进度和模组规格',
+    reason: '两次披露均说明当时尚未大规模量产交付。产品发布年份不能代替实际供货时间。',
+    refs: refs('enflame-register', 'l600'),
+  },
   {
     id: 'br100',
     date: reviewed,

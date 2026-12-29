@@ -50,7 +50,9 @@ export function auditReport(rows: Device[]) {
     '',
     '## 优先复核',
     '',
-    '- 缺少可靠时间依据的条目有 ' + unknown.length + ' 个。' + unknown.map(link).join('、'),
+    unknown.length
+      ? '- 缺少可靠时间依据的条目有 ' + unknown.length + ' 个。' + unknown.map(link).join('、')
+      : '- 所有条目都有排序依据。只查首发时间时，请使用标为「公布」的记录。',
     '- 没有具体精度操作结论的条目有 ' + noDecision.length + ' 个。' + noDecision.map(link).join('、'),
     '',
     '## 逐项记录',

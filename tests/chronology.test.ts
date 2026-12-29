@@ -37,20 +37,21 @@ test('优先公布时间，缺失时只使用最早的可核实事件，计划�
     '时间待核实',
   )
   assert.equal(timeNote([{ date: '2022' }]), '')
-  assert.match(timeNote([D['b300-dell'], D['a800-active']]), /1 个变体时间待核实/)
+  assert.match(timeNote([{}, D['a800-active']]), /1 个变体时间待核实/)
 })
 
 test('NVIDIA 逐变体记录及上市时间可追溯，不借用其他配置的日期', () => {
   const gpu = devices.filter((d) => d.vendor === 'NVIDIA')
   assert.deepEqual(
     gpu.filter((d) => !releaseTime(d)).map((d) => d.id),
-    ['b300-dell'],
+    [],
   )
   assert.equal(timeLabel(D['rtx-pro-5000-72']), '上市 2025-12-18')
   for (const [id, month] of [
     ['h20', '2024-02'],
     ['h20-141', '2024-11'],
     ['h100-sxm-94', '2023-03'],
+    ['b300-dell', '2026-03'],
   ]) {
     assert.equal(D[id].date, undefined)
     assert.equal(timeLabel(D[id]), '公开记录 ' + month)

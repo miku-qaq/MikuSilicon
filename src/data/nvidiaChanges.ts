@@ -4,6 +4,31 @@ import { refs } from './nvidiaCapabilities'
 
 import { timelineChecked, timelineChanges } from './nvidiaTimeline'
 export const changes: Change[] = [
+  {
+    id: 'b300-dell',
+    date: timelineChecked,
+    before: '仅有产品页的 270 GB 标注，缺少带时间的资料',
+    after: '公开记录为 2026-03。并列说明 XE9785 的 270 GB 和 288 GB 标注',
+    reason:
+      'Dell 规格表 A04 第 5 页列出 270 GB 配置，第 9 页给出修订年月。安装维护手册写作 288 GB，不能据此改写产品页配置或推断首发时间。',
+    refs: refs('xe9785-a04', 'b3w', 'xe9785-ism'),
+  },
+  {
+    id: 'b300',
+    date: timelineChecked,
+    before: '仅提示整机厂另列 270 GB',
+    after: '标明 Dell XE9785 产品页与维护手册的容量差异',
+    reason: 'NVIDIA 参考配置仍按 288 GB 收录，不套用 Dell 整机配置的功耗。',
+    refs: refs('mig', 'hgxr', 'b3w', 'xe9785-ism'),
+  },
+  {
+    id: 'titan-xp',
+    date: timelineChecked,
+    before: 'GP102 仅引用上市报道',
+    after: '补上厂商驱动的设备号及 GPU Admin Tools 芯片对照',
+    reason: 'TITAN Xp 的 PCI ID 为 1B02，落在 GP102 对应区间。',
+    refs: refs('linux-ids', 'pci-chip', 'dp'),
+  },
   ...timelineChanges,
   {
     id: 'a800-active',

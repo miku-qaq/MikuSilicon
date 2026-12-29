@@ -200,7 +200,7 @@ export const huaweiSources = [
     'INT4 权重反量化、E2M1 分组与 MX 量化所需的缩放因子类型和布局',
     'API 文档',
   ),
-  src(
+  reviewedSource(
     'cann-soc',
     'CANN Bench',
     '算子评测用例贡献指南 · SoC 数据类型限制',
@@ -230,7 +230,7 @@ export const huaweiSources = [
     'AMCT 的 Atlas 系列量化目标限制，分别定义 FP4_E2M1、FP4_E1M2',
     '开发者资料',
   ),
-  src(
+  reviewedSource(
     'asc-sgl-mx',
     'SGLang',
     'Quantization on Ascend NPUs',
@@ -270,7 +270,7 @@ export const huaweiSources = [
     '表 1、表 2',
     '310P 与 Atlas 推理系列产品，Atlas 训练产品分组',
   ),
-  src(
+  reviewedSource(
     'a2map',
     'Ascend',
     'npu-smi · Device Queries',
@@ -366,24 +366,44 @@ export const huaweiSources = [
     '24 AI Core 910B，未写明具体后缀；GM→L1 为近似值',
     '原始论文',
   ),
-  src(
+  reviewedSource(
     'b2',
     'npj Heritage Science',
     'TongGuOCR: a layout-aware and token-augmented OCR framework for Chinese historical documents',
     'https://www.nature.com/articles/s40494-026-03097-z_reference.pdf',
     '2026 · DOI 10.1038/s40494-026-03097-z',
-    '实验环境 8 × 910B2',
+    'PDF 第 7 页 · Implementation details',
     '单卡 64 GB HBM 与 PyTorch 版本',
     '原始论文',
   ),
-  src(
+  reviewedSource(
+    'b2-paper',
+    'Zhou 等',
+    'TongGuOCR: A Layout-Aware and Token-Augmented OCR MLLM for Chinese Historical Documents',
+    'https://arxiv.org/pdf/2608.07917v3#page=10',
+    'arXiv:2608.07917v3 · 2026-12-09',
+    '第 10 页 §4.3 · Implementation Details',
+    '同一项工作的预印本。8 颗 910B2，每颗 64 GB HBM，Python 3.11.13、PyTorch 2.7.1。',
+    '原始论文',
+  ),
+  reviewedSource(
     'b4',
     'OpenReview',
     'Parallel Scan on Ascend AI Accelerators',
     'https://openreview.net/pdf?id=wPepcNWMhs',
     'OpenReview wPepcNWMhs',
-    '图 1、MCScan 实验',
+    '图 1、第 16 页图 8 及 MCScan 实验',
     '910B 架构与 910B4 的 20 AI Core 配置',
+    '原始论文',
+  ),
+  reviewedSource(
+    'b4-paper',
+    'Wróblewski 等',
+    'Parallel Scan on Ascend AI Accelerators · 修订稿',
+    'https://arxiv.org/pdf/2505.15112v2#page=8',
+    'arXiv:2505.15112v2 · 2026-01-02',
+    '第 3–4 页 §3、图 3.1，第 8 页 §6、图 6.1',
+    '同一论文修订稿。910B 架构中的数据交换路径，910B4 实验平台的计算单元与理论显存带宽。',
     '原始论文',
   ),
 ]
@@ -946,6 +966,7 @@ const bVariants: Device[] = bInfo.map(([ref, work, blurb], idx) => {
   const part = '910B' + (idx + 1)
   const mem = idx === 3 ? 32 : 64
   const scope = 'CANN 文档以整机产品组为条件。'
+  const paperRefs = idx === 1 ? [ref, 'b2-paper'] : [ref]
   return {
     id: 'ascend-' + part.toLowerCase(),
     updated: reviewed,
@@ -980,17 +1001,30 @@ const bVariants: Device[] = bInfo.map(([ref, work, blurb], idx) => {
       ' 910B 各后缀的核数和带宽有差异，比较时请核对具体后缀。',
     memory: mem,
     memoryType: 'HBM',
-    bandwidth: idx === 2 ? 1600 : undefined,
+    bandwidth: idx === 2 ? 1600 : idx === 3 ? 800 : undefined,
     link: idx === 3 ? 'HCCS' : undefined,
     compute: [
       fact(
         'AI Core',
         idx === 3
-          ? 'MCScan 使用 20 个 AI Core，矩阵及向量工作分别由 AIC 与 AIV 完成。'
-          : 'AIC 负责矩阵，AIV 负责向量运算。不同于早期耦合核，两者交换数据需要经过全局存储。',
+          ? 'MCScan 使用 20 个 AI Core，共 20 个 Cube 单元和 40 个 Vector 单元。'
+          : 'AIC 负责矩阵运算，AIV 负责向量运算。两者通过全局存储或 L2 缓存交换数据。',
         'b4',
+        'b4-paper',
       ),
     ],
+    ...(idx === 3
+      ? {
+          storage: [
+            fact(
+              '显存带宽',
+              'MCScan 论文给出的 910B4 理论峰值为 800 GB/s，实际吞吐量取决于算子和数据规模。',
+              'b4-paper',
+              'b4',
+            ),
+          ],
+        }
+      : {}),
     software: [
       fact(
         'Ascend C',
@@ -1005,7 +1039,7 @@ const bVariants: Device[] = bInfo.map(([ref, work, blurb], idx) => {
         ? [fact('AscSpMM 实验栈', 'CANN 8.5.0、CCE clang 15.0.5、torch_npu 2.9.0、MindSpore 2.7.2。', 'spmm')]
         : []),
     ],
-    research: [fact(work, blurb, ref)],
+    research: [fact(work, blurb, ...paperRefs)],
     support: [...cardA2, fp32Add, doubleAdd, dynamicBlock('int8'), ...limits910],
     network:
       idx === 3
@@ -1021,12 +1055,19 @@ const bVariants: Device[] = bInfo.map(([ref, work, blurb], idx) => {
       idx === 2
         ? [peak('fp16', 313, true, 'spmm', 'AscSpMM 所列 910B3 单卡 FP16 峰值；无稀疏加成说明。')]
         : [],
-    refs: refs(ref, 'hc25', 'b4', ...(idx < 2 ? ['b12'] : idx === 2 ? ['spmm'] : ['mc'])),
+    refs: refs(
+      ...paperRefs,
+      'hc25',
+      'b4',
+      'b4-paper',
+      ...(idx < 2 ? ['b12'] : idx === 2 ? ['spmm'] : ['mc']),
+    ),
     evidence: {
       documentedBy: refs('asc-soc-2022', ref, ...(idx < 2 ? ['b12'] : [])),
-      memory: refs(ref, ...(idx < 2 ? ['b12'] : [])),
-      memoryType: refs(ref),
+      memory: refs(...paperRefs, ...(idx < 2 ? ['b12'] : [])),
+      memoryType: refs(...paperRefs),
       ...(idx === 2 ? { bandwidth: refs('spmm') } : {}),
+      ...(idx === 3 ? { bandwidth: refs('b4-paper', 'b4') } : {}),
     },
   }
 })
@@ -1371,7 +1412,7 @@ export const huaweiArches: Arch[] = [
         'spmm',
       ),
     ],
-    refs: refs('b4', 'mc', 'adapt', 'mmad'),
+    refs: refs('b4', 'b4-paper', 'mc', 'adapt', 'mmad'),
   },
   {
     id: 'davinci-c',
@@ -1444,6 +1485,22 @@ export const huaweiArches: Arch[] = [
   })),
 ]
 export const huaweiChanges: Change[] = [
+  {
+    id: 'ascend-910b2',
+    date: reviewed,
+    before: 'TongGuOCR 实验配置只列期刊版',
+    after: '补充同一实验的预印本版本，确认每颗 910B2 配有 64 GB HBM',
+    reason: '期刊版第 7 页和预印本第 10 页均明确给出芯片后缀、容量和软件环境。',
+    refs: refs('b2', 'b2-paper'),
+  },
+  {
+    id: 'ascend-910b4',
+    date: reviewed,
+    before: '只列出 MCScan 实验中的 20 个 AI Core',
+    after: '补充 20 个 Cube 单元、40 个 Vector 单元及 800 GB/s 理论显存带宽',
+    reason: '修订稿第 6 节明确标注 910B4，理论带宽与算子实测值分开记录。',
+    refs: refs('b4-paper', 'b4'),
+  },
   {
     id: atlas350.id,
     date: reviewed,

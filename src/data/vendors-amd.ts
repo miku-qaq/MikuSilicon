@@ -9,6 +9,7 @@ const ir = 'https://ir.amd.com/news-events/press-releases/detail/'
 const rocm = 'https://rocm.docs.amd.com/en/latest/'
 const radeon = root + 'en/products/graphics/desktops/radeon/'
 const reviewed = '2026-12-29'
+const reviewedSource = (...fields: Parameters<typeof src>) => ({ ...src(...fields), checked: reviewed })
 // AMD product pages label commercial launch dates. Track earlier model announcements separately.
 const announcements = {
   'rx-5700-xt': ['2019-06-10', 'rx57-announce', '2019-07-07', 'rx57'],
@@ -198,7 +199,7 @@ const skuUrl = (id: string, g: number) =>
   compute + (g > 1 ? series[g].toLowerCase() + '/' : '') + id + '.html'
 const arch = (g: number) => 'cdna-' + g
 const gpuSource = (id: string, title: string, url: string) =>
-  src(
+  reviewedSource(
     id,
     vendor,
     title,
@@ -214,7 +215,7 @@ const launchSources = [
     'AMD Announces World’s Fastest HPC Accelerator for Scientific Research',
     'https://ir.amd.com/news-events/press-releases/detail/981/amd-announces-worlds-fastest-hpc-accelerator-for-scientific-research',
     '2020-11-16',
-    'MI100 及 32 GB HBM2',
+    'MI100 及 32 GB HBM2、脚注 4 的每卡 P2P 带宽',
   ],
   [
     'mi250x-release',
@@ -312,7 +313,7 @@ export const amdSources = [
     ),
     checked: reviewed,
   },
-  src(
+  reviewedSource(
     'rx57-spec',
     vendor,
     'AMD Radeon RX 5700 XT · Specifications',
@@ -322,24 +323,22 @@ export const amdSources = [
     'GPU Specifications、Requirements、GPU Memory',
     'RX 5700 XT 两档向量峰值、典型板功耗及带宽',
   ),
-  src(
+  reviewedSource(
     'mi430-design',
     vendor,
     'Exascale Was the Beginning · AMD Instinct MI430X GPUs',
     root + 'en/blogs/2026/exascale-was-the-beginning-amd-instinct--mi430x-gpus.html',
-    'SC26 · 2026 年 11 月',
+    '2026-11-12',
     'MI430X 单卡设计与四卡互联、Native FP64 Versus Emulated FP64',
     '原生双精度设计目标、Infinity Fabric 拓扑，性能为工程预测',
     '厂商技术博客',
   ),
   ...instData.map(([id, g]) => ({
     ...gpuSource(id, 'Instinct ' + id.toUpperCase(), skuUrl(id, g)),
-    ...(id in productAnnouncements
-      ? { checked: reviewed, section: 'Launch Date、GPU / Memory / Board Specifications' }
-      : {}),
+    ...(id in productAnnouncements ? { section: 'Launch Date、GPU / Memory / Board Specifications' } : {}),
   })),
   ...platform.map((id) =>
-    src(
+    reviewedSource(
       'platform-' + id,
       vendor,
       'Instinct ' + id.toUpperCase() + ' Platform',
@@ -352,7 +351,7 @@ export const amdSources = [
       '八卡平台的单卡聚合接口口径',
     ),
   ),
-  src(
+  reviewedSource(
     'amd-if',
     vendor,
     'AMD Instinct MI350X Platform',
@@ -361,16 +360,16 @@ export const amdSources = [
     'p.1',
     '七条卡间双向链路及一路 PCIe 上行',
   ),
-  src(
+  reviewedSource(
     'cdna',
     vendor,
     'AMD CDNA Architecture',
     root + 'en/technologies/cdna.html',
     '2026-12 页面',
     'CDNA 1–5 架构表及脚注、各代技术概述、MI455 的 Fabric and Cache Die 与 TDM',
-    'CDNA4 TF32 模拟、CDNA5 负载定位及 MI430X 计划',
+    'CDNA 4 TF32 模拟、CDNA 5 负载定位及分块格式',
   ),
-  src(
+  reviewedSource(
     'amd-specs',
     vendor,
     'AMD GPU specifications',
@@ -477,22 +476,25 @@ export const amdSources = [
     'amd-instinct-mi300-cdna3',
     'amd-instinct-cdna4',
   ].map((base, i) =>
-    src(
+    reviewedSource(
       isa(i + 1),
       vendor,
       'CDNA ' + (i + 1) + ' Instruction Set Architecture',
       docs + 'instruction-set-architectures/' + base + '-instruction-set-architecture.pdf',
       ['2020-12-14', '2022-02-04', '2025-08-05', '2025-08-05'][i],
-      i < 2
-        ? 'VOP2 · V_DOT8C_I32_I4、MFMA'
-        : i === 2
-          ? '§7.1 MFMA，XF32 及 FP8 / BF8 指令表'
-          : '§6.7.1 Packed Convert、§7.1.5 及 §7.1.5.1、Converts with Scale、附录指令编码 45',
+      'VOP2 · V_DOT4C_I32_I8、V_DOT8C_I32_I4（PDF 第 ' +
+        ['131', '130', '184–185', '196–197'][i] +
+        ' 页），' +
+        (i < 2
+          ? 'MFMA'
+          : i === 2
+            ? '§7.1 MFMA，XF32 及 FP8 / BF8 指令表'
+            : '§6.7.1 Packed Convert、§7.1.5 及 §7.1.5.1、Converts with Scale、附录指令编码 45'),
       family(i + 1),
       '指令集手册',
     ),
   ),
-  src(
+  reviewedSource(
     'mi350p-date',
     vendor,
     'AMD Instinct MI350P PCIe GPUs',
@@ -519,7 +521,7 @@ export const amdSources = [
     'MI430X、MI455X、MI450X 分节及脚注 1',
     'Helios 上的 DeepSeek-R1 测试范围及 MI450X 容量区别',
   ),
-  src(
+  reviewedSource(
     'amd-mlperf',
     vendor,
     'AMD Instinct GPUs · MLPerf Training 6.0',
@@ -547,24 +549,24 @@ export const amdSources = [
     'Advancing AI 2026',
     'MI455X 与 MI430X 的产品定位',
   ),
-  src(
+  reviewedSource(
     'mi430x',
     vendor,
     'Instinct MI430X',
     skuUrl('mi430x', 5),
     '2026-12 页面',
-    '技术概览与脚注 1、3',
-    '工程预估，非量产实测',
+    '技术概览、供货时间 FAQ 与脚注 1、3',
+    '工程预估和预计可用年份，非量产实测',
   ),
-  src(
+  reviewedSource(
     'vega',
     vendor,
     'AMD Unveils 7nm Datacenter GPUs',
     ir +
       '859/amd-unveils-worlds-first-7nm-datacenter-gpus----powering-the-next-era-of-artificial-intelligence-cloud-computing-and-high-performance-computing-hpc',
     '2018-11-06',
-    'Optimized Deep Learning Operations、MI60 与脚注 1',
-    'Vega 7 nm 峰值、功耗、面积及计数方法',
+    'Optimized Deep Learning Operations、MI60 与脚注 1、4',
+    'Vega 7 nm 峰值、功耗、面积及计数方法，脚注 4 的双向带宽',
   ),
   src(
     'rx57',
@@ -656,18 +658,23 @@ function hardwareExclusions(archId: string, product: string): Support[] {
   return result
 }
 
-function signedDotProducts(product: string, instructionSet: string): Support[] {
+function signedDotProducts(product: string, instructionSet: string, cdnaTarget?: string): Support[] {
   return [8, 4].map((bits) => {
     const count = 32 / bits
     const input = 'INT' + bits
     return cap(
       'int' + bits,
       'native',
-      '每个 32 位源操作数打包 ' + count + ' 个有符号整数，点积结果与 INT32 相加。',
-      [product, instructionSet],
+      '每个 32 位源操作数打包 ' +
+        count +
+        ' 个有符号整数，' +
+        (cdnaTarget
+          ? '点积累加到目标寄存器的 INT32 值中。' + cdnaTarget + ' 的向量点积与矩阵乘加分开记录。'
+          : '点积结果与 INT32 相加。'),
+      [product, instructionSet, ...(cdnaTarget ? ['amd-specs'] : [])],
       {
         operation: '向量点积',
-        instruction: 'V_DOT' + count + '_I32_I' + bits,
+        instruction: 'V_DOT' + count + (cdnaTarget ? 'C' : '') + '_I32_I' + bits,
         input: input + ' × ' + input,
         acc: 'INT32',
         output: 'INT32',
@@ -726,17 +733,8 @@ function cdnaCaps(g: number, id: string): Support[] {
       }),
     )
   }
-  if (g <= 2) {
-    result.push(
-      cap('int4', 'native', '8 对打包的有符号 4 位整数点积，累加为 32 位整数。', references, {
-        instruction: 'V_DOT8C_I32_I4',
-        operation: '向量点积',
-        input: 'INT4 × INT4',
-        acc: 'INT32',
-        output: 'INT32',
-      }),
-    )
-  }
+  // Each of the four CDNA ISA manuals lists VOP2 opcodes 57 and 58.
+  if (g <= 4) result.push(...signedDotProducts(id, isa(g), target[g]))
   if (g === 3) {
     if (id === 'mi300x' || id === 'mi325x') {
       for (const format of ['mxfp4', 'mxfp6', 'mxfp8']) {
@@ -969,7 +967,23 @@ const instinct: Device[] = instData.map(
   ([id, g, form, date, memory, memoryType, bandwidth, power, clock, cu, sp, mc, trans, summary]) => {
     const press = id === 'mi350p' || id === 'mi300x' ? undefined : productAnnouncements[id]
     const plat = platform.includes(id)
-    const interconnect = plat ? { duplexGBs: refs(id, 'platform-' + id, ...(g === 4 ? ['amd-if'] : [])) } : {}
+    const peer = plat
+      ? {
+          bandwidth: g === 4 ? 1008 : 896,
+          refs: refs(id, 'platform-' + id, ...(id === 'mi350x' ? ['amd-if'] : [])),
+        }
+      : id === 'mi100'
+        ? { bandwidth: 276, refs: refs(id, 'mi100-release') }
+        : g === 5
+          ? { bandwidth: 3600, refs: refs(id) }
+          : undefined
+    const productEvidence = {
+      memory: refs(id),
+      memoryType: refs(id),
+      bandwidth: refs(id),
+      ...(power ? { power: refs(id) } : {}),
+      ...(peer ? { duplexGBs: peer.refs } : {}),
+    }
     const link = g === 5 ? 'UALoE / UALink' : id === 'mi350p' ? undefined : 'Infinity Fabric'
     const cover = g === 5 ? undefined : target[g]
     const bw = id === 'mi100' ? 92 : id === 'mi250x' ? 100 : g === 3 ? 128 : 144
@@ -993,15 +1007,15 @@ const instinct: Device[] = instData.map(
       variant: form + ' · ' + memory + ' GB',
       aliases: ['AMD ' + id.toUpperCase(), id.toUpperCase(), ...(cover ? [cover] : [])],
       ...(id === 'mi300x'
-        ? timing('mi300x', interconnect)
+        ? timing('mi300x', productEvidence)
         : press
           ? {
               date,
               launch: date,
               updated: reviewed,
-              evidence: { date: refs(press), launch: refs(id), ...interconnect },
+              evidence: { date: refs(press), launch: refs(id), ...productEvidence },
             }
-          : { date, evidence: { date: refs('mi350p-date'), ...interconnect } }),
+          : { date, updated: reviewed, evidence: { date: refs('mi350p-date'), ...productEvidence } }),
       status: id === 'mi350p' ? '已发布' : '已上市',
       role: apu || g < 3 ? '高性能计算' : '数据中心 AI',
       uses: id === 'mi350p' ? ['推理'] : ['训练', '推理', '科学计算'],
@@ -1012,7 +1026,7 @@ const instinct: Device[] = instData.map(
       power,
       bus: g === 5 ? undefined : g >= 3 ? 'PCIe 5.0 ×16' : 'PCIe 4.0 ×16',
       link,
-      duplexGBs: plat ? (g === 4 ? 1008 : 896) : g === 5 ? 3600 : undefined,
+      duplexGBs: peer?.bandwidth,
       specs: [
         fact('工艺', 'TSMC ' + process[g] + ' FinFET'),
         ...(trans ? [fact('晶体管', trans + ' B')] : []),
@@ -1113,7 +1127,17 @@ const instinct: Device[] = instData.map(
             ]
           : link
             ? [
-                fact('单链路', '产品页列 Infinity Fabric 链路峰值 ' + bw + ' GB/s。'),
+                fact('单链路', '产品页列 Infinity Fabric 链路峰值 ' + bw + ' GB/s。', id),
+                ...(id === 'mi100'
+                  ? [
+                      fact(
+                        '卡间双向带宽',
+                        '单卡 3 条链路合计 3 × 92 = 276 GB/s。发布稿中 340 GB/s 的总 I/O 另计了 PCIe 4.0 的 64 GB/s。',
+                        'mi100-release',
+                        id,
+                      ),
+                    ]
+                  : []),
                 ...(plat
                   ? [
                       g === 3
@@ -1124,10 +1148,10 @@ const instinct: Device[] = instData.map(
                           )
                         : fact(
                             'Scale-up 与总 I/O',
-                            '7 × 144 = 1008 GB/s 为卡间双向聚合。平台页列 1136 GB/s，差额与另一路 128 GB/s 相符，卡间估算只计 7 路。',
+                            '产品页列 7 路卡间互联，每路 144 GB/s，合计 1008 GB/s。平台页列 1136 GB/s，差额与另一路 128 GB/s 的 Scale-out 相符，卡间估算只计 7 路。',
                             id,
                             'platform-' + id,
-                            'amd-if',
+                            ...(id === 'mi350x' ? ['amd-if'] : []),
                           ),
                     ]
                   : []),
@@ -1189,7 +1213,7 @@ const instinct: Device[] = instData.map(
 const vega: Device = {
   id: 'mi60',
   updated: reviewed,
-  evidence: { date: refs('vega') },
+  evidence: { date: refs('vega'), duplexGBs: refs('vega') },
   vendor,
   name: 'Radeon Instinct MI60',
   arch: 'gcn',
@@ -1208,10 +1232,11 @@ const vega: Device = {
   bandwidth: 1000,
   bus: 'PCIe 4.0',
   link: 'Infinity Fabric',
+  duplexGBs: 200,
   specs: [fact('芯片', '7 nm FinFET，132 亿晶体管，331.46 mm²。')],
   compute: [fact('计算单元', '64 CU，gfx906，Wave64。', 'amd-specs')],
   storage: [fact('缓存', 'LDS 64 KiB，L2 4 MiB。', 'amd-specs')],
-  network: [fact('P2P', '两条 Infinity Fabric 链路合计最高 200 GB/s，最多四卡环形。')],
+  network: [fact('P2P', '单卡两条 Infinity Fabric 链路双向合计 2 × 100 = 200 GB/s，最多四卡环形。', 'vega')],
   software: [
     fact(
       'ROCm',
@@ -1243,7 +1268,12 @@ const graphics: Device[] = [
     family: 'Radeon RX 5000',
     arch: 'rdna',
     variant: '标准版 · 8 GB',
-    ...timing('rx-5700-xt', { power: refs('rx57-spec'), bandwidth: refs('rx57-spec') }),
+    ...timing('rx-5700-xt', {
+      memory: refs('rx57-spec'),
+      memoryType: refs('rx57-spec'),
+      power: refs('rx57-spec'),
+      bandwidth: refs('rx57-spec'),
+    }),
     status: '已上市',
     role: '桌面图形',
     uses: ['图形'],
@@ -1425,6 +1455,14 @@ for (const [
     arch: archId,
     variant: '桌面版 · ' + memory + ' GB',
     ...timeline,
+    updated: reviewed,
+    evidence: {
+      ...timeline.evidence,
+      memory: refs(source),
+      memoryType: refs(source),
+      power: refs(source),
+      bandwidth: refs(source),
+    },
     status: pro ? '已发布' : '已上市',
     role: pro ? '工作站 AI' : '桌面图形',
     uses: pro ? ['图形', '推理'] : ['图形'],
@@ -1477,7 +1515,7 @@ const previews: Device[] = [
     role: '科学计算',
     uses: ['科学计算', '训练', '推理'],
     summary:
-      '2025 年 10 月已公布用于 ORNL Discovery 超算的科学计算型号。与 MI455X 的设计取向不同，AMD 架构页将正式推出时间列为 2027 年。',
+      '2025 年 10 月已公布用于 ORNL Discovery 超算的科学计算型号。与 MI455X 的设计取向不同，AMD 产品页预计 2027 年可用，尚未给出具体上市日期。',
     compute: [
       fact(
         '工程预估',
@@ -1512,7 +1550,7 @@ const previews: Device[] = [
     ],
     peaks: [],
     refs: refs('mi430x', 'aai26', 'cdna', 'mi430-ann', 'mi400-update', 'mi430-design'),
-    evidence: { date: refs('mi430-ann'), expected: refs('cdna') },
+    evidence: { date: refs('mi430-ann'), expected: refs('mi430x') },
     notes: [
       fact(
         '时间口径',
@@ -1753,6 +1791,40 @@ export const amdArches: Arch[] = [
   },
 ]
 export const amdChanges: Change[] = [
+  ...instData
+    .filter(([, g]) => g <= 4)
+    .map(([id, g]) => ({
+      id,
+      date: reviewed,
+      before:
+        g < 3
+          ? '已列 INT4 向量点积，INT8 仅列矩阵计算'
+          : id === 'mi300x' || id === 'mi325x'
+            ? 'INT4 仅列 Quark 权重处理，INT8 仅列矩阵计算'
+            : 'INT4 未列，INT8 仅列矩阵计算',
+      after:
+        '分列有符号 INT4、INT8 向量点积与 INT32 累加' + (id === 'mi100' ? '，补全每卡双向互联 276 GB/s' : ''),
+      reason:
+        '对应架构的 VOP2 指令表列出操作码 57、58。向量点积和矩阵运算分开记录。' +
+        (id === 'mi100' ? '互联按脚注 4 排除 PCIe。' : ''),
+      refs: refs(id, isa(g), 'amd-specs', ...(id === 'mi100' ? ['mi100-release'] : [])),
+    })),
+  {
+    id: 'mi60',
+    date: reviewed,
+    before: '卡间带宽仅见于说明文字',
+    after: '双向互联 200 GB/s，排除 PCIe',
+    reason: '发布公告脚注 4 明确列出每卡双向卡间链路的计算过程。',
+    refs: refs('vega'),
+  },
+  {
+    id: 'mi430x',
+    date: reviewed,
+    before: '预计可用年份引用 CDNA 架构概览',
+    after: '2027 年预计可用，以本型号产品页的供货时间问答为据',
+    reason: '产品页明确给出预计年份，保留预告状态和工程预估标记。',
+    refs: refs('mi430x'),
+  },
   ...Object.entries(productAnnouncements).map(([id, press]) => ({
     id,
     date: reviewed,

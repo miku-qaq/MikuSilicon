@@ -10,7 +10,38 @@ const release = dev + 'category/dynamics/detail?post_id='
 const cookbook = 'https://github.com/HYGON-AI/inference-cookbook-das/blob/main/docs/model-deployment/vllm/'
 const z100lRepo = 'https://github.com/sibadaaa/z100-vllm/blob/93c65b1263b767750a04b54a25d6b905a0ca43b0/'
 const audited = '2026-12-29'
+const reviewedSource = (...params: Parameters<typeof src>) => ({ ...src(...params), checked: audited })
 const timeSources = [
+  src(
+    'h-8100-launch',
+    org,
+    '首次公开发行股票并在科创板上市招股说明书（申报稿）',
+    'https://static.sse.com.cn/stock/disclosure/announcement/c/202111/001043_20211108_ALLG.pdf#page=93',
+    '2021-11-08',
+    '第 93–94 页 · 海光 DCU',
+    '海光 8100 系列于 2021 年 3 月发布。规格表列出典型功耗、计算类型、显存和接口。',
+    '公司披露',
+  ),
+  src(
+    'h-8100-sales',
+    '立信会计师事务所',
+    '海光信息首次公开发行股票并在科创板上市申请文件审核问询函之回复报告',
+    'https://static.sse.com.cn/stock/disclosure/announcement/c/202201/001043_20220124_DHH5.pdf#page=150',
+    '信会师报字 [2022] 第 ZG10002 号 · 2022-01-24 披露',
+    'PDF 第 150 页 · 深算一号生产和销售进度',
+    '2021 年上半年开始小批量生产，下半年首次实现销售。未披露具体月份。',
+    '公司披露',
+  ),
+  src(
+    'h-8100-comparison',
+    org,
+    '首次公开发行股票并在科创板上市招股说明书（注册稿）',
+    'https://static.sse.com.cn/stock/disclosure/announcement/c/202206/001043_20220622_ATXX.pdf#page=131',
+    '2022-06-22',
+    '第 131–132 页 · 深算一号、A100 与 MI100 对比表',
+    '招股书引述中国计量科学研究院 CLzn2020-01190 报告。海光列为 64 CU、32 GB HBM2 配置，未标明板卡型号。',
+    '公司披露',
+  ),
   src(
     'h-ihep-date',
     '中科院高能物理研究所',
@@ -113,7 +144,7 @@ export const hygonSources = [
     '功能特性 1–3',
     'BW（GFX936）及更早目标的库原语、调度与融合示例，未拆分为各板卡能力',
   ),
-  src(
+  reviewedSource(
     'z100l-exp',
     'sibadaaa',
     'z100-vLLM · 四张 Z100L 推理实验',
@@ -123,7 +154,7 @@ export const hygonSources = [
     '作者记录的 DTK 26.04 实验路径，不作为官方硬件规格或本站实测',
     '社区实验记录',
   ),
-  src(
+  reviewedSource(
     'z100l-kernel',
     'sibadaaa',
     'z100-vLLM · gfx906 FP8 模拟内核',
@@ -133,7 +164,7 @@ export const hygonSources = [
     '查表展开与点积累加的数据类型，另区分只适用 E4M3FN 的 ALU 分支',
     '开源实现',
   ),
-  src(
+  reviewedSource(
     'z100l-tests',
     'sibadaaa',
     'z100-vLLM · gfx906 FP8 模拟测试代码',
@@ -143,7 +174,7 @@ export const hygonSources = [
     'E4M3FN 与 E5M2 查表测试定义，以及 E4M3FN 的矩阵向量乘对照用例。未在本站复跑',
     '开源测试代码',
   ),
-  src(
+  reviewedSource(
     'bw150-exp',
     'gugugu-b',
     '海光 DCU 模型优化记录 · Qwen3-TTS',
@@ -153,7 +184,7 @@ export const hygonSources = [
     '单卡 vLLM-Omni 的 Code2Wav 实验，版本未详。无厂商级指令证据',
     '社区实验记录',
   ),
-  src(
+  reviewedSource(
     'hygon-tile',
     'Tile AI',
     'TileLang Hygon · Tested Devices',
@@ -163,16 +194,19 @@ export const hygonSources = [
     '项目列出的 DCU 受测型号与 hcu 目标，未细分各卡的算子精度',
     '开源项目文档',
   ),
-  src(
-    'ipo',
-    org,
-    '首次公开发行股票并在科创板上市招股说明书',
-    'https://static.cninfo.com.cn/finalpage/2022-08-09/1214251824.PDF',
-    '2022-08-09',
-    '第六节 · 海光 8100 系列主要规格 pp.107–108、主营收入分代脚注 3',
-    '8100 计算类型、功耗范围、通道、带宽及销售记录',
-    '公司披露',
-  ),
+  {
+    ...src(
+      'ipo',
+      org,
+      '首次公开发行股票并在科创板上市招股说明书',
+      'https://static.cninfo.com.cn/finalpage/2022-08-09/1214251824.PDF',
+      '2022-08-09',
+      '第 107–108 页主要规格、第 140–141 页深算一号对比配置、第 149 页规模化出货',
+      '8100 计算类型、功耗范围、通道、带宽及销售记录',
+      '公司披露',
+    ),
+    checked: audited,
+  },
   src(
     'dc2',
     org,
@@ -293,7 +327,7 @@ export const hygonSources = [
     '第三代具体产品的可用精度清单与集群上线情况',
     '平台部署资料',
   ),
-  src(
+  reviewedSource(
     'h-qwen',
     'HYGON-AI',
     'Qwen3 on vLLM',
@@ -303,7 +337,7 @@ export const hygonSources = [
     'K100_AI、BW100、BW1000 64G 与 BW1100 96G / 144G 条目，部署容量不代表全系列',
     '厂商部署资料',
   ),
-  src(
+  reviewedSource(
     'h-dsv4',
     'HYGON-AI',
     'DeepSeek-V4 on vLLM',
@@ -370,13 +404,13 @@ const driver = fact(
   '开发指南所列 z-rock-6.3.28-1.3.0b 为推荐版本，安装前需核对系统与 VBIOS。',
   'dcu-guide',
 )
-const declared = (formats: string[], name: string, source: string): Support[] =>
+const declared = (formats: string[], name: string, source: string, ...additional: string[]): Support[] =>
   formats.map((format) =>
     cap(
       format,
       'conditional',
       name + ' 明确列入计算精度。当前证据只到产品层，尚未核实是否由独立矩阵指令执行，以及累加与输出类型。',
-      [source],
+      [source, ...additional],
       { operation: '产品计算规格' },
     ),
   )
@@ -415,7 +449,13 @@ const core = { vendor, family, updated: audited } as const
 const dcu1: Device = {
   ...core,
   id: 'dcu-1',
-  evidence: { supply: refs('ipo') },
+  evidence: {
+    date: refs('h-8100-launch'),
+    supply: refs('ipo', 'h-8100-sales'),
+    memory: refs('ipo', 'h-8100-launch'),
+    memoryType: refs('ipo', 'h-8100-launch'),
+    bandwidth: refs('ipo', 'h-8100-launch'),
+  },
   arch: 'dcu-gen1',
   name: '深算一号',
   variant: '8100 · 系列上限',
@@ -423,6 +463,7 @@ const dcu1: Device = {
   role: '通用并行计算',
   uses: ['训练', '推理', '科学计算'],
   status: '已上市',
+  date: '2021-03',
   supply: '2021',
   summary:
     '海光早期在售的 GPGPU 协处理器。招股书按 8100 系列披露硬件能力和上限，并在分代统计中归入深算一号。它与海光一号 CPU 分属不同产品线。',
@@ -433,18 +474,56 @@ const dcu1: Device = {
   link: 'DCU 高速互联',
   specs: [
     fact('典型功耗', '系列范围 260–350 W。未把区间端点当作单卡 TDP。'),
-    fact('工艺', 'FinFET，节点待核实'),
-    fact('时间口径', '2018 年 10 月启动设计，2021 年有销售收入记录。未确认独立发布日。'),
+    fact(
+      '64 CU 对比配置',
+      '招股书对比表列出 7 nm FinFET 工艺和 350 W TDP，未标明具体板卡型号。',
+      'h-8100-comparison',
+      'ipo',
+    ),
+    fact(
+      '发布与供货',
+      '2018 年 10 月启动设计，2021 年 3 月发布，2021 年下半年首次实现销售。',
+      'h-8100-launch',
+      'h-8100-sales',
+      'ipo',
+    ),
   ],
   compute: [
     fact('计算单元', '60–64 个，最多 4096 个计算核心。各型号启用规模不同。'),
+    fact(
+      '64 CU 内核频率',
+      '对比配置的 FP64 频率最高为 1.5 GHz，FP32 最高为 1.7 GHz。',
+      'h-8100-comparison',
+      'ipo',
+    ),
     fact('精度证据', '计算项点名 FP64、FP32、FP16、INT8、INT4。未披露每种类型的矩阵、向量分工。'),
   ],
-  storage: [fact('内存通道', '4 个 HBM2 通道，最高 1 TB/s，最大 32 GB。')],
+  storage: [
+    fact(
+      '内存通道',
+      '系列规格表列出 4 个 HBM2 通道，带宽最高 1 TB/s，容量最大 32 GB。',
+      'ipo',
+      'h-8100-launch',
+    ),
+    fact(
+      '64 CU 显存',
+      '对比表单列 32 GB HBM2、4096 bit、2.0 GHz 和 1024 GB/s。系列规格按 1 TB/s 计。',
+      'h-8100-comparison',
+      'ipo',
+    ),
+  ],
+  network: [
+    fact('64 CU 互联', '对比表列出两条 xGMI 链路，最高 184 GB/s，未注明方向。', 'h-8100-comparison', 'ipo'),
+  ],
   software: [fact('软件环境', '招股书将该代产品归入类 CUDA 环境，不表示可以直接执行 NVIDIA 二进制。', 'ipo')],
   peaks: [],
-  support: declared(['fp64', 'fp32', 'fp16', 'int8', 'int4'], '海光 8100 招股书规格表', 'ipo'),
-  refs: refs('ipo'),
+  support: declared(
+    ['fp64', 'fp32', 'fp16', 'int8', 'int4'],
+    '海光 8100 招股书规格表',
+    'ipo',
+    'h-8100-launch',
+  ),
+  refs: refs('ipo', 'h-8100-launch', 'h-8100-sales', 'h-8100-comparison'),
 }
 const dcu2: Device = {
   ...core,
@@ -904,14 +983,15 @@ export const hygonArches: Arch[] = [
     id: 'dcu-gen1',
     name: '深算一号 · DCU',
     aliases: ['Hygon DCU 1'],
+    date: '2021-03',
     summary:
       '深算是海光通用并行协处理器产品线。8100 系列按计算单元划分并行资源，浮点与整型计算并列，最早的销售记录与型号发布时间需分开阅读。',
     units: '60–64 个计算单元（8100）',
     isa: 'FP64 / FP32 / FP16、INT8 / INT4 已列入硬件规格，指令映射待核实。',
     memory: '4 个 HBM2 通道，带宽最高 1 TB/s。',
     link: 'PCIe 4.0 ×16 及 DCU 间高速互联。',
-    change: '此条为系列起点。招股书列 2018 年 10 月启动设计，2021 年有销售。',
-    refs: refs('ipo'),
+    change: '8100 系列于 2021 年 3 月发布，2021 年下半年首次实现销售。',
+    refs: refs('ipo', 'h-8100-launch', 'h-8100-sales'),
   },
   {
     vendor,
@@ -987,6 +1067,22 @@ export const hygonArches: Arch[] = [
   },
 ]
 export const hygonChanges: Change[] = [
+  {
+    id: 'dcu-1',
+    date: audited,
+    before: '只列 8100 系列上限，工艺节点待核实',
+    after: '补充招股书中 64 CU 配置的工艺、频率、显存、功耗和互联',
+    reason: '对比表与系列规格表的带宽精度不同。保留两处原值，不将该配置套用到全部板卡。',
+    refs: refs('h-8100-comparison', 'ipo'),
+  },
+  {
+    id: 'dcu-1',
+    date: audited,
+    before: '只记录 2021 年供货',
+    after: '8100 系列于 2021 年 3 月发布，2021 年下半年首次实现销售',
+    reason: '申报稿第 93 页点名海光 8100。问询函回复补充首次销售所处的半年，未说明具体月份。',
+    refs: refs('h-8100-launch', 'h-8100-sales', 'ipo'),
+  },
   ...Object.entries(history).map(([id, [month, ...ids]]) => ({
     id,
     date: audited,
@@ -995,13 +1091,18 @@ export const hygonChanges: Change[] = [
     reason: '按具体型号和已列容量查证。会议、平台、采购或软件资料的日期仅用于说明当时已有记录。',
     refs: refs(...ids),
   })),
-  ...[dcu1, dcu2, dcu3, dcu4].map((d) => ({
-    id: d.id,
+  ...[
+    ['dcu-1', '供货 2021', 'ipo'],
+    ['dcu-2', '发布 2023', 'dc2launch'],
+    ['dcu-3', '供货 2025', 'dc3'],
+    ['dcu-4', '发布 2026-12-15', 'dc4'],
+  ].map(([id, event, source]) => ({
+    id,
     date: audited,
     before: '代际时间使用词条通用来源',
-    after: (d.date ? '发布 ' + d.date : '供货 ' + d.supply) + ' 的来源单独列出',
+    after: event + ' 的来源单独列出',
     reason: '逐项区分公布、上市和供货日期，保留原有时间粒度。',
-    refs: d.evidence?.date ?? d.evidence?.supply ?? d.refs,
+    refs: refs(source),
   })),
   {
     id: 'bw1000',

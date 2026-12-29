@@ -37,7 +37,8 @@ test('按具体变体限定 MX 与 INT4 结论，区分矩阵计算、缩放和�
       assert.deepEqual(levels(id, format), ['no'])
       assert.ok(supports(D[id], format)[0].refs.includes('v-amd-workload'))
     }
-    assert.deepEqual(levels(id, 'int4'), ['conditional'])
+    assert.deepEqual(levels(id, 'int4'), ['native', 'conditional'])
+    assert.equal(supports(D[id], 'int4')[1].operation, '权重再量化')
   }
   assert.ok(!D.mi300a.support.some((record) => record.refs.includes('v-amd-workload')))
   for (const id of ['mi350x', 'mi355x', 'mi350p']) {

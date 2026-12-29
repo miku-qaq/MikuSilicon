@@ -70,7 +70,7 @@ const citations: [string, string, string, string, string, string, string, string
     'Improve your model’s performance with bfloat16',
     'Google Cloud',
     'https://docs.cloud.google.com/tpu/docs/bfloat16',
-    '2026-12-17',
+    '英文版 2026-12-17',
     'Format conversion',
     'Cloud TPU 的转换与累加策略',
     '开发者文档',
@@ -225,7 +225,7 @@ export const sources: Source[] = citations.map(([id, title, org, url, version, s
   section,
   scope,
   kind,
-  checked,
+  checked: id === 'brain' || id === 'bf' ? '2026-12-29' : checked,
 }))
 const row = (label: string, value: string): Fact => ({ label, value })
 const two = (x: number) => (x >= 0.001 && x <= 1e8 ? String(x) : '2^' + Math.log2(x))

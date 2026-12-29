@@ -70,7 +70,7 @@ test('目录排序、检索、详情和静态阅读版的时间证据一致', ()
   assert.match(item!.desc, /公开记录 2023-08/)
   assert.deepEqual(
     devices.filter((d) => !releaseTime(d)).map((d) => d.id),
-    ['b300-dell'],
+    [],
   )
 })
 

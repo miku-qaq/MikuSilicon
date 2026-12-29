@@ -283,10 +283,11 @@ const b300 = record(
     notes: [
       f(
         '容量审校',
-        '官方 MIG 表和 HGX 参考架构均明确列 288 GB。部分整机另标 270 GB，本页不共用两者的功耗或容量。',
+        '官方 MIG 表和 HGX 参考架构均列 288 GB。Dell 的 XE9785 产品页列 270 GB，安装维护手册列 288 GB。两种标注的关系仍待核实。',
         'hgxr',
         'mig',
         'b3w',
+        'xe9785-ism',
       ),
       f(
         '峰值审校',
@@ -312,14 +313,33 @@ const dell = record(
     arch: 'blackwell',
     role: dc,
     aliases: ['PowerEdge XE9785'],
+    documentedBy: '2026-03',
     summary:
-      'Dell 在 PowerEdge XE9785 的 HGX B300 NVL8 配置中将每个模组列为 270 GB、1100 W。厂商未在该行解释它和 288 GB 标称容量的关系，故保留整机厂原值并隔离计算参数。',
+      'Dell 的 PowerEdge XE9785 产品页和 A04 规格表将每个 B300 模组列为 270 GB，安装维护手册却列为 288 GB。此条目沿用产品页的标注，两种容量是否对应不同硬件仍待核实。',
     memory: 270,
     power: 1100,
     link: 'NVLink',
     peaks: [],
-    specs: [f('部署', '8 个 SXM6 模组，风冷服务器。', 'b3w')],
-    refs: refs('b3w', 'hgxr', 'cc'),
+    specs: [f('部署', '8 个 SXM6 模组，每个 1100 W，风冷服务器。', 'b3w', 'xe9785-a04')],
+    notes: [
+      f(
+        '时间依据',
+        '2026 年 3 月是 Dell 规格表 A04 的修订月份。该配置的首发和供货时间仍待核实。',
+        'xe9785-a04',
+      ),
+      f(
+        '容量差异',
+        '两份资料均列出 8 个 1100 W 的 SXM6 模组，未解释容量差异，不能据此认定 270 GB 是 288 GB 扣除预留空间后的可用容量。',
+        'xe9785-a04',
+        'xe9785-ism',
+      ),
+    ],
+    refs: refs('b3w', 'xe9785-a04', 'xe9785-ism', 'hgxr', 'cc'),
+    evidence: {
+      documentedBy: refs('xe9785-a04'),
+      memory: refs('b3w', 'xe9785-a04'),
+      power: refs('b3w', 'xe9785-a04', 'xe9785-ism'),
+    },
   },
   '10.3',
 )
@@ -1522,12 +1542,21 @@ function titan() {
       power: 250,
       bandwidth: 547.7,
       bus: 'PCIe 3.0',
-      compute: [...cores(3840), f('Boost', '1582 MHz', 'txp')],
+      compute: [
+        ...cores(3840),
+        f('Boost', '1582 MHz', 'txp'),
+        f(
+          '芯片识别',
+          '驱动表列出 TITAN Xp 的 PCI ID 为 1B02，落在 GP102 的 1B00–1B7F 区间。',
+          'linux-ids',
+          'pci-chip',
+        ),
+      ],
       storage: [...ram(384, false), f('显存速率', '11.4 Gb/s', 'txp')],
       network: [f('SLI', '原产品页列 SLI HB Bridge，不当作 CUDA 训练的专用高速互联。', 'txp')],
       peaks: [s('fp32', 12, { note: '原厂取整的单精度峰值。', refs: refs('txp') })],
       refs: refs('txp', 'dp', 'legacy'),
-      evidence: { date: refs('dp'), launch: refs('dp'), chip: refs('dp') },
+      evidence: { date: refs('dp'), launch: refs('dp'), chip: refs('linux-ids', 'pci-chip', 'dp') },
     },
     '6.1',
   )
