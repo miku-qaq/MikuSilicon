@@ -1,10 +1,10 @@
 # 海光 DCU 板卡精度与证据
 
-MikuSilicon v2.3.1 · 2026-12-29 核对
+MikuSilicon v2.3.2 · 2026-12-29 核对
 
 [海光 14 列精度矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E6%B5%B7%E5%85%89&dcu=cards&cols=fp64,fp32,tf32,fp16,bf16,e4m3fn,e5m2,mxfp8,e2m1,mxfp4,nvfp4,int8,int4,e8m0) · [深算代际概览](https://mikusilicon.mirena125194847.chatgpt.site/hardware?vendor=%E6%B5%B7%E5%85%89&dcu=generations) · [逐项时间依据](time-evidence.csv)
 
-**12 个型号、14 种配置**。K100 和 BW1100 各分两种容量。140 条配置层操作记录覆盖 83 个不同的配置与格式组合，其中 36 个有矩阵指令依据。默认 14 列显示 83 / 196，全选 25 列显示 83 / 350。转换、模拟、限定用途和设计指标均单独标注。没有记录的组合仍待核实。
+**12 个型号、15 种配置**。Z100L、K100 和 BW1100 各分两种容量。144 条配置层操作记录覆盖 86 个不同的配置与格式组合，其中 36 个有矩阵指令依据。默认 14 列显示 86 / 210，全选 25 列显示 86 / 375。转换、模拟、限定用途和设计指标均单独标注。没有记录的组合仍待核实。
 
 ## 按配置核对
 
@@ -13,6 +13,7 @@ MikuSilicon v2.3.1 · 2026-12-29 核对
 | 代际与型号 | 公开记录 | 编译目标 | 已核实的矩阵输入 | 其他操作与证据范围 |
 | --- | --- | --- | --- | --- |
 | 一号 · Z100 32 GB | [2023-09-01](https://nic.cugb.edu.cn/fwzn/gxnjspt/ptzy/) | [gfx906](https://github.com/DeepGenGroup/DeepGen/releases/tag/v1.3.1) | — | [飞桨](https://cloud.baidu.com/support/news?action=detail&id=2619)在 2021 年已有型号记录。FP16、INT8 可作向量点积。 |
+| 一号 · Z100L 16 GB | [2025-10-14](https://arxiv.org/pdf/2510.17852v1#page=3) | [gfx906](https://github.com/liudun20150508/dcu-vllm-deploy/blob/417a388e098e45403c4d616cd6ed8f72ee78be0e/README.md#L46-L50) | — | 四卡部署记录与论文正文均指向 16 GB。只按目标记 FP16 和 INT8 向量点积。 |
 | 一号 · Z100L 32 GB | [2023-06-07](https://github.com/yuguo-Jack/ChatGLM-6B-in-DeepSpeed-Chat/blob/3c4cfeab535878ad8a45d3578e0f5ef468810146/README.md#L19-L77) | [gfx906](https://github.com/sibadaaa/z100-vllm/blob/93c65b1263b767750a04b54a25d6b905a0ca43b0/README.md) | — | [展示者](https://www.bilibili.com/video/BV1KKY4e8EC6/)与[部署者](https://github.com/liudun20150508/dcu-vllm-deploy/blob/417a388e098e45403c4d616cd6ed8f72ee78be0e/README.md#L46-L50)给出代际。八卡微调[启用 FP16](https://github.com/yuguo-Jack/ChatGLM-6B-in-DeepSpeed-Chat/blob/3c4cfeab535878ad8a45d3578e0f5ef468810146/training/utils/ds_utils.py#L32-L40)。四卡实验另有 INT8 预填充与 KV 缓存、BF16 模拟和 [FP8 查表](https://github.com/sibadaaa/z100-vllm/blob/93c65b1263b767750a04b54a25d6b905a0ca43b0/tests/kernels/quantization/test_gfx906_fp8_emu.py)。 |
 | 二号 · K100 32 GB | [2025-04-09](https://arxiv.org/pdf/2504.07042v1#page=8) | [gfx926](https://github.com/HYGON-AI/xla-das/blob/d4b1411108b5ed3376092326eedb7b72a67d4278/xla/stream_executor/rocm/rocm_compute_capability.h#L94-L100) | [FP32](https://github.com/HYGON-AI/hytlass/blob/e34ce4433f58f2b814ab03d0c15a91b0fd8b3a3d/include/hute/arch/mma_gfx926.hpp#L41-L73) | [HOSFEM 表 4](https://arxiv.org/pdf/2504.07042v3#page=28)列出 GDDR6 和 FP64、FP16、INT8 计算规格，未确认后三种格式的矩阵指令。 |
 | 二号 · K100 64 GB | [2025-02-03](https://su.okmg.cn/wp-content/uploads/2025/02/20250225071540560.pdf#page=17) | [gfx926](https://github.com/Ntimesp/dcu-vllm-cluster/blob/d6bdca1bd7914610403c8fc38b5566eef007b02e/docs/performance.md#L1-L66) | [FP32](https://github.com/HYGON-AI/hytlass/blob/e34ce4433f58f2b814ab03d0c15a91b0fd8b3a3d/include/hute/arch/mma_gfx926.hpp#L41-L73) | [北航采购清单](https://zbcg.buaa.edu.cn/info/1048/52046.htm)在 2024 年已有 K100 型号，未写容量。2026 年[社区部署](https://github.com/Ntimesp/dcu-vllm-cluster/blob/d6bdca1bd7914610403c8fc38b5566eef007b02e/docs/performance.md#L1-L66)记录每卡 64 GB 及 FP16 推理，显存类型待核。 |
@@ -28,6 +29,12 @@ MikuSilicon v2.3.1 · 2026-12-29 核对
 | 四号 · S4000 288 GB | [2026-12-15](https://doc-fd.zol-img.com.cn/t_s2000x2000/g8/M00/0A/07/ChMkLWsgzryIYC8aAB6RDjmOjdoAAKozgHqGmYAHpEm090.jpg) | — | — | 4 个计算芯粒。设计指标列出 FP32、FP16、MXFP4 和 NVFP4，未列指令。 |
 
 **为什么型号年份可能更早？** 例如，[PaddleNLP](https://github.com/PaddlePaddle/PaddleNLP/blob/1ea1f5079fe4ae0a39348466a6c5d67bbc63143c/llm/docs/dcu_install.md#L1-L20)在 2024-08-23 已给出 K100-AI 的设备编号 6210，未注明容量。BW100、BW1000 见于 [2025-12-09 的调研](https://jungelife.me/zh/blog/2025/12/09/gpuandasic/#44-海光信息--深算-dcu-bw1000bw100)，BW150 见于 [2025-12-12 的采购成交公告转录](https://bj.zhiliaobiaoxun.com/article/85979778)。表中三款 BW 的日期取自可核对具体配置的后续资料。
+
+## 同名配置的证据边界
+
+- [Z100L 论文第 3–4 页](https://arxiv.org/pdf/2510.17852v1#page=3)正文提到 16 GB 和 32 GB。表 1 的 1024 GB/s、FP16 24.5 TFLOPS 和 FP32 12.2 TFLOPS 仅适用 32 GB。单凭算力表不能判定矩阵指令。
+- [JuZhou 1.0](https://arxiv.org/html/2606.28421v1)表 2 简写 K100，第 4 节明确为 K100 AI。古诗文生图适配实验用 BF16 混合精度，记录限定在该训练阶段。
+- [模力方舟](https://moark.com/docs/compute/clusters_gpu/hygon_gpu)的 BW1000 为 64 GB HBM2e、1.6 TB/s。[高能所中标公告](https://www.ccgp.gov.cn/cggg/zygg/zbgg/202602/t20260204_26148974.htm)的八卡 OAM 配置要求每卡 1.8 TB/s。两者无法归并成一个通用带宽，采购条款中的两卡互联 440 GB/s 也未说明方向。[光合产品矩阵](https://developer.sourcefind.cn/)可确认型号支持 Switch 互联。
 
 ## 深算四号的设计指标
 

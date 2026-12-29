@@ -1,3 +1,12 @@
+## MikuSilicon v2.3.2 · 2026-12-29
+
+[规格与原文](docs/spec-evidence.csv) · [状态与时间](docs/time-evidence.csv) · [版本差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.3.1...v2.3.2)
+
+- 保留全部 125 个硬件 ID，增加海光 Z100L 16 GB 和华为 Atlas 950 液冷超节点每颗 96 GB。共 127 条硬件记录、2,324 条操作及 483 条资料。112 条具体配置和芯片参与精度覆盖统计。
+- 硬件详情页的核心指标可直接查看原文。九项规格共 684 个已填值及 127 项状态都有字段依据，导入和静态 API 同时检查。
+- [海光](docs/hygon-precision.md)分开 16 GB 与 32 GB 的 Z100L，补充 K100-AI 混合精度微调、BW1000 两组显存带宽及其适用条件。深算四号系列发布与三个型号公布分列。
+- [NVIDIA](docs/review-nvidia-232.md)修订 T4 显存带宽，补 H800 SXM5 双向带宽和 6 项芯片信息。[AMD 与 Intel](docs/review-amdintel-232.md)修订 MI60 上市时间与算力，复核矩阵和向量路径。[其他厂商](docs/review-cn-232.md)分列芯片、板卡、整机与采购条件。
+
 ## MikuSilicon v2.3.1 · 2026-12-29
 
 [深算代际概览](https://mikusilicon.mirena125194847.chatgpt.site/hardware?vendor=%E6%B5%B7%E5%85%89&dcu=generations) · [逐卡依据](https://github.com/miku-qaq/MikuSilicon/blob/v2.3.1/docs/hygon-precision.md) · [版本差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.3.0...v2.3.1)

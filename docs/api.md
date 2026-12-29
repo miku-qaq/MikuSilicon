@@ -4,6 +4,8 @@
 
 每份响应都提供 `apiVersion`、`dataVersion` 和 `checked`。它们分别表示接口主版本、站点发布版本与目录数据基准日。实际核验日期以单项资料的 `checked` 为准。入口还列出科研工具公式版本 `formulaVersion`、单位、支持级别、设备详情模板和各集合的 URL、条目数与 SHA-256 摘要。摘要覆盖发布的 JSON 文件原始字节，包含末尾换行。每个设备的摘要位于设备列表。
 
+硬件详情的 `evidence.status` 对应产品状态。容量、显存类型、显存带宽、功耗、芯片、CUDA 计算能力、主机总线、加速器互联和双向带宽只要填入就必须附同名证据。可下载[规格证据表](spec-evidence.csv)和[状态及时间证据表](time-evidence.csv)。对照 `sources.json` 中的章节和适用范围使用。空字段不能作为零参与排序或计算。
+
 ## 可用文件
 
 | 相对 `/api/v1/` 的路径 | 取值位置    | 说明                                                           |
@@ -19,17 +21,17 @@
 | `mlperf.json`          | `rows`      | 冻结的 MLPerf 单节点整机推理记录，含上游提交与原始文件摘要     |
 | `metal.json`           | `rows`      | 本地 Metal FP32 方阵 GEMM 的尺寸、批次、耗时样本与抽样误差     |
 
-硬件集合和详情的 `scope` 标明资料范围。集合保留 125 个稳定 ID，查询产品时使用 `configuration` 与 `chip`，合计 110 条。其余 15 条不计入产品精度覆盖率。
+硬件集合和详情的 `scope` 标明资料范围。集合保留 127 个稳定 ID，查询产品时使用 `configuration` 与 `chip`，合计 112 条。其余 15 条不计入产品精度覆盖率。
 
 | scope | 范围 | 条数 |
 | --- | --- | ---: |
-| `configuration` | 板卡、模组、部署配置等 | 105 |
+| `configuration` | 板卡、模组、部署配置等 | 107 |
 | `chip` | 芯片或 SoC 级参数 | 5 |
 | `plan` | 预告与路线图 | 10 |
 | `generation` | 海光深算代际概览 | 4 |
 | `series` | 壁仞 BR2xx 系列概览 | 1 |
 
-海光的 14 种配置对应 12 个型号。配置的可选字段 `generationId` 指向代际概览，详情的 `evidence.arch` 给出依据。若 `generationBasis` 为 `inferred`，该关联来自间接证据。BW10 按系列推定，SQLite 可用 `json_extract(document, '$.generationBasis')` 读取判断依据类型。无法确定归属时省略 `generationId`，不能从型号前缀或相同的编译目标推断。原有 `generationOverview: true` 继续保留在 4 条代际概览上。
+海光的 15 种配置对应 12 个型号。配置的可选字段 `generationId` 指向代际概览，详情的 `evidence.arch` 给出依据。若 `generationBasis` 为 `inferred`，该关联来自间接证据。BW10 按系列推定，SQLite 可用 `json_extract(document, '$.generationBasis')` 读取判断依据类型。无法确定归属时省略 `generationId`，不能从型号前缀或相同的编译目标推断。原有 `generationOverview: true` 继续保留在 4 条代际概览上。
 
 前端目录在“更多筛选”里提供条目范围，`scope=plan` 可查看预告和规划。旧参数 `dcu=generations` 打开独立的深算代际概览。
 

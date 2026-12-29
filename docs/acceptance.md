@@ -1,6 +1,13 @@
-# MikuSilicon v2.3.1 交付与验收
+# MikuSilicon v2.3.2 交付与验收
 
 2026-12-29，在 Apple Silicon macOS 本地验收。网站入口为[生产预览](http://127.0.0.1:4173)，服务停止后在项目目录执行 `npm run preview`。首次从源码运行见 [README](../README.md)。公开站点见 [ChatGPT Sites](https://mikusilicon.mirena125194847.chatgpt.site)，版本归档见 [GitHub Releases](https://github.com/miku-qaq/MikuSilicon/releases)。下文的浏览器检查和截图均来自本地生产预览。
+
+## v2.3.2 九家厂商的规格复核
+
+- [185 项单元测试](unit-test.txt)、[97 项浏览器检查](browser-test.txt)、[84 组跨浏览器回归](cross-test.txt)均通过。[静态检查](pages-test.txt)覆盖 223 个入口与 445 个 HTML 响应。
+- 逐项比较 127 条硬件记录的 JSON、SQLite 及[规格证据表](spec-evidence.csv)，核对九个规格字段的 684 个非空取值与来源集合，以及[状态和日期依据](time-evidence.csv)。SQLite 完整性与外键检查通过。与 v2.3.1 比较，原有硬件 ID 及已有格式与支持层级组合均保留。2,324 条操作记录中，2,293 条来自配置或芯片。
+- 在 WebKit 320、390、1280 像素和 Chromium 1440 像素视口检查选列、海光代际、Z100L 的显存引用、BW1000 的两条带宽说明与昇腾 950DT 的 96 GB 配置。另在 1440 像素检查筛选导出。窄屏为浏览器模拟，未做硬件实测。
+- [外链探测](links.md)记录 480 个地址的请求状态，不能代替实际内容核对。各厂商复核范围见[资料索引](hardware-scope.md)和[海光](hygon-precision.md)。
 
 ## v2.3.1 海光逐型号复核
 

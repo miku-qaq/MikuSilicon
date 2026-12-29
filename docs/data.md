@@ -1,5 +1,11 @@
 # 资料维护与导入
 
+## 规格和状态如何回查
+
+[规格证据表](spec-evidence.csv)按稳定 ID 保留每种配置的原值和原文链接，单元格中多个链接以换行分隔。[时间证据表](time-evidence.csv)还列出产品状态、代际及各个事件的依据。字段名和单位在 [specFields.ts](../src/specFields.ts) 定义。九项规格一旦有值，必须在该配置的 `evidence` 中以相同字段名给出非空来源。产品状态强制提供依据。SQLite 的 `evidence` 表可按 `kind='variant'`、`entity_id` 和 `field` 取相同引用。
+
+同一个型号存在不同配置时，先确认容量、板型和部署环境。若资料没有交代不同数值是否来自同一配置，分开记录出处和条件，保留通用数值为空。更新后执行 `npm run audit:catalog -- --write`，审阅两张表和核对报告的差异，再运行测试。自动检查能发现缺引、失效 ID 和版本差异，资料内容仍需对照原文。
+
 ## 数据源和生成物
 
 编辑 `src/data/` 与 `src/precision/` 中的 TypeScript 记录，结构约束见 `src/model.ts`。浏览器的 `src/catalog.ts` 负责拼接目录与检索条目。页面从这些模块读取内容，即使外部资料链接临时不可用，站内正文和计算仍然可用。

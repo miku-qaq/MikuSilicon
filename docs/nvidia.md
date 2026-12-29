@@ -1,5 +1,9 @@
 # NVIDIA 调查与复核记录
 
+### v2.3.2 型号与依据
+
+[本版核对记录](review-nvidia-232.md)说明 56 条记录的规格和状态依据。B200、H20-3e 与 H800 SXM5 记录可核对的部署。Dell 270 GB 与 H100 SXM5 94 GB 仅标有公开记录，型号公布、选件上市和交付分列。
+
 ### v2.2.0 型号与配置记录
 
 [时间依据表](time-evidence.csv)中 56 个 NVIDIA 变体有 23 个可核实正式发布。H800、H20 的驱动标识和容量配置分别记载。[北京超级云计算中心讲稿第 9、20 页](https://www.dess.tsinghua.edu.cn/__local/E/CF/9E/0C92A1C18B75407812C4224621D_39428620_52A621.pdf#page=20)在 2024 年 8 月列出 H800 SXM 80 GB 和 H20 96 GB。[Pliops 白皮书第 3 页](https://pliops.com/wp-content/uploads/2025/05/Pliops-XDP-LightningAI-LLM-WHite-Paper-May-2025.pdf#page=3)在 2025 年 5 月列出 H20-3e 141 GB，未指明接口版本。下方旧版驱动时间保留用于追溯。A800 三种变体的公开记录仍不能确定正式发布日期。
@@ -65,7 +69,7 @@ H800 和 H20 的封装另查[子系统属性](https://github.com/NVIDIA/gpu-admi
 | P100 | SXM2 16 GB 和 PCIe 12、16 GB 分列。PCIe 带宽采用较晚数据表的 549 / 732 GB/s，保留早期 540 / 720 GB/s 差异。 | nv-p100pci、nv-p100、nv-p100s |
 | TITAN Xp | 2017 年 GP102、3840 核与 12 GB GDDR5X，和 TITAN X Pascal 分开。CC 6.1 可做整数点积，不能当成 Tensor Core。 | nv-txp、nv-dp、nv-legacy |
 | V100 | 16 / 32 GB 各有 PCIe 和 SXM2，按单 GPU 记录。独立核对接口、供电和 FP16 矩阵峰值。 | nv-v100、nv-vpc、nv-v11、nv-v32a |
-| T4 | 额外收入 Turing 推理卡。带宽用可追溯的 300 GB/s，另记现行页面的开放区间 320+ GB/s。 | nv-t4、nv-t4sp |
+| T4 | 额外收入 Turing 推理卡。带宽用 Ada 白皮书表 5 的 320 GB/s。保留早期资料 300 GB/s 和产品页 320+ 的差异。 | nv-ge、nv-t4、nv-t4sp |
 | TITAN RTX | 24 GB TU102，CC 7.5。白皮书表 9 列出 FP16 输入搭配 FP16 或 FP32 累加均为 130.5 TFLOP/s。发布稿中 NVLink 数值的方向不详，暂不与双向带宽混排。 | nv-ga10、nv-cc、nv-d-titan-rtx |
 | A10 | 24 GB GDDR6、150 W、CC 8.6。稀疏与稠密按数据表两列原值记录。 | nv-a10、nv-d3、nv-cc |
 | A100 | 40 / 80 GB 各有 SXM4 和 PCIe，80 GB 两版带宽分别为 2039 / 1935 GB/s。PCIe 80 GB 公布于 2021-06-28。 | nv-a100、nv-da80、nv-aa1、nv-a180pc |

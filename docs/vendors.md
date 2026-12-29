@@ -1,12 +1,12 @@
 # 昇腾、深算与其他厂商调查记录
 
-截至 2026-12-29，非 NVIDIA 部分包含 8 家厂商、69 条硬件记录、35 个架构与路线图节点、749 条操作能力、218 条理论峰值、276 条资料和 218 条修订。硬件记录包括系列、单芯片、模组、设备配置与规划产品，不能当作在售型号总数。NVIDIA 另见[逐项调查记录](nvidia.md)。
+截至 2026-12-29，非 NVIDIA 部分包含 8 家厂商、71 条硬件记录、35 个架构与路线图节点、790 条操作能力、219 条理论峰值、280 条资料和 230 条修订。硬件记录包括系列、单芯片、模组、设备配置与规划产品，不能当作在售型号总数。NVIDIA 另见[逐项调查记录](nvidia.md)。
 
 调查以公开资料为依据，未使用私人工作簿中的参数。下表中的标识用于站内路径 `/hardware/<id>`。详细版本、证据定位与核验日期在各厂商模块的 Source 中，来源标识统一加 `v-` 前缀。正文中的设备名、峰值和能力表分别提供证据入口。
 
-## v2.3.1 条目范围
+## v2.3.2 条目范围
 
-[八家厂商核对记录](hardware-scope.md)按 107 条非海光资料逐组标记配置、芯片、预告和系列。[海光精度复核](hygon-precision.md)对照 12 个型号和 14 种配置，列明代际、编译目标、算子和证据限制。公开记录不能证明首次发布，软件打包不能证明原生矩阵支持。
+[八家厂商核对记录](hardware-scope.md)按 108 条非海光资料逐组标记配置、芯片、预告和系列。[海光精度复核](hygon-precision.md)对照 12 个型号和 15 种配置，列明代际、编译目标、算子和证据限制。公开记录不能证明首次发布，软件打包不能证明原生矩阵支持。
 
 ## v2.2.0 时间复核
 
@@ -32,7 +32,7 @@
 
 910B2 的 FP16 峰值在 MindVL 和 AcceLLM 分别为 376 和 400 TFLOPS。两项记录放在词条中，暂不进入峰值对比。2022 年 11 月的源码记录只覆盖版本名，[2023 年 12 月的项目公告](https://www.haizhu.gov.cn/hzdt/ztlm/tzhz/yshj/yshl/content/post_9401424.html)只提到 910B 系列。各个后缀的上市日仍留空。
 
-共 19 条硬件记录。核对时先区分代际、封装和系统，再将 CANN 的产品分组与实际部署关联。代码见 [vendors-huawei.ts](../src/data/vendors-huawei.ts)。
+共 20 条硬件记录。核对时先区分代际、封装和系统，再将 CANN 的产品分组与实际部署关联。代码见 [vendors-huawei.ts](../src/data/vendors-huawei.ts)。
 
 | 调查对象  | 记录与核查结果                                                                                   | 证据边界                                                                                                                                                                                                                                                                                                             |
 | --------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -43,7 +43,7 @@
 | 910B 系列 | `ascend-910b1`、`ascend-910b2`、`ascend-910b3`、`ascend-910b4`，实验容量依次为 64、64、64、32 GB | B1 参照 [TurboGR](https://arxiv.org/pdf/2605.13433)，B2 参照 [TongGuOCR](https://www.nature.com/articles/s40494-026-03097-z_reference.pdf)，B3、B4 参照 [DualMap](https://arxiv.org/pdf/2602.06502)。仅给 B3 录入 [AscSpMM](https://arxiv.org/pdf/2611.11823) 指明的参数。不得把未注明后缀的 24 核数据复制给整个系列 |
 | 910C      | `ascend-910c`，CloudMatrix384 的双 Die 128 GB 配置                                               | [论文 v1](https://arxiv.org/pdf/2506.12708v1) 列出型号与单 Die 数字，[修订稿](https://arxiv.org/pdf/2506.12708) 改用泛称。约 752 TFLOP/s 按 376 × 2 计算。外部 UB 带宽和封装内跨 Die 带宽独立                                                                                                                        |
 | 950PR     | `ascend-950pr`，芯片上限 128 GB、1.6 TB/s。另有 `atlas-350`，PCIe 标卡 112 GB、1.4 TB/s          | [Atlas 350 上市活动](https://www.hiascend.com/activities/dynamic-news/20260320-3) 对应 2026-03-20。板卡的 Cube 与 Vector 合计值不当作单独矩阵峰值                                                                                                                                                                    |
-| 950DT     | `ascend-950dt`，芯片上限 144 GB、4 TB/s，另列 96 GB 档                                           | [超节点上市材料](https://www.hiascend.com/activities/dynamic-news/20260918-2) 与 [2026-12-25 龙岗区千卡部署](https://e.huawei.com/cn/news/2026/solutions/computing/longgang-district-urban-investment-group) 分别支撑系统发布与实际部署，尚未确认独立芯片首批交货日                                                  |
+| 950DT     | `ascend-950dt`，芯片上限 144 GB、4 TB/s，[Atlas 950 液冷超节点](https://www.hiascend.com/hardware/cluster)每颗 96 GB                                           | [超节点上市材料](https://www.hiascend.com/activities/dynamic-news/20260918-2) 与 [2026-12-25 龙岗区千卡部署](https://e.huawei.com/cn/news/2026/solutions/computing/longgang-district-urban-investment-group) 分别支撑系统发布与实际部署，尚未确认独立芯片首批交货日                                                  |
 | 后续路线  | `ascend-960dt`、`ascend-960pr`、`ascend-970`、`ascend-980`                                       | [2026 年官方演讲](https://www.huawei.com/cn/news/2026/9/hc-wang-keynote) 将 960DT、PR 预计就绪时间拆为 2027 Q1、Q3。970、980 按 2028、2029 年规划列出。未将整机预测分摊给单芯片                                                                                                                                      |
 
 ### 950 的命名、计算与缩放
@@ -58,7 +58,7 @@
 
 ## 海光 DCU
 
-[海光型号矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E6%B5%B7%E5%85%89)列出 12 个型号的 14 种配置、140 条操作记录。[深算代际概览](https://mikusilicon.mirena125194847.chatgpt.site/hardware?vendor=%E6%B5%B7%E5%85%89&dcu=generations)保留 4 条代际和 15 条操作记录。海光合计 18 条硬件记录、155 条操作记录，其中 36 条为原生矩阵乘加。
+[海光型号矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E6%B5%B7%E5%85%89)列出 12 个型号的 15 种配置、144 条操作记录。[深算代际概览](https://mikusilicon.mirena125194847.chatgpt.site/hardware?vendor=%E6%B5%B7%E5%85%89&dcu=generations)保留 4 条代际和 15 条操作记录。海光合计 19 条硬件记录、159 条操作记录，其中 36 条为原生矩阵乘加。
 
 [公司半年报第 15 页](https://big5.sse.com.cn/site/cht/www.sse.com.cn/disclosure/listedinfo/announcement/c/new/2026-08-14/688041_20260814_PPJC.pdf#page=15)说明每代细分为型号和模组。[开发者社区](https://developer.sourcefind.cn/)列出了 Z、K、BW 系列的加速卡名称。
 
@@ -71,14 +71,14 @@
 
 ### 型号、代际与时间依据
 
-截至 2026-12-29，14 种配置均未查到独立的正式发布日期。下表分别记录资料何时提到型号、何时能核实对应容量。架构发布、软硬件适配、项目成交和开始供货是不同事件。只知道年份、季度或月份的记录保留原有粒度，详见[时间依据表](time-evidence.csv)。
+截至 2026-12-29，15 种配置均未查到独立的正式发布日期。下表分别记录资料何时提到型号、何时能核实对应容量。架构发布、软硬件适配、项目成交和开始供货是不同事件。只知道年份、季度或月份的记录保留原有粒度，详见[时间依据表](time-evidence.csv)。
 
 “直接列明”指来源把该型号与代际对应起来。研究机构、集成商和部署者也会给出这种对照，表中注明了出处。BW10 的归属需要结合系列资料推定。S 系列的日期为现场公布日。“已部署”表示有平台、实验或验证节点记录。“有公开记录”表示证据覆盖型号或配置，尚不足以确认相应容量的卡已实际部署。
 
 | 型号 | 代际与依据 | 型号记录或公布时间 | 显存与配置记录 |
 | --- | --- | --- | --- |
 | Z100 | 一号 · [高能所路线图第 30 页](https://indico.ihep.ac.cn/event/21331/contributions/160960/attachments/80676/101203/%E9%BD%90%E6%B3%95%E5%88%B6_%E9%AB%98%E8%83%BD%E7%89%A9%E7%90%86%E9%A2%86%E5%9F%9F%E8%AE%A1%E7%AE%97%E7%8E%AF%E5%A2%83.pdf#page=30) | [2021-10-11 飞桨适配](https://cloud.baidu.com/support/news?action=detail&id=2619) | **32 GB** · [2023-09-01 地大（北京）试运行通知](https://nic.cugb.edu.cn/fwzn/gxnjspt/ptzy/)列出 8 张卡 |
-| Z100L | 一号 · [工作站展示](https://www.bilibili.com/video/BV1KKY4e8EC6/)和[集群部署记录](https://github.com/liudun20150508/dcu-vllm-deploy/blob/417a388e098e45403c4d616cd6ed8f72ee78be0e/README.md#L46-L50)均直接列明，属第三方资料 | 与配置同时见于训练记录 | **32 GB** · [2023-06-07 ChatGLM 训练环境](https://github.com/yuguo-Jack/ChatGLM-6B-in-DeepSpeed-Chat/blob/3c4cfeab535878ad8a45d3578e0f5ef468810146/README.md#L19-L77)明确列出 8 张卡 |
+| Z100L | 一号 · [工作站展示](https://www.bilibili.com/video/BV1KKY4e8EC6/)和[集群部署记录](https://github.com/liudun20150508/dcu-vllm-deploy/blob/417a388e098e45403c4d616cd6ed8f72ee78be0e/README.md#L46-L50)均直接列明，属第三方资料 | 与配置同时见于训练记录 | **32 GB** · [2023-06-07 ChatGLM 训练环境](https://github.com/yuguo-Jack/ChatGLM-6B-in-DeepSpeed-Chat/blob/3c4cfeab535878ad8a45d3578e0f5ef468810146/README.md#L19-L77)明确列出 8 张卡。**16 GB** · [2025-10-14 论文正文](https://arxiv.org/pdf/2510.17852v1#page=3)和集群部署记录均列出这一容量 |
 | K100 | 二号 · [高能所路线图](https://indico.ihep.ac.cn/event/21331/contributions/160960/attachments/80676/101203/%E9%BD%90%E6%B3%95%E5%88%B6_%E9%AB%98%E8%83%BD%E7%89%A9%E7%90%86%E9%A2%86%E5%9F%9F%E8%AE%A1%E7%AE%97%E7%8E%AF%E5%A2%83.pdf#page=30) | [2024-06-06 北航采购公示](https://zbcg.buaa.edu.cn/info/1048/52046.htm)未列容量 | **32 GB** · [2025-04-09 HOSFEM 首版表 5](https://arxiv.org/pdf/2504.07042v1#page=8)。**64 GB** · [2025-02-03 华西证券第 17 页](https://su.okmg.cn/wp-content/uploads/2025/02/20250225071540560.pdf#page=17)分列 K100 和 K100_AI，另有[社区双卡记录](https://github.com/Ntimesp/dcu-vllm-cluster/blob/d6bdca1bd7914610403c8fc38b5566eef007b02e/docs/performance.md#L1-L66) |
 | K100-AI | 二号 · [AWE 工作站展品说明](https://www.jfdaily.com/sgh/detail?id=1719594)直接列明 | [2024-08-23 飞桨推理文档](https://github.com/PaddlePaddle/PaddleNLP/blob/1ea1f5079fe4ae0a39348466a6c5d67bbc63143c/llm/docs/dcu_install.md#L1-L20)点名 K100_AI 和设备编号 6210 | **64 GB** · [2024-11-17 北邮平台测试回复修订](https://scc.bupt.edu.cn/forum/d/563)，不能据此确定 JuZhou 平台的部署日 |
 | BW100 | 三号 · [Flybot 方案报道](https://t.cj.sina.com.cn/articles/view/7910607064/1d78248d800101e2q6)与[集成商资料](https://www.viamw.com/accelerator-card/64.html) | [2025-12-09 个人调研第 4.4 节](https://jungelife.me/zh/blog/2025/12/09/gpuandasic/#44-海光信息--深算-dcu-bw1000bw100) | **64 GB HBM** · [2026-09-13 一体机配置](https://t.cj.sina.com.cn/articles/view/7910607064/1d78248d800101e2q6)，[厂商部署表](https://github.com/HYGON-AI/inference-cookbook-das/blob/f8c6740a57c89bc6ef8b69cecfd1213a593b6539/docs/model-deployment/sglang/deepseek-v4.md#L13)也标注 64 GB |
