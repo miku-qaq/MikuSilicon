@@ -437,6 +437,43 @@ async function matrixCsv(p: Page, ids: string[], formats: string[]) {
   )
 }
 
+async function matrixControlLayout(p: Page) {
+  await layout(p)
+  const wide = p.viewportSize()!.width >= 1280
+  // WebKit can paint a native select shorter than its CSS min-height. Measure the actual boxes.
+  for (const [selector, count] of [
+    ['.filters .fields:not(.advanced) :is(input, select, button)', 6],
+    ['.precisionBar :is(.chip, .seg, select)', 7],
+    ['.toolbar :is(select, .btn, .seg)', 4],
+  ] as const) {
+    const boxes = await p.locator(selector).evaluateAll((els) =>
+      els.map((el) => {
+        const { height, top, width } = el.getBoundingClientRect()
+        return { height, top, width }
+      }),
+    )
+    assert.equal(boxes.length, count, selector)
+    if (selector.startsWith('.filters') || selector.startsWith('.precisionBar')) {
+      const widths = boxes.slice(0, selector.startsWith('.filters') ? 6 : 5).map((box) => box.width)
+      assert(Math.max(...widths) - Math.min(...widths) <= 1, selector + ' 列宽 ' + widths)
+    }
+    const heights = boxes.map((box) => box.height)
+    assert(
+      heights.every((h) => Math.abs(h - 38) <= 1),
+      selector + ' 控件高度 ' + heights,
+    )
+    // Allow wrapping on narrow screens, but keep neighbours on the same line aligned.
+    for (let i = 1; i < boxes.length; i++) {
+      const previous = boxes[i - 1]
+      const delta = boxes[i].top - previous.top
+      assert(
+        Math.abs(delta) <= 1 || (!wide && delta >= previous.height - 1),
+        selector + ' 控件上沿 ' + boxes.map((b) => b.top),
+      )
+    }
+  }
+}
+
 async function matrixColumns(p: Page) {
   await visit(p, '/matrix?vendor=华为')
   const matrix = p.locator('.scrollTable.matrix')
@@ -528,6 +565,22 @@ async function matrixColumns(p: Page) {
   await visit(p, '/matrix?formats=bf16')
   await headers.first().waitFor()
   assert.deepEqual(await headers.allTextContents(), ['BF16'])
+
+  await visit(
+    p,
+    '/matrix?vendor=海光&dcu=cards&sort=date&dir=asc&cols=fp64,fp32,tf32,fp16,bf16,e4m3fn,e5m2,int8,int4',
+  )
+  await button(p, '升序').waitFor()
+  await matrixControlLayout(p)
+  const viewport = p.viewportSize()!
+  if (engine(p) === 'webkit' && viewport.width === 360) {
+    try {
+      await p.setViewportSize({ width: 1280, height: 840 })
+      await matrixControlLayout(p)
+    } finally {
+      await p.setViewportSize(viewport)
+    }
+  }
 }
 
 async function hiddenRows(p: Page) {

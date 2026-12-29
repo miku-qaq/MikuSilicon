@@ -4,7 +4,7 @@
 
 [打开 ChatGPT Sites 站点](https://mikusilicon.mirena125194847.chatgpt.site) · [下载发布包](https://github.com/miku-qaq/MikuSilicon/releases) · [查看构建结果](https://github.com/miku-qaq/MikuSilicon/actions/workflows/ci.yml)
 
-**v2.1.8**　[版本变更](CHANGELOG.md) · [数据清单](https://mikusilicon.mirena125194847.chatgpt.site/api/v1/index.json) · [四卡训练规划](https://mikusilicon.mirena125194847.chatgpt.site/tools/planner?device=rtx-a6000) · [实测数据库](https://mikusilicon.mirena125194847.chatgpt.site/benchmarks)
+**v2.1.9**　[版本变更](CHANGELOG.md) · [数据清单](https://mikusilicon.mirena125194847.chatgpt.site/api/v1/index.json) · [四卡训练规划](https://mikusilicon.mirena125194847.chatgpt.site/tools/planner?device=rtx-a6000) · [实测数据库](https://mikusilicon.mirena125194847.chatgpt.site/benchmarks)
 
 公开站点与 GitHub 仓库分别管理权限。本版含 9 家厂商、121 个变体与规划项、44 个架构节点、25 种数值格式、2,232 条按操作记录的能力与状态及 405 条来源记录。硬件页峰值和训练工具计算值属于理论口径。另设独立实测库，保留 240 条 MLPerf Inference v5.0 整机记录与 105 个 Apple M5 矩阵乘法计时样本。
 

@@ -1,6 +1,14 @@
-# MikuSilicon v2.1.8 交付与验收
+# MikuSilicon v2.1.9 交付与验收
 
 2026-12-29，在 Apple Silicon macOS 本地验收。网站入口为[生产预览](http://127.0.0.1:4173)，服务停止后在项目目录执行 `npm run preview`。首次从源码运行见 [README](../README.md)。公开站点见 [ChatGPT Sites](https://mikusilicon.mirena125194847.chatgpt.site)，版本归档见 [GitHub Releases](https://github.com/miku-qaq/MikuSilicon/releases)。下文的浏览器检查和截图均来自本地生产预览。
+
+## v2.1.9 触屏筛选与工具栏
+
+以[海光矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E6%B5%B7%E5%85%89&dcu=cards&cols=fp64,fp32,tf32,fp16,bf16,e4m3fn,e5m2,int8,int4&sort=date&dir=asc)复现具体型号、公布时间升序和九个精度列。WebKit 触屏模拟视口宽 1280 像素时，旧版首排三个下拉框高 25 像素，其余控件高 38 像素，上沿相差 13 像素。新版首排六个控件均约宽 175 像素、高 38 像素，上沿一致，九列均可见。另检查键盘调整列宽、触控切换升降序、隐藏和恢复条目、视图切换，以及桌面 CSV 内容。[查看平板布局](screens/hygon-matrix-webkit-1280.png)
+
+在 Chromium、Firefox、WebKit 中分别检查 320、390、768、1024、1280 和 1440 像素视口，分别测量默认与展开更多筛选及所有格式的状态。WebKit 在 390 和 1280 像素下加测深色模式。40 个状态均无页面级横向溢出，首排、精度和排序控件高 38 像素。浏览器模拟未覆盖 iPad 真机。另在 WebKit 的九种宽度抽查硬件、架构、格式详情和科研工具的 12 个地址。
+
+对照 v2.1.8 数据分支核对 130 个 API 文件，版本号、文档链接和文件摘要以外的数据内容一致。
 
 ## v2.1.8 海光型号与指令
 

@@ -1,3 +1,11 @@
+## MikuSilicon v2.1.9 · 2026-12-29
+
+[海光精度矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E6%B5%B7%E5%85%89&dcu=cards&cols=fp64,fp32,tf32,fp16,bf16,e4m3fn,e5m2,int8,int4&sort=date&dir=asc) · [版本差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.1.8...v2.1.9)
+
+- 修正 WebKit 下拉框偏矮的问题。精度矩阵和硬件目录的搜索、筛选与更多筛选按钮在宽屏上排成六个等宽列。展开后沿用相同列宽。
+- 对齐精度按钮、排序和视图切换。平板上为矩阵留出更多列宽，手机上把排序和视图选择分行排列。
+- 调整硬件对比、架构图谱、实测数据、训练规划与精度实验页的布局，给长选项和随机种子输入留足空间。硬件数据及精度认定保持不变。
+
 ## MikuSilicon v2.1.8 · 2026-12-29
 
 [海光精度矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E6%B5%B7%E5%85%89&dcu=cards&cols=fp64,fp32,tf32,fp16,bf16,e4m3fn,e5m2,int8,int4&sort=date&dir=asc) · [板卡与指令依据](https://github.com/miku-qaq/MikuSilicon/blob/v2.1.8/docs/vendors.md#海光-dcu) · [版本差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.1.7...v2.1.8)
