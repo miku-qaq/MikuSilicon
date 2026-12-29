@@ -243,6 +243,11 @@ function listing([driver, month]: (typeof drivers)[keyof typeof drivers], ...ext
   return { month, refs: refs('chips-' + slug(driver), 'archive-' + slug(driver), ...extra) }
 }
 const records = {
+  'h100-sxm': { month: '2022-03-22', refs: refs('hop') },
+  'h100-pcie': { month: '2022-03-22', refs: refs('hop') },
+  'h100-nvl': { month: '2023-03-21', refs: refs('dh1') },
+  'h200-sxm': { month: '2023-11-13', refs: refs('dh2', 'h200') },
+
   'a800-sxm-80': listing(drivers.a800),
   'a800-pcie-80': listing(drivers.a800),
   'a800-active': listing(drivers.active),

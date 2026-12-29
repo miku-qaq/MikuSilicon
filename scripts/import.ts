@@ -1,3 +1,4 @@
+import { checkLock } from './review-lock'
 import { specFields } from '../src/specFields'
 import { scopeOf } from '../src/scope'
 import { generationOf } from '../src/catalog'
@@ -269,7 +270,8 @@ export function validate(data: Catalog) {
     collect(d.peaks, (p) => peakKey(d.id, p), name + ' 同一口径的峰值记录')
     for (const p of d.peaks) {
       const context = name + '/峰值/' + p.format
-      refs(context, p.refs ?? d.evidence?.peaks ?? d.refs)
+      check(!!p.refs?.length, context + ' 缺少逐条峰值引用')
+      refs(context, p.refs)
       check(formatIds.has(p.format) || groups.includes(p.format), context + ' 引用失效')
       check(
         Number.isFinite(p.value) &&
@@ -597,6 +599,7 @@ export function rebuild(data: Catalog = catalog, dir = resolve('.cache')) {
   }
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  checkLock()
   const onlyCheck = process.argv.includes('--check')
   if (onlyCheck) {
     const errors = validate(catalog)

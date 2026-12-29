@@ -1,0 +1,152 @@
+priority,group,state,pathChanged,refs,result,URL,devices
+10,路径或内容复核,ok,1,nv-v11,待复核，自动结果不判定正文失效,https://images.nvidia.com/content/volta-architecture/pdf/volta-architecture-whitepaper.pdf,v100-sxm-32 v100-sxm-16 v100-pcie-32 v100-pcie-16
+10,路径或内容复核,ok,1,nv-v100,待复核，自动结果不判定正文失效,https://images.nvidia.com/content/technologies/volta/pdf/tesla-volta-v100-datasheet-letter-fnl-web.pdf,v100-sxm-32 v100-sxm-16 v100-pcie-32 v100-pcie-16
+10,路径或内容复核,ok,1,nv-ha,归档页正文含 H800 SXM5 80GB 与 H800XM-80C，https://archive.docs.nvidia.com/ai-enterprise/release-4/latest/infra-software/vgpu/features.html,https://docs.nvidia.com/ai-enterprise/release-4/latest/infra-software/vgpu/features.html,h20 h20-141 h800-sxm h800-pcie h800-nvl a800-sxm-80 a800-pcie-80 a800-active
+10,路径或内容复核,ok,1,nv-ge,本机 HEAD 跳转 images.nvidia.cn 后 200，版本仍需核对,https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf,l40s l40 l4 rtx-6000-ada rtx-4090 t4
+10,路径或内容复核,ok,1,fmt-mx,待复核，自动结果不判定正文失效,https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf,b200 rtx-pro-5000 rtx-pro-5000-72 rtx-pro-5000-laptop rtx-pro-6000 rtx-pro-6000-max-q rtx-pro-6000-server rtx-5090 b300 b300-dell rubin-gpu h100-sxm h100-pcie h100-nvl h100-sxm-94 h200-sxm h200-nvl h20 h20-141 h800-sxm h800-pcie h800-nvl l40s l40 l4 rtx-6000-ada rtx-4090 a100-sxm-80 a100-pcie-80 a100-sxm-40 a100-pcie-40 a800-sxm-80 a800-pcie-80 a800-active a30 a10 a40 rtx-a6000 rtx-a4000 rtx-a5000 rtx-3070 rtx-3080 rtx-3090 titan-rtx t4 v100-sxm-32 v100-sxm-16 v100-pcie-32 v100-pcie-16 titan-xp p100-sxm p100-pcie-16 p100-pcie-12
+10,原异常,timeout,0,v-h-xla-paths v-h-xla,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/xla-das/blob/d4b1411108b5ed3376092326eedb7b72a67d4278/xla/stream_executor/rocm/rocm_compute_capability.h,dcu-3 k100-ai bw1000 bw1100 bw1100-96 k100 k100-64
+10,原异常,timeout,0,v-h-upconvert,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/aiter-das/blob/98c21f406c1e1b8f77cd0bc901c7f689f6dd43b7/csrc/kernels/dsv4_gather_upconvert.cu,bw1000 bw1100 bw1100-96 bw100 bw150
+10,原异常,timeout,0,v-h-target,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/hytlass/blob/e34ce4433f58f2b814ab03d0c15a91b0fd8b3a3d/include/hytlass/arch/config.h,k100-ai bw1000 bw1100 bw1100-96 bw100 z100 z100l k100 bw150 k100-64 z100l-16
+10,原异常,timeout,0,v-h-rotate-fp4,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/aiter-das/blob/98c21f406c1e1b8f77cd0bc901c7f689f6dd43b7/docs/dsv4_rotate_quant.md,bw1000 bw1100 bw1100-96 bw100 bw150
+10,原异常,timeout,0,v-h-rms-quant,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/aiter-das/blob/98c21f406c1e1b8f77cd0bc901c7f689f6dd43b7/docs/rmsnorm_quant.md,bw1000 bw1100 bw1100-96 bw100 bw150
+10,原异常,timeout,0,v-h-qwen,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/inference-cookbook-das/blob/543cf0b298fcfa36823a8f837ef6e2749db423ff/docs/model-deployment/vllm/qwen3.md,k100-ai bw1000 bw1100 bw1100-96 bw100
+10,原异常,timeout,0,v-h-quant-pack,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/aiter-das/blob/98c21f406c1e1b8f77cd0bc901c7f689f6dd43b7/csrc/kernels/quant_kernels.cu,bw1000 bw1100 bw1100-96 bw100 bw150
+10,原异常,timeout,0,v-h-quant-api,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/aiter-das/blob/98c21f406c1e1b8f77cd0bc901c7f689f6dd43b7/aiter/ops/quant.py,bw1000 bw1100 bw1100-96 bw100 bw150
+10,原异常,timeout,0,v-h-moe,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/hytlass/blob/e34ce4433f58f2b814ab03d0c15a91b0fd8b3a3d/CHANGELOG.md,bw1000 bw1100 bw1100-96 bw100 bw150
+10,原异常,timeout,0,v-h-mmac,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/hytlass/blob/e34ce4433f58f2b814ab03d0c15a91b0fd8b3a3d/include/hytlass/arch/mmac_gfx9.h,k100-ai bw1000 bw1100 bw1100-96 bw100 bw150
+10,原异常,timeout,0,v-h-f8-test,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/aiter-das/blob/98c21f406c1e1b8f77cd0bc901c7f689f6dd43b7/op_tests/test_grouped_gemm.py,dcu-3 bw1000 bw1100 bw1100-96 bw100 bw150
+10,原异常,timeout,0,v-h-dsv4,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/inference-cookbook-das/blob/543cf0b298fcfa36823a8f837ef6e2749db423ff/docs/model-deployment/vllm/deepseek-v4.md,bw1000 bw1100 bw1100-96 bw100
+10,原异常,timeout,0,v-h-dot,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/hytlass/blob/e34ce4433f58f2b814ab03d0c15a91b0fd8b3a3d/include/hute/arch/mma_gfx906.hpp,bw1000 bw1100 bw1100-96 bw100 z100 z100l bw150 z100l-16
+10,原异常,timeout,0,v-h-block-spec,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/aiter-das/blob/98c21f406c1e1b8f77cd0bc901c7f689f6dd43b7/docs/blockwise_scaling_cast_transpose.md,bw1000 bw1100 bw1100-96 bw100 bw150
+10,原异常,timeout,0,v-h-block-cast,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/aiter-das/blob/98c21f406c1e1b8f77cd0bc901c7f689f6dd43b7/csrc/kernels/blockwise_scaled_cast_transpose.cu,bw1000 bw1100 bw1100-96 bw100 bw150
+10,原异常,timeout,0,v-cann-soc,待复核，自动结果不判定正文失效,https://github.com/hicann/cann-bench/blob/master/docs/guide/contributing.md,ascend-910c ascend-910b1 ascend-910b2 ascend-910b3 ascend-910b4
+10,原异常,timeout,0,v-asc-soc-2022,待复核，自动结果不判定正文失效,https://github.com/Ascend/pytorch/blob/27c2d44b4c8eb8fa4f9e2eb41ab5f7c77ec9c5e2/torch_npu/csrc/core/npu/NpuVariables.cpp,ascend-910b1 ascend-910b2 ascend-910b3 ascend-910b4
+10,原异常,timeout,0,v-asc-sgl-mx,待复核，自动结果不判定正文失效,https://github.com/sgl-project/sglang/blob/main/docs/docs/hardware-platforms/ascend-npus/optimization/quantization.mdx,ascend-910c ascend-910b1 ascend-910b2 ascend-910b3 ascend-910b4
+10,原异常,timeout,0,v-a2map,待复核，自动结果不判定正文失效,https://github.com/Ascend/agent-skills/blob/master/skills/npu-smi/references/device-queries.md,ascend-910c ascend-910b1 ascend-910b2 ascend-910b3 ascend-910b4
+10,原异常,timeout,0,nv-te-sr,待复核，自动结果不判定正文失效,https://github.com/NVIDIA/TransformerEngine/pull/3281,rtx-pro-5000 rtx-pro-5000-72 rtx-pro-5000-laptop rtx-pro-6000 rtx-pro-6000-max-q rtx-pro-6000-server rtx-5090
+10,原异常,timeout,0,nv-te-rel,待复核，自动结果不判定正文失效,https://github.com/NVIDIA/TransformerEngine/releases,rtx-pro-5000 rtx-pro-5000-72 rtx-pro-5000-laptop rtx-pro-6000 rtx-pro-6000-max-q rtx-pro-6000-server rtx-5090
+10,原异常,timeout,0,nv-pci-chip,待复核，自动结果不判定正文失效,https://github.com/NVIDIA/gpu-admin-tools/blob/c515eb87eb4fbb2936075c40a6883612f486ab78/gpu/devid_chips.py,rtx-pro-5000-laptop rtx-5090 h20-141 h800-sxm h800-pcie h800-nvl l40s a800-sxm-80 a800-pcie-80 a800-active a10 rtx-a4000 rtx-a5000 t4 titan-xp
+10,原异常,server,0,v-ipo,待复核，自动结果不判定正文失效,https://static.cninfo.com.cn/finalpage/2022-08-09/1214251824.PDF,dcu-1 dcu-2 dcu-3 dcu-4 k100-ai bw1000 bw1100 bw1100-96 bw100 z100 z100l k100 bw150 bw10 k100-64 z100l-16
+10,原异常,server,0,v-dc4,待复核，自动结果不判定正文失效,https://static.cninfo.com.cn/finalpage/2026-12-15/1225725460.PDF,dcu-4 hygon-s1000 hygon-s2000 hygon-s4000
+10,原异常,blocked,0,nv-seck,未定位适用版本的 H800 接口,https://www.sec.gov/Archives/edgar/data/1045810/000104581023000093/nvda-20230430.htm,h800-sxm h800-pcie h800-nvl a800-sxm-80 a800-pcie-80
+9,原异常,timeout,0,v-vllm-a16w4,待复核，自动结果不判定正文失效,https://raw.githubusercontent.com/vllm-project/vllm/v0.35.0/vllm/model_executor/layers/fused_moe/experts/aiter_mxfp4_w4a16_moe.py,mi300a mi300x mi325x mi350x mi355x mi350p
+9,原异常,timeout,0,v-h-pool,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/vllm-plugin-das/blob/f40866137b71798df21ccd6efb4b4e7f2f152c11/docs/hcu-ci-k8s-v0281.md,bw1000 bw1100 bw1100-96
+9,原异常,timeout,0,nv-pci-slot,待复核，自动结果不判定正文失效,https://github.com/NVIDIA/gpu-admin-tools/blob/c515eb87eb4fbb2936075c40a6883612f486ab78/gpu/devid_properties.py,h20-141 h800-sxm h800-pcie
+9,原异常,network,0,v-cdna,待复核，自动结果不判定正文失效,https://www.amd.com/en/technologies/cdna.html,mi100 mi250x mi300a mi300x mi325x mi350x mi355x mi350p mi455x mi450x mi430x mi440x
+8,路径或内容复核,ok,1,nv-l40,待复核，自动结果不判定正文失效,https://images.nvidia.com/content/Solutions/data-center/vgpu-L40-datasheet.pdf,l40s l40
+8,新异常,blocked,1,nv-hpc2,本地终点为地区限制页，HTTP 200 未提供正文,https://lenovopress.lenovo.com/lp1732-thinksystem-nvidia-h100-pcie-gen5-gpu,h100-pcie h100-sxm-94
+8,新异常,blocked,1,nv-h8s,本地终点为地区限制页，HTTP 200 未提供正文,https://lenovopress.lenovo.com/lp1814-thinksystem-nvidia-h800-pcie-gen5-gpu,h800-pcie h800-nvl
+8,新异常,blocked,1,nv-a8s,本地终点为地区限制页，HTTP 200 未提供正文,https://lenovopress.lenovo.com/lp1813-thinksystem-nvidia-a800-pcie-gpu,a800-sxm-80 a800-pcie-80
+8,原异常,timeout,0,v-vllm-index,待复核，自动结果不判定正文失效,https://raw.githubusercontent.com/vllm-project/vllm/v0.35.0/vllm/models/minimax_m3/amd/indexer_nvfp4.py,mi350x mi355x mi350p
+8,原异常,timeout,0,v-h-zl-nodes,待复核，自动结果不判定正文失效,https://github.com/liudun20150508/dcu-vllm-deploy/blob/417a388e098e45403c4d616cd6ed8f72ee78be0e/README.md,z100l z100l-16
+8,原异常,timeout,0,v-h-zl-glm,待复核，自动结果不判定正文失效,https://github.com/yuguo-Jack/ChatGLM-6B-in-DeepSpeed-Chat/blob/3c4cfeab535878ad8a45d3578e0f5ef468810146/README.md,z100l z100l-16
+8,原异常,timeout,0,v-h-traits,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/hytlass/blob/e34ce4433f58f2b814ab03d0c15a91b0fd8b3a3d/include/hute/atom/mma_traits_gfx938.hpp,bw1100 bw1100-96
+8,原异常,timeout,0,v-h-rms-mx,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/aiter-das/blob/98c21f406c1e1b8f77cd0bc901c7f689f6dd43b7/csrc/kernels/rmsnorm_quant_kernels.cu,bw1100 bw1100-96
+8,原异常,timeout,0,v-h-f8-encoding,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/hytlass/blob/e34ce4433f58f2b814ab03d0c15a91b0fd8b3a3d/include/hytlass/float8.h,bw1100 bw1100-96
+8,原异常,timeout,0,v-h-f8,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/hytlass/blob/e34ce4433f58f2b814ab03d0c15a91b0fd8b3a3d/include/hute/arch/mma_gfx938.hpp,bw1100 bw1100-96
+8,原异常,timeout,0,v-gaudi-int4-test,待复核，自动结果不判定正文失效,https://github.com/HabanaAI/gaudi-pytorch-bridge/blob/648445a904451aa3725189d760a91fbeede2a6bf/tests/pytest_working/any_mode/test_hpu_convert_from_int4.py,gaudi2 gaudi3 gaudi3-pcie
+8,原异常,timeout,0,v-gaudi-int4,待复核，自动结果不判定正文失效,https://github.com/HabanaAI/gaudi-pytorch-bridge/blob/648445a904451aa3725189d760a91fbeede2a6bf/hpu_ops/backend/convert_from_int4_gen.cpp,gaudi2 gaudi3 gaudi3-pcie
+8,原异常,timeout,0,v-asc-b-cores,待复核，自动结果不判定正文失效,https://github.com/Ascend/agent-skills/blob/155ac37bd169ddb89479af528297cfb2237400aa/skills/ascendc-operator-design/references/hardware-architecture.md,ascend-910b1 ascend-910b2
+8,原异常,server,0,v-enflame,待复核，自动结果不判定正文失效,https://static.cninfo.com.cn/finalpage/2026-09-08/1225552227.PDF,yunsui-t20 yunsui-t21 yunsui-i20 enflame-s60 enflame-l600
+8,原异常,network,0,v-cdna-isa4,待复核，自动结果不判定正文失效,https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/instruction-set-architectures/amd-instinct-cdna4-instruction-set-architecture.pdf,mi350x mi355x mi350p
+8,原异常,network,0,v-cdna-isa3,待复核，自动结果不判定正文失效,https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/instruction-set-architectures/amd-instinct-mi300-cdna3-instruction-set-architecture.pdf,mi300a mi300x mi325x
+7,路径或内容复核,ok,1,nv-xr,待复核，自动结果不判定正文失效,https://images.nvidia.com/nvimages/gtc/pdf/GTC2025_Highlights_v2.pdf,rubin-ultra
+7,路径或内容复核,ok,1,nv-h800-sxm-record,指向 archive.docs.nvidia.com，本次 PDF 跳转未完成,https://docs.nvidia.com/ai-enterprise/4.0/pdf/nvidia-ai-enterprise-release-notes.pdf,h800-sxm
+7,路径或内容复核,ok,1,nv-h20-141-record,归档页含 H20 141GB BF16 Throughput，https://archive.docs.nvidia.com/nim/large-language-models/1.13.0/supported-models.html,https://docs.nvidia.com/nim/large-language-models/1.13.0/supported-models.html,h20-141
+7,路径或内容复核,ok,1,nv-a40,待复核，自动结果不判定正文失效,https://images.nvidia.com/content/Solutions/data-center/a40/nvidia-a40-datasheet.pdf,a40
+7,新异常,blocked,1,nv-p6s-lenovo,本地终点为地区限制页，HTTP 200 未提供正文,https://lenovopress.lenovo.com/lp2263-thinksystem-nvidia-rtx-pro-6000-blackwell-server-edition-pcie-gen5-gpu,rtx-pro-6000-server
+7,新异常,blocked,1,nv-bwgg,本地终点为地区限制页，HTTP 200 未提供正文,https://lenovopress.lenovo.com/lp2226.pdf,b200
+7,原异常,timeout,0,v-z100l-tests,待复核，自动结果不判定正文失效,https://github.com/sibadaaa/z100-vllm/blob/93c65b1263b767750a04b54a25d6b905a0ca43b0/tests/kernels/quantization/test_gfx906_fp8_emu.py,z100l
+7,原异常,timeout,0,v-z100l-kernel,待复核，自动结果不判定正文失效,https://github.com/sibadaaa/z100-vllm/blob/93c65b1263b767750a04b54a25d6b905a0ca43b0/csrc/rocm/fp8_emu_gemm.cu,z100l
+7,原异常,timeout,0,v-z100l-exp,待复核，自动结果不判定正文失效,https://github.com/sibadaaa/z100-vllm/blob/93c65b1263b767750a04b54a25d6b905a0ca43b0/README.md,z100l
+7,原异常,timeout,0,v-h-zl-glm-half,待复核，自动结果不判定正文失效,https://github.com/yuguo-Jack/ChatGLM-6B-in-DeepSpeed-Chat/blob/3c4cfeab535878ad8a45d3578e0f5ef468810146/training/utils/ds_utils.py,z100l
+7,原异常,timeout,0,v-h-z100-gfx,待复核，自动结果不判定正文失效,https://github.com/DeepGenGroup/DeepGen/releases/tag/v1.3.1,z100
+7,原异常,timeout,0,v-h-r1,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/inference-cookbook-das/blob/543cf0b298fcfa36823a8f837ef6e2749db423ff/docs/model-deployment/vllm/deepseek-r1.md,k100-ai
+7,原异常,timeout,0,v-h-kai-paddle,待复核，自动结果不判定正文失效,https://github.com/PaddlePaddle/PaddleNLP/blob/1ea1f5079fe4ae0a39348466a6c5d67bbc63143c/llm/docs/dcu_install.md,k100-ai
+7,原异常,timeout,0,v-h-bw96,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/inference-cookbook-das/blob/2b1648c61ca51be3871be9a18993052a5b2693a2/docs/model-deployment/vllm/step5.md,bw1100-96
+7,原异常,timeout,0,v-h-bw144-may,固定提交 MiniMax 8 卡 144 GB,https://github.com/HYGON-AI/inference-cookbook-das/blob/f935b1d71d6a599884a54e07a2b3643ea2be934d/docs/model-deployment/sglang/minimax-m2.5.md,bw1100
+7,原异常,timeout,0,v-h-bw144,固定提交 Step 5 单机 144 GB,https://github.com/HYGON-AI/inference-cookbook-das/blob/a09845340979473d0663be2306e842476dbcfe80/docs/model-deployment/vllm/step5.md,bw1100
+7,原异常,timeout,0,v-h-938-host,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/vllm-plugin-das/blob/f40866137b71798df21ccd6efb4b4e7f2f152c11/docs/validation/v0281-gfx938-provenance.md,bw1100
+7,原异常,timeout,0,v-gaudi-loader,待复核，自动结果不判定正文失效,https://raw.githubusercontent.com/vllm-project/vllm-gaudi/21d8529/vllm_gaudi/models/gptoss_mxfp4.py,gaudi3 gaudi3-pcie
+7,原异常,timeout,0,v-gaudi-inc-fp8,待复核，自动结果不判定正文失效,https://github.com/intel/neural-compressor/blob/4d473034e79ad0607a54552fc84c6fe14f73b8a5/neural_compressor/torch/algorithms/fp8_quant/_core/fp_utils.py,gaudi3 gaudi3-pcie
+7,原异常,timeout,0,v-gaudi-fp8-test,待复核，自动结果不判定正文失效,https://github.com/HabanaAI/gaudi-pytorch-bridge/blob/648445a904451aa3725189d760a91fbeede2a6bf/tests/pytest_working/fp8_utils.py,gaudi3 gaudi3-pcie
+7,原异常,timeout,0,v-gaudi-dequant,待复核，自动结果不判定正文失效,https://docs.habana.ai/en/latest/Release_Notes/Release%20Notes%20v1.23.0.html,gaudi3 gaudi3-pcie
+7,原异常,timeout,0,nv-h20m,待复核，自动结果不判定正文失效,https://investor.nvidia.com/news/press-release-details/2025/NVIDIA-Announces-Financial-Results-for-First-Quarter-Fiscal-2026/default.aspx,h20
+7,原异常,server,0,v-h-dc3-sale,待复核，自动结果不判定正文失效,https://dataclouds.cninfo.com.cn/shgonggao/investor/2025/20251210/0d17c6e844b64a66ab07bf268afaa827.PDF,dcu-3
+7,原异常,server,0,v-dc3,待复核，自动结果不判定正文失效,https://dataclouds.cninfo.com.cn/shgonggao/investor/2025/20251216/f796a43c04ae4ff5a32c3ca43bee6415.PDF,dcu-3
+7,原异常,server,0,v-b2,待复核，自动结果不判定正文失效,https://www.nature.com/articles/s40494-026-03097-z_reference.pdf,ascend-910b2
+7,原异常,network,0,v-mi300-event,待复核，自动结果不判定正文失效,https://www.amd.com/en/newsroom/press-releases/2023-12-6-amd-showcases-growing-momentum-for-amd-powered-ai-.html,mi300a mi300x
+7,原异常,blocked,0,v-h-ihep-bw,待复核，自动结果不判定正文失效,https://www.ccgp.gov.cn/cggg/zygg/zbgg/202602/t20260204_26148974.htm,bw1000
+7,原异常,blocked,0,v-b4,待复核，自动结果不判定正文失效,https://openreview.net/pdf?id=wPepcNWMhs,ascend-910b4
+7,原异常,blocked,0,nv-xe9785-ism,手册本次未打开，保留既有冲突,https://www.dell.com/support/manuals/en-au/poweredge-xe9785/xe9785_ism/gpu-specifications?guid=guid-d83763c6-5e2b-4c7f-9543-488455f7e908&lang=en-us,b300-dell
+7,原异常,blocked,0,nv-h20-xe,采购链接未打开，不推断 SXM 互联,https://www.ccgp.gov.cn/cggg/zygg/zbgg/202504/t20250424_24496300.htm,h20
+7,原异常,blocked,0,nv-dp,待复核，自动结果不判定正文失效,https://arstechnica.com/gadgets/2017/04/nvidia-titan-xp-gp-102-details-price/,titan-xp
+7,原异常,blocked,0,nv-b3w,Dell 商品页明确 270 GB 1100 W，仅限该版本,https://www.dell.com/en-gb/shop/ipovw/poweredge-xe9785,b300-dell
+6,新异常,network,0,v-mi300a-sh5,检索服务可读第 1–2 页,https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/data-sheets/amd-instinct-mi300a-data-sheet.pdf,mi300a
+6,原异常,timeout,0,v-amd-serve,待复核，自动结果不判定正文失效,https://raw.githubusercontent.com/amd/skills/main/skills/serving-llms-on-instinct/reference.md,mi300x
+6,原异常,network,0,v-platform-mi355x,待复核，自动结果不判定正文失效,https://www.amd.com/en/products/accelerators/instinct/mi350/mi355x/platform.html,mi355x
+6,原异常,network,0,v-platform-mi350x,待复核，自动结果不判定正文失效,https://www.amd.com/en/products/accelerators/instinct/mi350/mi350x/platform.html,mi350x
+6,原异常,network,0,v-platform-mi325x,待复核，自动结果不判定正文失效,https://www.amd.com/en/products/accelerators/instinct/mi300/mi325x/platform.html,mi325x
+6,原异常,network,0,v-platform-mi300x,待复核，自动结果不判定正文失效,https://www.amd.com/en/products/accelerators/instinct/mi300/platform.html,mi300x
+6,原异常,network,0,v-mi60-spec,待复核，自动结果不判定正文失效,https://www.amd.com/en/support/downloads/drivers.html/accelerators/instinct/instinct-mi-series/instinct-mi60.html,mi60
+6,原异常,network,0,v-mi60-report,待复核，自动结果不判定正文失效,https://www.amd.com/content/dam/amd/en/documents/corporate/cr/cn-amd-2019-greater-china.pdf,mi60
+6,原异常,network,0,v-mi455x,待复核，自动结果不判定正文失效,https://www.amd.com/en/products/accelerators/instinct/mi400/mi455x.html,mi455x
+6,原异常,network,0,v-mi450x,待复核，自动结果不判定正文失效,https://www.amd.com/en/products/accelerators/instinct/mi400/mi450x.html,mi450x
+6,原异常,network,0,v-mi430x,待复核，自动结果不判定正文失效,https://www.amd.com/en/products/accelerators/instinct/mi400/mi430x.html,mi430x
+6,原异常,network,0,v-mi430-design,待复核，自动结果不判定正文失效,https://www.amd.com/en/blogs/2026/exascale-was-the-beginning-amd-instinct--mi430x-gpus.html,mi430x
+6,原异常,network,0,v-mi355x,待复核，自动结果不判定正文失效,https://www.amd.com/en/products/accelerators/instinct/mi350/mi355x.html,mi355x
+6,原异常,network,0,v-mi350x,产品表 1000 W TBP，BF16 2.3 / 4.6 PFLOPS,https://www.amd.com/en/products/accelerators/instinct/mi350/mi350x.html,mi350x
+6,原异常,network,0,v-mi325x,待复核，自动结果不判定正文失效,https://www.amd.com/en/products/accelerators/instinct/mi300/mi325x.html,mi325x
+6,原异常,network,0,v-mi300x,产品表 BF16 1.3 / 2.61 PFLOPS,https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html,mi300x
+6,原异常,network,0,v-mi300a,产品表 550 W / 760 W 峰值,https://www.amd.com/en/products/accelerators/instinct/mi300/mi300a.html,mi300a
+6,原异常,network,0,v-mi250x,待复核，自动结果不判定正文失效,https://www.amd.com/en/products/accelerators/instinct/mi200/mi250x.html,mi250x
+6,原异常,network,0,v-mi100,待复核，自动结果不判定正文失效,https://www.amd.com/en/products/accelerators/instinct/mi100.html,mi100
+6,原异常,network,0,v-cdna-isa2,待复核，自动结果不判定正文失效,https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/instruction-set-architectures/instinct-mi200-cdna2-instruction-set-architecture.pdf,mi250x
+6,原异常,network,0,v-cdna-isa1,待复核，自动结果不判定正文失效,https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/instruction-set-architectures/instinct-mi100-cdna1-shader-instruction-set-architecture.pdf,mi100
+6,原异常,network,0,v-amd-if,待复核，自动结果不判定正文失效,https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/product-briefs/amd-instinct-mi350x-platform-brochure.pdf,mi350x
+6,原异常,blocked,0,v-g3pcie-ett,待复核，自动结果不判定正文失效,https://cdrdv2-public.intel.com/834416/Gaudi%203%20at%20ETT_9_15_24%20-%20Master%20version%209_15.pdf,gaudi3-pcie
+5,路径或内容复核,ok,0,v-a150 v-a350,HTTP 200 但产品从 Atlas 350 切换至 150,https://www.hiascend.com/zh/hardware/accelerator-card,atlas-350 atlas-150
+5,原异常,timeout,0,v-torchada-mp31,待复核，自动结果不判定正文失效,https://github.com/MooreThreads/torchada/blob/2bbb8b76d939352e444a151c155cf678c342590b/README.md,mtt-s5000
+5,原异常,timeout,0,v-mate-w4a8,待复核，自动结果不判定正文失效,https://github.com/MooreThreads/mate/blob/1039abeac4ba08098eb3650b567ad852dc446ada/wrappers/DeepGEMM/deep_gemm/utils/w4a8.py,mtt-s5000
+5,原异常,timeout,0,v-mate-fa,待复核，自动结果不判定正文失效,https://github.com/MooreThreads/mate/blob/1039abeac4ba08098eb3650b567ad852dc446ada/docs/flash_attention.md,mtt-s5000
+5,原异常,timeout,0,v-mate,待复核，自动结果不判定正文失效,https://github.com/MooreThreads/mate/blob/1039abeac4ba08098eb3650b567ad852dc446ada/README.md,mtt-s5000
+5,原异常,timeout,0,v-h-dcgm,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/hcu-dcgm/blob/5aa0747f3aa303d9b2c80f8e2cf67dcaaf86821e/pkg/dcgm/structs.go,bw150 bw10
+5,原异常,timeout,0,v-h-926,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/hytlass/blob/e34ce4433f58f2b814ab03d0c15a91b0fd8b3a3d/include/hute/arch/mma_gfx926.hpp,k100 k100-64
+5,原异常,server,0,v-mt-delivery,待复核，自动结果不判定正文失效,https://static.cninfo.com.cn/finalpage/2026-04-27/1225197717.PDF,mtt-s5000
+5,原异常,server,0,v-mlu370-year,待复核，自动结果不判定正文失效,https://static.cninfo.com.cn/finalpage/2022-03-30/1212745235.PDF,mlu370-x4
+5,原异常,server,0,v-l600,待复核，自动结果不判定正文失效,https://static.cninfo.com.cn/finalpage/2026-09-10/1225556294.PDF,enflame-l600
+5,原异常,network,0,v-br100-launch,待复核，自动结果不判定正文失效,https://csia-iccad.net.cn/mobile/632671-632672.html?id=15274&newsid=2878567,br100
+4,原异常,timeout,0,v-hygon-tile,待复核，自动结果不判定正文失效,https://github.com/tile-ai/tilelang-hygon/blob/5ad9e91683e6b016b527c2d8b304d05dde88b216/README.md,bw150
+4,原异常,timeout,0,v-h-k100-64-cluster,固定提交原文可读，含跨 NUMA 记录,https://github.com/Ntimesp/dcu-vllm-cluster/blob/d6bdca1bd7914610403c8fc38b5566eef007b02e/docs/performance.md,k100-64
+4,原异常,timeout,0,v-h-edpp,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/hcu-dcgm/blob/5aa0747f3aa303d9b2c80f8e2cf67dcaaf86821e/pkg/dcgm/edpp.go,bw150
+4,原异常,timeout,0,v-h-bw100-run,待复核，自动结果不判定正文失效,https://github.com/nightthink/DCU-Model-Deploy/blob/11862eff780da339a27f8593bfe40ed9293547bc/README.md,bw100
+4,原异常,timeout,0,v-h-bw100-host,部署工单列 BW100 gfx936，仅为社区环境,https://github.com/Niko1221/Strata/issues/6961,bw100
+4,原异常,timeout,0,v-h-bw-code,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/hcu-dcgm/blob/b223b72ee0c0079ad1b93a637fc96e00636f7a65/pkg/dcgm/structs.go,bw10
+4,原异常,timeout,0,v-h-bw-capacity,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/inference-cookbook-das/blob/f8c6740a57c89bc6ef8b69cecfd1213a593b6539/docs/model-deployment/sglang/deepseek-v4.md,bw100
+4,原异常,timeout,0,v-bw150-exp,待复核，自动结果不判定正文失效,https://github.com/gugugu-b/gugugu-b/blob/254fb190463c2aae59127794c9a721f6cdbb17ee/docs/model-optimization.md,bw150
+4,原异常,blocked,0,v-h-bw150-campus,待复核，自动结果不判定正文失效,https://www.sohu.com/a/1079793750_100273984,bw150
+3,原异常,network,0,v-rx79-event,待复核，自动结果不判定正文失效,https://www.amd.com/zh-cn/newsroom/press-releases/2022-11-03-amd-amd-rdna-3.html,rx-7900-xtx
+3,原异常,network,0,v-rx79,待复核，自动结果不判定正文失效,https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html,rx-7900-xtx
+3,原异常,network,0,v-rx69-event,待复核，自动结果不判定正文失效,https://www.amd.com/zh-cn/newsroom/press-releases/2020-10-28-amd-radeon-rx-6000-aaa-4k.html,rx-6900-xt
+3,原异常,network,0,v-rx69,待复核，自动结果不判定正文失效,https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6900-xt.html,rx-6900-xt
+3,原异常,network,0,v-rx57-spec,待复核，自动结果不判定正文失效,https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-rx/radeon-rx-5000-series/amd-radeon-rx-5700-xt.html,rx-5700-xt
+3,原异常,network,0,v-r9700-event,待复核，自动结果不判定正文失效,https://www.amd.com/zh-cn/newsroom/press-releases/2025-5-20-amd-introduces-new-radeon-graphics-cards-and-ryzen.html,r9700
+3,原异常,network,0,v-r9700,待复核，自动结果不判定正文失效,https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html,r9700
+3,原异常,network,0,v-mi350p-date,待复核，自动结果不判定正文失效,https://www.amd.com/en/blogs/2026/amd-instinct-mi350p-pcie-gpus-run-enterprise-ai-on-your.html,mi350p
+3,原异常,network,0,v-mi350p,待复核，自动结果不判定正文失效,https://www.amd.com/en/products/accelerators/instinct/mi350/mi350p.html,mi350p
+2,原异常,timeout,0,v-gcu-s60,待复核，自动结果不判定正文失效,https://github.com/EnflameTechnology/vllm-gcu/blob/76250756d39b23a40f7300f073cd9a83338bddd8/ReadMe.md,enflame-s60
+2,原异常,timeout,0,v-gcu-awq,待复核，自动结果不判定正文失效,https://github.com/EnflameTechnology/vllm-gcu/blob/76250756d39b23a40f7300f073cd9a83338bddd8/vllm_gcu/kernels/quantization/awq.py,enflame-s60
+0,新异常,network,0,v-cdna2-io,检索服务可读第 8、16 页,https://www.amd.com/content/dam/amd/en/documents/instinct-business-docs/white-papers/amd-cdna2-white-paper.pdf,
+0,原异常,timeout,0,v-s5000-mp31,待复核，自动结果不判定正文失效,https://github.com/MooreThreads/mate/pull/12,
+0,原异常,timeout,0,v-primus-mi300x,待复核，自动结果不判定正文失效,https://rocm.docs.amd.com/projects/primus/en/v26.8/04-technical-guides/diffusion-models/fp8_training.html,
+0,原异常,timeout,0,v-h-vl,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/inference-cookbook-das/blob/543cf0b298fcfa36823a8f837ef6e2749db423ff/docs/model-deployment/vllm/qwen2.5-vl.md,
+0,原异常,timeout,0,v-h-qwen35,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/inference-cookbook-das/blob/main/docs/model-deployment/vllm/qwen3.5.md,
+0,原异常,timeout,0,v-h-lc,待复核，自动结果不判定正文失效,https://raw.githubusercontent.com/Hong-agent/K100LC-RT4/main/REPRODUCE.md,
+0,原异常,timeout,0,v-h-driver,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/hcu-dcgm/blob/5aa0747f3aa303d9b2c80f8e2cf67dcaaf86821e/pkg/dcgm/compatibility.go,
+0,原异常,timeout,0,v-h-channel,待复核，自动结果不判定正文失效,https://github.com/HYGON-AI/adapter-das/blob/main/docs/history/l15-readiness-202611-log.md,
+0,原异常,timeout,0,v-h-bw-build,待复核，自动结果不判定正文失效,https://github.com/lutianshu824/ktransformers-dcu/blob/238f012d06bb0e28d56b519c1a4f3a7d37e5ad1c/README.md,
+0,原异常,timeout,0,fmt-brain,待复核，自动结果不判定正文失效,https://cloud.google.com/blog/products/ai-machine-learning/bfloat16-the-secret-to-high-performance-on-cloud-tpus,
+0,原异常,timeout,0,fmt-bf,待复核，自动结果不判定正文失效,https://docs.cloud.google.com/tpu/docs/bfloat16,
+0,原异常,timeout,0,band,待复核，自动结果不判定正文失效,https://github.com/NVIDIA/nccl-tests/blob/master/doc/PERFORMANCE.md,
+0,原异常,network,0,v-amd-mlperf,待复核，自动结果不判定正文失效,https://www.amd.com/en/blogs/2026/amd-delivers-breakthrough-mlperf-training-6-0-results.html,
+0,原异常,blocked,0,v-h-rune,待复核，自动结果不判定正文失效,https://docs.poxiaoshi.cn/ecosystem/hygon/driver-runtime/,

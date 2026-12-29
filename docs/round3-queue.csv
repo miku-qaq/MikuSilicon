@@ -1,0 +1,739 @@
+priority,vendor,device,field,state,reason,candidateRefs
+11,海光,z100l,power,待核,需精确 SKU 的额定或最大功耗及冷却条件,v-dcu-products v-dcu-guide
+11,海光,z100l,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-dcu-products v-dcu-guide
+11,海光,z100,power,待核,需精确 SKU 的额定或最大功耗及冷却条件,v-dcu-products v-dcu-guide
+11,海光,z100,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-dcu-products v-dcu-guide
+11,海光,z100,bandwidth,待核,需单卡理论带宽，实测不能替代,v-dcu-products v-dcu-guide
+11,海光,k100-ai,power,待核,需精确 SKU 的额定或最大功耗及冷却条件,v-juzhou v-dcu-products
+11,海光,k100-ai,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-juzhou v-dcu-products
+11,海光,hygon-s4000,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-h-s4000-spec v-h-s4000-event
+11,海光,hygon-s2000,power,待核,需精确 SKU 的额定或最大功耗及冷却条件,v-h-dc4-models v-h-dc4-event
+11,海光,hygon-s2000,memory,待核,需区分配置和可见容量,v-h-dc4-models v-h-dc4-event
+11,海光,hygon-s2000,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-h-dc4-models v-h-dc4-event
+11,海光,hygon-s2000,bandwidth,待核,需单卡理论带宽，实测不能替代,v-h-dc4-models v-h-dc4-event
+11,海光,bw1100-96,power,待核,需精确 SKU 的额定或最大功耗及冷却条件,v-h-qwen v-dcu-guide
+11,海光,bw1100-96,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-h-qwen v-dcu-guide
+11,海光,bw1100-96,bandwidth,待核,需单卡理论带宽，实测不能替代,v-h-qwen v-dcu-guide
+11,海光,bw1100,power,待核,需精确 SKU 的额定或最大功耗及冷却条件,v-h-qwen v-dcu-guide
+11,海光,bw1100,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-h-qwen v-dcu-guide
+11,海光,bw1100,bandwidth,待核,需单卡理论带宽，实测不能替代,v-h-qwen v-dcu-guide
+11,海光,bw1000,power,待核,需精确 SKU 的额定或最大功耗及冷却条件,v-h-qwen v-dcu-guide
+11,海光,bw1000,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-h-qwen v-dcu-guide
+11,海光,bw1000,bandwidth,待核,需单卡理论带宽，实测不能替代,v-h-qwen v-dcu-guide
+11,华为,atlas-950-superpod-96,power,待核,需精确 SKU 的额定或最大功耗及冷却条件,v-asc-950-system v-asc-product-map
+11,华为,atlas-950-superpod-96,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-asc-950-system v-asc-product-map
+11,华为,ascend-950dt,power,待核,需精确 SKU 的额定或最大功耗及冷却条件,v-da3 v-hc25
+11,华为,ascend-910c,power,已查仍未知,系统功耗不反推单封装,v-cm1
+11,华为,ascend-910b4,power,待核,需精确 SKU 的额定或最大功耗及冷却条件,v-dual v-hc25
+11,华为,ascend-910b4,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-dual v-hc25
+11,华为,ascend-910b3,power,待核,需精确 SKU 的额定或最大功耗及冷却条件,v-dual v-hc25
+11,华为,ascend-910b3,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-dual v-hc25
+11,华为,ascend-910b2,power,待核,需精确 SKU 的额定或最大功耗及冷却条件,v-b2 v-b2-paper
+11,华为,ascend-910b2,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-b2 v-b2-paper
+11,华为,ascend-910b1,power,待核,需精确 SKU 的额定或最大功耗及冷却条件,v-turbo v-hc25
+11,华为,ascend-910b1,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-turbo v-hc25
+11,华为,ascend-910,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-da1 v-hc25
+11,NVIDIA,v100-pcie-32,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,nv-v100 nv-v11
+11,NVIDIA,v100-pcie-16,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,nv-v100 nv-v11
+11,NVIDIA,titan-xp,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,nv-txp nv-dp
+11,NVIDIA,titan-rtx,duplexGBs,已补证,见逐字段差异,nv-titan-sheet
+11,NVIDIA,rubin-gpu,power,待核,需精确 SKU 的额定或最大功耗及冷却条件,nv-hgx nv-rubi
+11,NVIDIA,rtx-pro-6000-server,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,nv-p6s nv-mig
+11,NVIDIA,rtx-pro-6000-max-q,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,nv-gb nv-prom
+11,NVIDIA,rtx-pro-6000,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,nv-gb nv-p6
+11,NVIDIA,rtx-pro-5000-laptop,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,nv-prol nv-d5
+11,NVIDIA,rtx-pro-5000-72,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,nv-p5 nv-gb
+11,NVIDIA,rtx-pro-5000,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,nv-p5 nv-gb
+11,NVIDIA,rtx-a4000,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,nv-a4000 nv-rtx-amp-ann
+11,NVIDIA,rtx-6000-ada,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,nv-ada6 nv-gb
+11,NVIDIA,rtx-5090,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,nv-g5090 nv-g5090b
+11,NVIDIA,rtx-4090,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,nv-ge nv-d40
+11,NVIDIA,rtx-3080,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,nv-ga10 nv-d30
+11,NVIDIA,rtx-3070,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,nv-ga10 nv-d30
+11,NVIDIA,p100-pcie-16,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,nv-pas nv-p100s
+11,NVIDIA,p100-pcie-12,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,nv-pas nv-p100s
+11,NVIDIA,l40s,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,nv-l40s nv-dl4
+11,NVIDIA,l40,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,nv-l40 nv-dl
+11,NVIDIA,h20-141,power,待核,需精确 SKU 的额定或最大功耗及冷却条件,nv-ha nv-h20l
+11,NVIDIA,h20-141,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,nv-ha nv-h20l
+11,NVIDIA,h20-141,bandwidth,待核,需单卡理论带宽，实测不能替代,nv-ha nv-h20l
+11,NVIDIA,h20,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,nv-mig nv-ha
+11,NVIDIA,h100-sxm-94,power,待核,需精确 SKU 的额定或最大功耗及冷却条件,nv-mig
+11,NVIDIA,h100-sxm-94,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,nv-mig
+11,NVIDIA,h100-sxm-94,bandwidth,已查仍未知,94 GB NVL 为 PCIe，不能外推 SXM,nv-h100
+11,NVIDIA,b300-dell,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,nv-b3w nv-xe9785-a04
+11,NVIDIA,b300-dell,bandwidth,待核,需单卡理论带宽，实测不能替代,nv-b3w nv-xe9785-a04
+11,NVIDIA,b300,power,已查仍未知,1100 W 仅见 Dell 270 GB 版本,nv-b3w
+10,Intel,gaudi3-pcie,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-g3pcie v-g3
+10,AMD,mi455x,power,待核,需精确 SKU 的额定或最大功耗及冷却条件,v-mi455x v-cdna
+10,AMD,mi450x,power,待核,需精确 SKU 的额定或最大功耗及冷却条件,v-mi450x v-cdna
+10,AMD,mi300a,duplexGBs,已查仍未知,1 TB/s 含可配接口，384 GB/s 未明示方向,v-mi300a-sh5
+10,AMD,mi250x,duplexGBs,已查仍未知,800 GB/s 含 P2P 或 I/O，不能作为既定部署的双向卡间值,v-cdna2-io
+9,燧原,yunsui-t21,power,待核,需精确 SKU 的额定或最大功耗及冷却条件,v-enflame v-enflame-register
+9,燧原,yunsui-t21,memory,待核,需区分配置和可见容量,v-enflame v-enflame-register
+9,燧原,yunsui-t21,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-enflame v-enflame-register
+9,燧原,yunsui-t21,bandwidth,待核,需单卡理论带宽，实测不能替代,v-enflame v-enflame-register
+9,燧原,yunsui-t20,power,待核,需精确 SKU 的额定或最大功耗及冷却条件,v-enflame v-enflame-register
+9,燧原,yunsui-t20,memory,待核,需区分配置和可见容量,v-enflame v-enflame-register
+9,燧原,yunsui-t20,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-enflame v-enflame-register
+9,燧原,yunsui-t20,bandwidth,待核,需单卡理论带宽，实测不能替代,v-enflame v-enflame-register
+9,燧原,enflame-l600,memory,待核,需区分配置和可见容量,v-enflame v-enflame-register
+9,燧原,enflame-l600,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-enflame v-enflame-register
+9,燧原,enflame-l600,bandwidth,待核,需单卡理论带宽，实测不能替代,v-enflame v-enflame-register
+9,海光,z100l,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-dcu-products v-dcu-guide
+9,海光,z100l,released,待核,需明确的产品发布记录,v-dcu-products v-dcu-guide
+9,海光,z100l,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-dcu-products v-dcu-guide
+9,海光,z100l,bus,待核,需该 SKU 主机接口代际及宽度,v-dcu-products v-dcu-guide
+9,海光,z100,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-dcu-products v-dcu-guide
+9,海光,z100,released,待核,需明确的产品发布记录,v-dcu-products v-dcu-guide
+9,海光,z100,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-dcu-products v-dcu-guide
+9,海光,z100,bus,待核,需该 SKU 主机接口代际及宽度,v-dcu-products v-dcu-guide
+9,海光,k100-ai,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-juzhou v-dcu-products
+9,海光,k100-ai,released,待核,需明确的产品发布记录,v-juzhou v-dcu-products
+9,海光,k100-ai,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-juzhou v-dcu-products
+9,海光,hygon-s4000,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-h-s4000-spec v-h-s4000-event
+9,海光,hygon-s4000,released,待核,需明确的产品发布记录,v-h-s4000-spec v-h-s4000-event
+9,海光,hygon-s4000,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-h-s4000-spec v-h-s4000-event
+9,海光,hygon-s4000,documentedBy,待核,需带日期的配置记录,v-h-s4000-spec v-h-s4000-event
+9,海光,hygon-s4000,bus,待核,需该 SKU 主机接口代际及宽度,v-h-s4000-spec v-h-s4000-event
+9,海光,hygon-s2000,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-h-dc4-models v-h-dc4-event
+9,海光,hygon-s2000,released,待核,需明确的产品发布记录,v-h-dc4-models v-h-dc4-event
+9,海光,hygon-s2000,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-h-dc4-models v-h-dc4-event
+9,海光,hygon-s2000,documentedBy,待核,需带日期的配置记录,v-h-dc4-models v-h-dc4-event
+9,海光,hygon-s2000,bus,待核,需该 SKU 主机接口代际及宽度,v-h-dc4-models v-h-dc4-event
+9,海光,bw1100-96,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-h-qwen v-dcu-guide
+9,海光,bw1100-96,released,待核,需明确的产品发布记录,v-h-qwen v-dcu-guide
+9,海光,bw1100-96,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-h-qwen v-dcu-guide
+9,海光,bw1100-96,bus,待核,需该 SKU 主机接口代际及宽度,v-h-qwen v-dcu-guide
+9,海光,bw1100,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-h-qwen v-dcu-guide
+9,海光,bw1100,released,待核,需明确的产品发布记录,v-h-qwen v-dcu-guide
+9,海光,bw1100,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-h-qwen v-dcu-guide
+9,海光,bw1100,bus,待核,需该 SKU 主机接口代际及宽度,v-h-qwen v-dcu-guide
+9,海光,bw1000,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-h-qwen v-dcu-guide
+9,海光,bw1000,released,待核,需明确的产品发布记录,v-h-qwen v-dcu-guide
+9,海光,bw1000,bus,待核,需该 SKU 主机接口代际及宽度,v-h-qwen v-dcu-guide
+9,摩尔线程,mtt-s5000,power,待核,需精确 SKU 的额定或最大功耗及冷却条件,v-mt-report v-mt-delivery
+9,摩尔线程,mtt-s5000,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-mt-report v-mt-delivery
+9,摩尔线程,mtt-s4000,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-s4000 v-mt-driver
+9,寒武纪,mlu370-x4,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-mlu370 v-mlu370-x4
+9,壁仞,br100,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-br100 v-br100-launch
+9,壁仞,br100,bandwidth,待核,需单卡理论带宽，实测不能替代,v-br100 v-br100-launch
+9,华为,atlas-950-superpod-96,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-asc-950-system v-asc-product-map
+9,华为,atlas-950-superpod-96,released,待核,需明确的产品发布记录,v-asc-950-system v-asc-product-map
+9,华为,atlas-950-superpod-96,documentedBy,待核,需带日期的配置记录,v-asc-950-system v-asc-product-map
+9,华为,atlas-950-superpod-96,bus,待核,需该 SKU 主机接口代际及宽度,v-asc-950-system v-asc-product-map
+9,华为,ascend-950dt,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-da3 v-hc25
+9,华为,ascend-950dt,released,待核,需明确的产品发布记录,v-da3 v-hc25
+9,华为,ascend-950dt,documentedBy,待核,需带日期的配置记录,v-da3 v-hc25
+9,华为,ascend-910c,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-cm1 v-cm
+9,华为,ascend-910c,released,待核,需明确的产品发布记录,v-cm1 v-cm
+9,华为,ascend-910c,bus,待核,需该 SKU 主机接口代际及宽度,v-cm1 v-cm
+9,华为,ascend-910b4,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-dual v-hc25
+9,华为,ascend-910b4,released,待核,需明确的产品发布记录,v-dual v-hc25
+9,华为,ascend-910b4,bus,待核,需该 SKU 主机接口代际及宽度,v-dual v-hc25
+9,华为,ascend-910b3,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-dual v-hc25
+9,华为,ascend-910b3,released,待核,需明确的产品发布记录,v-dual v-hc25
+9,华为,ascend-910b3,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-dual v-hc25
+9,华为,ascend-910b3,bus,待核,需该 SKU 主机接口代际及宽度,v-dual v-hc25
+9,华为,ascend-910b2,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-b2 v-b2-paper
+9,华为,ascend-910b2,released,待核,需明确的产品发布记录,v-b2 v-b2-paper
+9,华为,ascend-910b2,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-b2 v-b2-paper
+9,华为,ascend-910b2,bus,待核,需该 SKU 主机接口代际及宽度,v-b2 v-b2-paper
+9,华为,ascend-910b1,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-turbo v-hc25
+9,华为,ascend-910b1,released,待核,需明确的产品发布记录,v-turbo v-hc25
+9,华为,ascend-910b1,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-turbo v-hc25
+9,华为,ascend-910b1,bus,待核,需该 SKU 主机接口代际及宽度,v-turbo v-hc25
+9,华为,ascend-910,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-da1 v-hc25
+9,华为,ascend-910,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-da1 v-hc25
+9,华为,ascend-910,documentedBy,待核,需带日期的配置记录,v-da1 v-hc25
+9,华为,ascend-910,bus,待核,需该 SKU 主机接口代际及宽度,v-da1 v-hc25
+9,NVIDIA,v100-sxm-32,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-v100 nv-v11
+9,NVIDIA,v100-sxm-32,released,待核,需明确的产品发布记录,nv-v100 nv-v11
+9,NVIDIA,v100-sxm-32,documentedBy,待核,需带日期的配置记录,nv-v100 nv-v11
+9,NVIDIA,v100-sxm-16,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-v100 nv-v11
+9,NVIDIA,v100-sxm-16,documentedBy,待核,需带日期的配置记录,nv-v100 nv-v11
+9,NVIDIA,v100-pcie-32,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-v100 nv-v11
+9,NVIDIA,v100-pcie-32,released,待核,需明确的产品发布记录,nv-v100 nv-v11
+9,NVIDIA,v100-pcie-32,link,待核,需该 SKU 专用互联证据，空值不表示没有,nv-v100 nv-v11
+9,NVIDIA,v100-pcie-32,documentedBy,待核,需带日期的配置记录,nv-v100 nv-v11
+9,NVIDIA,v100-pcie-16,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-v100 nv-v11
+9,NVIDIA,v100-pcie-16,released,待核,需明确的产品发布记录,nv-v100 nv-v11
+9,NVIDIA,v100-pcie-16,link,待核,需该 SKU 专用互联证据，空值不表示没有,nv-v100 nv-v11
+9,NVIDIA,titan-xp,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-txp nv-dp
+9,NVIDIA,titan-xp,released,待核,需明确的产品发布记录,nv-txp nv-dp
+9,NVIDIA,titan-xp,link,待核,需该 SKU 专用互联证据，空值不表示没有,nv-txp nv-dp
+9,NVIDIA,titan-xp,documentedBy,待核,需带日期的配置记录,nv-txp nv-dp
+9,NVIDIA,titan-rtx,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-ga10 nv-d-titan-rtx
+9,NVIDIA,titan-rtx,released,待核,需明确的产品发布记录,nv-ga10 nv-d-titan-rtx
+9,NVIDIA,titan-rtx,documentedBy,待核,需带日期的配置记录,nv-ga10 nv-d-titan-rtx
+9,NVIDIA,titan-rtx,bus,已补证,见逐字段差异,nv-titan-sheet
+9,NVIDIA,rubin-gpu,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-hgx nv-rubi
+9,NVIDIA,rubin-gpu,documentedBy,待核,需带日期的配置记录,nv-hgx nv-rubi
+9,NVIDIA,rtx-pro-6000-server,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-p6s nv-mig
+9,NVIDIA,rtx-pro-6000-server,link,待核,需该 SKU 专用互联证据，空值不表示没有,nv-p6s nv-mig
+9,NVIDIA,rtx-pro-6000-server,documentedBy,待核,需带日期的配置记录,nv-p6s nv-mig
+9,NVIDIA,rtx-pro-6000-max-q,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-gb nv-prom
+9,NVIDIA,rtx-pro-6000-max-q,link,待核,需该 SKU 专用互联证据，空值不表示没有,nv-gb nv-prom
+9,NVIDIA,rtx-pro-6000-max-q,documentedBy,待核,需带日期的配置记录,nv-gb nv-prom
+9,NVIDIA,rtx-pro-6000,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-gb nv-p6
+9,NVIDIA,rtx-pro-6000,link,待核,需该 SKU 专用互联证据，空值不表示没有,nv-gb nv-p6
+9,NVIDIA,rtx-pro-6000,documentedBy,待核,需带日期的配置记录,nv-gb nv-p6
+9,NVIDIA,rtx-pro-5000-laptop,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-prol nv-d5
+9,NVIDIA,rtx-pro-5000-laptop,link,待核,需该 SKU 专用互联证据，空值不表示没有,nv-prol nv-d5
+9,NVIDIA,rtx-pro-5000-laptop,documentedBy,待核,需带日期的配置记录,nv-prol nv-d5
+9,NVIDIA,rtx-pro-5000-72,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-p5 nv-gb
+9,NVIDIA,rtx-pro-5000-72,released,待核,需明确的产品发布记录,nv-p5 nv-gb
+9,NVIDIA,rtx-pro-5000-72,link,待核,需该 SKU 专用互联证据，空值不表示没有,nv-p5 nv-gb
+9,NVIDIA,rtx-pro-5000-72,documentedBy,待核,需带日期的配置记录,nv-p5 nv-gb
+9,NVIDIA,rtx-pro-5000,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-p5 nv-gb
+9,NVIDIA,rtx-pro-5000,link,待核,需该 SKU 专用互联证据，空值不表示没有,nv-p5 nv-gb
+9,NVIDIA,rtx-pro-5000,documentedBy,待核,需带日期的配置记录,nv-p5 nv-gb
+9,NVIDIA,rtx-a6000,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-a6000 nv-ga10
+9,NVIDIA,rtx-a6000,released,待核,需明确的产品发布记录,nv-a6000 nv-ga10
+9,NVIDIA,rtx-a6000,documentedBy,待核,需带日期的配置记录,nv-a6000 nv-ga10
+9,NVIDIA,rtx-a5000,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-a5000 nv-rtx-amp-ann
+9,NVIDIA,rtx-a5000,released,待核,需明确的产品发布记录,nv-a5000 nv-rtx-amp-ann
+9,NVIDIA,rtx-a5000,documentedBy,待核,需带日期的配置记录,nv-a5000 nv-rtx-amp-ann
+9,NVIDIA,rtx-a4000,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-a4000 nv-rtx-amp-ann
+9,NVIDIA,rtx-a4000,released,待核,需明确的产品发布记录,nv-a4000 nv-rtx-amp-ann
+9,NVIDIA,rtx-a4000,link,待核,需该 SKU 专用互联证据，空值不表示没有,nv-a4000 nv-rtx-amp-ann
+9,NVIDIA,rtx-a4000,documentedBy,待核,需带日期的配置记录,nv-a4000 nv-rtx-amp-ann
+9,NVIDIA,rtx-6000-ada,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-ada6 nv-gb
+9,NVIDIA,rtx-6000-ada,link,待核,需该 SKU 专用互联证据，空值不表示没有,nv-ada6 nv-gb
+9,NVIDIA,rtx-6000-ada,documentedBy,待核,需带日期的配置记录,nv-ada6 nv-gb
+9,NVIDIA,rtx-5090,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-g5090 nv-g5090b
+9,NVIDIA,rtx-5090,link,待核,需该 SKU 专用互联证据，空值不表示没有,nv-g5090 nv-g5090b
+9,NVIDIA,rtx-5090,documentedBy,待核,需带日期的配置记录,nv-g5090 nv-g5090b
+9,NVIDIA,rtx-4090,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-ge nv-d40
+9,NVIDIA,rtx-4090,link,待核,需该 SKU 专用互联证据，空值不表示没有,nv-ge nv-d40
+9,NVIDIA,rtx-4090,documentedBy,待核,需带日期的配置记录,nv-ge nv-d40
+9,NVIDIA,rtx-3090,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-ga10 nv-d30
+9,NVIDIA,rtx-3090,documentedBy,待核,需带日期的配置记录,nv-ga10 nv-d30
+9,NVIDIA,rtx-3080,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-ga10 nv-d30
+9,NVIDIA,rtx-3080,link,待核,需该 SKU 专用互联证据，空值不表示没有,nv-ga10 nv-d30
+9,NVIDIA,rtx-3080,documentedBy,待核,需带日期的配置记录,nv-ga10 nv-d30
+9,NVIDIA,rtx-3070,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-ga10 nv-d30
+9,NVIDIA,rtx-3070,link,待核,需该 SKU 专用互联证据，空值不表示没有,nv-ga10 nv-d30
+9,NVIDIA,rtx-3070,documentedBy,待核,需带日期的配置记录,nv-ga10 nv-d30
+9,NVIDIA,p100-sxm,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-pas nv-p100s
+9,NVIDIA,p100-sxm,documentedBy,待核,需带日期的配置记录,nv-pas nv-p100s
+9,NVIDIA,p100-pcie-16,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-pas nv-p100s
+9,NVIDIA,p100-pcie-16,released,待核,需明确的产品发布记录,nv-pas nv-p100s
+9,NVIDIA,p100-pcie-16,link,待核,需该 SKU 专用互联证据，空值不表示没有,nv-pas nv-p100s
+9,NVIDIA,p100-pcie-16,documentedBy,待核,需带日期的配置记录,nv-pas nv-p100s
+9,NVIDIA,p100-pcie-12,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-pas nv-p100s
+9,NVIDIA,p100-pcie-12,released,待核,需明确的产品发布记录,nv-pas nv-p100s
+9,NVIDIA,p100-pcie-12,link,待核,需该 SKU 专用互联证据，空值不表示没有,nv-pas nv-p100s
+9,NVIDIA,p100-pcie-12,documentedBy,待核,需带日期的配置记录,nv-pas nv-p100s
+9,NVIDIA,l40s,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-l40s nv-dl4
+9,NVIDIA,l40s,released,待核,需明确的产品发布记录,nv-l40s nv-dl4
+9,NVIDIA,l40s,link,待核,需该 SKU 专用互联证据，空值不表示没有,nv-l40s nv-dl4
+9,NVIDIA,l40s,documentedBy,待核,需带日期的配置记录,nv-l40s nv-dl4
+9,NVIDIA,l40,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-l40 nv-dl
+9,NVIDIA,l40,released,待核,需明确的产品发布记录,nv-l40 nv-dl
+9,NVIDIA,l40,link,待核,需该 SKU 专用互联证据，空值不表示没有,nv-l40 nv-dl
+9,NVIDIA,l40,documentedBy,待核,需带日期的配置记录,nv-l40 nv-dl
+9,NVIDIA,h800-sxm,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-ha nv-seck
+9,NVIDIA,h800-sxm,released,待核,需明确的产品发布记录,nv-ha nv-seck
+9,NVIDIA,h800-sxm,bus,待核,需该 SKU 主机接口代际及宽度,nv-ha nv-seck
+9,NVIDIA,h800-pcie,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-h8s nv-ha
+9,NVIDIA,h800-pcie,released,待核,需明确的产品发布记录,nv-h8s nv-ha
+9,NVIDIA,h800-nvl,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-h8s nv-ha
+9,NVIDIA,h800-nvl,released,待核,需明确的产品发布记录,nv-h8s nv-ha
+9,NVIDIA,h200-sxm,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-h200 nv-hop
+9,NVIDIA,h200-sxm,documentedBy,已补证,见逐字段差异,nv-dh2 nv-h200
+9,NVIDIA,h200-nvl,supply,已查仍未知,公告仅预期 12 月合作伙伴平台供货,nv-h2n
+9,NVIDIA,h200-nvl,released,待核,需明确的产品发布记录,nv-h200 nv-hop
+9,NVIDIA,h200-nvl,documentedBy,待核,需带日期的配置记录,nv-h200 nv-hop
+9,NVIDIA,h20-141,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-ha nv-h20l
+9,NVIDIA,h20-141,released,待核,需明确的产品发布记录,nv-ha nv-h20l
+9,NVIDIA,h20-141,link,待核,需该 SKU 专用互联证据，空值不表示没有,nv-ha nv-h20l
+9,NVIDIA,h20-141,bus,待核,需该 SKU 主机接口代际及宽度,nv-ha nv-h20l
+9,NVIDIA,h20,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-mig nv-ha
+9,NVIDIA,h20,released,待核,需明确的产品发布记录,nv-mig nv-ha
+9,NVIDIA,h20,bus,待核,需该 SKU 主机接口代际及宽度,nv-mig nv-ha
+9,NVIDIA,h100-sxm-94,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-mig
+9,NVIDIA,h100-sxm-94,released,待核,需明确的产品发布记录,nv-mig
+9,NVIDIA,h100-sxm-94,link,待核,需该 SKU 专用互联证据，空值不表示没有,nv-mig
+9,NVIDIA,h100-sxm-94,bus,待核,需该 SKU 主机接口代际及宽度,nv-mig
+9,NVIDIA,h100-sxm,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-h100 nv-hop
+9,NVIDIA,h100-sxm,documentedBy,已补证,见逐字段差异,nv-hop
+9,NVIDIA,h100-pcie,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-hpc nv-hpc2
+9,NVIDIA,h100-pcie,documentedBy,已补证,见逐字段差异,nv-hop
+9,NVIDIA,h100-nvl,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-h100 nv-hop
+9,NVIDIA,h100-nvl,documentedBy,已补证,见逐字段差异,nv-dh1
+9,NVIDIA,b300-dell,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-b3w nv-xe9785-a04
+9,NVIDIA,b300-dell,released,待核,需明确的产品发布记录,nv-b3w nv-xe9785-a04
+9,NVIDIA,b300-dell,bus,待核,需该 SKU 主机接口代际及宽度,nv-b3w nv-xe9785-a04
+9,NVIDIA,b300,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-hgxr nv-hgx
+9,NVIDIA,b300,released,待核,需明确的产品发布记录,nv-hgxr nv-hgx
+9,NVIDIA,b300,documentedBy,待核,需带日期的配置记录,nv-hgxr nv-hgx
+9,NVIDIA,b200,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-hgxr nv-hgx
+9,NVIDIA,b200,released,待核,需明确的产品发布记录,nv-hgxr nv-hgx
+9,NVIDIA,b200,documentedBy,待核,需带日期的配置记录,nv-hgxr nv-hgx
+9,NVIDIA,a800-sxm-80,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-a8s nv-ha
+9,NVIDIA,a800-sxm-80,released,待核,需明确的产品发布记录,nv-a8s nv-ha
+9,NVIDIA,a800-pcie-80,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-a8s nv-ha
+9,NVIDIA,a800-pcie-80,released,待核,需明确的产品发布记录,nv-a8s nv-ha
+9,NVIDIA,a800-active,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-a800 nv-ha
+9,NVIDIA,a800-active,released,待核,需明确的产品发布记录,nv-a800 nv-ha
+9,NVIDIA,a40,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-a40 nv-ga10
+9,NVIDIA,a40,released,待核,需明确的产品发布记录,nv-a40 nv-ga10
+9,NVIDIA,a40,documentedBy,待核,需带日期的配置记录,nv-a40 nv-ga10
+9,NVIDIA,a30,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-a30 nv-mig
+9,NVIDIA,a30,released,待核,需明确的产品发布记录,nv-a30 nv-mig
+9,NVIDIA,a30,documentedBy,待核,需带日期的配置记录,nv-a30 nv-mig
+9,NVIDIA,a100-sxm-80,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-a100 nv-amp
+9,NVIDIA,a100-sxm-80,documentedBy,待核,需带日期的配置记录,nv-a100 nv-amp
+9,NVIDIA,a100-sxm-40,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-a100 nv-amp
+9,NVIDIA,a100-sxm-40,documentedBy,待核,需带日期的配置记录,nv-a100 nv-amp
+9,NVIDIA,a100-pcie-80,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-a100 nv-amp
+9,NVIDIA,a100-pcie-80,documentedBy,待核,需带日期的配置记录,nv-a100 nv-amp
+9,NVIDIA,a100-pcie-40,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-a100 nv-amp
+9,NVIDIA,a100-pcie-40,released,待核,需明确的产品发布记录,nv-a100 nv-amp
+9,NVIDIA,a100-pcie-40,documentedBy,待核,需带日期的配置记录,nv-a100 nv-amp
+8,海光,z100l-16,power,待核,需精确 SKU 的额定或最大功耗及冷却条件,v-dcu-products v-h-zl-atmos
+8,海光,z100l-16,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-dcu-products v-h-zl-atmos
+8,海光,z100l-16,bandwidth,待核,需单卡理论带宽，实测不能替代,v-dcu-products v-h-zl-atmos
+8,海光,k100-64,power,待核,需精确 SKU 的额定或最大功耗及冷却条件,v-h-k100-huaxi v-h-k100-64-cluster
+8,海光,k100-64,duplexGBs,已查仍未知,10.28 为跨 NUMA 特定环境实测,v-h-k100-64-cluster
+8,海光,k100-64,bandwidth,已查仍未知,364 / 379 为社区实测,v-h-k100-64-cluster
+8,海光,k100,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-dcu-products v-dcu-guide
+8,海光,hygon-s1000,power,待核,需精确 SKU 的额定或最大功耗及冷却条件,v-h-dc4-models v-h-dc4-event
+8,海光,hygon-s1000,memory,待核,需区分配置和可见容量,v-h-dc4-models v-h-dc4-event
+8,海光,hygon-s1000,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-h-dc4-models v-h-dc4-event
+8,海光,hygon-s1000,bandwidth,待核,需单卡理论带宽，实测不能替代,v-h-dc4-models v-h-dc4-event
+8,海光,bw150,power,待核,需精确 SKU 的额定或最大功耗及冷却条件,v-dcu-products v-dcu-guide
+8,海光,bw150,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-dcu-products v-dcu-guide
+8,海光,bw150,bandwidth,待核,需单卡理论带宽，实测不能替代,v-dcu-products v-dcu-guide
+8,海光,bw100,power,待核,需精确 SKU 的额定或最大功耗及冷却条件,v-h-qwen v-dcu-guide
+8,海光,bw100,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-h-qwen v-dcu-guide
+8,海光,bw100,bandwidth,待核,需单卡理论带宽，实测不能替代,v-h-qwen v-dcu-guide
+8,海光,bw10,power,待核,需精确 SKU 的额定或最大功耗及冷却条件,v-dcu-products v-dcu-guide
+8,海光,bw10,memory,待核,需区分配置和可见容量,v-dcu-products v-dcu-guide
+8,海光,bw10,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-dcu-products v-dcu-guide
+8,海光,bw10,bandwidth,待核,需单卡理论带宽，实测不能替代,v-dcu-products v-dcu-guide
+8,华为,ascend-950pr,power,待核,需精确 SKU 的额定或最大功耗及冷却条件,v-da3 v-hc25
+8,华为,ascend-310p,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-a300 v-atlas
+8,华为,ascend-310b-8g-20t,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-a200 v-a200doc
+8,华为,ascend-310b-8g-20t,bandwidth,待核,需单卡理论带宽，实测不能替代,v-a200 v-a200doc
+8,华为,ascend-310b-4g-8t,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-a200 v-a200doc
+8,华为,ascend-310b-4g-8t,bandwidth,待核,需单卡理论带宽，实测不能替代,v-a200 v-a200doc
+8,华为,ascend-310b-4g-20t,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-a200 v-a200doc
+8,华为,ascend-310b-4g-20t,bandwidth,待核,需单卡理论带宽，实测不能替代,v-a200 v-a200doc
+8,华为,ascend-310b-12g-20t,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-a200 v-a200doc
+8,华为,ascend-310b-12g-20t,bandwidth,待核,需单卡理论带宽，实测不能替代,v-a200 v-a200doc
+8,华为,ascend-310,memory,待核,需区分配置和可见容量,v-h83 v-da1
+8,华为,ascend-310,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-h83 v-da1
+8,华为,ascend-310,bandwidth,待核,需单卡理论带宽，实测不能替代,v-h83 v-da1
+8,NVIDIA,t4,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,nv-t4 nv-t4d
+8,NVIDIA,l4,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,nv-ge nv-l4
+8,NVIDIA,a10,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,nv-a10 nv-a10-a30-gtc
+8,Intel,gaudi3-pcie,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-g3pcie v-g3
+8,Intel,gaudi3,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-g3oam v-g3
+8,Intel,gaudi3,documentedBy,待核,需带日期的配置记录,v-g3oam v-g3
+8,Intel,gaudi2,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-g2 v-g3
+8,Intel,gaudi2,documentedBy,待核,需带日期的配置记录,v-g2 v-g3
+8,AMD,mi60,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-vega v-mi60-spec
+8,AMD,mi60,documentedBy,待核,需带日期的配置记录,v-vega v-mi60-spec
+8,AMD,mi455x,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-mi455x v-cdna
+8,AMD,mi455x,released,待核,需明确的产品发布记录,v-mi455x v-cdna
+8,AMD,mi455x,documentedBy,待核,需带日期的配置记录,v-mi455x v-cdna
+8,AMD,mi455x,bus,待核,需该 SKU 主机接口代际及宽度,v-mi455x v-cdna
+8,AMD,mi450x,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-mi450x v-cdna
+8,AMD,mi450x,released,待核,需明确的产品发布记录,v-mi450x v-cdna
+8,AMD,mi450x,documentedBy,待核,需带日期的配置记录,v-mi450x v-cdna
+8,AMD,mi450x,bus,待核,需该 SKU 主机接口代际及宽度,v-mi450x v-cdna
+8,AMD,mi355x,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-mi355x v-cdna
+8,AMD,mi355x,documentedBy,待核,需带日期的配置记录,v-mi355x v-cdna
+8,AMD,mi350x,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-mi350x v-cdna
+8,AMD,mi350x,documentedBy,待核,需带日期的配置记录,v-mi350x v-cdna
+8,AMD,mi325x,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-mi325x v-cdna
+8,AMD,mi325x,documentedBy,待核,需带日期的配置记录,v-mi325x v-cdna
+8,AMD,mi300x,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-mi300x v-cdna
+8,AMD,mi300x,documentedBy,待核,需带日期的配置记录,v-mi300x v-cdna
+8,AMD,mi300a,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-mi300a v-cdna
+8,AMD,mi300a,documentedBy,待核,需带日期的配置记录,v-mi300a v-cdna
+8,AMD,mi250x,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-mi250x v-cdna
+8,AMD,mi250x,documentedBy,待核,需带日期的配置记录,v-mi250x v-cdna
+8,AMD,mi100,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-mi100 v-cdna
+8,AMD,mi100,documentedBy,待核,需带日期的配置记录,v-mi100 v-cdna
+7,燧原,yunsui-t21,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-enflame v-enflame-register
+7,燧原,yunsui-t21,documentedBy,待核,需带日期的配置记录,v-enflame v-enflame-register
+7,燧原,yunsui-t21,bus,待核,需该 SKU 主机接口代际及宽度,v-enflame v-enflame-register
+7,燧原,yunsui-t20,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-enflame v-enflame-register
+7,燧原,yunsui-t20,documentedBy,待核,需带日期的配置记录,v-enflame v-enflame-register
+7,燧原,yunsui-t20,bus,待核,需该 SKU 主机接口代际及宽度,v-enflame v-enflame-register
+7,燧原,enflame-l600,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-enflame v-enflame-register
+7,燧原,enflame-l600,documentedBy,待核,需带日期的配置记录,v-enflame v-enflame-register
+7,燧原,enflame-l600,bus,待核,需该 SKU 主机接口代际及宽度,v-enflame v-enflame-register
+7,海光,z100l,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-dcu-products v-dcu-guide
+7,海光,z100l,memoryType,待核,需实际板卡规格或独立佐证,v-dcu-products v-dcu-guide
+7,海光,z100l,launch,待核,需该配置正式上市资料,v-dcu-products v-dcu-guide
+7,海光,z100l,date,待核,需厂商对本型号的公布资料,v-dcu-products v-dcu-guide
+7,海光,z100l,chip,待核,需该 SKU 芯片映射,v-dcu-products v-dcu-guide
+7,海光,z100,launch,待核,需该配置正式上市资料,v-dcu-products v-dcu-guide
+7,海光,z100,date,待核,需厂商对本型号的公布资料,v-dcu-products v-dcu-guide
+7,海光,z100,chip,待核,需该 SKU 芯片映射,v-dcu-products v-dcu-guide
+7,海光,k100-ai,launch,待核,需该配置正式上市资料,v-juzhou v-dcu-products
+7,海光,k100-ai,date,待核,需厂商对本型号的公布资料,v-juzhou v-dcu-products
+7,海光,k100-ai,chip,待核,需该 SKU 芯片映射,v-juzhou v-dcu-products
+7,海光,hygon-s4000,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-h-s4000-spec v-h-s4000-event
+7,海光,hygon-s4000,memoryType,待核,需实际板卡规格或独立佐证,v-h-s4000-spec v-h-s4000-event
+7,海光,hygon-s4000,launch,待核,需该配置正式上市资料,v-h-s4000-spec v-h-s4000-event
+7,海光,hygon-s4000,chip,待核,需该 SKU 芯片映射,v-h-s4000-spec v-h-s4000-event
+7,海光,hygon-s2000,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-h-dc4-models v-h-dc4-event
+7,海光,hygon-s2000,memoryType,待核,需实际板卡规格或独立佐证,v-h-dc4-models v-h-dc4-event
+7,海光,hygon-s2000,launch,待核,需该配置正式上市资料,v-h-dc4-models v-h-dc4-event
+7,海光,hygon-s2000,chip,待核,需该 SKU 芯片映射,v-h-dc4-models v-h-dc4-event
+7,海光,bw1100-96,memoryType,待核,需实际板卡规格或独立佐证,v-h-qwen v-dcu-guide
+7,海光,bw1100-96,launch,待核,需该配置正式上市资料,v-h-qwen v-dcu-guide
+7,海光,bw1100-96,date,待核,需厂商对本型号的公布资料,v-h-qwen v-dcu-guide
+7,海光,bw1100-96,chip,待核,需该 SKU 芯片映射,v-h-qwen v-dcu-guide
+7,海光,bw1100,memoryType,待核,需实际板卡规格或独立佐证,v-h-qwen v-dcu-guide
+7,海光,bw1100,launch,待核,需该配置正式上市资料,v-h-qwen v-dcu-guide
+7,海光,bw1100,date,待核,需厂商对本型号的公布资料,v-h-qwen v-dcu-guide
+7,海光,bw1100,chip,待核,需该 SKU 芯片映射,v-h-qwen v-dcu-guide
+7,海光,bw1000,launch,待核,需该配置正式上市资料,v-h-qwen v-dcu-guide
+7,海光,bw1000,date,待核,需厂商对本型号的公布资料,v-h-qwen v-dcu-guide
+7,海光,bw1000,chip,待核,需该 SKU 芯片映射,v-h-qwen v-dcu-guide
+7,摩尔线程,mtt-s5000,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-mt-report v-mt-delivery
+7,摩尔线程,mtt-s5000,released,待核,需明确的产品发布记录,v-mt-report v-mt-delivery
+7,摩尔线程,mtt-s5000,bus,待核,需该 SKU 主机接口代际及宽度,v-mt-report v-mt-delivery
+7,摩尔线程,mtt-s4000,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-s4000 v-mt-driver
+7,摩尔线程,mtt-s4000,documentedBy,待核,需带日期的配置记录,v-s4000 v-mt-driver
+7,寒武纪,mlu370-x8,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-mlu370 v-mlu370-x4
+7,寒武纪,mlu370-x8,documentedBy,待核,需带日期的配置记录,v-mlu370 v-mlu370-x4
+7,寒武纪,mlu370-x4,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-mlu370 v-mlu370-x4
+7,寒武纪,mlu370-x4,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-mlu370 v-mlu370-x4
+7,寒武纪,mlu370-x4,documentedBy,待核,需带日期的配置记录,v-mlu370 v-mlu370-x4
+7,壁仞,br100,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-br100 v-br100-launch
+7,华为,atlas-950-superpod-96,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-asc-950-system v-asc-product-map
+7,华为,atlas-950-superpod-96,date,待核,需厂商对本型号的公布资料,v-asc-950-system v-asc-product-map
+7,华为,ascend-950dt,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-da3 v-hc25
+7,华为,ascend-950dt,launch,待核,需该配置正式上市资料,v-da3 v-hc25
+7,华为,ascend-910c,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-cm1 v-cm
+7,华为,ascend-910c,launch,待核,需该配置正式上市资料,v-cm1 v-cm
+7,华为,ascend-910c,date,待核,需厂商对本型号的公布资料,v-cm1 v-cm
+7,华为,ascend-910b4,launch,待核,需该配置正式上市资料,v-dual v-hc25
+7,华为,ascend-910b4,date,待核,需厂商对本型号的公布资料,v-dual v-hc25
+7,华为,ascend-910b3,launch,待核,需该配置正式上市资料,v-dual v-hc25
+7,华为,ascend-910b3,date,待核,需厂商对本型号的公布资料,v-dual v-hc25
+7,华为,ascend-910b2,launch,待核,需该配置正式上市资料,v-b2 v-b2-paper
+7,华为,ascend-910b2,date,待核,需厂商对本型号的公布资料,v-b2 v-b2-paper
+7,华为,ascend-910b1,launch,待核,需该配置正式上市资料,v-turbo v-hc25
+7,华为,ascend-910b1,date,待核,需厂商对本型号的公布资料,v-turbo v-hc25
+7,华为,ascend-910,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-da1 v-hc25
+7,华为,ascend-910,launch,待核,需该配置正式上市资料,v-da1 v-hc25
+7,NVIDIA,v100-sxm-32,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-v100 nv-v11
+7,NVIDIA,v100-sxm-32,launch,待核,需该配置正式上市资料,nv-v100 nv-v11
+7,NVIDIA,v100-sxm-16,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-v100 nv-v11
+7,NVIDIA,v100-sxm-16,launch,待核,需该配置正式上市资料,nv-v100 nv-v11
+7,NVIDIA,v100-pcie-32,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-v100 nv-v11
+7,NVIDIA,v100-pcie-32,launch,待核,需该配置正式上市资料,nv-v100 nv-v11
+7,NVIDIA,v100-pcie-16,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-v100 nv-v11
+7,NVIDIA,v100-pcie-16,launch,待核,需该配置正式上市资料,nv-v100 nv-v11
+7,NVIDIA,v100-pcie-16,date,待核,需厂商对本型号的公布资料,nv-v100 nv-v11
+7,NVIDIA,titan-xp,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-txp nv-dp
+7,NVIDIA,titan-rtx,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-ga10 nv-d-titan-rtx
+7,NVIDIA,titan-rtx,launch,待核,需该配置正式上市资料,nv-ga10 nv-d-titan-rtx
+7,NVIDIA,rubin-gpu,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-hgx nv-rubi
+7,NVIDIA,rubin-gpu,launch,待核,需该配置正式上市资料,nv-hgx nv-rubi
+7,NVIDIA,rubin-gpu,chip,待核,需该 SKU 芯片映射,nv-hgx nv-rubi
+7,NVIDIA,rtx-pro-6000-server,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-p6s nv-mig
+7,NVIDIA,rtx-pro-6000-server,launch,待核,需该配置正式上市资料,nv-p6s nv-mig
+7,NVIDIA,rtx-pro-6000-max-q,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-gb nv-prom
+7,NVIDIA,rtx-pro-6000-max-q,launch,待核,需该配置正式上市资料,nv-gb nv-prom
+7,NVIDIA,rtx-pro-6000,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-gb nv-p6
+7,NVIDIA,rtx-pro-6000,launch,待核,需该配置正式上市资料,nv-gb nv-p6
+7,NVIDIA,rtx-pro-5000-laptop,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-prol nv-d5
+7,NVIDIA,rtx-pro-5000-laptop,launch,待核,需该配置正式上市资料,nv-prol nv-d5
+7,NVIDIA,rtx-pro-5000-72,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-p5 nv-gb
+7,NVIDIA,rtx-pro-5000-72,date,待核,需厂商对本型号的公布资料,nv-p5 nv-gb
+7,NVIDIA,rtx-pro-5000,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-p5 nv-gb
+7,NVIDIA,rtx-pro-5000,launch,待核,需该配置正式上市资料,nv-p5 nv-gb
+7,NVIDIA,rtx-a6000,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-a6000 nv-ga10
+7,NVIDIA,rtx-a5000,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-a5000 nv-rtx-amp-ann
+7,NVIDIA,rtx-a5000,launch,待核,需该配置正式上市资料,nv-a5000 nv-rtx-amp-ann
+7,NVIDIA,rtx-a4000,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-a4000 nv-rtx-amp-ann
+7,NVIDIA,rtx-a4000,launch,待核,需该配置正式上市资料,nv-a4000 nv-rtx-amp-ann
+7,NVIDIA,rtx-6000-ada,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-ada6 nv-gb
+7,NVIDIA,rtx-6000-ada,launch,待核,需该配置正式上市资料,nv-ada6 nv-gb
+7,NVIDIA,rtx-5090,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-g5090 nv-g5090b
+7,NVIDIA,rtx-4090,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-ge nv-d40
+7,NVIDIA,rtx-3090,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-ga10 nv-d30
+7,NVIDIA,rtx-3080,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-ga10 nv-d30
+7,NVIDIA,rtx-3070,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-ga10 nv-d30
+7,NVIDIA,p100-sxm,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-pas nv-p100s
+7,NVIDIA,p100-sxm,launch,待核,需该配置正式上市资料,nv-pas nv-p100s
+7,NVIDIA,p100-pcie-16,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-pas nv-p100s
+7,NVIDIA,p100-pcie-16,launch,待核,需该配置正式上市资料,nv-pas nv-p100s
+7,NVIDIA,p100-pcie-12,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-pas nv-p100s
+7,NVIDIA,p100-pcie-12,launch,待核,需该配置正式上市资料,nv-pas nv-p100s
+7,NVIDIA,l40s,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-l40s nv-dl4
+7,NVIDIA,l40s,launch,待核,需该配置正式上市资料,nv-l40s nv-dl4
+7,NVIDIA,l40,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-l40 nv-dl
+7,NVIDIA,l40,launch,待核,需该配置正式上市资料,nv-l40 nv-dl
+7,NVIDIA,h800-sxm,launch,待核,需该配置正式上市资料,nv-ha nv-seck
+7,NVIDIA,h800-sxm,date,待核,需厂商对本型号的公布资料,nv-ha nv-seck
+7,NVIDIA,h800-pcie,launch,待核,需该配置正式上市资料,nv-h8s nv-ha
+7,NVIDIA,h800-pcie,date,待核,需厂商对本型号的公布资料,nv-h8s nv-ha
+7,NVIDIA,h800-nvl,launch,待核,需该配置正式上市资料,nv-h8s nv-ha
+7,NVIDIA,h800-nvl,date,待核,需厂商对本型号的公布资料,nv-h8s nv-ha
+7,NVIDIA,h200-sxm,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-h200 nv-hop
+7,NVIDIA,h200-sxm,launch,待核,需该配置正式上市资料,nv-h200 nv-hop
+7,NVIDIA,h200-nvl,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-h200 nv-hop
+7,NVIDIA,h200-nvl,launch,待核,需该配置正式上市资料,nv-h200 nv-hop
+7,NVIDIA,h20-141,launch,待核,需该配置正式上市资料,nv-ha nv-h20l
+7,NVIDIA,h20-141,date,待核,需厂商对本型号的公布资料,nv-ha nv-h20l
+7,NVIDIA,h20,launch,待核,需该配置正式上市资料,nv-mig nv-ha
+7,NVIDIA,h20,date,待核,需厂商对本型号的公布资料,nv-mig nv-ha
+7,NVIDIA,h100-sxm-94,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-mig
+7,NVIDIA,h100-sxm-94,memoryType,待核,需实际板卡规格或独立佐证,nv-mig
+7,NVIDIA,h100-sxm-94,launch,待核,需该配置正式上市资料,nv-mig
+7,NVIDIA,h100-sxm-94,date,待核,需厂商对本型号的公布资料,nv-mig
+7,NVIDIA,h100-sxm,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-h100 nv-hop
+7,NVIDIA,h100-sxm,launch,待核,需该配置正式上市资料,nv-h100 nv-hop
+7,NVIDIA,h100-pcie,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-hpc nv-hpc2
+7,NVIDIA,h100-pcie,launch,待核,需该配置正式上市资料,nv-hpc nv-hpc2
+7,NVIDIA,h100-nvl,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-h100 nv-hop
+7,NVIDIA,h100-nvl,launch,待核,需该配置正式上市资料,nv-h100 nv-hop
+7,NVIDIA,b300-dell,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-b3w nv-xe9785-a04
+7,NVIDIA,b300-dell,memoryType,待核,需实际板卡规格或独立佐证,nv-b3w nv-xe9785-a04
+7,NVIDIA,b300-dell,launch,待核,需该配置正式上市资料,nv-b3w nv-xe9785-a04
+7,NVIDIA,b300-dell,date,待核,需厂商对本型号的公布资料,nv-b3w nv-xe9785-a04
+7,NVIDIA,b300-dell,chip,待核,需该 SKU 芯片映射,nv-b3w nv-xe9785-a04
+7,NVIDIA,b300,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-hgxr nv-hgx
+7,NVIDIA,b300,launch,待核,需该配置正式上市资料,nv-hgxr nv-hgx
+7,NVIDIA,b200,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-hgxr nv-hgx
+7,NVIDIA,b200,launch,待核,需该配置正式上市资料,nv-hgxr nv-hgx
+7,NVIDIA,a800-sxm-80,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-a8s nv-ha
+7,NVIDIA,a800-sxm-80,memoryType,待核,需实际板卡规格或独立佐证,nv-a8s nv-ha
+7,NVIDIA,a800-sxm-80,launch,待核,需该配置正式上市资料,nv-a8s nv-ha
+7,NVIDIA,a800-sxm-80,date,待核,需厂商对本型号的公布资料,nv-a8s nv-ha
+7,NVIDIA,a800-pcie-80,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-a8s nv-ha
+7,NVIDIA,a800-pcie-80,memoryType,待核,需实际板卡规格或独立佐证,nv-a8s nv-ha
+7,NVIDIA,a800-pcie-80,launch,待核,需该配置正式上市资料,nv-a8s nv-ha
+7,NVIDIA,a800-pcie-80,date,待核,需厂商对本型号的公布资料,nv-a8s nv-ha
+7,NVIDIA,a800-active,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-a800 nv-ha
+7,NVIDIA,a800-active,launch,待核,需该配置正式上市资料,nv-a800 nv-ha
+7,NVIDIA,a800-active,date,待核,需厂商对本型号的公布资料,nv-a800 nv-ha
+7,NVIDIA,a40,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-a40 nv-ga10
+7,NVIDIA,a40,launch,待核,需该配置正式上市资料,nv-a40 nv-ga10
+7,NVIDIA,a30,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-a30 nv-mig
+7,NVIDIA,a30,launch,待核,需该配置正式上市资料,nv-a30 nv-mig
+7,NVIDIA,a100-sxm-80,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-a100 nv-amp
+7,NVIDIA,a100-sxm-80,launch,待核,需该配置正式上市资料,nv-a100 nv-amp
+7,NVIDIA,a100-sxm-40,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-a100 nv-amp
+7,NVIDIA,a100-sxm-40,launch,待核,需该配置正式上市资料,nv-a100 nv-amp
+7,NVIDIA,a100-pcie-80,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-a100 nv-amp
+7,NVIDIA,a100-pcie-80,launch,待核,需该配置正式上市资料,nv-a100 nv-amp
+7,NVIDIA,a100-pcie-40,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-a100 nv-amp
+7,NVIDIA,a100-pcie-40,launch,待核,需该配置正式上市资料,nv-a100 nv-amp
+7,AMD,rx-7900-xtx,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-rx79 v-amd-specs
+7,AMD,rx-6900-xt,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-rx69 v-rx6
+7,AMD,rx-5700-xt,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-rx57 v-rx57-spec
+7,AMD,r9700,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-r9700 v-amd-specs
+7,AMD,mi350p,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-mi350p v-cdna
+6,燧原,yunsui-i20,power,待核,需精确 SKU 的额定或最大功耗及冷却条件,v-enflame v-enflame-register
+6,燧原,yunsui-i20,memory,待核,需区分配置和可见容量,v-enflame v-enflame-register
+6,燧原,yunsui-i20,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-enflame v-enflame-register
+6,燧原,enflame-s60,memory,待核,需区分配置和可见容量,v-enflame v-enflame-register
+6,燧原,enflame-s60,duplexGBs,待核,需明确双向、规模及互联协议，PCIe 或单链路不能直接替代,v-enflame v-enflame-register
+6,燧原,enflame-s60,bandwidth,待核,需单卡理论带宽，实测不能替代,v-enflame v-enflame-register
+6,海光,z100l-16,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-dcu-products v-h-zl-atmos
+6,海光,z100l-16,released,待核,需明确的产品发布记录,v-dcu-products v-h-zl-atmos
+6,海光,z100l-16,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-dcu-products v-h-zl-atmos
+6,海光,z100l-16,bus,待核,需该 SKU 主机接口代际及宽度,v-dcu-products v-h-zl-atmos
+6,海光,k100-64,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-h-k100-huaxi v-h-k100-64-cluster
+6,海光,k100-64,released,待核,需明确的产品发布记录,v-h-k100-huaxi v-h-k100-64-cluster
+6,海光,k100-64,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-h-k100-huaxi v-h-k100-64-cluster
+6,海光,k100-64,bus,待核,需该 SKU 主机接口代际及宽度,v-h-k100-huaxi v-h-k100-64-cluster
+6,海光,k100,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-dcu-products v-dcu-guide
+6,海光,k100,released,待核,需明确的产品发布记录,v-dcu-products v-dcu-guide
+6,海光,k100,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-dcu-products v-dcu-guide
+6,海光,hygon-s1000,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-h-dc4-models v-h-dc4-event
+6,海光,hygon-s1000,released,待核,需明确的产品发布记录,v-h-dc4-models v-h-dc4-event
+6,海光,hygon-s1000,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-h-dc4-models v-h-dc4-event
+6,海光,hygon-s1000,documentedBy,待核,需带日期的配置记录,v-h-dc4-models v-h-dc4-event
+6,海光,hygon-s1000,bus,待核,需该 SKU 主机接口代际及宽度,v-h-dc4-models v-h-dc4-event
+6,海光,bw150,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-dcu-products v-dcu-guide
+6,海光,bw150,released,待核,需明确的产品发布记录,v-dcu-products v-dcu-guide
+6,海光,bw150,bus,待核,需该 SKU 主机接口代际及宽度,v-dcu-products v-dcu-guide
+6,海光,bw100,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-h-qwen v-dcu-guide
+6,海光,bw100,released,待核,需明确的产品发布记录,v-h-qwen v-dcu-guide
+6,海光,bw100,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-h-qwen v-dcu-guide
+6,海光,bw100,bus,待核,需该 SKU 主机接口代际及宽度,v-h-qwen v-dcu-guide
+6,海光,bw10,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-dcu-products v-dcu-guide
+6,海光,bw10,released,待核,需明确的产品发布记录,v-dcu-products v-dcu-guide
+6,海光,bw10,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-dcu-products v-dcu-guide
+6,海光,bw10,documentedBy,待核,需带日期的配置记录,v-dcu-products v-dcu-guide
+6,海光,bw10,bus,待核,需该 SKU 主机接口代际及宽度,v-dcu-products v-dcu-guide
+6,华为,atlas-350,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-a350 v-a350launch
+6,华为,atlas-350,documentedBy,待核,需带日期的配置记录,v-a350 v-a350launch
+6,华为,ascend-950pr,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-da3 v-hc25
+6,华为,ascend-950pr,released,待核,需明确的产品发布记录,v-da3 v-hc25
+6,华为,ascend-950pr,documentedBy,待核,需带日期的配置记录,v-da3 v-hc25
+6,华为,ascend-310p,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-a300 v-atlas
+6,华为,ascend-310p,released,待核,需明确的产品发布记录,v-a300 v-atlas
+6,华为,ascend-310p,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-a300 v-atlas
+6,华为,ascend-310b-8g-20t,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-a200 v-a200doc
+6,华为,ascend-310b-8g-20t,released,待核,需明确的产品发布记录,v-a200 v-a200doc
+6,华为,ascend-310b-8g-20t,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-a200 v-a200doc
+6,华为,ascend-310b-4g-8t,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-a200 v-a200doc
+6,华为,ascend-310b-4g-8t,released,待核,需明确的产品发布记录,v-a200 v-a200doc
+6,华为,ascend-310b-4g-8t,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-a200 v-a200doc
+6,华为,ascend-310b-4g-20t,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-a200 v-a200doc
+6,华为,ascend-310b-4g-20t,released,待核,需明确的产品发布记录,v-a200 v-a200doc
+6,华为,ascend-310b-4g-20t,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-a200 v-a200doc
+6,华为,ascend-310b-12g-20t,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-a200 v-a200doc
+6,华为,ascend-310b-12g-20t,released,待核,需明确的产品发布记录,v-a200 v-a200doc
+6,华为,ascend-310b-12g-20t,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-a200 v-a200doc
+6,华为,ascend-310,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-h83 v-da1
+6,华为,ascend-310,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-h83 v-da1
+6,华为,ascend-310,documentedBy,待核,需带日期的配置记录,v-h83 v-da1
+6,华为,ascend-310,bus,待核,需该 SKU 主机接口代际及宽度,v-h83 v-da1
+6,NVIDIA,t4,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-t4 nv-t4d
+6,NVIDIA,t4,link,待核,需该 SKU 专用互联证据，空值不表示没有,nv-t4 nv-t4d
+6,NVIDIA,t4,documentedBy,待核,需带日期的配置记录,nv-t4 nv-t4d
+6,NVIDIA,l4,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-ge nv-l4
+6,NVIDIA,l4,link,待核,需该 SKU 专用互联证据，空值不表示没有,nv-ge nv-l4
+6,NVIDIA,l4,documentedBy,待核,需带日期的配置记录,nv-ge nv-l4
+6,NVIDIA,a10,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,nv-a10 nv-a10-a30-gtc
+6,NVIDIA,a10,released,待核,需明确的产品发布记录,nv-a10 nv-a10-a30-gtc
+6,NVIDIA,a10,link,待核,需该 SKU 专用互联证据，空值不表示没有,nv-a10 nv-a10-a30-gtc
+6,NVIDIA,a10,documentedBy,待核,需带日期的配置记录,nv-a10 nv-a10-a30-gtc
+6,Intel,gaudi3-pcie,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-g3pcie v-g3
+6,Intel,gaudi3-pcie,launch,待核,需该配置正式上市资料,v-g3pcie v-g3
+6,Intel,gaudi3,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-g3oam v-g3
+6,Intel,gaudi3,launch,待核,需该配置正式上市资料,v-g3oam v-g3
+6,Intel,gaudi2,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-g2 v-g3
+6,Intel,gaudi2,launch,待核,需该配置正式上市资料,v-g2 v-g3
+6,AMD,mi60,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-vega v-mi60-spec
+6,AMD,mi455x,chip,待核,需该 SKU 芯片映射,v-mi455x v-cdna
+6,AMD,mi450x,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-mi450x v-cdna
+6,AMD,mi450x,chip,待核,需该 SKU 芯片映射,v-mi450x v-cdna
+6,AMD,mi355x,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-mi355x v-cdna
+6,AMD,mi355x,chip,待核,需该 SKU 芯片映射,v-mi355x v-cdna
+6,AMD,mi350x,chip,待核,需该 SKU 芯片映射,v-mi350x v-cdna
+6,AMD,mi325x,chip,待核,需该 SKU 芯片映射,v-mi325x v-cdna
+6,AMD,mi300x,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-mi300x v-cdna
+6,AMD,mi300x,chip,待核,需该 SKU 芯片映射,v-mi300x v-cdna
+6,AMD,mi300a,chip,待核,需该 SKU 芯片映射,v-mi300a v-cdna
+6,AMD,mi250x,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-mi250x v-cdna
+6,AMD,mi250x,chip,待核,需该 SKU 芯片映射,v-mi250x v-cdna
+6,AMD,mi100,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-mi100 v-cdna
+6,AMD,mi100,chip,待核,需该 SKU 芯片映射,v-mi100 v-cdna
+5,燧原,yunsui-t21,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-enflame v-enflame-register
+5,燧原,yunsui-t21,memoryType,待核,需实际板卡规格或独立佐证,v-enflame v-enflame-register
+5,燧原,yunsui-t21,launch,待核,需该配置正式上市资料,v-enflame v-enflame-register
+5,燧原,yunsui-t20,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-enflame v-enflame-register
+5,燧原,yunsui-t20,memoryType,待核,需实际板卡规格或独立佐证,v-enflame v-enflame-register
+5,燧原,yunsui-t20,launch,待核,需该配置正式上市资料,v-enflame v-enflame-register
+5,燧原,enflame-l600,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-enflame v-enflame-register
+5,燧原,enflame-l600,memoryType,待核,需实际板卡规格或独立佐证,v-enflame v-enflame-register
+5,燧原,enflame-l600,launch,待核,需该配置正式上市资料,v-enflame v-enflame-register
+5,摩尔线程,mtt-s5000,memoryType,待核,需实际板卡规格或独立佐证,v-mt-report v-mt-delivery
+5,摩尔线程,mtt-s5000,launch,待核,需该配置正式上市资料,v-mt-report v-mt-delivery
+5,摩尔线程,mtt-s5000,date,待核,需厂商对本型号的公布资料,v-mt-report v-mt-delivery
+5,摩尔线程,mtt-s4000,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-s4000 v-mt-driver
+5,摩尔线程,mtt-s4000,launch,待核,需该配置正式上市资料,v-s4000 v-mt-driver
+5,寒武纪,mlu370-x8,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-mlu370 v-mlu370-x4
+5,寒武纪,mlu370-x8,launch,待核,需该配置正式上市资料,v-mlu370 v-mlu370-x4
+5,寒武纪,mlu370-x4,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-mlu370 v-mlu370-x4
+5,寒武纪,mlu370-x4,launch,待核,需该配置正式上市资料,v-mlu370 v-mlu370-x4
+5,壁仞,br100,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-br100 v-br100-launch
+5,壁仞,br100,launch,待核,需该配置正式上市资料,v-br100 v-br100-launch
+5,AMD,rx-7900-xtx,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-rx79 v-amd-specs
+5,AMD,rx-7900-xtx,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-rx79 v-amd-specs
+5,AMD,rx-7900-xtx,documentedBy,待核,需带日期的配置记录,v-rx79 v-amd-specs
+5,AMD,rx-7900-xtx,bus,待核,需该 SKU 主机接口代际及宽度,v-rx79 v-amd-specs
+5,AMD,rx-6900-xt,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-rx69 v-rx6
+5,AMD,rx-6900-xt,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-rx69 v-rx6
+5,AMD,rx-6900-xt,documentedBy,待核,需带日期的配置记录,v-rx69 v-rx6
+5,AMD,rx-6900-xt,bus,待核,需该 SKU 主机接口代际及宽度,v-rx69 v-rx6
+5,AMD,rx-5700-xt,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-rx57 v-rx57-spec
+5,AMD,rx-5700-xt,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-rx57 v-rx57-spec
+5,AMD,rx-5700-xt,documentedBy,待核,需带日期的配置记录,v-rx57 v-rx57-spec
+5,AMD,r9700,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-r9700 v-amd-specs
+5,AMD,r9700,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-r9700 v-amd-specs
+5,AMD,r9700,documentedBy,待核,需带日期的配置记录,v-r9700 v-amd-specs
+5,AMD,mi350p,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-mi350p v-cdna
+5,AMD,mi350p,released,待核,需明确的产品发布记录,v-mi350p v-cdna
+5,AMD,mi350p,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-mi350p v-cdna
+5,AMD,mi350p,documentedBy,待核,需带日期的配置记录,v-mi350p v-cdna
+4,燧原,yunsui-i20,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-enflame v-enflame-register
+4,燧原,yunsui-i20,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-enflame v-enflame-register
+4,燧原,yunsui-i20,documentedBy,待核,需带日期的配置记录,v-enflame v-enflame-register
+4,燧原,enflame-s60,supply,待核,需实际交付记录，预计上市或云服务可用不能代替,v-enflame v-enflame-register
+4,燧原,enflame-s60,link,待核,需该 SKU 专用互联证据，空值不表示没有,v-enflame v-enflame-register
+4,燧原,enflame-s60,documentedBy,待核,需带日期的配置记录,v-enflame v-enflame-register
+4,海光,z100l-16,memoryType,待核,需实际板卡规格或独立佐证,v-dcu-products v-h-zl-atmos
+4,海光,z100l-16,launch,待核,需该配置正式上市资料,v-dcu-products v-h-zl-atmos
+4,海光,z100l-16,date,待核,需厂商对本型号的公布资料,v-dcu-products v-h-zl-atmos
+4,海光,z100l-16,chip,待核,需该 SKU 芯片映射,v-dcu-products v-h-zl-atmos
+4,海光,k100-64,memoryType,待核,需实际板卡规格或独立佐证,v-h-k100-huaxi v-h-k100-64-cluster
+4,海光,k100-64,launch,待核,需该配置正式上市资料,v-h-k100-huaxi v-h-k100-64-cluster
+4,海光,k100-64,date,待核,需厂商对本型号的公布资料,v-h-k100-huaxi v-h-k100-64-cluster
+4,海光,k100-64,chip,待核,需该 SKU 芯片映射,v-h-k100-huaxi v-h-k100-64-cluster
+4,海光,k100,launch,待核,需该配置正式上市资料,v-dcu-products v-dcu-guide
+4,海光,k100,date,待核,需厂商对本型号的公布资料,v-dcu-products v-dcu-guide
+4,海光,k100,chip,待核,需该 SKU 芯片映射,v-dcu-products v-dcu-guide
+4,海光,hygon-s1000,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-h-dc4-models v-h-dc4-event
+4,海光,hygon-s1000,memoryType,待核,需实际板卡规格或独立佐证,v-h-dc4-models v-h-dc4-event
+4,海光,hygon-s1000,launch,待核,需该配置正式上市资料,v-h-dc4-models v-h-dc4-event
+4,海光,hygon-s1000,chip,待核,需该 SKU 芯片映射,v-h-dc4-models v-h-dc4-event
+4,海光,bw150,launch,待核,需该配置正式上市资料,v-dcu-products v-dcu-guide
+4,海光,bw150,date,待核,需厂商对本型号的公布资料,v-dcu-products v-dcu-guide
+4,海光,bw150,chip,待核,需该 SKU 芯片映射,v-dcu-products v-dcu-guide
+4,海光,bw100,launch,待核,需该配置正式上市资料,v-h-qwen v-dcu-guide
+4,海光,bw100,date,待核,需厂商对本型号的公布资料,v-h-qwen v-dcu-guide
+4,海光,bw100,chip,待核,需该 SKU 芯片映射,v-h-qwen v-dcu-guide
+4,海光,bw10,memoryType,待核,需实际板卡规格或独立佐证,v-dcu-products v-dcu-guide
+4,海光,bw10,launch,待核,需该配置正式上市资料,v-dcu-products v-dcu-guide
+4,海光,bw10,date,待核,需厂商对本型号的公布资料,v-dcu-products v-dcu-guide
+4,海光,bw10,chip,待核,需该 SKU 芯片映射,v-dcu-products v-dcu-guide
+4,华为,atlas-350,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-a350 v-a350launch
+4,华为,ascend-950pr,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-da3 v-hc25
+4,华为,ascend-950pr,launch,待核,需该配置正式上市资料,v-da3 v-hc25
+4,华为,ascend-310p,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-a300 v-atlas
+4,华为,ascend-310p,launch,待核,需该配置正式上市资料,v-a300 v-atlas
+4,华为,ascend-310p,date,待核,需厂商对本型号的公布资料,v-a300 v-atlas
+4,华为,ascend-310b-8g-20t,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-a200 v-a200doc
+4,华为,ascend-310b-8g-20t,launch,待核,需该配置正式上市资料,v-a200 v-a200doc
+4,华为,ascend-310b-8g-20t,date,待核,需厂商对本型号的公布资料,v-a200 v-a200doc
+4,华为,ascend-310b-4g-8t,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-a200 v-a200doc
+4,华为,ascend-310b-4g-8t,launch,待核,需该配置正式上市资料,v-a200 v-a200doc
+4,华为,ascend-310b-4g-8t,date,待核,需厂商对本型号的公布资料,v-a200 v-a200doc
+4,华为,ascend-310b-4g-20t,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-a200 v-a200doc
+4,华为,ascend-310b-4g-20t,launch,待核,需该配置正式上市资料,v-a200 v-a200doc
+4,华为,ascend-310b-4g-20t,date,待核,需厂商对本型号的公布资料,v-a200 v-a200doc
+4,华为,ascend-310b-12g-20t,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-a200 v-a200doc
+4,华为,ascend-310b-12g-20t,launch,待核,需该配置正式上市资料,v-a200 v-a200doc
+4,华为,ascend-310b-12g-20t,date,待核,需厂商对本型号的公布资料,v-a200 v-a200doc
+4,华为,ascend-310,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-h83 v-da1
+4,华为,ascend-310,memoryType,待核,需实际板卡规格或独立佐证,v-h83 v-da1
+4,华为,ascend-310,launch,待核,需该配置正式上市资料,v-h83 v-da1
+4,NVIDIA,t4,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-t4 nv-t4d
+4,NVIDIA,t4,launch,待核,需该配置正式上市资料,nv-t4 nv-t4d
+4,NVIDIA,l4,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-ge nv-l4
+4,NVIDIA,l4,launch,待核,需该配置正式上市资料,nv-ge nv-l4
+4,NVIDIA,a10,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,nv-a10 nv-a10-a30-gtc
+4,NVIDIA,a10,launch,待核,需该配置正式上市资料,nv-a10 nv-a10-a30-gtc
+3,AMD,rx-7900-xtx,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-rx79 v-amd-specs
+3,AMD,rx-7900-xtx,chip,待核,需该 SKU 芯片映射,v-rx79 v-amd-specs
+3,AMD,rx-6900-xt,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-rx69 v-rx6
+3,AMD,rx-6900-xt,chip,待核,需该 SKU 芯片映射,v-rx69 v-rx6
+3,AMD,rx-5700-xt,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-rx57 v-rx57-spec
+3,AMD,rx-5700-xt,chip,待核,需该 SKU 芯片映射,v-rx57 v-rx57-spec
+3,AMD,r9700,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-r9700 v-amd-specs
+3,AMD,r9700,launch,待核,需该配置正式上市资料,v-r9700 v-amd-specs
+3,AMD,r9700,chip,待核,需该 SKU 芯片映射,v-r9700 v-amd-specs
+3,AMD,mi350p,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-mi350p v-cdna
+3,AMD,mi350p,launch,待核,需该配置正式上市资料,v-mi350p v-cdna
+3,AMD,mi350p,chip,待核,需该 SKU 芯片映射,v-mi350p v-cdna
+2,燧原,yunsui-i20,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-enflame v-enflame-register
+2,燧原,yunsui-i20,launch,待核,需该配置正式上市资料,v-enflame v-enflame-register
+2,燧原,enflame-s60,modelDocumentedBy,待核,追溯独立型号记录，已有配置日期不自动复制,v-enflame v-enflame-register
+2,燧原,enflame-s60,memoryType,待核,需实际板卡规格或独立佐证,v-enflame v-enflame-register
+2,燧原,enflame-s60,launch,待核,需该配置正式上市资料,v-enflame v-enflame-register

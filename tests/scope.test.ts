@@ -17,7 +17,7 @@ import { matrixCoverage } from '../src/coverageCounts'
 import { buildApi } from '../scripts/api'
 
 test('概览、规划与产品分开计数，仍可从 API、搜索和旧详情链接追溯', () => {
-  assert.equal(products.length, 112)
+  assert.equal(products.length, 113)
   assert.deepEqual(
     overviews.map((d) => d.id),
     ['dcu-1', 'dcu-2', 'dcu-3', 'dcu-4', 'br2xx'],

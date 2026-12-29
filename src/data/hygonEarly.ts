@@ -262,7 +262,7 @@ export function enrichEarly(d: Device): Device {
         storage: [
           fact(
             '显存带宽',
-            '论文列出的理论值为 768 GB/s，作者在实验平台测得 520 GB/s。规格栏采用理论值。',
+            '表 4 的 K100 设备列为理论 768 GB/s、实测 520 GB/s（约 67.7%）。服务器装有 4 卡，两项均按设备列读取，不能转用到 64 GB 或 AI 版。',
             'h-k100-hosfem',
           ),
           fact(

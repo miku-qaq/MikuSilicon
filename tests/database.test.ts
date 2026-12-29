@@ -130,7 +130,7 @@ test('独立目录连续重建，检查 SQLite 外键、全文查询和坏输入
         { announced: null, released: null, model_documented_by: '2025-12-09', documented_by: '2026-02-04' },
       )
       assert.equal(db.prepare('PRAGMA user_version').get()?.user_version, 3)
-      assert.equal(db.prepare('SELECT COUNT(*) n FROM hardware_product').get()?.n, 112)
+      assert.equal(db.prepare('SELECT COUNT(*) n FROM hardware_product').get()?.n, 113)
       assert.equal(
         db.prepare("SELECT generation_id FROM hardware_product WHERE id='bw1000'").get()?.generation_id,
         'dcu-3',

@@ -28,12 +28,14 @@ export function publicUrl(value: string) {
   url.hash = ''
   return url.href
 }
+// A regional interstitial can return HTTP 200 in place of both PDF and HTML.
+const geoGate = 'https://lenovopress.lenovo.com/lenovousers/authcheck/geolock'
 export function classify(code: number, curl: number, target: string, challenge = false): AuditState {
   if (curl === 28) return 'timeout'
   if (curl !== 0 && curl !== 63) return 'network'
   if (code === 429) return 'rate'
   if (code === 401 || /\/(login|log-in|signin|sign-in|passport|sso)(\/|$)/i.test(target)) return 'login'
-  if (challenge || [403, 451].includes(code)) return 'blocked'
+  if (challenge || target === geoGate || [403, 451].includes(code)) return 'blocked'
   if (code === 404 || code === 410) return 'missing'
   if (code >= 500) return 'server'
   if (code >= 200 && code < 300) return 'ok'
@@ -289,7 +291,8 @@ async function main() {
           !['ok', 'login', 'rate', 'blocked', 'gone'].includes(prior.state))
       )
         continue
-      observed.set(prior.url, { ...prior, ids })
+      const state = prior.state === 'ok' && prior.destinationHash === sha(geoGate) ? 'blocked' : prior.state
+      observed.set(prior.url, { ...prior, ids, state })
     }
   }
   const byHost = new Map<string, string[]>()

@@ -1134,4 +1134,18 @@ const base: Source[] = entries.map(
         : checked,
   }),
 )
-export const sources = [...base, ...timelineSources]
+export const sources: Source[] = [
+  ...base,
+  ...timelineSources,
+  {
+    id: 'nv-titan-sheet',
+    org: 'NVIDIA',
+    title: 'NVIDIA TITAN RTX · Product Overview',
+    url: 'https://www.nvidia.com/content/dam/en-zz/Solutions/titan/documents/titan-rtx-for-creators-us-nvidia-1011126-r6-web.pdf',
+    version: '1011126 R6',
+    section: 'PDF 第 1 页 · NVLink Bandwidth / System Interface',
+    scope: 'TITAN RTX 双卡桥接总带宽与单卡 PCIe 接口',
+    kind: '数据手册',
+    checked: '2026-12-29',
+  },
+]

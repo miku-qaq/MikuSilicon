@@ -14,6 +14,7 @@ const observation: AuditRow = {
 }
 test('来源监测区分站点限制、传输失败、登录页与失效', () => {
   assert.equal(classify(200, 0, ''), 'ok')
+  assert.equal(classify(200, 0, 'https://lenovopress.lenovo.com/lenovousers/authcheck/geolock'), 'blocked')
   assert.equal(classify(206, 63, ''), 'ok')
   assert.equal(classify(200, 0, '', true), 'blocked')
   assert.equal(classify(401, 0, ''), 'login')

@@ -339,6 +339,27 @@ const productAnnouncements = {
 const fluxGuide = 'https://rocm.docs.amd.com/projects/primus/en/v26.8/04-technical-guides/diffusion-models/'
 export const amdSources = [
   reviewedSource(
+    'cdna2-io',
+    'AMD',
+    'CDNA 2 Architecture',
+    'https://www.amd.com/content/dam/amd/en/documents/instinct-business-docs/white-papers/amd-cdna2-white-paper.pdf#page=8',
+    '2021',
+    'PDF 第 8 页及第 16 页注 9',
+    'MI250 / MI250X OAM 内部 GCD 与外部 P2P 或 I/O 链路分别核对',
+    '架构白皮书',
+  ),
+  reviewedSource(
+    'mi300a-sh5',
+    'AMD',
+    'AMD Instinct MI300A APU',
+    'https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/data-sheets/amd-instinct-mi300a-data-sheet.pdf#page=2',
+    '2025',
+    'PDF 第 1 页 Maximum TDP、第 2 页 Designed for Multi-APU Architectures',
+    'SH5 单 APU 与典型四 APU 布线，按冷却方式区分上限',
+    '数据手册',
+  ),
+
+  reviewedSource(
     'vllm-a16w4',
     'vLLM',
     'AITER Triton · W4A16 MoE',
@@ -1241,7 +1262,7 @@ const instinct: Device[] = instData.map(
       bandwidth: refs(id),
       ...(g !== 5 ? { bus: refs(id) } : {}),
       ...(id !== 'mi350p' ? { link: refs(id) } : {}),
-      ...(power ? { power: refs(id) } : {}),
+      ...(power ? { power: refs(id, ...(id === 'mi300a' ? ['mi300a-sh5'] : [])) } : {}),
       ...(peer ? { duplexGBs: peer.refs } : {}),
     }
     const link = g === 5 ? 'UALoE / UALink' : id === 'mi350p' ? undefined : 'Infinity Fabric'
@@ -1311,7 +1332,7 @@ const instinct: Device[] = instData.map(
           g === 5
             ? '直接液冷。所查产品页未列功耗。'
             : apu
-              ? 'APU TDP 550 W，峰值 760 W。'
+              ? 'SH5 APU 风冷或液冷 550 W，760 W 档仅限液冷。规格栏采用 550 W。'
               : id === 'mi250x'
                 ? 'TDP 500 W，峰值 560 W。'
                 : id === 'mi350p'
@@ -1320,6 +1341,7 @@ const instinct: Device[] = instData.map(
                     power +
                     ' W，' +
                     (id === 'mi355x' ? '主动或被动散热。' : '被动散热。'),
+          ...(apu ? [id, 'mi300a-sh5'] : id === 'mi250x' ? [id] : []),
         ),
         ...(id === 'mi325x'
           ? [
@@ -1403,6 +1425,25 @@ const instinct: Device[] = instData.map(
             ]
           : link
             ? [
+                ...(apu
+                  ? [
+                      fact(
+                        '四 APU 拓扑',
+                        '每颗 APU 八接口双向合计 1 TB/s，其中四个可分配给 PCIe。典型四 APU 系统用六路做互联，原表列每颗 P2P 384 GB/s，未注明该值的方向，不按八路估算卡间带宽。',
+                        'mi300a-sh5',
+                      ),
+                    ]
+                  : []),
+                ...(id === 'mi250x'
+                  ? [
+                      fact(
+                        'OAM 内外互联',
+                        '封装内两颗 GCD 之间双向 400 GB/s。八条外部链路用于 P2P 或 I/O，合计理论上限 800 GB/s。未确认部署中纯卡间的双向值。',
+                        'cdna2-io',
+                        id,
+                      ),
+                    ]
+                  : []),
                 fact('单链路', '产品页列 Infinity Fabric 链路峰值 ' + bw + ' GB/s。', id),
                 ...(id === 'mi100'
                   ? [

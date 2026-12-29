@@ -254,14 +254,25 @@ export const huaweiSources = [
     '昇腾 950 超节点正式上市',
     '950DT 及 950PR 在超节点的场景分工，上市事件属于整机',
   ),
-  src(
+  reviewedSource(
+    'a150',
+    vendor,
+    'Atlas 150 加速卡',
+    cann + 'zh/hardware/accelerator-card',
+    '2026-12-29 网页快照',
+    'Atlas 150 加速卡技术规格 · 形态至散热方式',
+    '仅适用于 84 GB HBM 标卡。访问日为可查记录，未核定其首发日。',
+    '官方资料',
+  ),
+  reviewedSource(
     'a350',
     vendor,
     'Atlas 350 加速卡',
     cann + 'zh/hardware/accelerator-card',
-    '2026-12 页面',
-    'Atlas 350 技术规格',
-    '112 GB PCIe 卡，区分 2 卡与 4 卡互联带宽',
+    '2026-12 旧版检索摘录',
+    '旧版 Atlas 350 技术规格 · 形态、内存、接口、互联与最大功耗',
+    '旧版索引仍列 112 GB。原址现为 Atlas 150 的 84 GB 表，不能用当前页验证旧卡。',
+    '历史网页摘录',
   ),
   src(
     'a350launch',
@@ -1154,7 +1165,15 @@ const atlas350: Device = {
   bus: 'PCIe 5.0 ×16',
   link: '灵衢 UB',
   duplexGBs: 424,
-  specs: [fact('板型', '扩高、全长、双宽，最大功耗 ≤600 W', 'a350')],
+  specs: [
+    fact(
+      '资料换版',
+      '112 GB 来自 Atlas 350 历史页面摘录。原链接现显示 Atlas 150（84 GB）。上市公告确认 350 型号及日期，未据此推算容量。',
+      'a350',
+      'a350launch',
+    ),
+    fact('板型', '扩高、全长、双宽，最大功耗 ≤600 W', 'a350'),
+  ],
   storage: [fact('内存', '112 GB HBM，1.4 TB/s，支持 ECC', 'a350')],
   network: [
     fact('双向聚合', '2 卡互联每卡 4 × x4，424 GB/s。4 卡全互联每卡 3 × x4，318 GB/s。', 'a350'),
@@ -1633,6 +1652,71 @@ export const huaweiDevices: Device[] = [
   high(false),
   high(true),
   atlas350,
+  {
+    id: 'atlas-150',
+    updated: reviewed,
+    vendor,
+    name: '昇腾 950PR',
+    variant: 'Atlas 150 · 84 GB',
+    family,
+    arch: 'davinci-3',
+    chip: 'Ascend 950PR',
+    aliases: ['Atlas 150 加速卡', 'Ascend 950PR'],
+    role: '数据中心推理',
+    uses: ['推理'],
+    status: '有公开记录',
+    documentedBy: reviewed,
+    summary:
+      'Atlas 150 是搭载昇腾 950PR 的 84 GB PCIe 推理卡。同址旧资料中的 Atlas 350 为另一型号。日期仅为核读日，未确认首发或出货时间。',
+    memory: 84,
+    memoryType: 'HBM',
+    bandwidth: 1400,
+    bus: 'PCIe 5.0 ×16',
+    power: 600,
+    link: '灵衢 UB',
+    duplexGBs: 424,
+    specs: [fact('板卡上限', '扩高、全长、双宽，被动散热，最大功耗 ≤600 W。HBM 支持 ECC。', 'a150')],
+    network: [
+      fact(
+        '双向聚合',
+        '2 卡每卡 4 × x4 UB，双向 424 GB/s。4 卡全互联每卡 3 × x4，双向 318 GB/s。PCIe 主机侧双向 128 GB/s。',
+        'a150',
+      ),
+    ],
+    compute: [
+      fact(
+        '整卡理论值',
+        'MXFP4 1561 TFLOPS，MXFP8 / HiF8 / MXFP6 804 TFLOPS，INT8 804 TOPS，FP16 / BF16 425 TFLOPS。未按稠密与稀疏或执行单元拆分，暂不参与矩阵峰值排名。',
+        'a150',
+      ),
+    ],
+    software: [],
+    peaks: [],
+    support: ['fp16', 'bf16', 'int8', 'mxfp4', 'mxfp6', 'mxfp8', 'hifloat8'].map((format) =>
+      cap(
+        format,
+        'conditional',
+        '板卡规格列出该格式的整卡理论值。未据此确认原生矩阵指令、累加类型或训练配方。',
+        ['a150'],
+        { operation: '整卡规格' },
+      ),
+    ),
+    refs: refs('a150'),
+    evidence: Object.fromEntries(
+      [
+        'status',
+        'documentedBy',
+        'chip',
+        'memory',
+        'memoryType',
+        'bandwidth',
+        'power',
+        'link',
+        'duplexGBs',
+        'bus',
+      ].map((k) => [k, refs('a150')]),
+    ),
+  },
   atlas950,
   {
     id: 'ascend-910c',
@@ -1674,6 +1758,11 @@ export const huaweiDevices: Device[] = [
       ),
     ],
     network: [
+      fact(
+        '单 Die 通信实测',
+        'CloudMatrix384 论文表 1 的 NPU 间单向读 / 写分别为跨节点 164 / 135 GB/s、节点内 167 / 137 GB/s。每颗 910C 有两个 Die，不能与整封装双向线速直接比较。',
+        'cm1',
+      ),
       fact('跨 Die', '单向 270 GB/s，双向 540 GB/s，区别于外部网络。', 'cm1'),
       fact(
         '卡间与跨域',
@@ -2031,6 +2120,14 @@ export const huaweiArches: Arch[] = [
   })),
 ]
 export const huaweiChanges: Change[] = [
+  {
+    id: 'atlas-150',
+    date: reviewed,
+    before: '未单列 84 GB 标卡',
+    after: '新增 Atlas 150，保留 Atlas 350 的历史规格',
+    reason: '产品页已切换型号，现行规格与历史摘录单独取证。',
+    refs: refs('a150', 'a350'),
+  },
   ...edge.map((d) => ({
     id: d.id,
     date: reviewed,

@@ -870,7 +870,7 @@ function hopper(h200: boolean, nvl: boolean) {
         ? [
             f(
               '原表单位',
-              '英文 H200 网页将 INT8 行标作 TFLOPS。整数运算在本库统一显示为 TOPS，保留原数值与稀疏脚注。',
+              'H200 产品页脚注 1 标为初步规格，脚注 2 标为稀疏。英文页将 INT8 行标作 TFLOPS。整数运算在本库统一显示为 TOPS，保留原数值与稀疏脚注。',
               'h200',
             ),
           ]
@@ -2062,7 +2062,8 @@ const titanRtx = record(
     memoryType: 'GDDR6',
     bandwidth: 672,
     power: 280,
-    link: 'NVLink',
+    bus: pcie(3),
+    ...nv(100),
     specs: [...chip('TSMC 12 nm FFN', 18.6, 754), f('TGP', '280 W', 'ga10')],
     compute: [
       ...cores(4608, 576, 72),
@@ -2070,7 +2071,9 @@ const titanRtx = record(
       f('GPU Boost', '1770 MHz', 'ga10'),
     ],
     storage: [...ram(384, false), f('L2', '6144 KB', 'ga10'), f('显存速率', '14 Gb/s / 针脚', 'ga10')],
-    network: [f('双卡互联', '发布稿列出 NVLink 100 GB/s，未在同处说明带宽方向。', 'd-titan-rtx')],
+    network: [
+      f('双卡互联', '两张 TITAN RTX 桥接，NVLink 双向合计 100 GB/s。主机走 PCIe 3.0 ×16。', 'titan-sheet'),
+    ],
     peaks: [
       s('fp32', 16.3),
       s('fp16', 32.6),
@@ -2079,10 +2082,12 @@ const titanRtx = record(
       m('int8', 261),
       m('int4', 522),
     ].map((p) => ({ ...p, refs: refs('ga10'), note: '白皮书表 9，按 1770 MHz GPU Boost。' })),
-    refs: refs('ga10', 'd-titan-rtx'),
+    refs: refs('ga10', 'd-titan-rtx', 'titan-sheet'),
     evidence: {
       date: refs('d-titan-rtx'),
-      link: refs('d-titan-rtx'),
+      link: refs('titan-sheet'),
+      bus: refs('titan-sheet'),
+      duplexGBs: refs('titan-sheet'),
       bandwidth: refs('ga10'),
       power: refs('ga10'),
     },

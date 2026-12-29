@@ -107,3 +107,11 @@ npm run test:cross
 - [实测记录、截图和交付边界](docs/acceptance.md)
 
 本站采用原创 M 标志与文字厂商名称。硬件图用于辨别外形类别，仅作概念示意。第三方字体、图标库和运行时代码随构建附带许可证。引用的外部资料仍归相应作者和机构所有。
+
+## 研究数据变更复核
+
+新增或改版来源要填写机构、版本、章节、适用范围、类别和地址。具体规格、时间、精度和每条峰值要有对应的直接证据。已知的网页换版按新来源记录，保留旧版摘录及限制。参见[第三轮核验与维护流程](docs/round3.md)。
+
+1. 修改数据后执行 `npm run audit:claims` 查看来源和设备差异。检查条件、布局、版本和来源，尤其注意从未知或软件路径改为硬件原生的记录。
+2. 核对后执行 `npm run audit:claims -- --accept`，审阅并提交 `docs/review-lock.json`。这一步只记录人工接受的基线，无法判断资料真假。新增或修改峰值时检查 `docs/peak-samples.json` 中相应的原表抽样。
+3. 执行 `npm run audit:catalog -- --write` 和 `npx --no-install tsx scripts/field-audit.ts --write`，检查表格差异，再执行 `npm run build` 和 `npm test`。来源自动检查与正文复核分别记录。
