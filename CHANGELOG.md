@@ -1,3 +1,12 @@
+## MikuSilicon v2.3.3 · 2026-12-29
+
+[混合精度路径](docs/precision-paths-audit.md) · [逐格核验](docs/precision-round2.md) · [规格与峰值抽查](docs/round3.md)
+
+- 保留原有 127 个硬件 ID。新增 Atlas 150（84 GB），将原址的 Atlas 350（112 GB）资料标为历史摘录。共 128 条硬件记录、2,387 条操作记录和 513 条来源。
+- 分开标注 SM120/121 的软件随机舍入、RHT、配方限制和矩阵布局。补充 AMD、Intel 的权重反量化与推理路径及国产卡的算子和通信边界。
+- BW100 型号公开记录提前至 2025-06-30，未推定发布或出货时间。区分 K100 的板型和跨 NUMA 实测、910C 的单 Die 实测与封装线速。
+- 669 条理论峰值均有逐条引用，抽样复算 43 条。数据库导入增加来源和变更检查，识别地区限制页面。
+
 ## MikuSilicon v2.3.2 · 2026-12-29
 
 [规格与原文](docs/spec-evidence.csv) · [状态与时间](docs/time-evidence.csv) · [版本差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.3.1...v2.3.2)
