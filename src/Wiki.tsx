@@ -1,5 +1,6 @@
 import { Cap } from './Capability'
 import { formatTab, precisionTabs } from './precision/hub'
+import { articleLink, switchFormatLink, useLabSearch } from './precision/labLocation'
 import { FormatDiagram, encodingRows } from './precision/FormatDiagram'
 import { releases } from './releases'
 import { repository, revision } from './repro'
@@ -40,13 +41,14 @@ import {
   Star,
   Toc,
   get,
+  navigate,
   patch,
-  params,
 } from './ui'
 import type { Arch, Device, Format } from './model'
 const Labs = lazy(() => import('./precision/Labs'))
 export function FormatNav({ matrix = false }: { matrix?: boolean }) {
   const active = matrix ? 'matrix' : formatTab(get('tab'))
+  const search = useLabSearch()
   return (
     <nav className="tabs precisionTabs" aria-label="混合精度导航">
       {precisionTabs.map(({ id, title, href }) => (
@@ -54,7 +56,7 @@ export function FormatNav({ matrix = false }: { matrix?: boolean }) {
           key={id}
           className={active === id ? 'active' : ''}
           aria-current={active === id ? 'page' : undefined}
-          href={href}
+          href={active === id && (id === 'scaling' || id === 'distribution') ? '/formats' + search : href}
           onClick={
             active === id && (id === 'scaling' || id === 'distribution')
               ? (event) => {
@@ -171,16 +173,33 @@ export function Reverse({ id }: { id: string }) {
     </section>
   )
 }
+const articleTabs = [
+  ['definition', '定义与编码'],
+  ['encoder', '浮点编码器'],
+  ['distribution', '数值分布'],
+  ['scaling', '分块缩放实验'],
+  ['hardware', '支持硬件'],
+] as const
+function FormatTabs({ format, active }: { format: string; active: string }) {
+  const search = useLabSearch()
+  return (
+    <nav className="tabs labTabs" aria-label="格式详情">
+      {articleTabs.map(([key, title]) => (
+        <a
+          key={key}
+          className={active === key ? 'active' : ''}
+          aria-current={active === key ? 'page' : undefined}
+          href={articleLink(format, key, search)}
+        >
+          {title}
+        </a>
+      ))}
+    </nav>
+  )
+}
 function FormatArticle({ f }: { f: Format }) {
   const { widthFact, facts } = encodingRows(f)
-  const tabs = [
-    ['definition', '定义与编码'],
-    ['encoder', '浮点编码器'],
-    ['distribution', '数值分布'],
-    ['scaling', '分块缩放实验'],
-    ['hardware', '支持硬件'],
-  ]
-  const tab = tabs.some(([id]) => get('tab') === id) ? get('tab') : 'definition'
+  const tab = articleTabs.find(([id]) => get('tab') === id)?.[0] ?? 'definition'
   return (
     <>
       <Crumb
@@ -201,7 +220,7 @@ function FormatArticle({ f }: { f: Format }) {
           <select
             aria-label="切换格式"
             value={f.id}
-            onChange={(e) => location.assign('/formats/' + e.target.value + '?tab=' + tab)}
+            onChange={(e) => navigate(switchFormatLink(e.target.value, tab, location.search), false, true)}
           >
             {formats.map((x) => (
               <option key={x.id} value={x.id}>
@@ -215,21 +234,7 @@ function FormatArticle({ f }: { f: Format }) {
         </div>
       </div>
       <p className="lead">{f.summary}</p>
-      <nav className="tabs labTabs">
-        {tabs.map(([key, t]) => {
-          const p = params()
-          p.set('tab', key)
-          return (
-            <a
-              className={tab === key ? 'active' : ''}
-              key={key}
-              href={'/formats/' + f.id + '?' + p.toString()}
-            >
-              {t}
-            </a>
-          )
-        })}
-      </nav>
+      <FormatTabs format={f.id} active={tab} />
       {tab === 'definition' ? (
         <div className="reader">
           <Toc
@@ -298,7 +303,7 @@ function FormatArticle({ f }: { f: Format }) {
         <Reverse id={f.id} />
       ) : (
         <>
-          <Labs key={f.id + tab} format={f.id} tab={tab as 'encoder' | 'distribution' | 'scaling'} />
+          <Labs key={f.id + tab} format={f.id} tab={tab} />
           <Section title="继续探索" href={'?tab=hardware'} label={'反查 ' + f.name + ' 硬件'} />
         </>
       )}

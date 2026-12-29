@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { ArrowUpRight, Check, Link2, RotateCcw } from 'lucide-react'
 import { formats } from './index'
 import { schemes } from './specs'
+import { articleLink, replaceLabURL, useLabSearch } from './labLocation'
 import type { Quantized, Point } from './quantize'
 
 export const labels = Object.fromEntries(formats.map((f) => [f.id, f.name]))
@@ -15,15 +16,13 @@ export function pick<T extends string>(value: string, allowed: readonly T[], fal
   return allowed.includes(value as T) ? (value as T) : fallback
 }
 export function useLab(defaults: Record<string, string>) {
-  const [state, setState] = useState(() => {
-    const q = new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search)
-    return Object.fromEntries(
-      Object.entries(defaults).map(([key, value]) => [
-        key,
-        q.get('lab_' + key)?.slice(0, key === 'data' ? 2400 : 120) ?? value,
-      ]),
-    )
-  })
+  const q = new URLSearchParams(useLabSearch())
+  const state = Object.fromEntries(
+    Object.entries(defaults).map(([key, value]) => [
+      key,
+      q.get('lab_' + key)?.slice(0, key === 'data' ? 2400 : 120) ?? value,
+    ]),
+  )
   function update(patch: Record<string, string>) {
     const url = new URL(window.location.href)
     const next = { ...state, ...patch }
@@ -31,8 +30,9 @@ export function useLab(defaults: Record<string, string>) {
       if (next[key] === defaults[key]) url.searchParams.delete('lab_' + key)
       else url.searchParams.set('lab_' + key, next[key])
     }
-    setState(next)
-    history.replaceState(history.state, '', url)
+    // A previous manual bit flip no longer describes a changed element format.
+    if (next.element !== state.element) url.searchParams.delete('lab_bits')
+    replaceLabURL(url)
   }
   return { state, update, reset: () => update(defaults) }
 }
@@ -142,6 +142,9 @@ export function Footer({
   id: string
   explore?: boolean | { href: string; title: string }
 }) {
+  const search = useLabSearch()
+  const sameArticle = typeof location !== 'undefined' && location.pathname === '/formats/' + id
+  const link = (tab: string) => articleLink(id, tab, sameArticle ? search : '')
   return (
     <div className="pl-footer">
       <a href={'/formats/' + id}>
@@ -149,12 +152,12 @@ export function Footer({
         <ArrowUpRight />
       </a>
       {explore && (
-        <a href={explore === true ? '/formats/' + id + '?tab=scaling' : explore.href}>
+        <a href={explore === true ? link('scaling') : explore.href}>
           {explore === true ? '进入分块实验' : explore.title}
           <ArrowUpRight />
         </a>
       )}
-      <a href={'/formats/' + id + '?tab=hardware'}>
+      <a href={link('hardware')}>
         查看支持硬件
         <ArrowUpRight />
       </a>

@@ -174,7 +174,7 @@ export default function Article({ d }: { d: Device }) {
                 options={same}
                 label="切换变体"
                 value={d.id}
-                change={(id) => navigate('/hardware/' + id)}
+                change={(id) => navigate('/hardware/' + id, false, true)}
               />
             ) : (
               <strong>{d.variant}</strong>

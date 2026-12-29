@@ -1,4 +1,13 @@
-import React, { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import React, {
+  startTransition,
+  lazy,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ArrowLeftRight,
@@ -16,6 +25,7 @@ import '@fontsource-variable/inter/index.css'
 import '@fontsource-variable/jetbrains-mono/index.css'
 import './style.css'
 import './motion.css'
+import { currentRoute, listenRoutes, positionPage, type Route } from './navigation'
 import { Tooltip } from './Tooltip'
 import {
   A,
@@ -33,21 +43,7 @@ import {
   tools,
   type Entry,
 } from './catalog'
-import {
-  AppCtx,
-  Empty,
-  Heading,
-  Modal,
-  get,
-  list,
-  navigate,
-  params,
-  patch,
-  path,
-  read,
-  useApp,
-  write,
-} from './ui'
+import { AppCtx, Empty, Heading, Modal, get, list, navigate, params, path, read, useApp, write } from './ui'
 import { formatTab, precisionTabs } from './precision/hub'
 import { repository, revision } from './repro'
 import Home, { examples } from './Home'
@@ -95,6 +91,7 @@ function Header({ mode, theme }: { mode: string; theme: (s: string) => void }) {
     }
   }, [])
   const p = path()
+  useLayoutEffect(() => setMenu(''), [p])
   return (
     <header ref={ref}>
       <div className="wrap headerIn">
@@ -389,8 +386,13 @@ class Boundary extends React.Component<{ children: ReactNode }, { failed: boolea
     )
   }
 }
+function PagePosition({ route }: { route: Route }) {
+  useLayoutEffect(() => positionPage(route), [route])
+  return null
+}
 function App() {
-  const [rev, refresh] = useState(0)
+  const [route, setRoute] = useState(currentRoute)
+  const content = useRef<HTMLElement>(null)
   const [ids, idsState] = useState(() => read<string[]>('ids', []).filter((i) => D[i]))
   const [stars, starState] = useState(() => read<string[]>('stars', []))
   const [mode, setMode] = useState(document.documentElement.dataset.theme || 'system')
@@ -412,6 +414,7 @@ function App() {
     write('ids', a)
   }
   useLayoutEffect(() => {
+    content.current?.removeAttribute('aria-busy')
     const entry = entries.find((e) => e.href === p)
     document.querySelector('link[rel=canonical]')?.setAttribute('href', location.origin + p)
     const currentTab = p === '/formats' ? formatTab(get('tab')) : 'index'
@@ -426,29 +429,25 @@ function App() {
       )
     if (entry) write('recent', unique([p, ...read<string[]>('recent', [])]).slice(0, 24))
     if (p === '/compare' && params().has('ids')) setIds(unique(list('ids').filter((i) => D[i])).slice(0, 6))
-    let handle = 0,
-      frames = 0
-    function restore() {
-      const anchor = !history.state?.y && location.hash && document.getElementById(location.hash.slice(1))
-      if (anchor) anchor.scrollIntoView()
-      else scrollTo(0, history.state?.y || 0)
-      if (
-        ++frames < 45 &&
-        ((!history.state?.y && location.hash && !anchor) || (history.state?.y || 0) > scrollY + 1)
-      )
-        handle = requestAnimationFrame(restore)
-    }
-    restore()
-    return () => cancelAnimationFrame(handle)
-  }, [rev])
+  }, [route])
+  useLayoutEffect(
+    () =>
+      listenRoutes((next) => {
+        const update = () => {
+          show(null)
+          open(null)
+          setRoute(next)
+        }
+        if (next.edit) update()
+        else {
+          content.current?.setAttribute('aria-busy', 'true')
+          startTransition(update)
+        }
+      }),
+    [],
+  )
   useEffect(() => {
-    history.scrollRestoration = 'manual'
     let timer: number
-    function update() {
-      show(null)
-      open(null)
-      refresh((v) => v + 1)
-    }
     function key(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
@@ -456,40 +455,17 @@ function App() {
         open('')
       }
     }
-    function click(e: MouseEvent) {
-      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-      const link = (e.target as Element)?.closest('a')
-      if (!link || link.target || link.hasAttribute('download') || link.origin !== location.origin) return
-      e.preventDefault()
-      if (
-        link.pathname === location.pathname &&
-        path().startsWith('/formats/') &&
-        new URL(link.href).searchParams.has('tab')
-      ) {
-        patch(Object.fromEntries(new URL(link.href).searchParams), false, false)
-      } else navigate(link.href)
-    }
     function message(e: Event) {
       setNotice((e as CustomEvent).detail)
       clearTimeout(timer)
       timer = window.setTimeout(() => setNotice(''), 2100)
     }
-    function save() {
-      history.replaceState({ ...history.state, y: scrollY }, '', location.href)
-    }
     window.addEventListener('notice', message)
-    window.addEventListener('route', update)
-    window.addEventListener('popstate', update)
-    window.addEventListener('pagehide', save)
     document.addEventListener('keydown', key)
-    document.addEventListener('click', click)
     return () => {
       window.removeEventListener('notice', message)
-      window.removeEventListener('route', update)
-      window.removeEventListener('popstate', update)
-      window.removeEventListener('pagehide', save)
       document.removeEventListener('keydown', key)
-      document.removeEventListener('click', click)
+      clearTimeout(timer)
     }
   }, [])
   return (
@@ -507,7 +483,6 @@ function App() {
       }}
     >
       <Header
-        key={p}
         mode={mode}
         theme={(s) => {
           document.documentElement.dataset.theme = s
@@ -517,12 +492,13 @@ function App() {
           } catch {}
         }}
       />
-      <main className={p === '/' ? '' : 'wrap content'}>
-        <Boundary key={p}>
-          <Suspense fallback={<p className="loading">载入词条与数据…</p>}>
+      <main ref={content} className={p === '/' ? '' : 'wrap content'}>
+        <Suspense fallback={<p className="loading">载入词条与数据…</p>}>
+          <Boundary key={p}>
             {p === '/' ? <Home /> : <Content />}
-          </Suspense>
-        </Boundary>
+            <PagePosition route={route} />
+          </Boundary>
+        </Suspense>
       </main>
       <Footer />
       {ids.length > 0 && p !== '/compare' && (

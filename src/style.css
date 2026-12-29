@@ -121,6 +121,12 @@ summary:hover {
   outline: 3px solid var(--bright);
   outline-offset: 3px;
 }
+/* WebKit also shows focus after a tap. Mark just the heading text. */
+:is(h2, h3)[tabindex='-1']:focus-visible {
+  outline-color: transparent;
+  text-decoration: underline 2px var(--bright);
+  text-underline-offset: 0.25em;
+}
 svg.lucide {
   flex-shrink: 0;
   vertical-align: middle;

@@ -21,6 +21,7 @@ import {
   SearchX,
   X,
 } from 'lucide-react'
+import { sectionId } from './navigation'
 import { A, S, devices, unique, variantOf } from './catalog'
 import { bibliography, saveText, referenceText } from './cite'
 import type { Device, Fact } from './model'
@@ -29,23 +30,7 @@ export const params = () => new URLSearchParams(location.search)
 export const get = (key: string, def = '') => params().get(key) ?? def
 export const list = (key: string) => get(key).split(',').filter(Boolean)
 export const path = () => location.pathname.replace(/\/$/, '') || '/'
-export function navigate(url: string, replace = false, stay = false) {
-  if (!replace) history.replaceState({ ...history.state, y: scrollY }, '', location.href)
-  history[replace ? 'replaceState' : 'pushState'](
-    { ...(replace ? history.state : {}), y: stay ? scrollY : 0 },
-    '',
-    url,
-  )
-  window.dispatchEvent(new Event('route'))
-}
-export function patch(values: Record<string, unknown>, replace = true, stay = true) {
-  const p = params()
-  for (const [k, v] of Object.entries(values)) {
-    if (v === undefined || v === null || v === '' || v === false) p.delete(k)
-    else p.set(k, String(v))
-  }
-  navigate(path() + (p.size ? '?' + p.toString() : ''), replace, stay)
-}
+export { navigate, patch } from './navigation'
 export const toggle = (a: string[], id: string) => (a.includes(id) ? a.filter((x) => x !== id) : [...a, id])
 export function read<T>(key: string, def: T): T {
   try {
@@ -470,22 +455,56 @@ export function Card({ d, date = false, detail = false }: { d: Device; date?: bo
 }
 export function Toc({ items }: { items: [string, string][] }) {
   const [active, set] = useState(items[0][0])
-  useEffect(() => {
+  const menu = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const el = menu.current!
+    function placeMarker() {
+      const link = el.querySelector<HTMLElement>('[aria-current]')
+      if (!link) return
+      el.style.setProperty('--marker-y', link.offsetTop + 'px')
+      el.style.setProperty('--marker-h', link.offsetHeight + 'px')
+    }
+    placeMarker()
+    const size = new ResizeObserver(placeMarker)
+    size.observe(el)
+    return () => size.disconnect()
+  }, [active])
+  useLayoutEffect(() => {
+    const sections = items.map(([id]) => document.getElementById(id)).filter((s): s is HTMLElement => !!s)
     function update() {
-      const current = items.filter(
-        ([id]) => (document.getElementById(id)?.getBoundingClientRect().top ?? 999) < 155,
-      )
-      set(current.at(-1)?.[0] || items[0][0])
+      const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
+      const atEnd = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2
+      const requested = sectionId()
+      let current = sections[0]
+      for (const section of sections) {
+        const y = section.getBoundingClientRect().top
+        if (atEnd && y < innerHeight) {
+          current = section
+          if (section.id === requested && y >= inset - 2) break
+        } else if (y <= inset + 6) current = section
+      }
+      if (current) set(current.id)
     }
     update()
     window.addEventListener('scroll', update)
-    return () => window.removeEventListener('scroll', update)
+    window.addEventListener('resize', update)
+    window.addEventListener('sectionchange', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+      window.removeEventListener('sectionchange', update)
+    }
   }, [items])
   return (
-    <aside className="toc">
+    <aside ref={menu} className="toc" aria-label="本页目录">
       <small>本页目录</small>
       {items.map(([id, t]) => (
-        <a key={id} href={'#' + id} className={id === active ? 'active' : ''}>
+        <a
+          key={id}
+          href={'#' + id}
+          aria-current={id === active ? 'location' : undefined}
+          className={id === active ? 'active' : ''}
+        >
           {t}
         </a>
       ))}

@@ -202,7 +202,7 @@ export function ScaleDiagram({
       <div className="sdActions">
         {/* Start with clean lab defaults, even if an earlier experiment set overrides. */}
         {typeof window !== 'undefined' && (
-          <a className="sdLab" target="_self" href={'/formats/' + scheme.id + '?' + query}>
+          <a className="sdLab" href={'/formats/' + scheme.id + '?' + query}>
             复现实验 →
           </a>
         )}

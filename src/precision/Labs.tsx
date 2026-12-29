@@ -6,6 +6,7 @@ import Scaling from './Scaling'
 import { families, formats } from '../catalog'
 import { patch } from '../ui'
 import { Field } from './common'
+import { replaceLabURL, useLabSearch } from './labLocation'
 import type { View } from './study'
 import './labs.css'
 const Study = lazy(() => import('./TensorStudy'))
@@ -17,16 +18,18 @@ const tabs = [
 ] as const
 type LabProps = { format: string; standalone?: boolean }
 function ScaleLab({ format, standalone }: LabProps) {
-  const requested = typeof location === 'undefined' ? '' : new URLSearchParams(location.search).get('study')
-  const [active, setActive] = useState(tabs.find(([id]) => requested === id)?.[0] ?? 'basic')
-  const [lastStudy, setLast] = useState<View | null>(active === 'basic' ? null : active)
+  const requested = new URLSearchParams(useLabSearch()).get('study')
+  const active = tabs.find(([id]) => requested === id)?.[0] ?? 'basic'
+  const [lastStudy, setLast] = useState<View | null>(null)
+  const study = active === 'basic' ? lastStudy : active
   function open(v: View | 'basic') {
-    setActive(v)
-    if (v !== 'basic') setLast(v)
+    if (v === active) return
+    // Keep imported tensors in memory while the basic experiment is visible.
+    if (v === 'basic' && active !== 'basic') setLast(active)
     const url = new URL(location.href)
     if (v === 'basic') url.searchParams.delete('study')
     else url.searchParams.set('study', v)
-    history.replaceState(history.state, '', url)
+    replaceLabURL(url)
   }
   return (
     <>
@@ -39,10 +42,10 @@ function ScaleLab({ format, standalone }: LabProps) {
         ))}
       </div>
       {active === 'basic' && <Scaling format={format} standalone={standalone} />}
-      {lastStudy && (
+      {study && (
         <div className="pl-study-host" hidden={active === 'basic'}>
           <Suspense fallback={<p>正在载入张量实验…</p>}>
-            <Study format={format} view={lastStudy} onView={open} />
+            <Study format={format} view={study} onView={open} />
           </Suspense>
         </div>
       )}

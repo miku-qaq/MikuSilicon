@@ -1,5 +1,5 @@
 import { Cap } from './Capability'
-import { Fragment, useState, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import {
   ArrowUpDown,
   ChevronDown,
@@ -173,21 +173,9 @@ function filter(d: Device, ids: string[], stars: string[]) {
     get('level'),
   )
 }
-function scrollMemory(el: HTMLDivElement, id: string) {
-  const key = 'scroll:' + id
-  const last = history.state?.[key] || [0, 0]
-  el.scrollLeft = last[0]
-  el.scrollTop = last[1]
-  const remember = () =>
-    history.replaceState({ ...history.state, [key]: [el.scrollLeft, el.scrollTop] }, '', location.href)
-  el.addEventListener('scroll', remember)
-  return () => el.removeEventListener('scroll', remember)
-}
 export function Scroller({ children, id, cls = '' }: { children: ReactNode; id: string; cls?: string }) {
-  const ref = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => scrollMemory(ref.current!, id), [id])
   return (
-    <div className={'scrollTable ' + cls} ref={ref} tabIndex={0}>
+    <div className={'scrollTable ' + cls} key={id} data-scroll-key={id} tabIndex={0}>
       {children}
     </div>
   )

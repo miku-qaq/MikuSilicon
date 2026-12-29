@@ -173,3 +173,58 @@
     translate: 3px 0;
   }
 }
+
+/* Only show the loading line when a module takes long enough to notice. */
+main[aria-busy='true']::before {
+  content: '';
+  pointer-events: none;
+  position: fixed;
+  z-index: 31;
+  inset: var(--head) 0 auto;
+  height: 2px;
+  background: var(--bright);
+  opacity: 0.65;
+}
+@keyframes ms-loading {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.87);
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  main[aria-busy='true']::before {
+    transform-origin: left;
+    animation: ms-loading 2s 0.15s cubic-bezier(0.16, 0.7, 0.31, 1) both;
+  }
+  .toc a {
+    transition:
+      color 0.18s,
+      border-color 0.18s;
+  }
+}
+@media screen and (min-width: 991px) and (prefers-reduced-motion: no-preference) {
+  .toc .active {
+    border-left-color: var(--line);
+    background: none;
+  }
+  .toc::before,
+  .toc::after {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--marker-h, 0);
+    background: linear-gradient(90deg, var(--tint), transparent);
+    transform: translateY(var(--marker-y, 0));
+    transition: transform 0.24s var(--settle);
+  }
+  .toc::after {
+    width: 2px;
+    background: var(--bright);
+  }
+  .toc a {
+    position: relative;
+  }
+}
