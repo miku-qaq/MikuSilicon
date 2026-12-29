@@ -22,10 +22,10 @@ test('AMD 公布事件与实际上市分开取证，MI300X 保留互联规格来
 })
 test('按具体产品区分发布时间、公开记录与实际部署时间', () => {
   for (const [id, key, value] of [
-    ['gaudi3-pcie', 'documentedBy', '2024-09'],
+    ['gaudi3-pcie', 'date', '2024-04-09'],
     ['mlu370-x4', 'date', '2021'],
-    ['br2xx', 'documentedBy', '2026-07'],
-    ['mtt-s5000', 'supply', '2025'],
+    ['br2xx', 'documentedBy', '2026-07-18'],
+    ['mtt-s5000', 'documentedBy', '2026-04-27'],
   ] as const) {
     const d = D[id]
     assert.equal(releaseTime(d)?.key, key)
@@ -45,7 +45,7 @@ test('已上市的 AMD 变体与预告分列，燧原发布年份取自产品演
   for (const id of ['mi440x', 'mi500']) assert.deepEqual(D[id].evidence?.date, ['v-ces26'])
   assert.equal(D.mi430x.launch, undefined)
   assert.equal(D.br100.documentedBy, '2022-08')
-  assert.equal(D.br100.date, undefined)
+  assert.equal(D.br100.date, '2022-08-09')
 })
 
 test('AMD Instinct 正式配置的公开日和上市日分别引证，未混入路线图容量', () => {
@@ -60,4 +60,36 @@ test('AMD Instinct 正式配置的公开日和上市日分别引证，未混入�
   assert.equal(D.mi325x.memory, 256)
   assert(D.mi325x.specs?.some((item) => item.value.includes('预告为 288 GB')))
   assert.equal(D.mi350p.launch, undefined)
+})
+
+test('发布会、产品形态、型号及供货记录不得混用', () => {
+  for (const id of ['gaudi3', 'gaudi3-pcie']) {
+    assert.equal(D[id].date, '2024-04-09')
+    assert.equal(D[id].released, '2024-09-24')
+    assert.equal(D[id].supply, undefined)
+    assert(D[id].evidence?.date?.includes('v-g3-vision'))
+    assert.deepEqual(D[id].evidence?.released, ['v-g3-release'])
+  }
+  assert.equal(D['gaudi3-pcie'].documentedBy, '2024-09')
+  assert.equal(D['mtt-s5000'].modelDocumentedBy, '2025-06-30')
+  assert.equal(D['mtt-s5000'].released, undefined)
+  assert.equal(D['mtt-s5000'].supply, undefined)
+  assert.equal(D.br2xx.released, undefined)
+  assert.equal(D.br100.released, '2022-08-09')
+  assert(D.br100.evidence?.released?.includes('v-br100-launch'))
+  for (const id of [
+    'gaudi2',
+    'mlu370-x4',
+    'mlu370-x8',
+    'mtt-s4000',
+    'yunsui-t20',
+    'yunsui-t21',
+    'yunsui-i20',
+    'enflame-s60',
+    'enflame-l600',
+  ]) {
+    assert(D[id].released)
+    assert.equal(D[id].date, D[id].released)
+    assert(D[id].evidence?.released?.length)
+  }
 })

@@ -225,6 +225,69 @@ const launchSources = [
     'MI250X 性能与规格',
   ],
   [
+    'mi100-event',
+    'SC20 · AMD EPYC Processors and New AMD Instinct MI100 Accelerator',
+    'https://ir.amd.com/news-events/press-releases/detail/980/amd-epyc-processors-and-new-amd-instinct-mi100-accelerator-redefine-performance-for-hpc-and-scientific-research',
+    '2020-11-16',
+    'SC20 正式发布 MI100 和配套 ROCm 4.0。',
+  ],
+  [
+    'mi200-event',
+    'AMD Accelerated Data Center Premiere',
+    'https://ir.amd.com/news-events/press-releases/detail/1031/amd-unveils-workload-tailored-innovations-and-products-at-the-accelerated-data-center-premiere',
+    '2021-11-08',
+    '活动发布 MI200 系列，另以同期 MI250X 产品说明核实配置。',
+  ],
+  [
+    'mi325-event',
+    'Advancing AI 2024 · AMD Unveils Leadership AI Solutions',
+    'https://ir.amd.com/news-events/press-releases/detail/1218/amd-unveils-leadership-ai-solutions-at-advancing-ai-2024',
+    '2024-10-10',
+    '厂商明确发布 MI325X，同日产品发布稿中显存为 256 GB。',
+  ],
+  [
+    'mi60-report',
+    'AMD 大中华区企业责任报告',
+    'https://www.amd.com/content/dam/amd/en/documents/corporate/cr/cn-amd-2019-greater-china.pdf#page=15',
+    '2019',
+    '第 15 页回顾 2018 年发布 MI60 与 MI50。仅确认年份。',
+  ],
+  [
+    'rx57-quarter',
+    'AMD Form 10-Q · Q2 2019',
+    'https://ir.amd.com/financial-information/sec-filings/content/0000002488-19-000104/amd0629201910q.htm',
+    '2019-Q2',
+    'Item 2 说明第二季度发布 RX 5700 XT 和 RX 5700。未给出具体日期。',
+  ],
+  [
+    'rx69-event',
+    'AMD 发布 Radeon RX 6000 系列',
+    'https://www.amd.com/zh-cn/newsroom/press-releases/2020-10-28-amd-radeon-rx-6000-aaa-4k.html',
+    '2020-10-28',
+    '正文列出 RX 6900 XT，预计上市时间在 12 月。',
+  ],
+  [
+    'rx79-event',
+    'AMD 发布 Radeon RX 7900 系列',
+    'https://www.amd.com/zh-cn/newsroom/press-releases/2022-11-03-amd-amd-rdna-3.html',
+    '2022-11-03',
+    '首段列明 RX 7900 XTX 和 RX 7900 XT 的发布。',
+  ],
+  [
+    'r9700-event',
+    'COMPUTEX 2025 · AMD 发布 Radeon AI PRO R9700',
+    'https://www.amd.com/zh-cn/newsroom/press-releases/2025-5-20-amd-introduces-new-radeon-graphics-cards-and-ryzen.html',
+    '2025-05-21',
+    '以中文稿正文及活动所在地日期为准，美国东部时间为 5 月 20 日。',
+  ],
+  [
+    'mi300-event',
+    'Advancing AI · AMD Showcases Growing Momentum for AMD Powered AI Solutions',
+    'https://www.amd.com/en/newsroom/press-releases/2023-12-6-amd-showcases-growing-momentum-for-amd-powered-ai-.html',
+    '2023-12-06',
+    'Advancing AI 活动明确发布 MI300 系列。配合同日公告核对 MI300A 和 MI300X。',
+  ],
+  [
     'mi300a-release',
     'AMD Instinct MI300 Series · Data Center AI Solutions',
     'https://ir.amd.com/news-events/press-releases/detail/1173/amd-delivers-leadership-portfolio-of-data-center-ai-solutions-with-amd-instinct-mi300-series',
@@ -963,6 +1026,28 @@ function rates(g: number, id: string, clock: number): Peak[] {
   return data
 }
 
+// The earlier preview can refer to a different memory configuration.
+const modelPreviews: Record<string, [string, string]> = {
+  mi300a: ['2023-06-13', 'mi300-announce'],
+  mi325x: ['2024-06-02', 'mi325-preview'],
+  mi350x: ['2024-06-02', 'mi325-preview'],
+  mi455x: ['2026-01-05', 'ces26'],
+}
+const formal: Record<string, [string, ...string[]]> = {
+  mi100: ['2020-11-16', 'mi100-event', 'mi100-release'],
+  mi250x: ['2021-11-08', 'mi200-event', 'mi250x-release'],
+  mi325x: ['2024-10-10', 'mi325-event', 'mi325x-release'],
+  mi60: ['2018', 'mi60-report'],
+  'rx-5700-xt': ['2019-Q2', 'rx57-quarter'],
+  'rx-6900-xt': ['2020-10-28', 'rx69-event'],
+  'rx-7900-xtx': ['2022-11-03', 'rx79-event'],
+  r9700: ['2025-05-21', 'r9700-event', 'computex'],
+  mi300a: ['2023-12-06', 'mi300-event', 'mi300a-release'],
+  mi300x: ['2023-12-06', 'mi300-event', 'mi300a-release'],
+  mi350x: ['2025-06-12', 'mi350-release'],
+  mi355x: ['2025-06-12', 'mi350-release'],
+}
+
 const instinct: Device[] = instData.map(
   ([id, g, form, date, memory, memoryType, bandwidth, power, clock, cu, sp, mc, trans, summary]) => {
     const press = id === 'mi350p' || id === 'mi300x' ? undefined : productAnnouncements[id]
@@ -998,15 +1083,8 @@ const instinct: Device[] = instData.map(
           ' KiB，L2 合计 ' +
           (g === 1 ? 8 : g === 2 || id === 'mi350p' ? 16 : apu ? 24 : 32) +
           ' MiB。'
-    return {
-      id,
-      vendor,
-      name: 'Instinct ' + id.toUpperCase(),
-      family: family(g),
-      arch: arch(g),
-      variant: form + ' · ' + memory + ' GB',
-      aliases: ['AMD ' + id.toUpperCase(), id.toUpperCase(), ...(cover ? [cover] : [])],
-      ...(id === 'mi300x'
+    const dates =
+      id === 'mi300x'
         ? timing('mi300x', productEvidence)
         : press
           ? {
@@ -1015,7 +1093,22 @@ const instinct: Device[] = instData.map(
               updated: reviewed,
               evidence: { date: refs(press), launch: refs(id), ...productEvidence },
             }
-          : { date, updated: reviewed, evidence: { date: refs('mi350p-date'), ...productEvidence } }),
+          : { date, updated: reviewed, evidence: { date: refs('mi350p-date'), ...productEvidence } }
+    const preview = modelPreviews[id]
+    return {
+      id,
+      vendor,
+      name: 'Instinct ' + id.toUpperCase(),
+      family: family(g),
+      arch: arch(g),
+      variant: form + ' · ' + memory + ' GB',
+      aliases: ['AMD ' + id.toUpperCase(), id.toUpperCase(), ...(cover ? [cover] : [])],
+      ...dates,
+      ...(preview ? { modelDocumentedBy: preview[0] } : {}),
+      evidence: {
+        ...dates.evidence,
+        ...(preview ? { modelDocumentedBy: refs(preview[1]) } : {}),
+      },
       status: id === 'mi350p' ? '已发布' : '已上市',
       role: apu || g < 3 ? '高性能计算' : '数据中心 AI',
       uses: id === 'mi350p' ? ['推理'] : ['训练', '推理', '科学计算'],
@@ -1455,6 +1548,18 @@ for (const [
     arch: archId,
     variant: '桌面版 · ' + memory + ' GB',
     ...timeline,
+    ...(pro
+      ? {
+          specs: [
+            fact(
+              '活动时区',
+              'AMD 美国稿发表于 5 月 20 日 23:00（EDT），对应台北时间 5 月 21 日 11:00。两处日期指同一场发布活动。',
+              'computex',
+              'r9700-event',
+            ),
+          ],
+        }
+      : {}),
     updated: reviewed,
     evidence: {
       ...timeline.evidence,
@@ -1603,7 +1708,18 @@ const previews: Device[] = [
   },
 ]
 
-export const amdDevices: Device[] = [...instinct, vega, ...graphics, ...previews]
+export const amdDevices: Device[] = [...instinct, vega, ...graphics, ...previews].map((d) => {
+  const release = formal[d.id]
+  if (!release) return d
+  const [released, ...sources] = release
+  const evidence = refs(...sources)
+  return {
+    ...d,
+    released,
+    evidence: { ...d.evidence, released: evidence },
+    refs: [...new Set([...d.refs, ...evidence])],
+  }
+})
 export const amdArches: Arch[] = [
   {
     id: 'gcn',
@@ -1791,6 +1907,20 @@ export const amdArches: Arch[] = [
   },
 ]
 export const amdChanges: Change[] = [
+  ...[...new Set([...Object.keys(modelPreviews), ...Object.keys(formal)])].map((id) => ({
+    id,
+    date: reviewed,
+    before: '公布与上市时间已分列，型号预告和正式发布时间未分别标记',
+    after: [
+      modelPreviews[id] && '型号已有记录 ' + modelPreviews[id][0],
+      formal[id] && '正式发布 ' + formal[id][0],
+    ]
+      .filter(Boolean)
+      .join('，'),
+    reason: '只在厂商明确发布产品时填写正式发布时间。预告的容量可能与上市版不同。',
+    refs: refs(...(modelPreviews[id] ? [modelPreviews[id][1]] : []), ...(formal[id]?.slice(1) ?? [])),
+  })),
+
   ...instData
     .filter(([, g]) => g <= 4)
     .map(([id, g]) => ({

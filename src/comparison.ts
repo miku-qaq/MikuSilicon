@@ -1,3 +1,4 @@
+import { compareTime } from './chronology'
 import { A, levels, fmt, peakLabel, unique, unit } from './catalog'
 import type { Device, Peak, Support } from './model'
 
@@ -33,7 +34,7 @@ export const sourcesFor = (d: Device, k: keyof Device) =>
 
 // Absence of public evidence never implies a zero or a known matrix output.
 export function scopeIssue(d: Device) {
-  if (!['已上市', '已发布'].includes(d.status)) return '状态为' + d.status
+  if (!['已上市', '已发布', '已部署'].includes(d.status)) return '状态为' + d.status
   if (/芯片上限|系列上限|集群|整机|代际记录|工程样片|SoC|APU|CloudMatrix/.test(d.variant))
     return '芯片、系统或样片口径'
   return ''
@@ -178,7 +179,7 @@ export function generations(rows: Device[], base: Device, metric: Metric) {
     .filter((d) => d.vendor === base.vendor && d.date)
     .map((d) => ({ d, name: A[d.arch].name, info: measure(d, metric, base) }))
     .filter((item) => item.info.ratio !== undefined)
-    .sort((a, b) => a.d.date!.localeCompare(b.d.date!))
+    .sort((a, b) => compareTime(a.d.date, b.d.date))
 }
 export const scenarios = {
   train: {

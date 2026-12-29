@@ -2,8 +2,35 @@ import type { Change } from '../model'
 import { checked } from './nvidiaSources'
 import { refs } from './nvidiaCapabilities'
 
-import { timelineChecked, timelineChanges } from './nvidiaTimeline'
+import { configurationChanges, productReleases, timelineChecked, timelineChanges } from './nvidiaTimeline'
 export const changes: Change[] = [
+  ...configurationChanges,
+  ...[...productReleases]
+    .filter(([id]) => id !== 'rubin-gpu')
+    .map(([id, item]) => ({
+      id,
+      date: timelineChecked,
+      before: '仅有公布时间，未独立列出正式发布依据',
+      after: '正式发布 ' + item.day,
+      reason: '按厂商发布稿或活动回顾核实发布对象，未据此推断上市或其他配置的时间。',
+      refs: item.refs,
+    })),
+  {
+    id: 'rubin-ultra',
+    date: timelineChecked,
+    before: '2025 年公布',
+    after: '2025 年已有路线图记录，正式发布日待核实',
+    reason: 'GTC 2025 展示的是路线图，不能据此认定具体量产模组已发布。',
+    refs: refs('xr'),
+  },
+  {
+    id: 'rubin-gpu',
+    date: timelineChecked,
+    before: '按 CES 发布稿记录平台公布时间',
+    after: '确认 2026-01-05 平台发布及单 GPU 最高 288 GB HBM4',
+    reason: 'NVIDIA 当日的技术说明补充了 Rubin GPU 的显存上限。整机交付时间另行核对。',
+    refs: refs('drj', 'rubin-ces'),
+  },
   {
     id: 'b300-dell',
     date: timelineChecked,

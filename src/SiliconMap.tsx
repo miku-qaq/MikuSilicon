@@ -162,7 +162,7 @@ export function DeviceProfile({ d }: { d: Device }) {
     (v) =>
       v[field] &&
       v.id !== d.id &&
-      ['已上市', '已发布'].includes(v.status) &&
+      ['已上市', '已发布', '已部署'].includes(v.status) &&
       !/系统|整机|芯片上限|集群/.test(v.variant),
   )
   const similar = [
@@ -178,7 +178,9 @@ export function DeviceProfile({ d }: { d: Device }) {
   ]
   const max = Math.max(...similar.map((v) => v[field] || 0))
   const comparable =
-    d.memory && ['已上市', '已发布'].includes(d.status) && !/系统|整机|芯片上限|集群/.test(d.variant)
+    d.memory &&
+    ['已上市', '已发布', '已部署'].includes(d.status) &&
+    !/系统|整机|芯片上限|集群/.test(d.variant)
   return (
     <div className="profileBox">
       <div>

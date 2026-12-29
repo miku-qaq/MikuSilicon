@@ -75,7 +75,7 @@ export const huaweiSources = [
     'Chen 等',
     'MindVL: Towards Efficient and Effective Training of Multimodal Large Language Models on Ascend NPUs',
     'https://arxiv.org/pdf/2509.11662v3#page=15',
-    'arXiv:2509.11662v3',
+    'arXiv:2509.11662v3 · 2025-09-30',
     '第 15 页附录 A.1 表 10，910B1 与 910B2 两列',
     '实验硬件对照表中的 HBM 容量、带宽与半精度规格',
     '原始论文',
@@ -85,7 +85,7 @@ export const huaweiSources = [
     'AcceLLM 作者',
     'AcceLLM: Accelerating LLM Inference using Redundancy for Load Balancing and Data Locality',
     'https://arxiv.org/pdf/2411.05555v1#page=7',
-    'arXiv:2411.05555v1',
+    'arXiv:2411.05555v1 · 2024-11-08',
     '第 7 页表 1，910B2 行',
     '910B2 的 HBM 容量、带宽及论文采用的 FP16 算力',
     '原始论文',
@@ -988,6 +988,7 @@ const atlas350: Device = {
   updated: reviewed,
   evidence: {
     date: refs('a350launch'),
+    released: refs('a350launch'),
     launch: refs('a350launch'),
     memory: refs('a350'),
     power: refs('a350'),
@@ -1005,6 +1006,7 @@ const atlas350: Device = {
   uses: ['推理'],
   status: '已上市',
   date: '2026-03-20',
+  released: '2026-03-20',
   launch: '2026-03-20',
   summary:
     '搭载昇腾 950PR 的双宽 PCIe 标卡，用于推荐与多模态推理。PR 对应预填充与推荐场景，官方未逐字展开缩写。卡间带宽随互联拓扑变化。',
@@ -1134,6 +1136,8 @@ huaweiSources.push(
 const bInfo = [
   {
     part: '910B1',
+    documentedBy: '2025-09',
+    dateSource: 'asc-b-mindvl',
     mem: 64,
     bandwidth: 1800,
     cube: 24,
@@ -1147,6 +1151,8 @@ const bInfo = [
   },
   {
     part: '910B2',
+    documentedBy: '2024-11',
+    dateSource: 'asc-b2-accellm',
     mem: 64,
     bandwidth: 1800,
     cube: 24,
@@ -1160,6 +1166,8 @@ const bInfo = [
   },
   {
     part: '910B3',
+    documentedBy: '2026-02',
+    dateSource: 'dual',
     mem: 64,
     bandwidth: 1600,
     cube: 20,
@@ -1173,6 +1181,8 @@ const bInfo = [
   },
   {
     part: '910B4',
+    documentedBy: '2026-02',
+    dateSource: 'dual',
     mem: 32,
     bandwidth: 800,
     cube: 20,
@@ -1186,14 +1196,28 @@ const bInfo = [
   },
 ]
 const bVariants: Device[] = bInfo.map(
-  ({ part, mem, bandwidth, cube, vector, cores, bandwidthRefs, storageNote, paperRefs, work, blurb }) => {
+  ({
+    part,
+    documentedBy,
+    dateSource,
+    mem,
+    bandwidth,
+    cube,
+    vector,
+    cores,
+    bandwidthRefs,
+    storageNote,
+    paperRefs,
+    work,
+    blurb,
+  }) => {
     const scope = 'CANN 文档以整机产品组为条件。'
     const hasA2Paper = part === '910B1' || part === '910B2'
-    const [ref] = paperRefs
     return {
       id: 'ascend-' + part.toLowerCase(),
       updated: reviewed,
-      documentedBy: '2022-11',
+      modelDocumentedBy: '2022-11-24',
+      documentedBy,
       specs: [
         fact(
           '系列项目记录',
@@ -1204,10 +1228,9 @@ const bVariants: Device[] = bInfo.map(
           '时间口径',
           '2022 年 11 月的 Ascend PyTorch 源码已列出 ' +
             part +
-            ' 版本名。容量取自后续实验记录，不能据此推断该容量配置的上市时间。',
+            ` 版本名。另有 ${documentedBy} 的论文记录了 ${mem} GB 配置。两项资料均未给出首发日。`,
           'asc-soc-2022',
-          ref,
-          ...(hasA2Paper ? ['b12'] : []),
+          dateSource,
         ),
       ],
       name: '昇腾 910B',
@@ -1219,7 +1242,7 @@ const bVariants: Device[] = bInfo.map(
       chip: 'Ascend ' + part,
       role: '数据中心训练与推理',
       uses: ['训练', '推理'],
-      status: '已发布',
+      status: '已部署',
       summary:
         part +
         ' 在论文中的配置为 ' +
@@ -1288,7 +1311,8 @@ const bVariants: Device[] = bInfo.map(
         ...(hasA2Paper ? ['b12'] : part === '910B4' ? ['mc'] : []),
       ),
       evidence: {
-        documentedBy: refs('asc-soc-2022', ref, ...(hasA2Paper ? ['b12'] : [])),
+        modelDocumentedBy: refs('asc-soc-2022'),
+        documentedBy: refs(dateSource),
         memory: refs(...paperRefs, ...(hasA2Paper ? ['b12', ...bandwidthRefs] : [])),
         memoryType: refs(...paperRefs),
         bandwidth: refs(...bandwidthRefs),
@@ -1308,7 +1332,7 @@ const edge: Device[] = [
   return {
     id: 'ascend-310b-' + memory + 'g-' + tops + 't',
     updated: reviewed,
-    documentedBy: '2024-11',
+    documentedBy: '2024-11-29',
     evidence: {
       documentedBy: refs('asc-200-guide'),
       power: refs('asc-200-guide'),
@@ -1322,7 +1346,7 @@ const edge: Device[] = [
     chip: 'Ascend 310B',
     arch: 'davinci-edge',
     variant: '200I A2 · ' + memory + ' GB · ' + tops + ' TOPS',
-    status: '已发布',
+    status: '有公开记录',
     role: '边缘推理',
     uses: ['推理'],
     summary:
@@ -1383,8 +1407,8 @@ export const huaweiDevices: Device[] = [
     arch: 'davinci-c',
     family: '昇腾 910',
     chip: 'Ascend 910C',
-    status: '已发布',
-    supply: '2025-03',
+    status: '已部署',
+    documentedBy: '2025-06-15',
     role: '数据中心训练与推理',
     uses: ['训练', '推理'],
     summary:
@@ -1447,7 +1471,7 @@ export const huaweiDevices: Device[] = [
       memory: refs('cm1'),
       bandwidth: refs('cm1'),
       duplexGBs: refs('cm1'),
-      supply: refs('hc25'),
+      documentedBy: refs('cm1'),
     },
   },
   ...bVariants,
@@ -1461,9 +1485,11 @@ export const huaweiDevices: Device[] = [
     family: '昇腾 910',
     arch: 'davinci',
     date: '2018-10-10',
+    released: '2019-08-23',
     updated: reviewed,
     evidence: {
       date: refs('asc-hc18'),
+      released: refs('asc-910-release'),
       memory: refs('asc-910-accml', 'asc-910-atlas', 'asc-910-hpl'),
       memoryType: refs('asc-910-accml', 'da1'),
       bandwidth: refs('asc-910-hpl', 'da1'),
@@ -1547,7 +1573,8 @@ export const huaweiDevices: Device[] = [
     family: '昇腾 310',
     date: '2018-10-10',
     updated: reviewed,
-    evidence: { date: refs('asc-hc18', 'hc25') },
+    released: '2018',
+    evidence: { date: refs('asc-hc18', 'hc25'), released: refs('hc25') },
     status: '已发布',
     role: '低功耗推理',
     uses: ['推理'],
@@ -1589,7 +1616,7 @@ export const huaweiDevices: Device[] = [
     family: '昇腾 310',
     arch: 'davinci-edge',
     chip: 'Ascend 310P',
-    status: '已发布',
+    status: '有公开记录',
     role: '数据中心推理',
     uses: ['推理'],
     summary:
@@ -1741,6 +1768,49 @@ export const huaweiArches: Arch[] = [
   })),
 ]
 export const huaweiChanges: Change[] = [
+  ...[
+    ...bVariants,
+    ...edge,
+    ...huaweiDevices.filter((d) => ['ascend-310p', 'ascend-910c'].includes(d.id)),
+  ].map((d) => ({
+    id: d.id,
+    date: reviewed,
+    before: '已发布',
+    after: d.status,
+    reason:
+      d.status === '已部署'
+        ? '公开实验或交付材料可证实部署，尚不能确定该配置的首发日期。'
+        : '有具体配置资料，未以资料日期推断首次发布。',
+    refs: d.evidence!.documentedBy ?? d.evidence!.supply!,
+  })),
+
+  ...bVariants.map((d) => ({
+    id: d.id,
+    date: reviewed,
+    before: '版本名记录与容量证据共用 2022-11',
+    after: `型号记录为 ${d.modelDocumentedBy}，${d.memory} GB 实验配置见 ${d.documentedBy} 的论文`,
+    reason: '按论文版本逐一核对型号与显存，软件枚举无法证明卡的容量或发售日期。',
+    refs: [...d.evidence!.modelDocumentedBy!, ...d.evidence!.documentedBy!],
+  })),
+  ...edge.map((d) => ({
+    id: d.id,
+    date: reviewed,
+    before: '用户指南时间只记录到月',
+    after: '用户指南版本日期为 2024-11-29',
+    reason: '仅代表此版本已有该配置记录，不代表首次发布。',
+    refs: refs('asc-200-guide'),
+  })),
+  ...['ascend-310', 'ascend-910', 'atlas-350'].map((id) => {
+    const d = huaweiDevices.find((x) => x.id === id)!
+    return {
+      id,
+      date: reviewed,
+      before: '缺少独立的正式发布字段',
+      after: '正式发布 ' + d.released,
+      reason: '按华为的发布说明与产品回顾分别标注，规划公布时间不代替产品发布。',
+      refs: d.evidence!.released!,
+    }
+  }),
   {
     id: 'ascend-310p',
     date: reviewed,
@@ -1792,6 +1862,14 @@ export const huaweiChanges: Change[] = [
   {
     id: 'ascend-910c',
     date: reviewed,
+    before: '用 2025 年 3 月 Atlas 900 超节点的交付时间标记 910C 供货',
+    after: '2025-06-15 的 CloudMatrix384 论文 v1 已列 910C 配置，芯片供货日留空',
+    reason: '超节点交付范围与芯片独立供货不同，原始系统交付时间保留在规格说明中。',
+    refs: refs('hc25', 'cm1'),
+  },
+  {
+    date: reviewed,
+    id: 'ascend-910c',
     before: '只列单 Die 和双 Die 容量与带宽',
     after: '明确 128 GB 与 3.2 TB/s 的单封装口径及跨 Die 访问限制',
     reason: '论文图 3 与 §3.3.1 分别描述本地存储和跨 Die 连接。',
@@ -1851,7 +1929,7 @@ export const huaweiChanges: Change[] = [
     before: '缺少版本时间记录',
     after: '2022-11 已有 ' + d.chip + ' 版本名记录。容量和 HBM 类型另据实验资料。',
     reason: '源码明确逐项列出后缀，无法据此判断同容量板卡的销售日期。',
-    refs: d.evidence!.documentedBy!,
+    refs: [...refs('asc-soc-2022'), ...d.evidence!.memory!],
   })),
   {
     id: 'ascend-310p',

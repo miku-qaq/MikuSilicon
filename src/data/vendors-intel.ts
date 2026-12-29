@@ -11,6 +11,30 @@ const reviewed = '2026-12-29'
 export const intelSources = [
   {
     ...src(
+      'g3-vision',
+      vendor,
+      'Intel Breaks Down Proprietary Walls to Bring Choice to Enterprise GenAI Market',
+      'https://www.intel.com/content/www/us/en/newsroom/news/vision-2024-gaudi-3-ai-accelerator.html',
+      '2024-04-09',
+      'Gaudi 3 PCIe、About Market Adoption and Availability',
+      'Intel Vision 公开 600 W、128 GB、3.7 TB/s 的 PCIe 加速卡与 OAM 形态。文中第四季度是 PCIe 供货预期。',
+    ),
+    checked: reviewed,
+  },
+  {
+    ...src(
+      'g3-release',
+      vendor,
+      'Intel Unveils Next-Generation AI Solutions with the Launch of Xeon 6 and Gaudi 3',
+      'https://www.intel.com/content/www/us/en/newsroom/news/next-generation-ai-solutions-xeon-6-gaudi-3.html',
+      '2024-09-24',
+      '发布会导语及图注 · Gaudi 3 PCIe CEM、OAM',
+      '发布会分别展示 PCIe 和 OAM 形态。该日不表示两款产品均开始供货。',
+    ),
+    checked: reviewed,
+  },
+  {
+    ...src(
       'g3pcie-ett',
       vendor,
       'Enterprise Tech Tour September 2024 · Intel Gaudi 3',
@@ -48,7 +72,7 @@ export const intelSources = [
     'https://www.intel.com/content/www/us/en/newsroom/news/vision-2024-enterprise-ai-gaudi-3-open-systems-strategy.html',
     '2024-04-09',
     'Intel Gaudi 3',
-    '产品发布日，交付按平台另计',
+    'Intel Vision 产品公布日，正式发布和交付分开记录',
   ),
   src(
     'g3',
@@ -278,6 +302,8 @@ export const intelDevices: Device[] = [
     uses: ['训练', '推理'],
     status: '已发布',
     date: '2022-05-10',
+    released: '2022-05-10',
+    updated: reviewed,
     summary:
       'Gaudi 2 在同一颗芯片上集成矩阵引擎、向量核心和 24 个 RDMA 接口。FP8-143 具有自己的数值范围，移植 E4M3FN 模型要检查缩放因子。',
     memory: 96,
@@ -306,7 +332,7 @@ export const intelDevices: Device[] = [
     peaks: [matrix('bf16', 432), matrix('fp8', 865), vector('bf16', 11)],
     support: gaudiCaps(2),
     refs: refs('g2', 'g3', 'g2launch'),
-    evidence: { date: refs('g2launch'), bandwidth: refs('g3') },
+    evidence: { date: refs('g2launch'), released: refs('g2launch'), bandwidth: refs('g3') },
   },
   {
     vendor,
@@ -321,6 +347,8 @@ export const intelDevices: Device[] = [
     uses: ['训练', '推理'],
     status: '已发布',
     date: '2024-04-09',
+    released: '2024-09-24',
+    updated: reviewed,
     summary:
       '双计算裸片 OAM 模组，可在 HLB-325 底板组成八卡直连节点。BF16 与 FP8 在白皮书表 5 中对应相同矩阵峰值。',
     memory: 128,
@@ -362,16 +390,20 @@ export const intelDevices: Device[] = [
         'gaudi',
       ),
     ],
-    refs: refs('g3oam', 'g3', 'g3launch'),
-    evidence: { date: refs('g3launch'), power: refs('g3oam') },
+    refs: refs('g3oam', 'g3', 'g3launch', 'g3-vision', 'g3-release'),
+    evidence: { date: refs('g3launch', 'g3-vision'), released: refs('g3-release'), power: refs('g3oam') },
   },
   {
     vendor,
     family,
     id: 'gaudi3-pcie',
     updated: reviewed,
+    date: '2024-04-09',
+    released: '2024-09-24',
     documentedBy: '2024-09',
     evidence: {
+      date: refs('g3-vision'),
+      released: refs('g3-release'),
       documentedBy: refs('g3pcie-ett'),
       memory: refs('g3pcie', 'g3pcie-ett'),
       power: refs('g3pcie', 'g3pcie-ett'),
@@ -408,15 +440,33 @@ export const intelDevices: Device[] = [
     support: gaudiCaps(3),
     notes: [
       fact(
+        '公布与发布',
+        '4 月 9 日已公布 PCIe 卡的容量、带宽和功耗，9 月会议资料列出 HL-338 型号。9 月 24 日正式发布，最初预计的第四季度供货时间未作为实际交付日。',
+        'g3-vision',
+        'g3pcie-ett',
+        'g3-release',
+      ),
+      fact(
         'FP8 披露范围',
         '2024 年 9 月 HL-338 演示资料列出 1,835 TFLOP/s 的 FP8 峰值，未列明编码、稀疏条件或累加方式，暂不纳入同口径比较。',
         'g3pcie-ett',
       ),
     ],
-    refs: refs('g3pcie', 'g3', 'g3pcie-ett'),
+    refs: refs('g3pcie', 'g3', 'g3pcie-ett', 'g3-vision', 'g3-release'),
   },
 ]
 export const intelChanges: Change[] = [
+  ...intelDevices.map((d) => ({
+    id: d.id,
+    date: reviewed,
+    before: d.id === 'gaudi3-pcie' ? '仅记录 2024 年 9 月 HL-338 会议资料' : '仅列公布时间',
+    after: `公布 ${d.date}，正式发布 ${d.released}`,
+    reason:
+      d.id === 'gaudi2'
+        ? 'Intel Vision 当天发布 Gaudi 2。'
+        : '依据 Intel Vision 技术说明及 9 月发布会两种形态的图注，未将预期供货时间视为实际上市日期。',
+    refs: d.id === 'gaudi2' ? refs('g2launch') : refs('g3-vision', 'g3-release'),
+  })),
   {
     id: 'gaudi3-pcie',
     date: reviewed,

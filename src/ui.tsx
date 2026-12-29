@@ -1,3 +1,4 @@
+import { displayTime } from './chronology'
 import {
   createContext,
   useContext,
@@ -466,7 +467,7 @@ export function Card({
           {time && <small>{time}</small>}
           <div>
             {date
-              ? d.date + ' · ' + d.status
+              ? (d.date ? displayTime(d.date) : '待核实') + ' · ' + d.status
               : d.memory
                 ? display(d.memory, 'GB') + ' ' + (d.memoryType || '')
                 : d.variant}

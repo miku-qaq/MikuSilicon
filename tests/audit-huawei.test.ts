@@ -18,7 +18,7 @@ test('Atlas 200I A2 典型功耗按容量和算力共同取值，表 3-1 四档�
     assert(d.storage?.some((f) => f.value.includes(bits + ' bit，' + rate + ' Mb/s')))
     assert(d.evidence?.power?.includes('v-asc-200-guide'))
     assert.equal(d.date, undefined)
-    assert.equal(d.documentedBy, '2024-11')
+    assert.equal(d.documentedBy, '2024-11-29')
     assert(huaweiChanges.some((c) => c.id === d.id && c.refs.includes('v-asc-200-guide')))
   }
 })
@@ -30,9 +30,11 @@ test('昇腾 910B 后缀记录区分芯片版本名、实验显存和上市时�
     assert.equal(d.memoryType, 'HBM')
     assert.equal(d.date, undefined)
     assert.equal(d.launch, undefined)
-    assert.equal(d.documentedBy, '2022-11')
+    assert.equal(d.modelDocumentedBy, '2022-11-24')
+    assert.deepEqual(d.evidence?.modelDocumentedBy, ['v-asc-soc-2022'])
+    assert.equal(d.documentedBy, ['2025-09', '2024-11', '2026-02', '2026-02'][index])
     const docs = d.evidence?.documentedBy
-    assert(docs && docs.includes('v-asc-soc-2022'))
+    assert(docs && !docs.includes('v-asc-soc-2022'))
     assert(docs.some((id) => S[id].kind === '原始论文'))
     assert(!d.evidence?.memory?.includes('v-asc-soc-2022'))
     assert(d.specs?.some((row) => row.value.includes('版本名')))
@@ -44,6 +46,9 @@ test('初代芯片公开日期独立于后续版本和整卡的收录时间', ()
     assert.equal(D[id].date, '2018-10-10')
     assert(D[id].evidence?.date?.includes('v-asc-hc18'))
   }
+  assert.equal(D['ascend-310'].released, '2018')
+  assert.equal(D['ascend-910'].released, '2019-08-23')
+  assert.deepEqual(D['ascend-910'].evidence?.released, ['v-asc-910-release'])
   assert.equal(D['ascend-310p'].date, undefined)
   assert.equal(D['ascend-310p'].documentedBy, '2022')
   assert.equal(D['ascend-310p'].memory, 24)
@@ -57,6 +62,7 @@ test('Atlas 350 上市与后续路线图的预计时间不可混用', () => {
     const d = D['ascend-' + suffix]
     assert.equal(d.status, '路线图')
     assert.deepEqual(d.evidence?.date, [suffix === '970' ? 'v-hc25' : 'v-hc26'])
+    assert.equal(d.released, undefined)
     assert.equal(d.launch, undefined)
     assert.equal(d.supply, undefined)
   }

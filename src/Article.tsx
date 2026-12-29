@@ -1,3 +1,4 @@
+import { displayTime } from './chronology'
 import { SupportList } from './Capability'
 import { DeviceProfile } from './SiliconMap'
 import { ChevronRight } from 'lucide-react'
@@ -49,10 +50,14 @@ export function specsOf(d: Device) {
       item('架构', 'arch', A[d.arch].name),
       item('产品定位', 'role', d.role + ' · ' + d.uses.join('、')),
       item('形态 / 版本', 'variant'),
-      item('公布', 'date'),
-      ...(d.documentedBy ? [item('公开记录（非首发日）', 'documentedBy')] : []),
-      item('上市', 'launch'),
-      item('实际供货', 'supply'),
+      item('公布时间', 'date', d.date ? displayTime(d.date) : undefined),
+      item('正式发布', 'released', d.released ? displayTime(d.released) : undefined),
+      ...(d.modelDocumentedBy
+        ? [item('型号记录（不含配置）', 'modelDocumentedBy', displayTime(d.modelDocumentedBy))]
+        : []),
+      ...(d.documentedBy ? [item('公开记录（非首发日）', 'documentedBy', displayTime(d.documentedBy))] : []),
+      item('上市', 'launch', d.launch ? displayTime(d.launch) : undefined),
+      item('实际供货', 'supply', d.supply ? displayTime(d.supply) : undefined),
       ...(d.expected ? [item('预计时间', 'expected')] : []),
       item('功耗', 'power', display(d.power, 'W')),
       ...(d.specs || []),
@@ -195,10 +200,12 @@ export default function Article({ d }: { d: Device }) {
             )}
             <span className="muted row dates">
               <span>{d.role}</span>
-              <span>{d.date ? '公布于 ' + d.date : '公布日待核实'}</span>
-              {d.documentedBy && <span>{d.documentedBy} 已有公开记录</span>}
-              <span>{d.launch ? '上市于 ' + d.launch : '上市日待核实'}</span>
-              {d.supply && <span>供货于 {d.supply}</span>}
+              {d.date && d.date !== d.released && <span>公布于 {displayTime(d.date)}</span>}
+              <span>{d.released ? '正式发布 ' + displayTime(d.released) : '正式发布时间待核实'}</span>
+              {d.documentedBy && <span>公开记录 {displayTime(d.documentedBy)}</span>}
+              {d.modelDocumentedBy && <span>型号记录 {displayTime(d.modelDocumentedBy)}</span>}
+              <span>{d.launch ? '上市于 ' + displayTime(d.launch) : '上市日待核实'}</span>
+              {d.supply && <span>供货于 {displayTime(d.supply)}</span>}
             </span>
           </div>
           <p>

@@ -5,6 +5,36 @@ const checked = '2026-12-29'
 
 export const earlySources: Source[] = [
   src(
+    'h-z100-cugb',
+    '中国地质大学（北京）信息网络与数据中心',
+    '关于上线试运行校级高性能计算平台的通知',
+    'https://nic.cugb.edu.cn/fwzn/gxnjspt/ptzy/',
+    '2023-09-01',
+    '二、平台简介 · 关键配置',
+    '列出 8 张 HYGON DCU Z100 32GB。仅核对型号和单卡容量，未披露显存代际或硬件首发日。',
+    '平台部署资料',
+  ),
+  src(
+    'h-zl-shaanxi',
+    '陕西省水旱灾害防御中心',
+    '政府采购项目采购需求',
+    'https://www.ccgp-shaanxi.gov.cn/gpx-bid-file/ZF_JGBM_000003/610001/2024/5/16/8a69c8b08e467aac018f7f080b7b2291/gpx-template/8a69c7159047f00f019077d7357573da.pdf#page=54',
+    '2024-05-16 编制',
+    '封面及第 54 页表 3.3 · 主要设备参数表第 2 项',
+    '采购需求列有 HG DCU Z100L-E4x16 32GB。按文档编制月份记录型号，未据此推定交付、实际配置或上海大学部署时间。',
+    '采购需求',
+  ),
+  src(
+    'h-k100-hosfem-v1',
+    'Zijian Cao 等',
+    'Towards a Higher Roofline for Matrix-Vector Multiplication in Matrix-Free HOSFEM',
+    'https://arxiv.org/pdf/2504.07042v1#page=8',
+    'arXiv:2504.07042v1 · 2025-04-09',
+    '第 8 页 §5.1 表 5 · Experimental hardware configuration',
+    '首版论文已列出 K100 32 GB 配置。显存类型与功耗另据第三版，投稿日不代表设备首发日。',
+    '原始论文',
+  ),
+  src(
     'h-z100-paddle',
     '百度智能云',
     '飞桨与海光人工智能加速卡 DCU 系列完成互证',
@@ -111,8 +141,12 @@ export function enrichEarly(d: Device): Device {
             'h-z100-opt',
           ),
         ],
-        refs: [...d.refs, ...refs('h-z100-paddle', 'h-z100-opt')],
-        evidence: { ...d.evidence, memory: refs('h-z100-opt'), memoryType: refs('h-z100-opt') },
+        refs: [...d.refs, ...refs('h-z100-paddle', 'h-z100-cugb', 'h-z100-opt')],
+        evidence: {
+          ...d.evidence,
+          memory: refs('h-z100-opt', 'h-z100-cugb'),
+          memoryType: refs('h-z100-opt'),
+        },
       }
     case 'z100l':
       return {
@@ -121,7 +155,18 @@ export function enrichEarly(d: Device): Device {
         summary:
           '上海大学自强 5000 平台部署了单卡 32 GB 的 Z100L。社区另有四卡推理实验，精度说明仅适用于该实验的软件版本和实现。',
         memory: 32,
-        storage: [fact('节点配置', '上海大学列出 5 个 Z100L 节点，每节点 8 卡，单卡 32 GB。', 'h-shu')],
+        storage: [
+          fact(
+            '节点配置',
+            '上海大学列出 5 个 Z100L 节点，每节点 8 卡，单卡 32 GB。页面未注明部署时间。',
+            'h-shu',
+          ),
+          fact(
+            '采购要求',
+            '陕西省 2024 年 5 月编制的采购需求已提及 Z100L 32 GB，无法据此确认实际交付。',
+            'h-zl-shaanxi',
+          ),
+        ],
         software: [
           ...d.software,
           fact(
@@ -130,7 +175,7 @@ export function enrichEarly(d: Device): Device {
             'h-zl-dtk',
           ),
         ],
-        refs: [...d.refs, ...refs('h-shu', 'h-zl-dtk')],
+        refs: [...d.refs, ...refs('h-shu', 'h-zl-dtk', 'h-zl-shaanxi')],
         evidence: { ...d.evidence, memory: refs('h-shu') },
       }
     case 'k100':
@@ -185,10 +230,10 @@ export function enrichEarly(d: Device): Device {
             { operation: '论文所列计算规格' },
           ),
         ),
-        refs: [...d.refs, ...refs('h-k100-hosfem', 'h-shu', 'h-zl-dtk', 'h-k100-buaa')],
+        refs: [...d.refs, ...refs('h-k100-hosfem-v1', 'h-k100-hosfem', 'h-shu', 'h-zl-dtk', 'h-k100-buaa')],
         evidence: {
           ...d.evidence,
-          memory: refs('h-k100-hosfem'),
+          memory: refs('h-k100-hosfem-v1', 'h-k100-hosfem'),
           memoryType: refs('h-k100-hosfem'),
           bandwidth: refs('h-k100-hosfem'),
           bus: refs('h-k100-hosfem'),

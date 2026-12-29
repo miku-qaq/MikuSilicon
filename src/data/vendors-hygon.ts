@@ -63,7 +63,7 @@ const timeSources = [
     'https://scc.bupt.edu.cn/forum/d/563',
     '2024-11-17 修订',
     '平台测试回复，K100_AI，显存 64GB',
-    '按回复元数据的编辑月份记录，不能据此推断 JuZhou 实验集群的部署日期或其他硬件参数',
+    '按回复修订日记录型号和容量，不能据此推断 JuZhou 实验集群的部署日期或其他硬件参数',
     '平台部署资料',
   ),
   src(
@@ -141,13 +141,23 @@ export const hygonSources = [
   ...earlySources,
   ...instructionSources,
   reviewedSource(
+    'h-dc2-interactive',
+    '海光信息 · 每日经济新闻转引',
+    '海光信息投资者互动平台回复',
+    'https://www.nbd.com.cn/articles/2023-09-05/3006234.html',
+    '2023-09-05',
+    '公司回复 · 深算二号发布时间与商用进展',
+    '公司确认第三季度已发布并实现商用，9 月 5 日是回复日期，未指明首发日。',
+    '公司回复转引',
+  ),
+  reviewedSource(
     'h-dc2-sale',
     org,
     '投资者关系活动记录表 2023-02',
     'https://np-snotice.eastmoney.com/pdf/H22_AN202309201599460178_1.pdf#page=2',
     '2023-09-19 至 20 日',
     '第 2 页 · 第 4、5 问',
-    '公司已确认深算二号商用。浮点与整数描述没有细分到矩阵指令。',
+    '公司确认深算二号已经发布并实现商用。浮点与整数描述没有细分到矩阵指令。',
     '公司披露',
   ),
   reviewedSource(
@@ -185,7 +195,7 @@ export const hygonSources = [
     'HYGON-AI',
     'MiniMax-M2.5 on SGLang',
     'https://github.com/HYGON-AI/inference-cookbook-das/blob/f935b1d71d6a599884a54e07a2b3643ea2be934d/docs/model-deployment/sglang/minimax-m2.5.md#L13',
-    'f935b1d · 2026-05',
+    'f935b1d · 2026-05-09（北京时间）',
     '部署表',
     '该版已列出 BW1100 144 GB 的八卡配置，时间不外推到 96 GB。',
     '厂商部署资料',
@@ -526,13 +536,31 @@ const history: typeof previousHistory = {
   bw100: ['2026-08', 'h-bw-code'],
   bw150: ['2026-08', 'h-bw-code'],
 }
+// Each record dates the evidence, not the first shipment. An undated configuration
+// (e.g. Shanghai University's Z100L) must not inherit a date from a model listing.
+type Trace = [when: string, source: string]
+const boardHistory: Record<string, { model?: Trace; configuration?: Trace }> = {
+  z100: { model: ['2021-10-11', 'h-z100-paddle'], configuration: ['2023-09-01', 'h-z100-cugb'] },
+  z100l: { model: ['2024-05', 'h-zl-shaanxi'] },
+  k100: { model: ['2024-06-06', 'h-k100-buaa'], configuration: ['2025-04-09', 'h-k100-hosfem-v1'] },
+  'k100-ai': { configuration: ['2024-11-17', 'h-bupt'] },
+  bw1000: { model: ['2025-12-19', 'bw1000'], configuration: ['2026-02-04', 'h-ihep-bw'] },
+  bw1100: { model: ['2026-03-31', 'das'], configuration: ['2026-05-09', 'h-bw144-may'] },
+  'bw1100-96': { model: ['2026-03-31', 'das'], configuration: ['2026-11-20', 'h-bw96'] },
+  bw100: { model: ['2026-08-21', 'h-bw-code'], configuration: ['2026-12-06', 'h-bw-capacity'] },
+  bw150: { model: ['2026-08-21', 'h-bw-code'] },
+  bw10: { model: ['2026-08-21', 'h-bw-code'] },
+}
+
 const core = { vendor, family, updated: audited } as const
 const dcu1: Device = {
   ...core,
   generationOverview: true,
   id: 'dcu-1',
   evidence: {
+    status: refs('h-8100-sales', 'ipo'),
     date: refs('h-8100-launch'),
+    released: refs('h-8100-launch'),
     supply: refs('ipo', 'h-8100-sales'),
     memory: refs('ipo', 'h-8100-launch'),
     memoryType: refs('ipo', 'h-8100-launch'),
@@ -546,6 +574,7 @@ const dcu1: Device = {
   uses: ['训练', '推理', '科学计算'],
   status: '已上市',
   date: '2021-03',
+  released: '2021-03',
   supply: '2021',
   summary:
     '海光早期在售的 GPGPU 协处理器。招股书按 8100 系列披露硬件能力和上限，并在分代统计中归入深算一号。它与海光一号 CPU 分属不同产品线。',
@@ -611,7 +640,11 @@ const dcu2: Device = {
   ...core,
   generationOverview: true,
   id: 'dcu-2',
-  evidence: { date: refs('dc2launch') },
+  evidence: {
+    status: refs('h-dc2-sale'),
+    date: refs('h-dc2-interactive', 'h-dc2-sale', 'dc2launch'),
+    released: refs('h-dc2-interactive', 'h-dc2-sale', 'dc2launch'),
+  },
   arch: 'dcu-gen2',
   name: '深算二号',
   variant: '代际记录',
@@ -619,7 +652,8 @@ const dcu2: Device = {
   role: '通用并行计算',
   uses: ['科学计算'],
   status: '已上市',
-  date: '2023',
+  date: '2023-Q3',
+  released: '2023-Q3',
   summary:
     '2023 年第三季度发布。海光在 9 月的交流记录中确认已用于大数据和人工智能。具体编码、指令和累加类型按板卡分别核对。',
   compute: [
@@ -630,7 +664,15 @@ const dcu2: Device = {
       'dcu-products',
     ),
   ],
-  specs: [fact('公开时间', '2023 年第三季度。日和月未披露。', 'dc2launch')],
+  specs: [
+    fact(
+      '发布与商用',
+      '公司在 2023 年 9 月 5 日答复时已确认第三季度发布并商用。具体首发日未披露。',
+      'h-dc2-interactive',
+      'h-dc2-sale',
+      'dc2launch',
+    ),
+  ],
   software: [fact('软件环境', 'DCU 使用 DTK 工具链，精确适配须核对实际板卡型号。', 'dcu-line')],
   peaks: [],
   support: [
@@ -642,13 +684,13 @@ const dcu2: Device = {
       { operation: 'K100 · FP16 路线图' },
     ),
   ],
-  refs: refs('dc2launch', 'h-dc2-sale', 'dc2', 'ihep'),
+  refs: refs('dc2launch', 'h-dc2-interactive', 'h-dc2-sale', 'dc2', 'ihep'),
 }
 const dcu3: Device = {
   ...core,
   generationOverview: true,
   id: 'dcu-3',
-  evidence: { supply: refs('h-dc3-sale', 'dc3') },
+  evidence: { status: refs('h-dc3-sale', 'dc3'), documentedBy: refs('h-dc3-sale') },
   arch: 'dcu-gen3',
   name: '深算三号',
   variant: '代际记录',
@@ -656,9 +698,9 @@ const dcu3: Device = {
   role: '训练与推理',
   uses: ['训练', '推理', '科学计算'],
   status: '已上市',
-  supply: '2025',
+  documentedBy: '2025-12-10',
   summary:
-    '截至 2025 年 12 月 10 日，海光已确认本代产品投入市场。BW1000 有集群上线和分精度记录，BW1100 是官方 DAS 发布说明中的升级产品。下列格式结论标明了具体证据适用范围。',
+    '截至 2025 年 12 月 10 日，海光已确认本代产品投入市场，未披露首次发布或供货日期。BW1000 有集群上线和分精度记录，BW1100 是官方 DAS 发布说明中的升级产品。下列格式结论标明了具体证据适用范围。',
   compute: [
     fact(
       'FP8 证据',
@@ -678,7 +720,7 @@ const dcu4: Device = {
   ...core,
   generationOverview: true,
   id: 'dcu-4',
-  evidence: { date: refs('dc4') },
+  evidence: { status: refs('dc4'), date: refs('dc4'), released: refs('dc4', 'h-dc4-format') },
   name: '深算四号',
   variant: 'DCU-4G · 工程样片',
   arch: 'dcu-gen4',
@@ -687,6 +729,7 @@ const dcu4: Device = {
   uses: ['训练', '推理'],
   status: '已发布',
   date: '2026-12-15',
+  released: '2026-12-15',
   summary:
     '多芯粒 DCU，面向大模型训练、推理和智能体协作。发布公告记录的进度是向部分客户和生态伙伴送样并进行适配，未确认批量供货。',
   compute: [
@@ -731,7 +774,7 @@ const kAi: Device = {
   aliases: ['Hygon K100 AI', 'K100_AI', 'K100AI', '海光 K100 AI'],
   role: '人工智能融合加速',
   uses: ['训练', '推理'],
-  status: '已发布',
+  status: '已部署',
   summary:
     '光合社区将 K100-AI 与 K100 分列。JuZhou 论文表 2 简写 K100，第 4 节明确说明实际使用 K100 AI，故按后者归档实验配置。',
   memory: 64,
@@ -775,6 +818,7 @@ const kAi: Device = {
   ],
   refs: refs('juzhou', 'dcu-products', 'h-qwen'),
   evidence: {
+    status: refs('juzhou', 'h-kai-nuaa'),
     memory: refs('juzhou', 'h-qwen'),
     memoryType: refs('juzhou'),
     bus: refs('juzhou'),
@@ -833,7 +877,7 @@ const bw = (name: string, memory: number): Device => {
     aliases: ['Hygon ' + name, '海光 ' + name, ...(small ? [] : ['深算三号 ' + name])],
     role: 'AI 加速',
     uses: small ? ['推理'] : ['训练', '推理'],
-    status: '已发布',
+    status: small || memory === 96 ? '有公开记录' : '已部署',
     summary: info + ' 容量来自 HYGON-AI 的公开部署表，代表一组可核对的配置，未假定同名卡具有唯一容量。',
     memory,
     link: first ? 'Switch 卡间互联' : undefined,
@@ -911,6 +955,13 @@ const bw = (name: string, memory: number): Device => {
       ...(first ? ['bw1000', 'dcu-products'] : upgrade ? ['das', 'dtk'] : []),
     ),
     evidence: {
+      status: first
+        ? refs('bw1000', 'h-moark')
+        : small
+          ? refs('h-bw-capacity')
+          : memory === 96
+            ? refs('h-bw96')
+            : refs('h-938-host'),
       memory: refs(
         'h-qwen',
         ...(first
@@ -1001,8 +1052,7 @@ const otherDcu: Device[] = ['Z100', 'Z100L', 'K100', 'BW150', 'BW10'].map((name)
     k = name === 'K100',
     zl = name === 'Z100L',
     bw150 = name === 'BW150',
-    early = z || k,
-    isBw = name.startsWith('BW')
+    early = z || k
   return {
     ...core,
     id: name.toLowerCase(),
@@ -1016,7 +1066,12 @@ const otherDcu: Device[] = ['Z100', 'Z100L', 'K100', 'BW150', 'BW10'].map((name)
     ],
     role: k || name === 'Z100L' ? '高密度推理' : '通用并行计算',
     uses: k || zl || bw150 ? ['推理'] : [],
-    status: isBw || early ? '已发布' : '已公布',
+    status: name === 'BW10' ? '有公开记录' : '已部署',
+    evidence: {
+      status: refs(
+        z ? 'h-z100-cugb' : k ? 'h-k100-hosfem-v1' : zl ? 'h-shu' : bw150 ? 'bw150-exp' : 'h-bw-code',
+      ),
+    },
     summary: early
       ? '光合社区正式列出 ' +
         name +
@@ -1109,11 +1164,19 @@ export const hygonDevices: Device[] = [
   bw('BW100', 64),
   ...otherDcu,
 ].map((d) => {
-  const record = history[d.id]
-  if (!record) return d
-  const [documentedBy, ...ids] = record
+  if (d.generationOverview) return d
+  const { model, configuration } = boardHistory[d.id]
   return identifyBoard(
-    enrichEarly({ ...d, documentedBy, evidence: { ...d.evidence, documentedBy: refs(...ids) } }),
+    enrichEarly({
+      ...d,
+      ...(model && { modelDocumentedBy: model[0] }),
+      ...(configuration && { documentedBy: configuration[0] }),
+      evidence: {
+        ...d.evidence,
+        ...(model && { modelDocumentedBy: refs(model[1]) }),
+        ...(configuration && { documentedBy: refs(configuration[1]) }),
+      },
+    }),
   )
 })
 export const hygonArches: Arch[] = [
@@ -1137,7 +1200,7 @@ export const hygonArches: Arch[] = [
     id: 'dcu-gen2',
     name: '深算二号 · DCU',
     aliases: ['Hygon DCU 2'],
-    date: '2023',
+    date: '2023-Q3',
     previous: 'dcu-gen1',
     summary:
       '公司说明本代优化了计算单元及 SoC 微结构。官方对格式的概括描述需由具体型号资料补足。高能所的历史路线图列出 K100。',
@@ -1146,7 +1209,17 @@ export const hygonArches: Arch[] = [
     memory: 'K100 论文配置为 32 GB GDDR6，不能据此确定全系列容量。',
     link: '具体板卡接口及方向需另查。',
     change: '相对第一代，披露了微结构优化方向。由于缺少同一基准和精度条件，不录入倍数。',
-    refs: refs('dc2', 'h-dc2-sale', 'dc2launch', 'ihep', 'dtk', 'h-k100-hosfem', 'h-xla', 'h-926'),
+    refs: refs(
+      'dc2',
+      'h-dc2-interactive',
+      'h-dc2-sale',
+      'dc2launch',
+      'ihep',
+      'dtk',
+      'h-k100-hosfem',
+      'h-xla',
+      'h-926',
+    ),
   },
   {
     vendor,
@@ -1217,6 +1290,42 @@ export const hygonArches: Arch[] = [
   },
 ]
 export const hygonChanges: Change[] = [
+  ...[dcu1, dcu4].map((d) => ({
+    id: d.id,
+    date: audited,
+    before: '公布与正式发布共用公布时间字段',
+    after: '正式发布 ' + d.released,
+    reason: '按厂商披露的发布事件单列，送样、适配和销售进度另计。',
+    refs: d.evidence!.released!,
+  })),
+  ...Object.entries(boardHistory).map(([id, { model, configuration }]) => ({
+    id,
+    date: audited,
+    before: '公开记录 ' + history[id][0],
+    after: [model && '型号记录 ' + model[0], configuration && '配置记录 ' + configuration[0]]
+      .filter(Boolean)
+      .join('，'),
+    reason: configuration
+      ? '按板卡型号和单卡容量分别核对。配置记录仅证明资料中已有该配置，首次发布日仍待核实。'
+      : '该资料只能确认型号，无法据此判定具体显存配置何时投入使用或发布。',
+    refs: refs(...(model ? [model[1]] : []), ...(configuration ? [configuration[1]] : [])),
+  })),
+  {
+    id: 'dcu-2',
+    date: audited,
+    before: '公布 2023',
+    after: '2023 年第三季度已正式发布并实现商用',
+    reason: '公司互动回复确认发布季度。投资者交流记录再次说明当时已经发布并商用，未指明发布日。',
+    refs: refs('h-dc2-interactive', 'h-dc2-sale', 'dc2launch'),
+  },
+  {
+    id: 'dcu-3',
+    date: audited,
+    before: '供货 2025',
+    after: '至迟在 2025 年 12 月 10 日已投入市场',
+    reason: '海光交流记录确认了市场进展，未给出首批供货时间，撤回供货年份。',
+    refs: refs('h-dc3-sale', 'dc3'),
+  },
   ...Object.entries(history)
     .filter(([id, [month]]) => previousHistory[id][0] !== month)
     .map(([id, [month, ...ids]]) => ({

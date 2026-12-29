@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { auditReport, checkReport } from '../scripts/catalog-audit'
+import { auditReport, checkReport, timeEvidence } from '../scripts/catalog-audit'
 import { routeInfo } from '../scripts/static-pages'
 import { changes, devices, D, sourceIds, search, S } from '../src/catalog'
 import { releaseTime } from '../src/chronology'
@@ -9,6 +9,13 @@ import type { Device } from '../src/model'
 
 test('逐变体核对表未丢失型号、核心指标和证据覆盖信息', () => {
   checkReport()
+  assert.equal(timeEvidence(devices), timeEvidence([...devices].reverse()))
+  const model = D['ascend-910']
+  assert.ok(
+    timeEvidence([model]).includes(
+      '"2018-10-10","' + S['v-asc-hc18'].url + '","2019-08-23","' + S['v-asc-910-release'].url + '"',
+    ),
+  )
   const original = auditReport(devices)
   assert.equal(auditReport([...devices].reverse()), original)
   assert.notEqual(auditReport(devices.slice(1)), original)
@@ -86,9 +93,9 @@ test('NVIDIA 日期采用匹配变体的公布稿，驱动与技术简报仅作�
     assert.equal(S[D[id].evidence!.date![0]].version, date)
   }
   for (const [id, month] of [
-    ['h800-sxm', '2023-03'],
-    ['h800-pcie', '2023-03'],
-    ['h800-nvl', '2023-08'],
+    ['h800-sxm', '2024-08'],
+    ['h800-pcie', '2023-04'],
+    ['h800-nvl', '2023-09-12'],
     ['v100-pcie-16', '2017-09'],
   ]) {
     assert.equal(D[id].date, undefined)

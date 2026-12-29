@@ -1,5 +1,5 @@
 import type { Device, Peak, Support } from '../model'
-import { publicRecords } from './nvidiaTimeline'
+import { publicRecords, configurationRecords, productReleases } from './nvidiaTimeline'
 import { checked } from './nvidiaSources'
 import { changes } from './nvidiaChanges'
 import { f, refs, cuda } from './nvidiaCapabilities'
@@ -78,8 +78,12 @@ const pciTargets: Record<string, [string, 'GA100' | 'GH100' | 'GB203', ...string
 }
 function record(d: RecordInput, cc?: string, ccSource?: string): Device {
   const evidence = { ...d.evidence }
+  const release = productReleases.get(d.id)
+  if (release) evidence.released = release.refs
   const recordDate = publicRecords[d.id]
-  if (recordDate) evidence.documentedBy = recordDate.refs
+  const configuration = configurationRecords[d.id]
+  if (recordDate) evidence.documentedBy = configuration?.refs ?? recordDate.refs
+  if (configuration && recordDate) evidence.modelDocumentedBy = recordDate.refs
   const target = pciTargets[d.id]
   let proof = ccSource ? [ccSource] : []
   if (target) {
@@ -125,7 +129,9 @@ function record(d: RecordInput, cc?: string, ccSource?: string): Device {
   return {
     vendor: 'NVIDIA',
     updated: changes.reduce((latest, c) => (c.id === d.id && c.date > latest ? c.date : latest), checked),
-    ...(recordDate ? { documentedBy: recordDate.month } : {}),
+    ...(release ? { released: release.day } : {}),
+    ...(recordDate ? { documentedBy: configuration?.value ?? recordDate.month } : {}),
+    ...(configuration && recordDate ? { modelDocumentedBy: recordDate.month } : {}),
     uses: ai,
     status: '已发布',
     ...d,
@@ -200,6 +206,12 @@ const b200 = record(
     ...nv(1800, 'NVLink 5'),
     specs: [
       ...chip('TSMC 4NP', 208),
+      f(
+        '公布范围',
+        '发布稿点名 HGX B200 平台，未列每颗 GPU 的显存。180 GB 按实际配置资料独立核实。',
+        'dbb',
+        'mig',
+      ),
       f('封装', '2 颗计算裸片，共同构成 1 个 GPU。片间链路 10 TB/s。', 'dbb'),
       f('散热', '1000 W 为 Lenovo ThinkSystem 所列 TGP。SR780a V3 用液冷，SR680a V3 用风冷。', 'bwgg'),
     ],
@@ -271,7 +283,15 @@ const b300 = record(
     bandwidth: 8000,
     bus: 'PCIe 5.0 ×16（HGX 主机路径）',
     ...nv(1800, 'NVLink 5'),
-    specs: [f('封装', 'Blackwell Ultra 采用双计算裸片，用 10 TB/s 的 NV-HBI 连接。', 'bwu')],
+    specs: [
+      f(
+        '公布范围',
+        '发布稿点名 HGX B300，288 GB 来自参考架构文件。Dell 的 270 GB 标注另列，未沿用这个日期。',
+        'dbu',
+        'hgxr',
+      ),
+      f('封装', 'Blackwell Ultra 采用双计算裸片，用 10 TB/s 的 NV-HBI 连接。', 'bwu'),
+    ],
     compute: [
       f('Tensor Core', '第五代。Ultra 架构上限为 160 SM，实际启用数量与 SKU 有关。', 'bwu'),
       f('MIG', '最多 7 个实例。', 'mig'),
@@ -656,7 +676,7 @@ const rubin = record(
       ),
     ],
     refs: refs('hgx', 'rubi', 'drj', 'drs2', 'cc', 'rubcc'),
-    evidence: { date: refs('drj') },
+    evidence: { date: refs('drj', 'rubin-ces') },
   },
   '10.7',
   'rubcc',
@@ -695,14 +715,14 @@ const rubinUltra = record({
   family: 'Rubin',
   arch: 'rubin',
   role: dc,
-  date: '2025',
+  documentedBy: '2025',
   status: '路线图',
   memoryType: 'HBM4e',
   summary:
     'GTC 2025 的路线图将 Rubin Ultra 列在 Rubin 一代，记为 16S HBM4e。该项用于追踪厂商规划，尚未按量产模组填写容量、功耗或指令。当前日期为路线图公开年份。',
   peaks: [],
   refs: refs('xr'),
-  evidence: { date: refs('xr') },
+  evidence: { documentedBy: refs('xr') },
 })
 const b100 = record({
   id: 'b100',
@@ -1427,7 +1447,15 @@ function ga102(workstation: boolean) {
       power: 300,
       bus: pcie(4),
       ...nv(112.5, 'NVLink 3'),
-      specs: chip('Samsung 8N', 28.3, 628.4),
+      specs: [
+        ...chip('Samsung 8N', 28.3, 628.4),
+        f(
+          '日期依据',
+          '10 月 5 日为美国媒体报道的公布日。NVIDIA 日本博客 10 月 7 日介绍了两款 48 GB 产品。',
+          'dtxl',
+          'ga102-jp',
+        ),
+      ],
       compute: [...cores(10752, 336, 84), f('GPU Boost', workstation ? '1800 MHz' : '1740 MHz', 'ga10')],
       storage: [...ram(384), f('L2', '6 MB', 'ga10')],
       network: [
@@ -1555,6 +1583,14 @@ function titan() {
       storage: [...ram(384, false), f('显存速率', '11.4 Gb/s', 'txp')],
       network: [f('SLI', '原产品页列 SLI HB Bridge，不当作 CUDA 训练的专用高速互联。', 'txp')],
       peaks: [s('fp32', 12, { note: '原厂取整的单精度峰值。', refs: refs('txp') })],
+      notes: [
+        f(
+          '日期依据',
+          '美国媒体于 4 月 6 日报道公布及开售。NVIDIA 日本博客次日介绍该产品，并注明当地发售日尚未确定。',
+          'dp',
+          'txp-jp',
+        ),
+      ],
       refs: refs('txp', 'dp', 'legacy'),
       evidence: { date: refs('dp'), launch: refs('dp'), chip: refs('linux-ids', 'pci-chip', 'dp') },
     },

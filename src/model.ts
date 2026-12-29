@@ -71,8 +71,10 @@ export interface Device {
   chip?: string
   role: string
   uses: string[]
-  status: '已发布' | '已公布' | '路线图' | '待核实' | '未发布' | '已取消' | '已上市'
+  status: '已部署' | '有公开记录' | '已发布' | '已公布' | '路线图' | '待核实' | '未发布' | '已取消' | '已上市'
   date?: string
+  released?: string // Formal product release with dedicated evidence, never inferred from availability.
+  modelDocumentedBy?: string // Model-level record, not evidence for a particular capacity.
   documentedBy?: string // Publicly documented by this date. Never a claim of first announcement.
   launch?: string
   supply?: string

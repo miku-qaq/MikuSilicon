@@ -172,7 +172,7 @@ export default function Home() {
                 最新公布
               </button>
             </div>
-            <a className="more" href={'/hardware' + (latest ? '?sort=date&dir=desc' : '')}>
+            <a className="more" href={'/hardware' + (latest ? '?sort=announced&dir=desc' : '')}>
               全部硬件 <ArrowRight />
             </a>
           </div>

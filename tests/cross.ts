@@ -81,7 +81,7 @@ async function home(p: Page) {
   await visit(p, '/')
   await p.locator('.heroFigure img').evaluate((image: HTMLImageElement) => image.decode())
   await button(p, '最新公布').click()
-  await p.locator('.home .more[href*="sort=date"]').waitFor()
+  await p.locator('.home .more[href*="sort=announced"]').waitFor()
   assert.equal(await p.locator('.home .cards .card').count(), 4)
   await button(p, '精选硬件').click()
   await p.locator('.home .cards a[href="/hardware/b200"]').first().waitFor()
@@ -581,6 +581,26 @@ async function matrixColumns(p: Page) {
       await p.setViewportSize(viewport)
     }
   }
+  const sort = p.getByRole('combobox', { name: '排序', exact: true })
+  await sort.selectOption('released')
+  const dates = matrix.locator('tbody td:first-child')
+  await dates.first().getByText('正式发布待核实', { exact: true }).waitFor()
+  assert.equal(await dates.count(), 10)
+  assert((await dates.allInnerTexts()).every((t) => t.includes('正式发布待核实')))
+  await button(p, '代际概览').click()
+  await dates.first().getByText('正式发布 2026-12-15', { exact: true }).waitFor()
+  const ids = () =>
+    matrix
+      .locator('tbody a.identity')
+      .evaluateAll((links) => links.map((a) => a.getAttribute('href')!.split('/').pop()))
+  assert.deepEqual(await ids(), ['dcu-4', 'dcu-2', 'dcu-1', 'dcu-3'])
+  assert.match(await dates.nth(1).innerText(), /2023 年第 3 季度/)
+  await button(p, '降序').click()
+  await dates.first().getByText('正式发布 2021-03', { exact: true }).waitFor()
+  assert.deepEqual(await ids(), ['dcu-1', 'dcu-2', 'dcu-4', 'dcu-3'])
+  await sort.selectOption('date')
+  assert.match(await dates.nth(1).innerText(), /公开记录 2025-12-10/)
+  await layout(p)
 }
 
 async function hiddenRows(p: Page) {

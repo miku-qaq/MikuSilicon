@@ -1,3 +1,4 @@
+import { before, eventKeys, validTime } from '../src/chronology'
 import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -35,7 +36,7 @@ const fields = ['memory', 'power', 'bandwidth', 'duplexGBs'] as const
 const units = { memory: 'GB', power: 'W', bandwidth: 'GB/s', duplexGBs: 'GB/s' }
 const sections = ['specs', 'compute', 'storage', 'network', 'software', 'research', 'notes'] as const
 const formatSections = ['encoding', 'properties', 'scaling', 'applications'] as const
-const status = ['已发布', '已公布', '路线图', '待核实', '未发布', '已取消', '已上市']
+const status = ['已部署', '有公开记录', '已发布', '已公布', '路线图', '待核实', '未发布', '已取消', '已上市']
 const groups = ['fp4', 'fp6', 'fp8']
 const filled = (s: unknown) => typeof s === 'string' && s.trim().length > 0
 const stable = (kind: string, ...parts: unknown[]) =>
@@ -56,18 +57,6 @@ const supportKey = (id: string, s: Support) =>
   )
 const peakKey = (id: string, p: Peak) =>
   stable('peak', id, p.format, p.matrix, !!p.sparse, p.acc, p.output, p.note)
-function dateValid(s: string) {
-  if (!/^\d{4}(-\d{2}(-\d{2})?)?$/.test(s)) return false
-  const padded = s.length === 4 ? s + '-01-01' : s.length === 7 ? s + '-01' : s
-  const dt = new Date(padded + 'T00:00:00Z')
-  return Number.isFinite(dt.valueOf()) && dt.toISOString().slice(0, 10) === padded
-}
-// Never fabricate a day or month for an event recorded only by year.
-function before(a?: string, b?: string) {
-  if (!a || !b) return false
-  const len = Math.min(a.length, b.length)
-  return a.slice(0, len) < b.slice(0, len)
-}
 export function validate(data: Catalog) {
   const errors: string[] = []
   function check(ok: unknown, reason: string) {
@@ -109,7 +98,7 @@ export function validate(data: Catalog) {
   }
   function date(context: string, d?: string, required = false) {
     if (!required && d === undefined) return
-    check(d && dateValid(d) && !before(checked, d), context + ' 日期无效或晚于核验日 ' + d)
+    check(d && validTime(d) && !before(checked, d), context + ' 日期无效或晚于核验日 ' + d)
   }
   function facts(context: string, rows: Fact[] | undefined, base: string[]) {
     for (const row of rows ?? []) {
@@ -214,7 +203,7 @@ export function validate(data: Catalog) {
     }
     for (const key of sections) facts(name + '/' + key, d[key], d.refs)
     date(name + '/updated', d.updated, true)
-    for (const key of ['date', 'documentedBy', 'launch', 'supply'] as const) {
+    for (const key of eventKeys) {
       if (d[key] === undefined) continue
       date(name + '/' + key, d[key])
       check(!before(d.updated, d[key]), name + ' 时间晚于词条更新日期 ' + key)
@@ -223,6 +212,9 @@ export function validate(data: Catalog) {
         name + (key === 'documentedBy' ? ' 公开记录' : '/' + key) + '缺少独立来源',
       )
     }
+    check(!before(d.released, d.date), name + ' 正式发布早于公布日期')
+    if (d.released)
+      check(!['路线图', '未发布', '已取消', '有公开记录'].includes(d.status), name + ' 状态与正式发布冲突')
     if (d.documentedBy) {
       check(!before(d.documentedBy, d.date), name + ' 公开记录早于公布日期')
     }
@@ -296,7 +288,7 @@ export function validate(data: Catalog) {
 
 const schema = `
 PRAGMA foreign_keys=ON;
-PRAGMA user_version=1;
+PRAGMA user_version=2;
 BEGIN IMMEDIATE;
 CREATE TABLE source(
  id TEXT PRIMARY KEY,title TEXT NOT NULL,org TEXT NOT NULL,url TEXT NOT NULL,
@@ -320,7 +312,7 @@ CREATE TABLE variant(
  id TEXT PRIMARY KEY,product_id TEXT NOT NULL REFERENCES product,
  arch_id TEXT NOT NULL REFERENCES architecture,chip_id TEXT REFERENCES chip,
  name TEXT NOT NULL,family TEXT NOT NULL,role TEXT NOT NULL,status TEXT NOT NULL,
- announced TEXT,documented_by TEXT,launch TEXT,supply TEXT,expected TEXT,updated TEXT NOT NULL,
+ announced TEXT,released TEXT,model_documented_by TEXT,documented_by TEXT,launch TEXT,supply TEXT,expected TEXT,updated TEXT NOT NULL,
  memory_gb REAL, memory_type TEXT, bandwidth_gbs REAL, power_w REAL, duplex_gbs REAL, cc TEXT,
  document TEXT NOT NULL CHECK(json_valid(document)), UNIQUE(product_id,name)
 ) STRICT;
@@ -458,6 +450,8 @@ function populate(db: DatabaseSync, data: Catalog) {
       role: d.role,
       status: d.status,
       announced: d.date,
+      released: d.released,
+      model_documented_by: d.modelDocumentedBy,
       documented_by: d.documentedBy,
       launch: d.launch,
       supply: d.supply,

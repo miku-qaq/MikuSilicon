@@ -1,5 +1,6 @@
 // This is a build-only reading view. React escapes every piece of catalogue text.
 // The interactive bundle still owns #root, which never contains this markup.
+import { displayTime } from '../src/chronology'
 import { sourceReview } from '../src/sourceHealth'
 import { FormatDiagram, encodingRows } from '../src/precision/FormatDiagram'
 import type { ReactNode } from 'react'
@@ -216,11 +217,17 @@ function Hardware({ d, page }: { d: Device; page: StaticPage }) {
           field('形态与版本', 'variant'),
           ...(d.aliases?.length ? [field('别名', 'aliases', d.aliases.join('、'))] : []),
           field('芯片', 'chip'),
-          field('公开时间', 'date'),
-          ...(d.documentedBy ? [field('公开记录（非首发日）', 'documentedBy')] : []),
+          field('公布时间', 'date', d.date ? displayTime(d.date) : undefined),
+          field('正式发布', 'released', d.released ? displayTime(d.released) : undefined),
+          ...(d.modelDocumentedBy
+            ? [field('型号记录（不含配置）', 'modelDocumentedBy', displayTime(d.modelDocumentedBy))]
+            : []),
+          ...(d.documentedBy
+            ? [field('公开记录（非首发日）', 'documentedBy', displayTime(d.documentedBy))]
+            : []),
           ...(d.launch ? [field('上市日期', 'launch')] : []),
           ...(d.expected ? [field('计划时间', 'expected')] : []),
-          ...(d.supply ? [field('实际供货', 'supply')] : []),
+          ...(d.supply ? [field('实际供货', 'supply', d.supply ? displayTime(d.supply) : undefined)] : []),
           ...(d.uses.length ? [field('用途', 'uses', d.uses.join('、'))] : []),
           ...(d.vendor === 'NVIDIA' ? [field('计算能力', 'cc')] : []),
           withUnit('显存容量', 'memory', 'GB'),

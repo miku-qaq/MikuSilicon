@@ -113,7 +113,17 @@ test('独立目录连续重建，检查 SQLite 外键、全文查询和坏输入
       const active = db.prepare("SELECT announced, documented_by FROM variant WHERE id = 'a800-active'").get()
       assert.equal(active?.announced, null)
       assert.equal(active?.documented_by, '2023-08')
-      assert.equal(db.prepare('PRAGMA user_version').get()?.user_version, 1)
+      const generation = db.prepare("SELECT announced,released FROM variant WHERE id='dcu-2'").get()
+      assert.equal(generation?.announced, '2023-Q3')
+      assert.equal(generation?.released, '2023-Q3')
+      const card = db
+        .prepare("SELECT announced,released,model_documented_by,documented_by FROM variant WHERE id='bw1000'")
+        .get()
+      assert.deepEqual(
+        { ...card },
+        { announced: null, released: null, model_documented_by: '2025-12-19', documented_by: '2026-02-04' },
+      )
+      assert.equal(db.prepare('PRAGMA user_version').get()?.user_version, 2)
       assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), [])
       assert.equal(db.prepare('SELECT COUNT(*) n FROM variant').get()?.n, catalog.devices.length)
       assert.equal(
@@ -144,4 +154,19 @@ test('独立目录连续重建，检查 SQLite 外键、全文查询和坏输入
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test('时间字段需独立证据，季度仅与不重叠的区间判断先后', () => {
+  rejects((c) => {
+    delete c.devices.find((d) => d.id === 'dcu-2')!.evidence!.released
+  }, /released缺少独立来源/)
+  rejects((c) => {
+    c.devices.find((d) => d.id === 'dcu-2')!.released = '2023-Q5'
+  }, /日期无效/)
+  rejects((c) => {
+    c.devices.find((d) => d.id === 'dcu-2')!.released = '2023-06-30'
+  }, /正式发布早于公布日期/)
+  rejects((c) => {
+    delete c.devices.find((d) => d.id === 'bw1000')!.evidence!.modelDocumentedBy
+  }, /modelDocumentedBy缺少独立来源/)
 })

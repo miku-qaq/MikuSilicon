@@ -1,4 +1,14 @@
-import { releaseTime, timeLabel, timeNote } from './chronology'
+import {
+  compareTime,
+  eventKeys,
+  events,
+  isTimeMode,
+  releaseTime,
+  timeLabel,
+  timeModes,
+  timeNote,
+  type TimeMode,
+} from './chronology'
 import { Cap } from './Capability'
 import { Fragment, useState, type ReactNode } from 'react'
 import {
@@ -81,6 +91,7 @@ const labels: Record<string, string> = {
   arch: '架构',
   family: '产品系列',
   year: '公布年份',
+  releaseYear: '正式发布年份',
   status: '发布状态',
   role: '定位',
   usage: '用途',
@@ -108,7 +119,7 @@ const columns: Record<string, string> = {
   bandwidth: '带宽 GB/s',
   power: '功耗 W',
   cc: '计算能力',
-  date: '公布时间',
+  date: '时间依据',
   family: '产品系列',
   status: '状态',
   chip: '芯片',
@@ -118,6 +129,7 @@ const columns: Record<string, string> = {
   software: '软件',
   peak: '理论峰值',
 }
+const releaseYearLabels: Record<string, string> = { known: '已核实', unknown: '待核实' }
 const defaults = ['arch', 'memory', 'memoryType', 'bandwidth', 'power', 'cc', 'date']
 const field = (d: Device, k: string, candidate: (d: Device) => Peak | undefined) =>
   k === 'arch'
@@ -129,6 +141,16 @@ const field = (d: Device, k: string, candidate: (d: Device) => Peak | undefined)
         : (d[k as keyof Device] as string | number | undefined)
 const peaks = peakTypes(devices)
 function filter(d: Device, ids: string[], stars: string[]) {
+  const releaseYear = get('releaseYear')
+  if (
+    releaseYear &&
+    !(releaseYear === 'known'
+      ? d.released
+      : releaseYear === 'unknown'
+        ? !d.released
+        : d.released?.startsWith(releaseYear))
+  )
+    return false
   if (get('chip') && get('chip') !== d.chip) return false
   if (get('instruction') && !d.support.some((s) => s.instruction === get('instruction'))) return false
   if (get('stars') && !stars.includes(d.id)) return false
@@ -216,7 +238,7 @@ function Matrix({
   instruction,
   showDate,
 }: {
-  showDate: boolean
+  showDate?: TimeMode
   rows: ReturnType<typeof visibleMatrixRows>
   hide: (members: Device[]) => void
   subset: string[]
@@ -255,7 +277,7 @@ function Matrix({
       <tr key={d.id} className={child ? 'matrixVariant' : undefined}>
         <td>
           <div className="row between deviceWithActions">
-            <Identity d={d} time={showDate ? timeLabel(d) : undefined} />
+            <Identity d={d} time={showDate ? timeLabel(d, showDate) : undefined} />
             <div className="deviceActions">
               <Add d={d} />
               <HideRow members={[d]} onHide={hide} />
@@ -355,7 +377,7 @@ function Matrix({
                           <small>
                             {d.vendor} · {description}
                           </small>
-                          {showDate && <small>{timeLabel(d)}</small>}
+                          {showDate && <small>{timeLabel(d, showDate)}</small>}
                         </button>
                         <HideRow members={members} onHide={hide} />
                       </div>
@@ -402,7 +424,7 @@ function selectField(key: string, options: string[], names: Record<string, strin
           })
         }
       >
-        <option value="">全部{labels[key]}</option>
+        <option value="">{key === 'releaseYear' ? '全部年份' : '全部' + labels[key]}</option>
         {unique(options.filter(Boolean)).map((o) => (
           <option key={o} value={o}>
             {names[o] || o}
@@ -440,9 +462,19 @@ export default function Directory() {
     view = get('view'),
     ids = list('formats')
   const [more, expand] = useState(() =>
-      ['software', 'status', 'precision', 'usage', 'year', 'link', 'kind', 'density', 'peak', 'basis'].some(
-        (k) => get(k),
-      ),
+      [
+        'software',
+        'status',
+        'precision',
+        'usage',
+        'year',
+        'releaseYear',
+        'link',
+        'kind',
+        'density',
+        'peak',
+        'basis',
+      ].some((k) => get(k)),
     ),
     [pick, setPick] = useState(false),
     [chooser, setChooser] = useState(false)
@@ -453,6 +485,8 @@ export default function Directory() {
   const byInstruction = (d: Device) => d.support.filter((s) => s.instruction === instruction)
   const sort = get('sort'),
     desc = get('dir') === 'desc'
+  const mode = isTimeMode(sort) ? sort : undefined
+  const showTime = (d: Device) => timeLabel(d, mode)
   const query: PeakQuery = { precision: get('precision'), kind: get('kind'), density: get('density') }
   const ranking = sort === 'peak' || !!get('peak') || !!get('basis')
   const peakActive = ranking || Object.values(query).some(Boolean)
@@ -481,13 +515,14 @@ export default function Directory() {
     return true
   })
   const sortable = (d: Device) => {
-    if (sort === 'date') return releaseTime(d)?.value
+    if (mode) return releaseTime(d, mode)?.value
     if (['power', 'memory', 'bandwidth'].includes(sort) && scopeIssue(d)) return undefined
     if (sort === 'power' && compareIssue(d, 'power')) return undefined
     return field(d, sort, candidate)
   }
   if (sort)
     filtered.sort((a, b) => {
+      if (mode) return compareTime(releaseTime(a, mode)?.value, releaseTime(b, mode)?.value, desc)
       const x = sortable(a),
         y = sortable(b)
       if (x == null || y == null) return x == null ? (y == null ? 0 : 1) : -1
@@ -500,7 +535,7 @@ export default function Directory() {
       )
     })
   const rows = filtered.filter((d) => !hidden.has(d.id))
-  const dateNote = sort === 'date' && timeNote(rows)
+  const dateNote = mode && timeNote(rows, mode)
   // Hiding a row must not change the selected columns, even for instruction links.
   const subset = ids.length
     ? ids
@@ -530,7 +565,28 @@ export default function Directory() {
     for (const d of rows) {
       const group = '硬件规格',
         device = d
+      if (visible.includes('date') || mode) {
+        const time = releaseTime(d, mode)
+        out.push({
+          group,
+          device,
+          key: mode ? '排序依据 · ' + timeModes[mode] : '时间依据',
+          value: showTime(d),
+          refs: time ? sourcesFor(d, time.key) : [],
+        })
+        for (const event of eventKeys) {
+          if (d[event])
+            out.push({
+              group,
+              device,
+              key: events[event] + '时间',
+              value: d[event],
+              refs: sourcesFor(d, event),
+            })
+        }
+      }
       for (const k of visible) {
+        if (k === 'date') continue
         const key = columns[k]
         const p = candidate(d)
         if (k === 'peak' && p) out.push({ group, device, key: peakLabel(p), ...measure(d, p) })
@@ -541,11 +597,6 @@ export default function Directory() {
             out.push({ group, device, key: f.label, value: f.value, refs: f.refs ?? d.refs })
         } else {
           const value = field(d, k, candidate)
-          if (k === 'date' && !d.date) {
-            const time = releaseTime(d)
-            if (time)
-              out.push({ group, device, key: '时间参考', value: time.label, refs: sourcesFor(d, time.key) })
-          }
           out.push({
             group,
             device,
@@ -621,6 +672,18 @@ export default function Directory() {
                 .map((d) => d.date?.slice(0, 4) || '')
                 .sort()
                 .reverse(),
+            )}
+            {selectField(
+              'releaseYear',
+              [
+                'known',
+                'unknown',
+                ...devices
+                  .map((d) => d.released?.slice(0, 4) || '')
+                  .sort()
+                  .reverse(),
+              ],
+              releaseYearLabels,
             )}
             {selectField(
               'status',
@@ -742,17 +805,19 @@ export default function Directory() {
             {opts.map(([k, v]) => (
               <button className="chip on" key={k} onClick={() => patch(filterPatch(k, ''))}>
                 {labels[k]}{' '}
-                {k === 'arch'
-                  ? A[v]?.name
-                  : k === 'basis'
-                    ? basis
-                      ? peakLabel(basis)
-                      : '失效'
-                    : k === 'level'
-                      ? levels[v as keyof typeof levels]
-                      : k === 'stars'
-                        ? ''
-                        : v}
+                {k === 'releaseYear'
+                  ? releaseYearLabels[v] || v
+                  : k === 'arch'
+                    ? A[v]?.name
+                    : k === 'basis'
+                      ? basis
+                        ? peakLabel(basis)
+                        : '失效'
+                      : k === 'level'
+                        ? levels[v as keyof typeof levels]
+                        : k === 'stars'
+                          ? ''
+                          : v}
                 <X />
               </button>
             ))}
@@ -791,7 +856,14 @@ export default function Directory() {
             onChange={(e) => patch({ sort: e.target.value, dir: 'desc' })}
           >
             <option value="">默认排序</option>
-            {['name', ...Object.keys(columns)].map((k) => (
+            <optgroup label="按时间排序">
+              {Object.entries(timeModes).map(([key, label]) => (
+                <option key={key} value={key}>
+                  {label}
+                </option>
+              ))}
+            </optgroup>
+            {['name', ...Object.keys(columns).filter((k) => k !== 'date')].map((k) => (
               <option key={k} value={k}>
                 {columns[k] || '型号'}
               </option>
@@ -881,7 +953,7 @@ export default function Directory() {
           <p>
             {ranking
               ? basis
-                ? '仅保留同口径、已发布的具体变体。最低峰值单位为 ' + unit(basis) + '。'
+                ? '仅保留同口径、已发布或已部署的具体变体。最低峰值单位为 ' + unit(basis) + '。'
                 : '该条件下没有可排序的明确口径，请清除最低峰值或取消峰值排序，以查看原始披露。'
               : '未指定口径时按资料顺序展示首项。指定门槛或排序后限定同一精度、计算单元、稀疏性、累加和输出。'}
           </p>
@@ -897,7 +969,7 @@ export default function Directory() {
       )}
       {['power', 'memory', 'bandwidth'].includes(sort) && (
         <p className="footnote">
-          只排列已发布具体变体的已知值。{sort === 'power' ? '按功耗定义分组，缺少定义的保留原顺序。' : ''}{' '}
+          只排列已发布或已部署变体的已知值。{sort === 'power' ? '按功耗定义分组，缺少定义的保留原顺序。' : ''}{' '}
           口径不明的项目置于末尾。
         </p>
       )}
@@ -916,9 +988,9 @@ export default function Directory() {
       ) : matrix ? (
         <Matrix
           key={(selection.custom ? 'manual:' : 'auto:') + selection.columns.join(',')}
-          showDate={sort === 'date'}
+          showDate={mode}
           rows={visibleMatrixRows(
-            matrixRows(filtered, sort === 'date' ? timeLabel : sort ? sortable : undefined),
+            matrixRows(filtered, mode ? showTime : sort ? sortable : undefined),
             hidden,
           )}
           hide={hide}
@@ -933,7 +1005,7 @@ export default function Directory() {
               key={d.id}
               detail
               action={<HideRow members={[d]} onHide={hide} />}
-              time={sort === 'date' ? timeLabel(d) : undefined}
+              time={mode ? showTime(d) : undefined}
             />
           ))}
         </div>
@@ -950,12 +1022,13 @@ export default function Directory() {
                           入选依据
                         </th>
                       )
-                    const w = widths[k] || (k === 'name' ? 228 : k === 'arch' ? 135 : 114)
+                    const order = k === 'date' && mode ? mode : k
+                    const w = widths[k] || (k === 'name' ? 228 : k === 'arch' || k === 'date' ? 144 : 114)
                     return (
                       <th key={k} style={{ width: w, minWidth: w, maxWidth: w }}>
-                        <button onClick={() => by(k)}>
-                          {columns[k] || '型号与变体'}{' '}
-                          {sort === k ? desc ? '↓' : '↑' : <ArrowUpDown size={13} />}
+                        <button onClick={() => by(order)}>
+                          {k === 'date' && mode ? timeModes[mode] : columns[k] || '型号与变体'}{' '}
+                          {sort === order ? desc ? '↓' : '↑' : <ArrowUpDown size={13} />}
                         </button>
                         <Resize
                           id={k}
@@ -977,10 +1050,7 @@ export default function Directory() {
                   <tr key={d.id}>
                     <td>
                       <div className="row between deviceWithActions">
-                        <Identity
-                          d={d}
-                          time={sort === 'date' && !visible.includes('date') ? timeLabel(d) : undefined}
-                        />
+                        <Identity d={d} time={mode && !visible.includes('date') ? showTime(d) : undefined} />
                         <div className="deviceActions">
                           <Add d={d} />
                           <HideRow members={[d]} onHide={hide} />
@@ -1010,8 +1080,8 @@ export default function Directory() {
                           key={k}
                           style={{ maxWidth: widths[k] || 150 }}
                         >
-                          {k === 'date' && !d.date ? (
-                            <small>{timeLabel(d)}</small>
+                          {k === 'date' ? (
+                            <small>{showTime(d)}</small>
                           ) : k === 'arch' ? (
                             <a href={'/architectures/' + d.arch}>{v}</a>
                           ) : (

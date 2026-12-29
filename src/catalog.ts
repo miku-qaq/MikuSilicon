@@ -1,4 +1,4 @@
-import { releaseTime } from './chronology'
+import { compareTime, releaseTime } from './chronology'
 import * as nv from './data/nvidia'
 import * as v from './data/vendors'
 import * as precision from './precision'
@@ -191,8 +191,7 @@ export function matches(d: Device, ids: string[], all: boolean, level: string) {
   const hit = (id: string) => supports(d, id).some((s) => (level ? s.level === level : available(s)))
   return all ? ids.every(hit) : ids.some(hit)
 }
-export const datesort = (x: { date?: string }, y: { date?: string }) =>
-  (y.date || '').localeCompare(x.date || '')
+export const datesort = (x: { date?: string }, y: { date?: string }) => compareTime(x.date, y.date, true)
 export const pages: Record<string, string> = {
   '/': 'AI 硬件百科',
   '/hardware': '硬件数据库',

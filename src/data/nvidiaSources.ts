@@ -600,7 +600,7 @@ const entries: [string, string, string, string, string, string?, string?][] = [
     'ThinkSystem NVIDIA H800 PCIe Gen5 GPUs',
     'https://lenovopress.lenovo.com/lp1814-thinksystem-nvidia-h800-pcie-gen5-gpu',
     '2023-10-31',
-    '表 1、2 · PCIe 和 NVL',
+    '表 1、2 · PCIe 80 GB 和 NVL 94 GB。修订历史列出首版 2023-09-12，9 月 15 日更正 FP64，10 月 31 日标注停售。',
     'Lenovo Press',
     '整机厂',
   ],

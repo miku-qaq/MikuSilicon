@@ -9,6 +9,7 @@ test('海光代际时间与板卡公开记录分别回溯到原始资料', () =>
   for (const d of hygonDevices) {
     const t = releaseTime(d)
     assert(t, d.id)
+    assert(d.evidence?.status?.length && d.evidence.status.every((id) => sources.has(id)), d.id)
     const refs = d.evidence?.[t.key]
     assert(refs?.length && refs.every((id) => sources.has(id)), d.id)
     assert(
@@ -17,14 +18,59 @@ test('海光代际时间与板卡公开记录分别回溯到原始资料', () =>
     )
     if (!d.id.startsWith('dcu-')) {
       assert.equal(d.date, undefined)
-      assert.equal(t.key, 'documentedBy')
+      assert.equal(d.released, undefined)
+      assert.equal(releaseTime(d, 'released'), undefined)
+      assert.equal(releaseTime(d, 'announced'), undefined)
+      assert.equal(t.key, d.documentedBy ? 'documentedBy' : 'modelDocumentedBy')
+      assert(['已部署', '有公开记录'].includes(d.status))
     }
   }
 })
 
+test('海光代际正式发布保留原始精度，商用记录不推断首次供货', () => {
+  for (const [id, value, ref] of [
+    ['dcu-1', '2021-03', 'v-h-8100-launch'],
+    ['dcu-2', '2023-Q3', 'v-h-dc2-sale'],
+    ['dcu-4', '2026-12-15', 'v-dc4'],
+  ]) {
+    assert.equal(releaseTime(D[id], 'released')?.value, value)
+    assert(D[id].evidence?.released?.includes(ref))
+  }
+  assert(D['dcu-2'].evidence?.released?.includes('v-h-dc2-interactive'))
+  assert.equal(D['dcu-3'].documentedBy, '2025-12-10')
+  for (const mode of ['released', 'announced', 'supply', 'launch'] as const) {
+    assert.equal(releaseTime(D['dcu-3'], mode), undefined)
+  }
+  assert.equal(D['dcu-4'].supply, undefined)
+})
+
+test('海光将型号记录与容量证据分开，同名变体按各自配置取时间', () => {
+  for (const [id, model, ref, config] of [
+    ['z100', '2021-10-11', 'v-h-z100-paddle', '2023-09-01'],
+    ['z100l', '2024-05', 'v-h-zl-shaanxi', undefined],
+    ['k100', '2024-06-06', 'v-h-k100-buaa', '2025-04-09'],
+    ['bw1000', '2025-12-19', 'v-bw1000', '2026-02-04'],
+    ['bw1100', '2026-03-31', 'v-das', '2026-05-09'],
+    ['bw1100-96', '2026-03-31', 'v-das', '2026-11-20'],
+    ['bw100', '2026-08-21', 'v-h-bw-code', '2026-12-06'],
+    ['bw10', '2026-08-21', 'v-h-bw-code', undefined],
+    ['bw150', '2026-08-21', 'v-h-bw-code', undefined],
+  ] as const) {
+    const d = D[id]
+    assert.equal(d.modelDocumentedBy, model)
+    assert.deepEqual(d.evidence?.modelDocumentedBy, [ref])
+    assert.equal(d.documentedBy, config)
+    assert.equal(releaseTime(d)?.value, config ?? model)
+    assert(!d.evidence?.documentedBy?.includes(ref))
+  }
+  assert.equal(D.bw10.status, '有公开记录')
+  assert.equal(D.z100l.status, '已部署')
+  assert.equal(D.z100l.power, undefined)
+})
+
 test('海光 BW 系列分别绑定容量和部署记录，典型功耗不写入额定值', () => {
   for (const [id, memory, ref] of [
-    ['bw100', 64, 'v-h-bw-code'],
+    ['bw100', 64, 'v-h-bw-capacity'],
     ['bw1000', 64, 'v-h-ihep-bw'],
     ['bw1100', 144, 'v-h-bw144-may'],
     ['bw1100-96', 96, 'v-h-bw96'],
@@ -53,24 +99,23 @@ test('具体板卡、代际概览和同名实验配置不互相继承参数', ()
     hygonDevices.filter((d) => d.generationOverview).map((d) => d.id),
     ['dcu-1', 'dcu-2', 'dcu-3', 'dcu-4'],
   )
-  assert.equal(D.z100.documentedBy, '2021-10')
+  assert.deepEqual(D.z100.evidence?.documentedBy, ['v-h-z100-cugb'])
   assert.equal(D.z100.memoryType, 'HBM2')
   assert.equal(D.z100l.memory, 32)
   assert.equal(D.z100l.memoryType, undefined)
-  for (const [id, gb, bw, kind, month] of [
-    ['k100', 32, 768, 'GDDR6', '2024-06'],
-    ['k100-ai', 64, 896, 'HBM3', '2024-11'],
+  for (const [id, gb, bw, kind, date] of [
+    ['k100', 32, 768, 'GDDR6', '2025-04-09'],
+    ['k100-ai', 64, 896, 'HBM3', '2024-11-17'],
   ] as const) {
     const d = D[id]
-    assert.deepEqual([d.memory, d.bandwidth, d.memoryType, d.documentedBy], [gb, bw, kind, month])
+    assert.deepEqual([d.memory, d.bandwidth, d.memoryType, d.documentedBy], [gb, bw, kind, date])
     assert(d.evidence?.bandwidth?.length)
     assert.equal(d.peaks.length, 0)
   }
-  assert.equal(D.bw1100.documentedBy, '2026-05')
-  assert.equal(D['bw1100-96'].documentedBy, '2026-11')
+  assert.deepEqual(D.k100.evidence?.documentedBy, ['v-h-k100-hosfem-v1'])
   assert.equal(D.bw150.memory, undefined)
   assert.equal(S['v-dc3'].org, '中科曙光')
-  assert(D['dcu-3'].evidence?.supply?.includes('v-h-dc3-sale'))
+  assert(D['dcu-3'].evidence?.documentedBy?.includes('v-h-dc3-sale'))
   assert(D['dcu-4'].support.every((s) => s.level === 'unknown'))
 })
 
