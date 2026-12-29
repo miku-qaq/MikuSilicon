@@ -254,7 +254,8 @@ async function precisionHub(p: Page) {
 
 async function navigation(p: Page) {
   await visit(p, '/matrix?cols=fp16')
-  const origin = await p.evaluate(() => performance.timeOrigin)
+  // Compare document identity directly. WebKit can round timeOrigin differently between reads.
+  const original = await p.evaluateHandle(() => document)
   const search = field(p, '搜索')
   await search.fill('V')
   await p.keyboard.type('100')
@@ -270,7 +271,8 @@ async function navigation(p: Page) {
   await p.locator('.labTabs').getByText('定义与编码').click()
   const link = p.locator('.toc a[href="#properties"]')
   await link.waitFor()
-  assert.equal(await p.evaluate(() => performance.timeOrigin), origin, '站内切换重载了文档')
+  assert(await original.evaluate((before) => before === document), '站内切换重载了文档')
+  await original.dispose()
   await p.evaluate(async () => {
     await document.fonts.ready
   })
@@ -325,7 +327,7 @@ async function navigation(p: Page) {
 async function transitions(p: Page) {
   await visit(p, '/')
   const mobile = p.viewportSize()!.width < 500
-  const origin = await p.evaluate(() => performance.timeOrigin)
+  const original = await p.evaluateHandle(() => document)
   // Observe the commit itself. A slow browser can finish an entire transition
   // between the click and the next Playwright command.
   const trace = await p.evaluateHandle(() => {
@@ -412,8 +414,9 @@ async function transitions(p: Page) {
     await p.locator('.pl-bits').waitFor()
     assert.deepEqual(await take(), [])
     await aligned()
-    assert.equal(await p.evaluate(() => performance.timeOrigin), origin)
+    assert(await original.evaluate((before) => before === document), '过渡时重载了文档')
   } finally {
+    await original.dispose()
     await trace.evaluate(({ observer }) => observer.disconnect())
     await trace.dispose()
     await p.emulateMedia({ reducedMotion: 'reduce' })
@@ -632,7 +635,7 @@ async function matrixVariants(p: Page) {
 
 async function scales(p: Page) {
   await visit(p, '/formats/nvfp4?lab_mode=experimental&lab_width=4&lab_id=mxfp4#encoding')
-  const origin = await p.evaluate(() => performance.timeOrigin)
+  const original = await p.evaluateHandle(() => document)
   const diagram = p.locator('#encoding .scaleDiagram')
   await diagram.waitFor()
   assert.match(await diagram.locator('.sdGlobal').innerText(), /张量级缩放因子 g = 0\.5/)
@@ -649,7 +652,8 @@ async function scales(p: Page) {
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0)
   await diagram.locator('.sdLab').click()
   await p.locator('.pl-lab textarea').waitFor()
-  assert.equal(await p.evaluate(() => performance.timeOrigin), origin, '从图解进入实验时重载了文档')
+  assert(await original.evaluate((before) => before === document), '从图解进入实验时重载了文档')
+  await original.dispose()
   assert.equal(query(p, 'lab_mode'), null)
   assert.equal(query(p, 'lab_index'), '0')
   await p.locator('.pl-raw summary').click()
