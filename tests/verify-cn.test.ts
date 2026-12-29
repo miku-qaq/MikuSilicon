@@ -35,7 +35,15 @@ test('910B/C 算子输入限制保留直接证据，不传递至 200I A2 或 FNU
     assert(matches(D[id], ['int8', 'int4'], true, 'matrix'))
   }
   for (const id of edge) {
-    assert(!matches(D[id], excluded, false, 'no'))
+    assert(!D[id].support.some((r) => r.refs.includes('v-cann-soc')))
+    assert(!matches(D[id], ['e8m0', 'e4m3fnuz', 'e5m2fnuz'], false, 'no'))
+    for (const fmt of excluded.filter((f) => f !== 'e8m0')) {
+      const [row] = supports(D[id], fmt)
+      assert(row.level === 'no' && row.instruction === 'Mmad')
+      assert(row.refs.includes('v-mmad') && row.refs.includes('v-atlas'))
+      assert.match(row.detail, /表 6/)
+    }
+    assert(matches(D[id], ['bf16'], true, 'matrix'))
     assert.equal(supports(D[id], 'fp64')[0].instruction, 'Cast')
     assert(!D[id].support.some((r) => r.refs.includes('v-asc-block')))
   }

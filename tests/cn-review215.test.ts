@@ -28,7 +28,8 @@ test('910B2 对照同一篇论文的两个版本，910B4 单独记录 MCScan 理
   assert(b4.evidence?.bandwidth?.includes('v-b4-paper'))
   assert(b4.compute?.some((f) => /20 个 Cube.*40 个 Vector/.test(f.value)))
   assert.equal(D['ascend-910b3'].bandwidth, 1600)
-  assert.equal(b2.bandwidth, undefined)
+  assert.equal(b2.bandwidth, 1800)
+  assert.deepEqual(b2.evidence?.bandwidth, ['v-asc-b-mindvl', 'v-asc-b2-accellm'])
 })
 
 test('燧原系统容量只标记整机柜，L600 回片状态不推定实际供货或元素编码', () => {

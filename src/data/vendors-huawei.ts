@@ -11,6 +11,106 @@ const reviewed = '2026-12-29'
 const reviewedSource = (...params: Parameters<typeof src>) => ({ ...src(...params), checked: reviewed })
 export const huaweiSources = [
   reviewedSource(
+    'asc-910-release',
+    '华为 · MindSpore',
+    'Huawei Launches Ascend 910 and MindSpore',
+    'https://www.mindspore.cn/news/en/172',
+    '2019-08-23',
+    '发布会导语、Ascend 910 规格段',
+    '初代昇腾 910 的正式发布、半精度与整数算力、最大功耗',
+    '官方资料',
+  ),
+  reviewedSource(
+    'asc-910-atlas',
+    '华为',
+    'Atlas AI Computing Solution',
+    'https://www.eaiib.agh.edu.pl/wp-content/uploads/2021/02/Atlas-AI-Computing-Solution-Data-.pdf#page=10',
+    '2020 版 · AGH 大学存档',
+    'PDF 第 5、10、11 页，AI Processor 与 HBM',
+    'Atlas 300T 和 Atlas 800 训练服务器 9000、9010 的处理器与 HBM 配置',
+    '官方资料',
+  ),
+  reviewedSource(
+    'asc-910-accml',
+    'Salli Moustafa · 华为',
+    'Accelerating Sparse Matrix-Matrix Multiplication with the Ascend AI Core',
+    'https://accml.dcs.gla.ac.uk/papers/2023/5th_AccML_paper_10.pdf#page=6',
+    'AccML 2023',
+    '第 6 页 §IV.B · Hardware Configuration、Best Tile Sizes',
+    'Atlas 800-9000 上单颗 910 的 HBM2 容量与 Cube 输入缓冲区',
+    '原始论文',
+  ),
+  reviewedSource(
+    'asc-910-hpl',
+    'Xue 等 · 鹏城实验室',
+    'Unlocking High Performance with Low-Bit NPUs and CPUs for Highly Optimized HPL-MxP on Cloud Brain II',
+    'https://edu.hicomputing.huawei.com/cloud_resource/edu_public/courseReviewAttachment/1754290511519-Low_Bit_NPUs_and_CPUs_for_HPL_MxP--%E8%8E%B7%E5%A5%96%E8%AE%BA%E6%96%87%EF%BC%88%E8%96%9B%E4%BC%9F%E8%AF%9A%EF%BC%89.pdf#page=4',
+    'SC24 · 2024-11',
+    '第 4 页表 I、图 3',
+    '昇腾 910 的全局内存容量及 GM 到 L1、UB 的带宽',
+    '原始论文',
+  ),
+  reviewedSource(
+    'asc-b-project',
+    '广州市海珠区人民政府 · 海珠发布',
+    '大湾区首个！海珠为何要建智算中心？',
+    'https://www.haizhu.gov.cn/hzdt/ztlm/tzhz/yshj/yshl/content/post_9401424.html',
+    '2023-12-18',
+    '高端智算 · 全面激活新质生产力',
+    '琶洲算谷·沙溪智算中心签约，公开提及昇腾 910B',
+    '项目公告',
+  ),
+  reviewedSource(
+    'asc-b-cores',
+    'Ascend',
+    'Ascend C 算子设计 · 抽象硬件架构',
+    'https://github.com/Ascend/agent-skills/blob/155ac37bd169ddb89479af528297cfb2237400aa/skills/ascendc-operator-design/references/hardware-architecture.md#L9-L10',
+    '155ac37 · 固定版本',
+    'ascend910b 硬件说明 · Vector、Cube',
+    '910B1、910B2 的 Cube 与 Vector 单元数量',
+    '开发者资料',
+  ),
+  reviewedSource(
+    'asc-b-mindvl',
+    'Chen 等',
+    'MindVL: Towards Efficient and Effective Training of Multimodal Large Language Models on Ascend NPUs',
+    'https://arxiv.org/pdf/2509.11662v3#page=15',
+    'arXiv:2509.11662v3',
+    '第 15 页附录 A.1 表 10，910B1 与 910B2 两列',
+    '实验硬件对照表中的 HBM 容量、带宽与半精度规格',
+    '原始论文',
+  ),
+  reviewedSource(
+    'asc-b2-accellm',
+    'AcceLLM 作者',
+    'AcceLLM: Accelerating LLM Inference using Redundancy for Load Balancing and Data Locality',
+    'https://arxiv.org/pdf/2411.05555v1#page=7',
+    'arXiv:2411.05555v1',
+    '第 7 页表 1，910B2 行',
+    '910B2 的 HBM 容量、带宽及论文采用的 FP16 算力',
+    '原始论文',
+  ),
+  reviewedSource(
+    'asc-b2-bench',
+    'Gao 等',
+    'CANN Bench: Benchmarking Agent Generated Kernels against Real NPU and Algorithmic Limits',
+    'https://arxiv.org/pdf/2607.20518v1#page=12',
+    'arXiv:2607.20518v1',
+    '第 12 页，910B2 执行单元与硬件性能上限',
+    '910B2 Die 上的 AIC 分组以及 Cube、Vector 的分工',
+    '原始论文',
+  ),
+  reviewedSource(
+    'asc-b3-pdlp',
+    'Wang 等',
+    'A multi-trajectory feasibility pump with shared-matrix batched PDLP on Ascend neural processing units',
+    'https://arxiv.org/pdf/2612.07691v1#page=3',
+    'arXiv:2612.07691v1',
+    '第 3 页硬件结构、第 7 页实验配置',
+    '910B3 的计算单元和实验平台',
+    '原始论文',
+  ),
+  reviewedSource(
     'asc-200-guide',
     vendor,
     'Atlas 200I A2 加速模块用户指南',
@@ -94,7 +194,7 @@ export const huaweiSources = [
     '昇腾 960 芯片与超节点',
     '960DT、960PR 分开披露就绪时间，970、980 仅有规划',
   ),
-  src(
+  reviewedSource(
     'da3',
     vendor,
     '昇腾 950 NPU 架构白皮书',
@@ -139,7 +239,7 @@ export const huaweiSources = [
     '新品发布',
     'Atlas 350 上市，搭载昇腾 950PR',
   ),
-  src(
+  reviewedSource(
     'mmad',
     vendor,
     'Ascend C · Mmad',
@@ -261,7 +361,7 @@ export const huaweiSources = [
     '通信域缓冲区接口的适用产品列表',
     'API 文档',
   ),
-  src(
+  reviewedSource(
     'atlas',
     vendor,
     '昇腾 AI 产品形态',
@@ -336,7 +436,7 @@ export const huaweiSources = [
     'PDF p.36',
     '初代 910 达到规格算力时的功耗',
   ),
-  src(
+  reviewedSource(
     'cm1',
     '华为云',
     'Serving Large Language Models on Huawei CloudMatrix384',
@@ -508,6 +608,67 @@ function fp32Cube(group: 'A2' | '950'): Support {
   }
 }
 const cardA2 = [...['fp16', 'bf16', 'int8', 'int4'].map((id) => tensor(id, 'A2')), fp32Cube('A2')]
+// Atlas 800 model 9000 links the original SoC to the training-series table.
+// These are input constraints on Mmad, not chip-wide exclusions.
+const first910Refs = ['mmad', 'atlas', 'asc-910-accml', 'asc-910-atlas']
+const first910Matrix = [
+  ...['fp16', 'int8'].map((format) =>
+    cap(
+      format,
+      'matrix',
+      format === 'fp16'
+        ? 'Atlas 训练系列的 Mmad 支持两个 FP16 输入。表 4 推荐使用 FP32 输出，也列出有精度限制的 FP16 输出。'
+        : 'Atlas 训练系列的 Mmad 支持两个有符号 INT8 输入，结果为 INT32。',
+      [...first910Refs, 'da1'],
+      {
+        operation: '矩阵乘加',
+        instruction: 'Mmad',
+        software: api,
+        input: format === 'fp16' ? 'FP16 × FP16' : 'INT8 × INT8',
+        output: format === 'fp16' ? 'FP32 或 FP16' : 'INT32',
+      },
+    ),
+  ),
+  ...mmadLimits(4),
+]
+
+// Each table enumerates the allowed input pairs for a specific product group.
+// Keep the 200I A2 and 310P independent of the 910B/C benchmark rules.
+function mmadLimits(table: 4 | 5 | 6): Support[] {
+  const profile = {
+    4: {
+      group: '初代昇腾 910 所在的 Atlas 训练系列',
+      inputs: 'FP16、INT8 和 UINT8',
+      sources: first910Refs,
+    },
+    5: {
+      group: 'Atlas 300I Pro（310P）的 AI Core',
+      inputs: 'FP16、INT4、INT8 和 UINT8',
+      sources: ['mmad', 'atlas', 'a300'],
+    },
+    6: {
+      group: 'Atlas 200I A2 模块',
+      inputs: 'FP16、BF16、FP32、INT4 和 INT8',
+      sources: ['mmad', 'atlas', 'a200doc'],
+    },
+  }[table]
+  const excluded = ['e4m3fn', 'e5m2', 'hifloat8', 'mxfp8', 'e2m1', 'e1m2', 'mxfp4']
+  if (table !== 6) excluded.unshift('bf16')
+  return excluded.map((format) =>
+    cap(
+      format,
+      'no',
+      `${profile.group}适用 Mmad 表 ${table}。该表允许的输入类型为 ${profile.inputs}。此限制仅针对本版接口，不涉及存储、转换或软件模拟。`,
+      profile.sources,
+      {
+        operation: '矩阵乘加输入',
+        instruction: 'Mmad',
+        software: api,
+        input: symbols[format] ?? format.toUpperCase(),
+      },
+    ),
+  )
+}
 // CANN Bench explicitly names 910B / 910C. Do not extend these exclusions to the 200I A2.
 const limits910 = [
   ...['e4m3fn', 'e5m2', 'hifloat8'].map((format) =>
@@ -585,11 +746,25 @@ const da3: Support[] = [
   tensor('e5m2', '950', fp8pair),
   tensor('mxfp8', '950', 'MX E4M3 或 MX E5M2，两侧可交叉组合'),
   mx4,
+  cap(
+    'e8m0',
+    'conditional',
+    'MXFP8 与 MXFP4 矩阵乘使用两组 E8M0 缩放因子，分别作用于左右矩阵。E8M0 只表示缩放因子。',
+    ['mmad', 'da3'],
+    {
+      operation: '分块矩阵乘的缩放因子',
+      instruction: 'LoadData2DMX → Mmad',
+      software: api,
+      input: 'ScaleA、ScaleB 均为 fp8_e8m0_t',
+      scale: mx4.scale,
+      layout: mx4.layout,
+    },
+  ),
   ...['e1m2', 'e2m1'].map((format) =>
     cap(
       format,
       'conditional',
-      'Mmad 表 7、9 允许两侧分别选择 E1M2 或 E2M1，必须同时载入两侧的 E8M0 缩放因子。可选 FP32 偏置。该元素输入路径不能证明支持 HiFloat4 或无缩放矩阵乘。',
+      '左右矩阵都要提供 E8M0 缩放因子。表 7 和表 9 允许 E1M2 与 E2M1 同型或交叉相乘，偏置可选 FP32。此处只确认这两种元素编码。',
       ['mmad', 'da3'],
       {
         operation: '带缩放矩阵乘的元素输入',
@@ -703,6 +878,7 @@ const high = (dt: boolean): Device => {
     )
   return {
     id: 'ascend-' + suffix.toLowerCase(),
+    updated: reviewed,
     name: '昇腾 ' + suffix,
     vendor,
     family,
@@ -773,6 +949,7 @@ const high = (dt: boolean): Device => {
         dt
           ? '144 / 96 GB，白皮书列带宽 4 TB/s。容量档与三种核数未逐一对应。'
           : '128 / 112 GB，带宽 1.6 / 1.4 TB/s。',
+        'da3',
       ),
       fact('片上缓冲', '每 AI Core 的 L1 与 Unified Buffer 各 512 KB，L0A / L0B 各 64 KB，L0C 为 256 KB。'),
       fact('L2', dt ? '128 MB' : '128 / 112 MB'),
@@ -952,125 +1129,173 @@ huaweiSources.push(
     '双机 8 卡 910B4 组网环境',
   ),
 )
+// Keep each measured configuration next to its own sources. A suffix identifies
+// the hardware, independent of display order or the chip's software version name.
 const bInfo = [
-  ['turbo', 'TurboGR', '基于 32–128 颗 910B1 训练生成式推荐模型，研究 HSTU 和 FuXi 的可扩展性。'],
-  [
-    'b2',
-    'TongGuOCR',
-    '研究古籍 OCR 微调。论文记录了 8 颗 910B2、Python 3.11.13 与 PyTorch 2.7.1 的 NPU 环境。',
-  ],
-  ['dual', 'DualMap', '用 64 GB 910B3 部署 FP16 的 Qwen2.5-14B，每实例占一颗 NPU。'],
-  ['dual', 'DualMap', '用 32 GB 910B4 部署 FP16 的 Qwen2.5-7B，每实例占一颗 NPU。'],
+  {
+    part: '910B1',
+    mem: 64,
+    bandwidth: 1800,
+    cube: 24,
+    vector: 48,
+    cores: ['asc-b-cores'],
+    bandwidthRefs: ['asc-b-mindvl'],
+    storageNote: 'MindVL 表 10 列出 910B1 的 64 GB HBM 和 1800 GB/s 带宽。',
+    paperRefs: ['turbo'],
+    work: 'TurboGR',
+    blurb: '基于 32–128 颗 910B1 训练生成式推荐模型，研究 HSTU 和 FuXi 的可扩展性。',
+  },
+  {
+    part: '910B2',
+    mem: 64,
+    bandwidth: 1800,
+    cube: 24,
+    vector: 48,
+    cores: ['asc-b-cores', 'asc-b2-bench'],
+    bandwidthRefs: ['asc-b-mindvl', 'asc-b2-accellm'],
+    storageNote: 'MindVL 表 10 给出 1800 GB/s，与 AcceLLM 表 1 的 1.8 TB/s 一致。这里采用十进制单位。',
+    paperRefs: ['b2', 'b2-paper'],
+    work: 'TongGuOCR',
+    blurb: '研究古籍 OCR 微调。论文记录了 8 颗 910B2、Python 3.11.13 与 PyTorch 2.7.1 的 NPU 环境。',
+  },
+  {
+    part: '910B3',
+    mem: 64,
+    bandwidth: 1600,
+    cube: 20,
+    vector: 40,
+    cores: ['asc-b3-pdlp'],
+    bandwidthRefs: ['spmm'],
+    storageNote: 'AscSpMM 表 I 列出 910B3 的 HBM 带宽为 1600 GB/s。',
+    paperRefs: ['dual'],
+    work: 'DualMap',
+    blurb: '用 64 GB 910B3 部署 FP16 的 Qwen2.5-14B，每实例占一颗 NPU。',
+  },
+  {
+    part: '910B4',
+    mem: 32,
+    bandwidth: 800,
+    cube: 20,
+    vector: 40,
+    cores: ['b4-paper', 'b4'],
+    bandwidthRefs: ['b4-paper', 'b4'],
+    storageNote: 'MCScan 论文给出的 910B4 理论峰值为 800 GB/s，实际吞吐量取决于算子和数据规模。',
+    paperRefs: ['dual'],
+    work: 'DualMap',
+    blurb: '用 32 GB 910B4 部署 FP16 的 Qwen2.5-7B，每实例占一颗 NPU。',
+  },
 ]
-const bVariants: Device[] = bInfo.map(([ref, work, blurb], idx) => {
-  const part = '910B' + (idx + 1)
-  const mem = idx === 3 ? 32 : 64
-  const scope = 'CANN 文档以整机产品组为条件。'
-  const paperRefs = idx === 1 ? [ref, 'b2-paper'] : [ref]
-  return {
-    id: 'ascend-' + part.toLowerCase(),
-    updated: reviewed,
-    documentedBy: '2022-11',
-    specs: [
-      fact(
-        '时间口径',
-        '2022 年 11 月的 Ascend PyTorch 源码已列出 ' +
-          part +
-          ' 版本名。容量取自后续实验记录，不能据此推断该容量配置的上市时间。',
-        'asc-soc-2022',
-        ref,
-        ...(idx < 2 ? ['b12'] : []),
+const bVariants: Device[] = bInfo.map(
+  ({ part, mem, bandwidth, cube, vector, cores, bandwidthRefs, storageNote, paperRefs, work, blurb }) => {
+    const scope = 'CANN 文档以整机产品组为条件。'
+    const hasA2Paper = part === '910B1' || part === '910B2'
+    const [ref] = paperRefs
+    return {
+      id: 'ascend-' + part.toLowerCase(),
+      updated: reviewed,
+      documentedBy: '2022-11',
+      specs: [
+        fact(
+          '系列项目记录',
+          '2023-12-18，琶洲算谷·沙溪智算中心签约公告提到了昇腾 910B，未说明芯片后缀和容量。',
+          'asc-b-project',
+        ),
+        fact(
+          '时间口径',
+          '2022 年 11 月的 Ascend PyTorch 源码已列出 ' +
+            part +
+            ' 版本名。容量取自后续实验记录，不能据此推断该容量配置的上市时间。',
+          'asc-soc-2022',
+          ref,
+          ...(hasA2Paper ? ['b12'] : []),
+        ),
+      ],
+      name: '昇腾 910B',
+      vendor,
+      variant: part + ' · ' + mem + ' GB',
+      aliases: ['Ascend ' + part, '昇腾 ' + part, 'Ascend 910B'],
+      family: '昇腾 910',
+      arch: 'davinci-b',
+      chip: 'Ascend ' + part,
+      role: '数据中心训练与推理',
+      uses: ['训练', '推理'],
+      status: '已发布',
+      summary:
+        part +
+        ' 在论文中的配置为 ' +
+        mem +
+        ' GB。' +
+        blurb +
+        ' 910B 各后缀的核数和带宽有差异，比较时请核对具体后缀。',
+      memory: mem,
+      memoryType: 'HBM',
+      bandwidth,
+      link: part === '910B4' ? 'HCCS' : undefined,
+      compute: [
+        fact('AI Core', `${part} 有 ${cube} 个 Cube 单元和 ${vector} 个 Vector 单元。`, ...cores),
+        ...(part === '910B2'
+          ? [
+              fact(
+                'FP16 峰值差异',
+                'MindVL 表 10 的 910B2 一列为 376 TFLOPS，AcceLLM 表 1 给出 400 TFLOPS。两篇论文没有说明差异原因，算力对比暂不采用单一值。',
+                'asc-b-mindvl',
+                'asc-b2-accellm',
+              ),
+            ]
+          : []),
+      ],
+      storage: [fact('显存带宽', storageNote, ...bandwidthRefs)],
+      software: [
+        fact(
+          'Ascend C',
+          scope +
+            '在 Atlas A2 / A3 上使用 CANN 9.1.0 beta2 时可对照 Mmad 表 6。npu-smi 的芯片名不能替代平台型号。',
+          'mmad',
+          'a2map',
+          ...(hasA2Paper ? ['b12'] : []),
+        ),
+        hccl,
+        ...(part === '910B3'
+          ? [
+              fact(
+                'AscSpMM 实验栈',
+                'CANN 8.5.0、CCE clang 15.0.5、torch_npu 2.9.0、MindSpore 2.7.2。',
+                'spmm',
+              ),
+            ]
+          : []),
+      ],
+      research: [fact(work, blurb, ...paperRefs)],
+      support: [...cardA2, fp32Add, doubleAdd, dynamicBlock('int8'), ...limits910],
+      network:
+        part === '910B4'
+          ? [
+              fact(
+                '双机实验',
+                '每机 8 颗 NPU，HCCS 全互联，每链路 56 GB/s（原文未说明方向）。跨机经 RoCE，每端口发送带宽 200 Gb/s。',
+                'mc',
+              ),
+            ]
+          : [],
+      peaks:
+        part === '910B3'
+          ? [peak('fp16', 313, true, 'spmm', 'AscSpMM 所列 910B3 单卡 FP16 峰值；无稀疏加成说明。')]
+          : [],
+      refs: refs(
+        ...paperRefs,
+        'hc25',
+        ...new Set([...cores, ...bandwidthRefs]),
+        ...(hasA2Paper ? ['b12'] : part === '910B4' ? ['mc'] : []),
       ),
-    ],
-    name: '昇腾 910B',
-    vendor,
-    variant: part + ' · ' + mem + ' GB',
-    aliases: ['Ascend ' + part, '昇腾 ' + part, 'Ascend 910B'],
-    family: '昇腾 910',
-    arch: 'davinci-b',
-    chip: 'Ascend ' + part,
-    role: '数据中心训练与推理',
-    uses: ['训练', '推理'],
-    status: '已发布',
-    summary:
-      part +
-      ' 在论文中的配置为 ' +
-      mem +
-      ' GB。' +
-      blurb +
-      ' 910B 各后缀的核数和带宽有差异，比较时请核对具体后缀。',
-    memory: mem,
-    memoryType: 'HBM',
-    bandwidth: idx === 2 ? 1600 : idx === 3 ? 800 : undefined,
-    link: idx === 3 ? 'HCCS' : undefined,
-    compute: [
-      fact(
-        'AI Core',
-        idx === 3
-          ? 'MCScan 使用 20 个 AI Core，共 20 个 Cube 单元和 40 个 Vector 单元。'
-          : 'AIC 负责矩阵运算，AIV 负责向量运算。两者通过全局存储或 L2 缓存交换数据。',
-        'b4',
-        'b4-paper',
-      ),
-    ],
-    ...(idx === 3
-      ? {
-          storage: [
-            fact(
-              '显存带宽',
-              'MCScan 论文给出的 910B4 理论峰值为 800 GB/s，实际吞吐量取决于算子和数据规模。',
-              'b4-paper',
-              'b4',
-            ),
-          ],
-        }
-      : {}),
-    software: [
-      fact(
-        'Ascend C',
-        scope +
-          '在 Atlas A2 / A3 上使用 CANN 9.1.0 beta2 时可对照 Mmad 表 6。npu-smi 的芯片名不能替代平台型号。',
-        'mmad',
-        'a2map',
-        ...(idx < 2 ? ['b12'] : []),
-      ),
-      hccl,
-      ...(idx === 2
-        ? [fact('AscSpMM 实验栈', 'CANN 8.5.0、CCE clang 15.0.5、torch_npu 2.9.0、MindSpore 2.7.2。', 'spmm')]
-        : []),
-    ],
-    research: [fact(work, blurb, ...paperRefs)],
-    support: [...cardA2, fp32Add, doubleAdd, dynamicBlock('int8'), ...limits910],
-    network:
-      idx === 3
-        ? [
-            fact(
-              '双机实验',
-              '每机 8 颗 NPU，HCCS 全互联，每链路 56 GB/s（原文未说明方向）。跨机经 RoCE，每端口发送带宽 200 Gb/s。',
-              'mc',
-            ),
-          ]
-        : [],
-    peaks:
-      idx === 2
-        ? [peak('fp16', 313, true, 'spmm', 'AscSpMM 所列 910B3 单卡 FP16 峰值；无稀疏加成说明。')]
-        : [],
-    refs: refs(
-      ...paperRefs,
-      'hc25',
-      'b4',
-      'b4-paper',
-      ...(idx < 2 ? ['b12'] : idx === 2 ? ['spmm'] : ['mc']),
-    ),
-    evidence: {
-      documentedBy: refs('asc-soc-2022', ref, ...(idx < 2 ? ['b12'] : [])),
-      memory: refs(...paperRefs, ...(idx < 2 ? ['b12'] : [])),
-      memoryType: refs(...paperRefs),
-      ...(idx === 2 ? { bandwidth: refs('spmm') } : {}),
-      ...(idx === 3 ? { bandwidth: refs('b4-paper', 'b4') } : {}),
-    },
-  }
-})
+      evidence: {
+        documentedBy: refs('asc-soc-2022', ref, ...(hasA2Paper ? ['b12'] : [])),
+        memory: refs(...paperRefs, ...(hasA2Paper ? ['b12', ...bandwidthRefs] : [])),
+        memoryType: refs(...paperRefs),
+        bandwidth: refs(...bandwidthRefs),
+      },
+    }
+  },
+)
 
 const edge: Device[] = [
   [12, 20, 25, 96, 4266],
@@ -1134,6 +1359,7 @@ const edge: Device[] = [
         detail: '限 Atlas 200I A2，Mmad 表 6 的无偏置路径。' + (c.format === 'fp32' ? c.detail : ''),
         refs: [...c.refs.filter((r) => r !== 'v-a2map'), ...refs('a200doc')],
       })),
+      ...mmadLimits(6),
       fp32Add,
       doubleCast,
     ],
@@ -1149,6 +1375,7 @@ export const huaweiDevices: Device[] = [
   atlas350,
   {
     id: 'ascend-910c',
+    updated: reviewed,
     name: '昇腾 910C',
     vendor,
     variant: 'CloudMatrix384 · 128 GB',
@@ -1179,7 +1406,11 @@ export const huaweiDevices: Device[] = [
       ),
     ],
     storage: [
-      fact('本地带宽', '单 Die 配 64 GB、1.6 TB/s。128 GB 为 8 × 16 GB，3.2 TB/s 为双 Die 加总。', 'cm1'),
+      fact(
+        '本地带宽',
+        '每个 Die 配 64 GB、1.6 TB/s。单封装合计 128 GB（8 × 16 GB），3.2 TB/s 是两侧带宽之和。跨 Die 访问还受内部互联限制。',
+        'cm1',
+      ),
     ],
     network: [
       fact('跨 Die', '单向 270 GB/s，双向 540 GB/s，区别于外部网络。', 'cm1'),
@@ -1231,26 +1462,53 @@ export const huaweiDevices: Device[] = [
     arch: 'davinci',
     date: '2018-10-10',
     updated: reviewed,
-    evidence: { date: refs('asc-hc18') },
+    evidence: {
+      date: refs('asc-hc18'),
+      memory: refs('asc-910-accml', 'asc-910-atlas', 'asc-910-hpl'),
+      memoryType: refs('asc-910-accml', 'da1'),
+      bandwidth: refs('asc-910-hpl', 'da1'),
+      power: refs('da1'),
+    },
     status: '已发布',
     role: '数据中心训练',
     uses: ['训练'],
     summary:
-      '面向神经网络训练的初代昇腾 910，计算芯粒、I/O 芯粒与四组 HBM 合封。910A 作为常见检索别名保留，官方回顾使用 Ascend 910。',
+      '初代昇腾 910 于 2018 年公布，2019 年 8 月 23 日正式发布。Atlas 800 训练服务器（型号 9000）每颗 910 配备 32 GB HBM2。910A 是常见别名。',
+    memory: 32,
     memoryType: 'HBM2',
     bandwidth: 1200,
     power: 300,
     specs: [
-      fact('时间口径', '2018 年 10 月在全联接大会公布，华为回顾将正式发布记在 2019 年。', 'asc-hc18', 'hc25'),
+      fact(
+        '正式发布',
+        '华为于 2019-08-23 同时发布昇腾 910 与 MindSpore。具体板卡的上市与交付时间另计。',
+        'asc-910-release',
+        'hc25',
+      ),
       fact('工艺', '7+ nm EUV', 'da1'),
       fact(
         '功耗口径',
         '厂商架构论文给出 TDP 300 W。2019 年报另称达到规格算力时功耗 310 W，两种口径分列。',
         'da1',
         'hy19',
+        'asc-910-release',
       ),
     ],
     compute: [fact('计算单元', '32 个 Ascend-Max Core，集成 16 个 Armv8 CPU 核心。', 'da1')],
+    storage: [
+      fact(
+        '单芯片容量',
+        'Atlas 800（9000）有 8 颗昇腾 910，每颗配备 32 GB HBM2。主机 DDR4 内存单独计算。',
+        'asc-910-atlas',
+        'asc-910-accml',
+      ),
+      fact(
+        '内存带宽',
+        '全局内存到 L1 或 UB 的带宽均列为 1.2 TB/s，按十进制换算为 1200 GB/s。两条路径的带宽不相加。',
+        'asc-910-hpl',
+      ),
+      fact('Cube 输入缓冲区', 'L0A 和 L0B 各 64 KB，分别存放矩阵乘法的左右输入。', 'asc-910-accml'),
+    ],
     network: [
       fact(
         '片上 NoC',
@@ -1259,6 +1517,11 @@ export const huaweiDevices: Device[] = [
       ),
     ],
     software: [
+      fact(
+        'Ascend C · Mmad',
+        'Atlas 800（9000）属于 Atlas 训练系列。初代按表 4 核对矩阵输入，A2 和 A3 另见表 6。',
+        ...first910Refs,
+      ),
       fact(
         'MindSpore',
         '2019 年报将初代训练芯片和 MindSpore 一并列入全栈方案。现代版本支持情况需另核对。',
@@ -1270,20 +1533,8 @@ export const huaweiDevices: Device[] = [
       peak('fp16', 256, true, 'da1', '初代单芯片，图 20 每核 Cube 8 TFLOPS。'),
       peak('int8', 512, true, 'da1', '初代单芯片标称值。'),
     ],
-    support: [
-      ...['fp16', 'int8'].map((format) =>
-        cap(
-          format,
-          'matrix',
-          '初代 910 的 Ascend-Max Cube，芯片指标未详列该路径的累加精度。',
-          ['da1', 'hy19'],
-          { operation: 'Cube 矩阵计算' },
-        ),
-      ),
-      fp32Add,
-      doubleAdd,
-    ],
-    refs: refs('da1', 'hc25', 'hy19'),
+    support: [...first910Matrix, fp32Add, doubleAdd],
+    refs: refs('da1', 'hc25', 'hy19', 'asc-910-release', 'asc-910-accml'),
   },
   {
     id: 'ascend-310',
@@ -1355,7 +1606,12 @@ export const huaweiDevices: Device[] = [
       peak('int8', 140, true, 'a300', '单卡 AI 标称值，未另列累加精度。'),
       peak('fp16', 70, true, 'a300', '单卡 AI 标称值，未另列累加精度。'),
     ],
-    support: [...['fp16', 'int8', 'int4'].map((id) => tensor(id, '310P')), fp32Add, doubleCast],
+    support: [
+      ...['fp16', 'int8', 'int4'].map((id) => tensor(id, '310P')),
+      ...mmadLimits(5),
+      fp32Add,
+      doubleCast,
+    ],
     refs: refs('a300', 'atlas'),
   },
   ...edge,
@@ -1485,6 +1741,70 @@ export const huaweiArches: Arch[] = [
   })),
 ]
 export const huaweiChanges: Change[] = [
+  {
+    id: 'ascend-310p',
+    date: reviewed,
+    before: 'Atlas 300I Pro 的 BF16 和七种 FP8、FP4 矩阵输入待核实',
+    after: '按 Mmad 表 5 补录八项输入限制，原有 INT4 矩阵乘和向量路径保留',
+    reason: '硬件产品分组将 310P 对应到 Atlas 推理系列，本表仅覆盖该系列 AI Core。',
+    refs: refs('mmad', 'atlas', 'a300'),
+  },
+  ...edge.map((d) => ({
+    id: d.id,
+    date: reviewed,
+    before: 'Atlas 200I A2 的七种 FP8、FP4 矩阵输入待核实',
+    after: '按 Mmad 表 6 补录七项输入限制，保留 BF16 矩阵乘路径',
+    reason: '该表直接列出 200I / 500 A2 推理产品的输入组合。没有借用 910B、910C 的 CANN Bench 限制。',
+    refs: refs('mmad', 'atlas', 'a200doc'),
+  })),
+  {
+    id: 'ascend-910',
+    date: reviewed,
+    before: '初代只列 HBM2 类型，正式发布精确到年',
+    after: '补录 32 GB HBM2、两块输入缓冲区和 2019-08-23 正式发布记录',
+    reason: 'Atlas 800（9000）硬件表与两篇实验论文相互印证。2018 年首次公布和 2019 年正式发布分别记录。',
+    refs: refs('asc-910-release', 'asc-910-accml', 'asc-910-atlas', 'asc-910-hpl'),
+  },
+  {
+    id: 'ascend-910',
+    date: reviewed,
+    before: '初代 910 的 BF16 与七种 FP8、FP4 输入待核实',
+    after: '补录 Mmad 的 FP16、INT8 输出类型，标明表 4 排除的八项矩阵输入',
+    reason: '以 Atlas 800（9000）的芯片配置和产品分组定位到初代训练系列。限制仅适用于此版本的 Mmad。',
+    refs: refs(...first910Refs),
+  },
+  ...bInfo.map(({ part, cube, vector, bandwidth, cores, bandwidthRefs }) => ({
+    id: 'ascend-' + part.toLowerCase(),
+    date: reviewed,
+    before:
+      part === '910B4'
+        ? '缺少系列项目公告'
+        : part === '910B3'
+          ? '缺少明确标注 910B3 的核数'
+          : '缺少该后缀的核数和带宽',
+    after: `${part} 有 ${cube} 个 Cube 和 ${vector} 个 Vector，显存带宽 ${bandwidth} GB/s，另列系列项目记录。`,
+    reason:
+      part === '910B2'
+        ? '两份资料的容量和带宽一致，FP16 数值有差异，保留两种说法。'
+        : '计算单元和带宽取自标明相同后缀的资料，项目公告仅用于说明系列时间。',
+    refs: refs(...new Set([...cores, ...bandwidthRefs, 'asc-b-project'])),
+  })),
+  {
+    id: 'ascend-910c',
+    date: reviewed,
+    before: '只列单 Die 和双 Die 容量与带宽',
+    after: '明确 128 GB 与 3.2 TB/s 的单封装口径及跨 Die 访问限制',
+    reason: '论文图 3 与 §3.3.1 分别描述本地存储和跨 Die 连接。',
+    refs: refs('cm1'),
+  },
+  ...['ascend-950pr', 'ascend-950dt', 'atlas-350'].map((id) => ({
+    id,
+    date: reviewed,
+    before: 'E8M0 只列权重反量化路径',
+    after: '补录 MXFP8 与 MXFP4 矩阵乘的两侧 E8M0 缩放因子',
+    reason: 'Mmad 的缩放功能和表 7、9 分别列出缩放因子与矩阵输入。E2M1、E1M2 的无缩放限制继续保留。',
+    refs: refs('mmad', 'da3'),
+  })),
   {
     id: 'ascend-910b2',
     date: reviewed,
