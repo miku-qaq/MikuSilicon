@@ -4,13 +4,15 @@
 
 [打开 ChatGPT Sites 站点](https://mikusilicon.mirena125194847.chatgpt.site) · [下载发布包](https://github.com/miku-qaq/MikuSilicon/releases) · [查看构建结果](https://github.com/miku-qaq/MikuSilicon/actions/workflows/ci.yml)
 
-**v2.1.7**　[版本变更](CHANGELOG.md) · [数据清单](https://mikusilicon.mirena125194847.chatgpt.site/api/v1/index.json) · [四卡训练规划](https://mikusilicon.mirena125194847.chatgpt.site/tools/planner?device=rtx-a6000) · [实测数据库](https://mikusilicon.mirena125194847.chatgpt.site/benchmarks)
+**v2.1.8**　[版本变更](CHANGELOG.md) · [数据清单](https://mikusilicon.mirena125194847.chatgpt.site/api/v1/index.json) · [四卡训练规划](https://mikusilicon.mirena125194847.chatgpt.site/tools/planner?device=rtx-a6000) · [实测数据库](https://mikusilicon.mirena125194847.chatgpt.site/benchmarks)
 
-公开站点与 GitHub 仓库分别管理权限。本版含 9 家厂商、121 个变体与规划项、44 个架构节点、25 种数值格式、2,186 条按操作记录的能力与状态及 374 条来源记录。硬件页峰值和训练工具计算值属于理论口径。另设独立实测库，保留 240 条 MLPerf Inference v5.0 整机记录与 105 个 Apple M5 矩阵乘法计时样本。
+公开站点与 GitHub 仓库分别管理权限。本版含 9 家厂商、121 个变体与规划项、44 个架构节点、25 种数值格式、2,232 条按操作记录的能力与状态及 405 条来源记录。硬件页峰值和训练工具计算值属于理论口径。另设独立实测库，保留 240 条 MLPerf Inference v5.0 整机记录与 105 个 Apple M5 矩阵乘法计时样本。
 
-[精度支持矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix) 中，点击变体数量旁的“核实情况”可查看各列的证据。3,025 个组合中，921 个有路径，929 个仅确认某项操作不受支持，1,175 个仍待核实。存储、转换和软件模拟不代表原生矩阵加速。详见[逐项统计口径](docs/precision.md#核实情况与支持范围)。
+[精度支持矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix) 中，点击变体数量旁的“核实情况”可查看各列的证据。3,025 个组合中，934 个有路径，931 个仅确认某项操作不受支持，1,160 个仍待核实。存储、转换和软件模拟不代表原生矩阵加速。详见[逐项统计口径](docs/precision.md#核实情况与支持范围)。
 
 想让结果更精简，可以点型号旁的 × 暂时隐藏一行。合并行展开后可单独隐藏某个变体。点“撤销”或“已隐藏”恢复。矩阵、表格和画廊共享当前标签页的隐藏记录，统计和导出只包含可见变体。详见[临时隐藏硬件](docs/precision.md#临时隐藏硬件)。
+
+[查看海光具体型号](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E6%B5%B7%E5%85%89&dcu=cards&cols=fp64,fp32,tf32,fp16,bf16,e4m3fn,e5m2,int8,int4&sort=date&dir=asc)，可切换至 4 条代际概览。K100 与 K100-AI 分列。点 BW1000、BW1100 的 E4M3FN 标签，可分别查看缓存转换与矩阵乘加的证据。详见[海光型号核对](docs/vendors.md#海光-dcu)。
 
 [查看昇腾九列精度矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E5%8D%8E%E4%B8%BA&cols=fp16,bf16,e4m3fn,e5m2,hifloat8,mxfp8,e2m1,e1m2,mxfp4&sort=date&dir=asc&view=matrix)。初代 910 按 Atlas 训练系列核对，Mmad × 只表示该接口不接受此输入。950 的 E2M1、E1M2 标明“需缩放”，点开可查两侧缩放因子的类型和布局。详见[分型号核查说明](docs/vendors.md#华为昇腾)。
 

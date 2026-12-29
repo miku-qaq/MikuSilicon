@@ -1,5 +1,5 @@
 
-> mikusilicon@2.1.7 test:cross
+> mikusilicon@2.1.8 test:cross
 > tsx tests/cross.ts
 
 chromium 161.0.8219.4

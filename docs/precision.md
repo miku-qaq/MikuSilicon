@@ -33,6 +33,12 @@
 
 ![NVIDIA 精度核实面板，列示 56 个变体的路径、排除与资料缺口](matrix-coverage.png)
 
+### v2.1.8 海光具体型号与代际概览
+
+在[海光矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E6%B5%B7%E5%85%89&dcu=cards&cols=fp64,fp32,tf32,fp16,bf16,e4m3fn,e5m2,int8,int4&sort=date&dir=asc)中选择“具体型号”可排除四条代际概览。只看代际时切到“代际概览”。切换视图、选列和临时隐藏会保留这个范围，切换到其他厂商时取消。详见[按型号核对的依据](vendors.md#海光-dcu)。
+
+对比 3,025 个变体与格式组合，原有 921 个可用组合全部保留。海光新增 13 个可用组合，另有 2 个能排除指定操作。全库现有 934 个具备可用路径、931 个仅能排除特定操作、15 个只有线索、1,145 个暂无记录。同一格的多个操作只计一次。例如 BW1000 的 E4M3FN 既有软件转换又有原生矩阵限制，按转换路径计入可用。
+
 ### v2.1.6 昇腾矩阵输入
 
 [按九种格式查看华为硬件](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E5%8D%8E%E4%B8%BA&cols=fp16,bf16,e4m3fn,e5m2,hifloat8,mxfp8,e2m1,e1m2,mxfp4&sort=date&dir=asc&view=matrix)。[CANN 9.1.0 beta2 的 Mmad](https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/910beta2/API/ascendcopapi/atlasascendc_api_07_0249.html) 按产品列出完整输入组合。下表中的排除仅涉及该版本接口的矩阵输入，存储和转换另查。INT4 不用于推断 FP4。

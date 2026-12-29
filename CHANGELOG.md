@@ -1,3 +1,11 @@
+## MikuSilicon v2.1.8 · 2026-12-29
+
+[海光精度矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=%E6%B5%B7%E5%85%89&dcu=cards&cols=fp64,fp32,tf32,fp16,bf16,e4m3fn,e5m2,int8,int4&sort=date&dir=asc) · [板卡与指令依据](https://github.com/miku-qaq/MikuSilicon/blob/v2.1.8/docs/vendors.md#海光-dcu) · [版本差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.1.7...v2.1.8)
+
+- 选择海光或深算 DCU，可单看 10 条板卡配置或 4 条代际概览。矩阵、表格、画廊和导出使用同一筛选范围。
+- 补录 Z100、Z100L 的 32 GB 配置，区分 K100 论文配置与 K100-AI 的显存、带宽和指令。按更早的公开资料修正 7 个型号或配置的时间依据。
+- 按厂商开源代码核对 30 条原生矩阵记录。BW1100 关联 gfx938 的 E4M3FN 与 E5M2 乘加，96 GB 配置按型号映射。gfx936 将缓存转换与原生 FP8 矩阵限制分开列出。未作实卡复测。
+
 ## MikuSilicon v2.1.7 · 2026-12-29
 
 [试用矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix?q=V100) · [临时隐藏硬件](https://github.com/miku-qaq/MikuSilicon/blob/v2.1.7/docs/precision.md#临时隐藏硬件) · [版本差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.1.6...v2.1.7)
