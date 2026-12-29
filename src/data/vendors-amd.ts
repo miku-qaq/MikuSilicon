@@ -8,6 +8,25 @@ const docs = root + 'content/dam/amd/en/documents/instinct-tech-docs/'
 const ir = 'https://ir.amd.com/news-events/press-releases/detail/'
 const rocm = 'https://rocm.docs.amd.com/en/latest/'
 const radeon = root + 'en/products/graphics/desktops/radeon/'
+const reviewed = '2026-12-29'
+// AMD product pages label commercial launch dates. Track earlier model announcements separately.
+const announcements = {
+  'rx-5700-xt': ['2019-06-10', 'rx57-announce', '2019-07-07', 'rx57'],
+  'rx-6900-xt': ['2020-10-28', 'rx6', '2020-12-08', 'rx69'],
+  'rx-7900-xtx': ['2022-11-03', 'rx79-announce', '2022-12-13', 'rx79'],
+  mi300x: ['2023-06-13', 'mi300-announce', '2023-12-06', 'mi300x'],
+} as const
+
+function timing(id: keyof typeof announcements, evidence?: Device['evidence']) {
+  const [date, press, launch, product] = announcements[id]
+  return {
+    date,
+    launch,
+    updated: reviewed,
+    evidence: { ...evidence, date: refs(press), launch: refs(product) },
+  }
+}
+
 const instData = [
   [
     'mi100',
@@ -61,7 +80,7 @@ const instData = [
     'mi300x',
     3,
     'OAM',
-    '2023-12-06',
+    announcements.mi300x[0],
     192,
     'HBM3',
     5300,
@@ -189,7 +208,110 @@ const gpuSource = (id: string, title: string, url: string) =>
     '单加速器标称参数，稀疏按 Structured Sparsity 单列',
   )
 const platform = ['mi300x', 'mi325x', 'mi350x', 'mi355x']
+const launchSources = [
+  [
+    'mi100-release',
+    'AMD Announces World’s Fastest HPC Accelerator for Scientific Research',
+    'https://ir.amd.com/news-events/press-releases/detail/981/amd-announces-worlds-fastest-hpc-accelerator-for-scientific-research',
+    '2020-11-16',
+    'MI100 及 32 GB HBM2',
+  ],
+  [
+    'mi250x-release',
+    'New AMD Instinct MI200 Series Accelerators',
+    'https://ir.amd.com/news-events/press-releases/detail/1032/new-amd-instinct-mi200-series-accelerators-bring-leadership-hpc-and-ai-performance-to-power-exascale-systems-and-more',
+    '2021-11-08',
+    'MI250X 性能与规格',
+  ],
+  [
+    'mi300a-release',
+    'AMD Instinct MI300 Series · Data Center AI Solutions',
+    'https://ir.amd.com/news-events/press-releases/detail/1173/amd-delivers-leadership-portfolio-of-data-center-ai-solutions-with-amd-instinct-mi300-series',
+    '2023-12-06',
+    'MI300A APU 与 MI300X 正式发布',
+  ],
+  [
+    'mi325x-release',
+    'AMD Delivers Leadership AI Performance with AMD Instinct MI325X Accelerators',
+    'https://ir.amd.com/news-events/press-releases/detail/1220/amd-delivers-leadership-ai-performance-with-amd-instinct-mi325x-accelerators',
+    '2024-10-10',
+    'MI325X 256 GB HBM3E 正式规格',
+  ],
+  [
+    'mi350-release',
+    'Advancing AI 2025 · AMD Instinct MI350 Series',
+    'https://ir.amd.com/news-events/press-releases/detail/1255/amd-unveils-vision-for-an-open-ai-ecosystem-detailing-new-silicon-software-and-systems-at-advancing-ai-2025',
+    '2025-06-12',
+    'MI350X 和 MI355X 分列',
+  ],
+  [
+    'mi455x-release',
+    'AAI 2026 · AMD Launches AMD Helios Rackscale Solution',
+    'https://newsroom.amd.com/news/aai-2026-helios-update/',
+    '2026-07-23',
+    'Helios 机架与 MI455X 的正式发布',
+  ],
+  [
+    'mi325-preview',
+    'AMD Instinct GPU Roadmap · Computex 2024',
+    'https://ir.amd.com/news-events/press-releases/detail/1201/amd-accelerates-pace-of-data-center-ai-innovation-and-leadership-with-expanded-amd-instinct-gpu-roadmap',
+    '2024-06-02',
+    'MI325X 的预告规格与 MI350X 的计划',
+  ],
+].map(([id, title, url, date, section]) => ({
+  ...src(id, vendor, title, url, date, section, '发布或预告的型号与配置，上市日另据具体产品规格页'),
+  checked: reviewed,
+}))
+const productAnnouncements = {
+  mi100: 'mi100-release',
+  mi250x: 'mi250x-release',
+  mi300a: 'mi300a-release',
+  mi325x: 'mi325x-release',
+  mi350x: 'mi350-release',
+  mi355x: 'mi350-release',
+  mi455x: 'mi455x-release',
+  mi450x: 'mi400-update',
+} as const
 export const amdSources = [
+  ...launchSources,
+  {
+    ...src(
+      'rx57-announce',
+      vendor,
+      'AMD Reveals Leadership PC Platform for Gamers Worldwide at E3 2019',
+      ir + '897/amd-reveals-leadership-pc-platform-for-gamers-worldwide-at-e3-2019',
+      '2019-06-10',
+      'Product Specifications、Pricing and Availability',
+      'RX 5700 XT 标准版与周年版分列，七月为预计上市时间',
+    ),
+    checked: reviewed,
+  },
+  {
+    ...src(
+      'rx79-announce',
+      vendor,
+      'AMD Unveils RDNA 3 Radeon RX 7900 Series Graphics Cards',
+      ir +
+        '1099/amd-unveils-worlds-most-advanced-gaming-graphics-cards-built-on-groundbreaking-amd-rdna-3-architecture-with-chiplet-design',
+      '2022-11-03',
+      'Radeon RX 7900 XTX、Pricing and Availability',
+      '24 GB XTX 的公告日期，上市时间另据产品页',
+    ),
+    checked: reviewed,
+  },
+  {
+    ...src(
+      'mi300-announce',
+      vendor,
+      'AMD Data Center and AI Technology Premiere · Instinct MI300X',
+      ir +
+        '1136/amd-expands-leadership-data-center-portfolio-with-new-epyc-cpus-and-shares-details-on-next-generation-amd-instinct-accelerator-and-software-enablement-for-generative-ai',
+      '2023-06-13',
+      'AMD AI Platform Strategy、脚注 MI300-07K',
+      '明确列出 MI300X OAM 192 GB HBM3、750 W。送样计划与上市日期分列。',
+    ),
+    checked: reviewed,
+  },
   src(
     'rx57-spec',
     vendor,
@@ -210,7 +332,12 @@ export const amdSources = [
     '原生双精度设计目标、Infinity Fabric 拓扑，性能为工程预测',
     '厂商技术博客',
   ),
-  ...instData.map(([id, g]) => gpuSource(id, 'Instinct ' + id.toUpperCase(), skuUrl(id, g))),
+  ...instData.map(([id, g]) => ({
+    ...gpuSource(id, 'Instinct ' + id.toUpperCase(), skuUrl(id, g)),
+    ...(id in productAnnouncements
+      ? { checked: reviewed, section: 'Launch Date、GPU / Memory / Board Specifications' }
+      : {}),
+  })),
   ...platform.map((id) =>
     src(
       'platform-' + id,
@@ -840,7 +967,9 @@ function rates(g: number, id: string, clock: number): Peak[] {
 
 const instinct: Device[] = instData.map(
   ([id, g, form, date, memory, memoryType, bandwidth, power, clock, cu, sp, mc, trans, summary]) => {
+    const press = id === 'mi350p' || id === 'mi300x' ? undefined : productAnnouncements[id]
     const plat = platform.includes(id)
+    const interconnect = plat ? { duplexGBs: refs(id, 'platform-' + id, ...(g === 4 ? ['amd-if'] : [])) } : {}
     const link = g === 5 ? 'UALoE / UALink' : id === 'mi350p' ? undefined : 'Infinity Fabric'
     const cover = g === 5 ? undefined : target[g]
     const bw = id === 'mi100' ? 92 : id === 'mi250x' ? 100 : g === 3 ? 128 : 144
@@ -863,8 +992,17 @@ const instinct: Device[] = instData.map(
       arch: arch(g),
       variant: form + ' · ' + memory + ' GB',
       aliases: ['AMD ' + id.toUpperCase(), id.toUpperCase(), ...(cover ? [cover] : [])],
-      date,
-      status: '已发布',
+      ...(id === 'mi300x'
+        ? timing('mi300x', interconnect)
+        : press
+          ? {
+              date,
+              launch: date,
+              updated: reviewed,
+              evidence: { date: refs(press), launch: refs(id), ...interconnect },
+            }
+          : { date, evidence: { date: refs('mi350p-date'), ...interconnect } }),
+      status: id === 'mi350p' ? '已发布' : '已上市',
       role: apu || g < 3 ? '高性能计算' : '数据中心 AI',
       uses: id === 'mi350p' ? ['推理'] : ['训练', '推理', '科学计算'],
       summary,
@@ -893,11 +1031,44 @@ const instinct: Device[] = instData.map(
                     ' W，' +
                     (id === 'mi355x' ? '主动或被动散热。' : '被动散热。'),
         ),
+        ...(id === 'mi325x'
+          ? [
+              fact(
+                '预告与上市配置',
+                '2024 年 6 月预告为 288 GB，10 月公布的实际配置为 256 GB。这里按 256 GB 版记录。',
+                'mi325-preview',
+                'mi325x-release',
+                id,
+              ),
+            ]
+          : []),
+        ...(id === 'mi300a'
+          ? [
+              fact(
+                '送样与上市',
+                '2023 年 6 月已有 MI300A 送样公告。128 GB 版的规格和上市时间按 12 月正式资料登记。',
+                'mi300-announce',
+                'mi300a-release',
+                id,
+              ),
+            ]
+          : []),
+        ...(id === 'mi350x'
+          ? [
+              fact(
+                '路线图与上市',
+                '2024 年 6 月路线图提到 MI350X。此处按 2025 年 6 月公布的 288 GB 版本登记。',
+                'mi325-preview',
+                'mi350-release',
+                id,
+              ),
+            ]
+          : []),
         ...(id === 'mi455x'
           ? [
               fact(
                 '首次预览',
-                '2026-01-05 CES 预告的 Helios 机架中已提到 MI455X。时间列使用产品页标注的正式发布日期。',
+                '2026-01-05 CES 预告的 Helios 机架中已提到 MI455X。此处按 7 月正式发布的 Helios 配置和产品页上市时间登记。',
                 'ces26',
               ),
             ]
@@ -1008,18 +1179,17 @@ const instinct: Device[] = instData.map(
         id,
         'cdna',
         ...(cover ? ['amd-specs'] : []),
-        ...(id === 'mi350p' ? ['mi350p-date'] : g === 5 ? ['mi400-update'] : []),
+        ...(id === 'mi300x' ? ['mi300-announce'] : press ? [press] : []),
+        ...(id === 'mi350p' ? ['mi350p-date'] : id === 'mi455x' ? ['mi400-update'] : []),
       ),
-      evidence: {
-        date: refs(id === 'mi350p' ? 'mi350p-date' : id),
-        ...(plat ? { duplexGBs: refs(id, 'platform-' + id, ...(g === 4 ? ['amd-if'] : [])) } : {}),
-      },
     }
   },
 )
 
 const vega: Device = {
   id: 'mi60',
+  updated: reviewed,
+  evidence: { date: refs('vega') },
   vendor,
   name: 'Radeon Instinct MI60',
   arch: 'gcn',
@@ -1073,7 +1243,7 @@ const graphics: Device[] = [
     family: 'Radeon RX 5000',
     arch: 'rdna',
     variant: '标准版 · 8 GB',
-    date: '2019-07-07',
+    ...timing('rx-5700-xt', { power: refs('rx57-spec'), bandwidth: refs('rx57-spec') }),
     status: '已上市',
     role: '桌面图形',
     uses: ['图形'],
@@ -1102,8 +1272,7 @@ const graphics: Device[] = [
       peak('fp16', 19.51, false, 'rx57-spec', '半精度向量理论峰值。'),
       peak('fp32', 9.75, false, 'rx57-spec', '单精度向量理论峰值。'),
     ],
-    refs: refs('rx57', 'rx57-spec'),
-    evidence: { date: refs('rx57'), power: refs('rx57-spec'), bandwidth: refs('rx57-spec') },
+    refs: refs('rx57', 'rx57-spec', 'rx57-announce'),
   },
 ]
 const gfxRows = [
@@ -1112,7 +1281,7 @@ const gfxRows = [
     'Radeon RX 6900 XT',
     'Radeon RX 6000',
     'rx69',
-    '2020-12-08',
+    timing('rx-6900-xt'),
     2,
     80,
     5120,
@@ -1128,7 +1297,7 @@ const gfxRows = [
     'Radeon RX 7900 XTX',
     'Radeon RX 7000',
     'rx79',
-    '2022-12-13',
+    timing('rx-7900-xtx'),
     3,
     96,
     6144,
@@ -1144,7 +1313,7 @@ const gfxRows = [
     'Radeon AI PRO R9700',
     'Radeon AI PRO R9000',
     'r9700',
-    '2025-05-20',
+    { date: '2025-05-20', evidence: { date: refs('computex') } },
     4,
     64,
     4096,
@@ -1161,7 +1330,7 @@ for (const [
   name,
   line,
   source,
-  date,
+  timeline,
   g,
   cu,
   sp,
@@ -1255,8 +1424,8 @@ for (const [
     family: line,
     arch: archId,
     variant: '桌面版 · ' + memory + ' GB',
-    date,
-    status: '已发布',
+    ...timeline,
+    status: pro ? '已发布' : '已上市',
     role: pro ? '工作站 AI' : '桌面图形',
     uses: pro ? ['图形', '推理'] : ['图形'],
     summary: pro
@@ -1285,14 +1454,18 @@ for (const [
       : [fact('操作系统', '官方产品表列有 Windows 与 Linux x86-64。深度学习框架兼容性需另查。')],
     support,
     peaks: rates,
-    refs: refs(source, ...(g === 2 ? ['rx6'] : ['amd-specs']), ...(pro ? ['computex'] : [])),
-    evidence: { date: refs(pro ? 'computex' : source) },
+    refs: refs(
+      source,
+      ...(g === 2 ? ['rx6'] : ['amd-specs']),
+      ...(pro ? ['computex'] : g === 3 ? ['rx79-announce'] : []),
+    ),
   })
 }
 
 const previews: Device[] = [
   {
     id: 'mi430x',
+    updated: reviewed,
     vendor,
     name: 'Instinct MI430X',
     family: 'Instinct MI400',
@@ -1339,10 +1512,21 @@ const previews: Device[] = [
     ],
     peaks: [],
     refs: refs('mi430x', 'aai26', 'cdna', 'mi430-ann', 'mi400-update', 'mi430-design'),
-    evidence: { date: refs('mi430-ann') },
+    evidence: { date: refs('mi430-ann'), expected: refs('cdna') },
+    notes: [
+      fact(
+        '时间口径',
+        '此处记录 Discovery 超算方案对 MI430X 的预告。CDNA 5 词条以 MI455X 的正式发布为时间锚点，两者所指事件不同。',
+        'mi430-ann',
+        'mi455x',
+        'cdna',
+      ),
+    ],
   },
   {
     id: 'mi440x',
+    updated: reviewed,
+    evidence: { date: refs('ces26') },
     vendor,
     name: 'Instinct MI440X',
     family: 'Instinct MI400',
@@ -1361,6 +1545,8 @@ const previews: Device[] = [
   },
   {
     id: 'mi500',
+    updated: reviewed,
+    evidence: { date: refs('ces26'), expected: refs('ces26') },
     vendor,
     name: 'Instinct MI500',
     family: 'Instinct MI500',
@@ -1417,8 +1603,8 @@ export const amdArches: Arch[] = [
         'mi250x',
       ],
       [
-        '2023-12-06',
-        '使用多 XCD 扩展计算密度，产品覆盖 GPU 和整合 CPU 的 APU。MI300 与 MI325 系列采用 FNUZ 版本 FP8。',
+        '2023-06-13',
+        '以 MI300X 公开日为时间锚点。使用多 XCD 扩展计算密度，产品覆盖 GPU 和整合 CPU 的 APU。MI300 与 MI325 系列采用 FNUZ 版本 FP8。',
         '相对 CDNA 2 新增 XF32、FP8 与稀疏矩阵路径。',
         'MI300X · 304 CU、1216 Matrix Core',
         '每 XCD 4 MiB L2，Infinity Cache 256 MiB。',
@@ -1491,6 +1677,7 @@ export const amdArches: Arch[] = [
       id,
       'cdna',
       ...(i < 4 ? ['amd-specs', 'amd-prec', isa(i + 1)] : []),
+      ...(i === 2 ? ['mi300-announce'] : []),
       ...(i === 3 ? ['amd-if', 'mi350p'] : []),
     ),
   })),
@@ -1512,15 +1699,15 @@ export const amdArches: Arch[] = [
     id: 'rdna',
     vendor,
     name: 'RDNA',
-    date: '2019-07-07',
+    date: '2019-06-10',
     previous: 'gcn',
-    summary: '以 RX 5700 系列为代表的图形分支，日期按公开上市事件记录。',
+    summary: '以 RX 5700 XT 的公开介绍为时间锚点。',
     change: '相较 GCN，使用新一代游戏图形架构，支持 GDDR6 与 PCIe 4.0。',
     units: 'RX 5700 XT · 40 CU',
     isa: '流处理器向量路径',
     memory: '8 GB GDDR6',
     link: 'PCIe 4.0',
-    refs: refs('rx57', 'rx57-spec'),
+    refs: refs('rx57', 'rx57-spec', 'rx57-announce'),
   },
   {
     id: 'rdna-2',
@@ -1540,7 +1727,7 @@ export const amdArches: Arch[] = [
     id: 'rdna-3',
     vendor,
     name: 'RDNA 3',
-    date: '2022-12-13',
+    date: '2022-11-03',
     previous: 'rdna-2',
     summary: '以 RX 7900 XTX 的产品发布为时间锚点，图形与 AI 加速器并存。',
     change: '与 6900 XT 相比，7900 XTX 另列矩阵吞吐与 AI 加速器数量。',
@@ -1548,7 +1735,7 @@ export const amdArches: Arch[] = [
     isa: 'gfx1100 · FP16 / INT8 / INT4 矩阵',
     memory: 'GDDR6，96 MB Infinity Cache。',
     link: '卡间拓扑由主机平台决定。',
-    refs: refs('rx69', 'rx79', 'amd-specs'),
+    refs: refs('rx69', 'rx79', 'amd-specs', 'rx79-announce'),
   },
   {
     id: 'rdna-4',
@@ -1566,6 +1753,38 @@ export const amdArches: Arch[] = [
   },
 ]
 export const amdChanges: Change[] = [
+  ...Object.entries(productAnnouncements).map(([id, press]) => ({
+    id,
+    date: reviewed,
+    before: '产品页 Launch Date 只记入公布时间',
+    after: '按对应配置的发布稿与产品规格页分别记录公布和上市',
+    reason: '核对两份资料后确认日期相同。上市时间不代表具体客户的到货日期。',
+    refs: refs(press, id),
+  })),
+  ...['mi60', 'mi440x', 'mi500'].map((id) => ({
+    id,
+    date: reviewed,
+    before: '公布时间仅引用条目资料',
+    after: '公布时间直接关联发布公告',
+    reason: '按公告中点名的具体型号核对，区分正式发布、产品预告和路线图。',
+    refs: refs(id === 'mi60' ? 'vega' : 'ces26'),
+  })),
+  {
+    id: 'mi430x',
+    date: reviewed,
+    before: '未说明预告早于架构页时间的原因',
+    after: '区分超算方案预告、架构参考型号发布时间及预计上市时间',
+    reason: 'Discovery 项目公布与 MI455X 正式上市对应不同事件。',
+    refs: refs('mi430-ann', 'mi455x', 'cdna'),
+  },
+  ...Object.entries(announcements).map(([id, [announced, press, launch, product]]) => ({
+    id,
+    date: reviewed,
+    before: '按上市日期 ' + launch + ' 记录发布',
+    after: '公布 ' + announced + '，上市 ' + launch,
+    reason: '按厂商明确列出对应配置的发布资料记录公布时间，正式上市时间另据产品页或上市公告。',
+    refs: refs(press, product),
+  })),
   {
     id: 'mi350x',
     date: verified,

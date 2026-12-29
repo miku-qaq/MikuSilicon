@@ -1,5 +1,14 @@
 # NVIDIA 调查与复核记录
 
+### v2.1.4 时间复核
+
+- [GTC 公告](https://nvidianews.nvidia.com/news/nvidia-and-global-computer-makers-launch-industry-standard-enterprise-server-platforms-for-ai)明确 A30、A10 于 2021-04-12 公布。4 月 21 日的后续稿介绍 MLPerf 成绩。
+- [ISC 公告](https://nvidianews.nvidia.com/news/nvidia-and-global-partners-launch-new-hgx-a100-systems-to-accelerate-industrial-ai-and-hpc)将 A100 PCIe 80 GB 的时间落实到 2021-06-28。[Hopper 架构说明](https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/)在 2022-03-22 同时列出 PCIe 和 SXM5 的 80 GB 配置。[B100 的 AWS 公告](https://nvidianews.nvidia.com/news/aws-nvidia-generative-ai-innovation)为 2024-03-18，实际交付情况仍未知。
+- H800 SXM5、80 GB PCIe 和 NVL 分开核对驱动设备号。前两款在 2023-03 已有记录，NVL 在 2023-08 已有记录。V100 PCIe 16 GB 的 2017-09 是技术简报首版月份。Dell 270 GB 配置没有可靠时间来源，保留空值。
+- 56 个条目共 147 项来源、34 条修订。各变体见[核对表](catalog-audit.md)。
+
+### v2.1.3 驱动记录
+
 2026-12-29 补充 6 款变体的公开记录、9 项来源和 6 条修订。驱动清单与归档按版本配对，详见 [nvidiaTimeline.ts](../src/data/nvidiaTimeline.ts)。这些记录只用于说明当时已有对应资料，具体发布时间仍待核实。
 
 | 变体 | 公开记录 | NVIDIA 依据 |
@@ -49,7 +58,7 @@ H800 和 H20 的封装另查[子系统属性](https://github.com/NVIDIA/gpu-admi
 | T4 | 额外收入 Turing 推理卡。带宽用可追溯的 300 GB/s，另记现行页面的开放区间 320+ GB/s。 | nv-t4、nv-t4sp |
 | TITAN RTX | 24 GB TU102，CC 7.5。白皮书表 9 列出 FP16 输入搭配 FP16 或 FP32 累加均为 130.5 TFLOP/s。发布稿中 NVLink 数值的方向不详，暂不与双向带宽混排。 | nv-ga10、nv-cc、nv-d-titan-rtx |
 | A10 | 24 GB GDDR6、150 W、CC 8.6。稀疏与稠密按数据表两列原值记录。 | nv-a10、nv-d3、nv-cc |
-| A100 | 40 / 80 GB 各有 SXM4 和 PCIe，80 GB 两版带宽分别为 2039 / 1935 GB/s。PCIe 80 GB 仅记可确认的公开年份。 | nv-a100、nv-da80、nv-aa1、nv-a180pc |
+| A100 | 40 / 80 GB 各有 SXM4 和 PCIe，80 GB 两版带宽分别为 2039 / 1935 GB/s。PCIe 80 GB 公布于 2021-06-28。 | nv-a100、nv-da80、nv-aa1、nv-a180pc |
 | A800 | 分开收录 40 GB Active、80 GB PCIe 与 80 GB HGX 水冷配置。Lenovo 正文和规格表对 HBM 代际有分歧。未把系列首次销售报道日赋给具体选件。 | nv-a800、nv-a8s、nv-ha、nv-seck |
 | A30 | 24 GB HBM2、165 W，MIG 最多 4 个实例。FP64 通用和矩阵分别列出。 | nv-a30、nv-mig |
 | A40 | PCIe 48 GB ECC GDDR6，按 GA102 白皮书的 Boost 频率分开列出累加精度。 | nv-a40、nv-ga10 |
@@ -59,7 +68,7 @@ H800 和 H20 的封装另查[子系统属性](https://github.com/NVIDIA/gpu-admi
 | L4 | 24 GB AD104，72 W，PCIe 4.0 ×16。白皮书表 5 明列 FP8 稠密 242 和稀疏 485 TFLOP/s，保留原值。 | nv-ge、nv-l4、nv-dh1 |
 | L40 | 48 GB PCIe 版本，原厂表列稠密 FP8 362 TFLOP/s。 | nv-l40、nv-dl |
 | L40S | 功率上限 350 W。FP16、BF16 原表为 362.05 / 733 TFLOP/s，保留两项原值。 | nv-l40s、nv-dl4 |
-| H100 | SXM5 80 / 94 GB、PCIe 80 GB、NVL 94 GB。SXM5 94 GB 仅确认 MIG 表可查的属性。NVL 两卡容量 188 GB 不写进单卡字段。 | nv-h100、nv-hpc、nv-hpc2、nv-mig |
+| H100 | SXM5 80 / 94 GB、PCIe 80 GB、NVL 94 GB。SXM5 94 GB 的 HBM2e 记录限定在四路 HGX 的 PS 配置。NVL 两卡容量 188 GB 不写进单卡字段。 | nv-h100、nv-hpc、nv-hpc2、nv-mig |
 | H800 | SXM5 80 GB、PCIe 80 GB 和 NVL 94 GB 单列。PCIe 采用 Lenovo 修正的 FP64。NVL 的峰值栏待定。DeepSeek-V3 论文支持集群采用 H800 与 E4M3，但没有逐张板卡料号。 | nv-h8s、nv-h8xtra、nv-h20l、nv-ds |
 | H200 | SXM5 和 NVL 都为 141 GB HBM3e。NVL 使用桥接。整数行按 TOPS 归组，保留原网页误用 TFLOPS 的注记。 | nv-h200、nv-h2n、nv-mig |
 | H20 | 96 GB 的 GH100、CC 9.0 与 MIG 来自官方表。功耗、带宽、部分峰值取第三方补证。141 GB 由 232C 子系统确认 SXM，按 GH100 推导指令目标。 | nv-mig、nv-hcc、nv-h20l、nv-aa、nv-h20g |

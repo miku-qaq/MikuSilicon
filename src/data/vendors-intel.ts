@@ -7,7 +7,21 @@ const pdf = 'https://cdrdv2-public.intel.com/'
 const docs = 'https://docs.habana.ai/en/latest/'
 const bridge =
   'https://github.com/HabanaAI/gaudi-pytorch-bridge/blob/648445a904451aa3725189d760a91fbeede2a6bf/'
+const reviewed = '2026-12-29'
 export const intelSources = [
+  {
+    ...src(
+      'g3pcie-ett',
+      vendor,
+      'Enterprise Tech Tour September 2024 · Intel Gaudi 3',
+      pdf + '834416/Gaudi%203%20at%20ETT_9_15_24%20-%20Master%20version%209_15.pdf#page=7',
+      '834416 · 2024-09',
+      '第 6–8 页 · PCIe CEM、HL-338、四卡系统',
+      'HL-338 版本公开记录，128 GB HBM2e 与 600 W TDP',
+      '厂商会议报告',
+    ),
+    checked: reviewed,
+  },
   src(
     'g2launch',
     vendor,
@@ -355,6 +369,13 @@ export const intelDevices: Device[] = [
     vendor,
     family,
     id: 'gaudi3-pcie',
+    updated: reviewed,
+    documentedBy: '2024-09',
+    evidence: {
+      documentedBy: refs('g3pcie-ett'),
+      memory: refs('g3pcie', 'g3pcie-ett'),
+      power: refs('g3pcie', 'g3pcie-ett'),
+    },
     name: 'Gaudi 3',
     aliases: ['Intel Gaudi3', 'HL-338'],
     variant: 'HL-338 · PCIe',
@@ -364,7 +385,7 @@ export const intelDevices: Device[] = [
     uses: ['推理', '训练'],
     status: '已发布',
     summary:
-      '600 W PCIe 双槽卡。顶板把四卡连成一组，两组之间可经主机网卡与 RoCE 交换机连接。具体板卡频率和峰值待核实。',
+      '600 W PCIe 双槽卡。顶板把四卡连成一组，两组之间可经主机网卡与 RoCE 交换机连接。板卡时钟和峰值计算条件仍待核实。',
     memory: 128,
     memoryType: 'HBM2E',
     bandwidth: 3700,
@@ -385,10 +406,25 @@ export const intelDevices: Device[] = [
     research,
     peaks: [],
     support: gaudiCaps(3),
-    refs: refs('g3pcie', 'g3'),
+    notes: [
+      fact(
+        'FP8 披露范围',
+        '2024 年 9 月 HL-338 演示资料列出 1,835 TFLOP/s 的 FP8 峰值，未列明编码、稀疏条件或累加方式，暂不纳入同口径比较。',
+        'g3pcie-ett',
+      ),
+    ],
+    refs: refs('g3pcie', 'g3', 'g3pcie-ett'),
   },
 ]
 export const intelChanges: Change[] = [
+  {
+    id: 'gaudi3-pcie',
+    date: reviewed,
+    before: '缺少板卡时间及 FP8 披露记录',
+    after: '2024 年 9 月已有 HL-338 600 W 版的独立资料，另注 FP8 资料值',
+    reason: '厂商会议报告区分 HL-325L 与 HL-338。保留具体卡型资料，不用 OAM 峰值或上市时间替代。',
+    refs: refs('g3pcie-ett', 'g3pcie'),
+  },
   {
     id: 'gaudi3',
     date: verified,

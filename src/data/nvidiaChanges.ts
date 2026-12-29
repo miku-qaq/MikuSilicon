@@ -2,9 +2,57 @@ import type { Change } from '../model'
 import { checked } from './nvidiaSources'
 import { refs } from './nvidiaCapabilities'
 
-import { timelineChanges } from './nvidiaTimeline'
+import { timelineChecked, timelineChanges } from './nvidiaTimeline'
 export const changes: Change[] = [
   ...timelineChanges,
+  {
+    id: 'a800-active',
+    date: timelineChecked,
+    before: '只按设备号 20F6 标识',
+    after: '同时列出子系统号 180A',
+    reason: '相同设备号还出现在 40 GB PCIe 的 17A3 子系统中，用子系统号明确主动散热版。',
+    refs: refs('linux-ids', 'chips-525-53', 'chips-535-104-05'),
+  },
+  ...['a10', 'a30'].map((id) => ({
+    id,
+    date: timelineChecked,
+    before: '公布于 2021-04-21',
+    after: '公布于 2021-04-12',
+    reason: 'GTC 服务器平台公告明确说两款 GPU 于当天公布。4 月 21 日是后续 MLPerf 新闻稿的日期。',
+    refs: refs('a10-a30-gtc', 'd3'),
+  })),
+  {
+    id: 'a100-pcie-80',
+    date: timelineChecked,
+    before: '公布于 2021 年',
+    after: '公布于 2021-06-28',
+    reason: 'ISC 公告单列 A100 80 GB PCIe，区分 2020 年的 80 GB SXM 版。',
+    refs: refs('a100-80pcie-isc', 'a180pc'),
+  },
+  {
+    id: 'h100-pcie',
+    date: timelineChecked,
+    before: '公布于 2022 年',
+    after: '公布于 2022-03-22',
+    reason: 'Hopper 技术文章在同一天分列 PCIe 80 GB HBM2e 与 SXM5 80 GB HBM3。',
+    refs: refs('hop'),
+  },
+  {
+    id: 'b100',
+    date: timelineChecked,
+    before: '公布于 2024 年',
+    after: '公布于 2024-03-18',
+    reason: '联合公告明确列出拟提供的 B100。该日期不代表上市或供货。',
+    refs: refs('b100-gtc'),
+  },
+  {
+    id: 'h100-sxm-94',
+    date: timelineChecked,
+    before: '仅列容量和 MIG 规格',
+    after: '单列 HGX 四路 94 GB PS 配置的 HBM2e 记录',
+    reason: 'VBIOS 说明带有 PS 限定，不能外推给所有 94 GB 产品。',
+    refs: refs('h100-94-record', 'mig'),
+  },
   ...[
     'a800-sxm-80',
     'a800-pcie-80',

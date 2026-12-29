@@ -1,6 +1,7 @@
 import type { Device, Peak, Support } from '../model'
-import { publicRecords, timelineChecked } from './nvidiaTimeline'
+import { publicRecords } from './nvidiaTimeline'
 import { checked } from './nvidiaSources'
+import { changes } from './nvidiaChanges'
 import { f, refs, cuda } from './nvidiaCapabilities'
 export { sources } from './nvidiaSources'
 export { arches } from './nvidiaArches'
@@ -68,7 +69,7 @@ type RecordInput = Omit<
 const pciTargets: Record<string, [string, 'GA100' | 'GH100' | 'GB203', ...string[]]> = {
   'a800-sxm-80': ['20F3', 'GA100'],
   'a800-pcie-80': ['20F5 / 1799', 'GA100'],
-  'a800-active': ['20F6', 'GA100'],
+  'a800-active': ['20F6 / 180A', 'GA100'],
   'h800-pcie': ['2322 / 17A4', 'GH100', 'pci-slot'],
   'h800-sxm': ['2324 / 17A6、17A8', 'GH100', 'pci-slot'],
   'h800-nvl': ['233A / 183A', 'GH100'],
@@ -123,7 +124,7 @@ function record(d: RecordInput, cc?: string, ccSource?: string): Device {
   })
   return {
     vendor: 'NVIDIA',
-    updated: recordDate ? timelineChecked : checked,
+    updated: changes.reduce((latest, c) => (c.id === d.id && c.date > latest ? c.date : latest), checked),
     ...(recordDate ? { documentedBy: recordDate.month } : {}),
     uses: ai,
     status: '已发布',
@@ -480,6 +481,7 @@ const laptop = record({
   storage: [f('显存接口', '256 bit，ECC 仅覆盖直接访问 DRAM。')],
   peaks: [s('fp32', 49.8), sp('fp4', 1824, { note: p4 })],
   refs: refs('prol', 'd5'),
+  evidence: { date: refs('d5'), memory: refs('prol'), bandwidth: refs('prol'), power: refs('prol') },
 })
 const server = record(
   {
@@ -512,6 +514,7 @@ const server = record(
       ),
     ],
     refs: refs('p6s', 'mig', 'd5'),
+    evidence: { date: refs('d5'), memory: refs('p6s'), bandwidth: refs('p6s'), power: refs('p6s') },
   },
   '12.0',
   'mig',
@@ -663,6 +666,7 @@ const cpx = record({
     },
   ],
   refs: refs('rb'),
+  evidence: { date: refs('rb') },
 })
 const rubinUltra = record({
   id: 'rubin-ultra',
@@ -678,6 +682,7 @@ const rubinUltra = record({
     'GTC 2025 的路线图将 Rubin Ultra 列在 Rubin 一代，记为 16S HBM4e。该项用于追踪厂商规划，尚未按量产模组填写容量、功耗或指令。当前日期为路线图公开年份。',
   peaks: [],
   refs: refs('xr'),
+  evidence: { date: refs('xr') },
 })
 const b100 = record({
   id: 'b100',
@@ -687,7 +692,8 @@ const b100 = record({
   arch: 'blackwell',
   role: dc,
   status: '已公布',
-  date: '2024',
+  date: '2024-03-18',
+  evidence: { date: refs('b100-gtc') },
   summary:
     'AWS 与 NVIDIA 的 GTC 公告曾将 B100 Tensor Core GPU 列为计划提供的选项。已核实的 P6-B200 实例及现行 HGX 规格使用 B200。未确认同名 B100 实际交付或正式取消，保留其历史条目。',
   compute: [
@@ -808,7 +814,14 @@ const h100pcie = record(
     arch: 'hopper',
     chip: 'GH100',
     role: dc,
-    date: '2022',
+    date: '2022-03-22',
+    evidence: {
+      date: refs('hop'),
+      memory: refs('hop', 'hpc'),
+      memoryType: refs('hop', 'hpc'),
+      power: refs('hpc', 'hpc2'),
+      bandwidth: refs('hpc2'),
+    },
     summary:
       'H100 80 GB PCIe 使用 HBM2e。与 80 GB SXM5 版本相比，启用的 SM 数更少，显存带宽和功率上限也较低。NVL 94 GB 另列。',
     memory: 80,
@@ -851,6 +864,13 @@ const h100sxm94 = record(
     summary:
       'MIG 产品表单列了 94 GB 的 H100 SXM5。该项与同容量的 H100 NVL PCIe 分列，暂不挪用 PCIe 的功率、峰值和互联。',
     memory: 94,
+    storage: [
+      f(
+        '四路 HGX 配置',
+        '525.105.17 驱动说明把 94 GB SXM5 的 PS 配置标为 HBM2e。其他配置的显存类型待核实。',
+        'h100-94-record',
+      ),
+    ],
     peaks: [],
     compute: [f('MIG', '最多 7 个实例。', 'mig')],
     refs: refs('mig'),
@@ -871,7 +891,6 @@ const h800s = record({
   arch: 'hopper',
   variant: 'SXM5 · 80 GB',
   role: dc,
-  date: '2023',
   summary:
     'NVIDIA vGPU 列表确认有 H800 SXM5 80 GB，DeepSeek-V3 则记录了基于 H800 的混合精度训练。功耗、带宽由第三方板卡库补充，未将 H100 的峰值直接套用。',
   memory: 80,
@@ -919,7 +938,6 @@ function h800(nvl: boolean) {
     family: 'Hopper',
     arch: 'hopper',
     role: dc,
-    date: '2023',
     variant: nvl ? 'NVL PCIe · 94 GB' : 'PCIe · 80 GB',
     summary: nvl
       ? '该版本在 Lenovo 资料中有独立料号与 94 GB HBM3 配置，详细峰值列标为 TBD。不能沿用 80 GB PCIe 或 H100 NVL 的数据。'
@@ -1152,7 +1170,7 @@ function a100(memory: number, pcieBoard: boolean) {
   const bus = pcieBoard ? 'PCIe' : 'SXM4'
   const bw = large ? (pcieBoard ? 1935 : 2039) : 1555
   const watts = pcieBoard ? (large ? 300 : 250) : 400
-  const release = pcieBoard ? (large ? 'a180pc' : 'aa1') : large ? 'da80' : 'amp'
+  const release = pcieBoard ? (large ? 'a100-80pcie-isc' : 'aa1') : large ? 'da80' : 'amp'
   const sources = refs('a100', 'amp', 'mig', ...(large ? ['da80'] : []), ...(pcieBoard ? [release] : []))
   return record(
     {
@@ -1164,7 +1182,7 @@ function a100(memory: number, pcieBoard: boolean) {
       role: dc,
       family: 'A 系列',
       aliases: ['A100 ' + memory + 'GB', 'A100 ' + bus],
-      date: pcieBoard ? (large ? '2021' : '2020-06-22') : large ? '2020-11-16' : '2020-05-14',
+      date: pcieBoard ? (large ? '2021-06-28' : '2020-06-22') : large ? '2020-11-16' : '2020-05-14',
       summary:
         'A100 ' +
         bus +
@@ -1227,8 +1245,9 @@ function a100(memory: number, pcieBoard: boolean) {
           ? [
               f(
                 '时间范围',
-                '80 GB 系列于 2020 年公布，PCIe 版的公开产品简报始于 2021 年。此处仅列该版可核实的公开年份。',
+                '80 GB 系列于 2020 年公布。2021 年 6 月 28 日的 ISC 公告单独列出了 PCIe 版。',
                 'da80',
+                'a100-80pcie-isc',
                 'a180pc',
               ),
             ]
@@ -1332,7 +1351,7 @@ function a30() {
       family: 'A 系列',
       arch: 'ampere',
       role: dc,
-      date: '2021-04-21',
+      date: '2021-04-12',
       chip: 'GA100',
       summary:
         'A30 在 165 W 的 TDP 下提供 24 GB HBM2 与 FP64 Tensor Core。它适合混合推理和计算任务，MIG 可将 GPU 划分为最多四个实例。',
@@ -1354,8 +1373,8 @@ function a30() {
         ...pair('int8', 330, 661),
         ...pair('int4', 661, 1321),
       ],
-      refs: refs('a30', 'mig', 'd3'),
-      evidence: { date: refs('d3'), chip: refs('mig'), peaks: refs('a30') },
+      refs: refs('a30', 'mig', 'a10-a30-gtc'),
+      evidence: { date: refs('a10-a30-gtc'), chip: refs('mig'), peaks: refs('a30') },
     },
     '8.0',
     'mig',
@@ -1526,7 +1545,7 @@ function volta(memory: number, pcieBoard: boolean) {
       family: 'Tesla',
       role: dc,
       chip: 'GV100',
-      date: large ? '2018-03-27' : pcieBoard ? '2017' : '2017-05-10',
+      ...(large || !pcieBoard ? { date: large ? '2018-03-27' : '2017-05-10' } : {}),
       summary:
         'V100 将第一代 Tensor Core 用于 FP16 混合精度矩阵计算。' +
         (large ? '32 GB 版本主要扩充 HBM2 容量，未同时翻倍带宽。' : '16 GB 为首批容量。') +
@@ -1548,7 +1567,10 @@ function volta(memory: number, pcieBoard: boolean) {
         }),
       ],
       refs: refs('v100', 'v11', large ? 'v32a' : pcieBoard ? 'vpc' : 'dv'),
-      evidence: { date: refs(large ? 'v32a' : pcieBoard ? 'vpc' : 'dv'), peaks: refs('v100', 'v11') },
+      evidence: {
+        ...(large || !pcieBoard ? { date: refs(large ? 'v32a' : 'dv') } : {}),
+        peaks: refs('v100', 'v11'),
+      },
     },
     '7.0',
   )
@@ -1646,7 +1668,7 @@ const a10 = record(
     arch: 'ampere',
     role: dc,
     uses: ['推理', '图形'],
-    date: '2021-04-21',
+    date: '2021-04-12',
     summary:
       'A10 将视频、图形和 AI 推理放入一张全高全长单槽卡。它与同日发布的 A30 都配备 24 GB 显存，A10 使用 GDDR6，计算能力为 8.6。',
     memory: 24,
@@ -1668,8 +1690,8 @@ const a10 = record(
       ...pair('int8', 250, 500),
       ...pair('int4', 500, 1000),
     ],
-    refs: refs('a10', 'd3'),
-    evidence: { date: refs('d3'), peaks: refs('a10') },
+    refs: refs('a10', 'a10-a30-gtc'),
+    evidence: { date: refs('a10-a30-gtc'), peaks: refs('a10') },
   },
   '8.6',
 )
@@ -1989,4 +2011,4 @@ export const devices: Device[] = [
   pascal(16, true),
   pascal(12, true),
 ]
-export { changes } from './nvidiaChanges'
+export { changes }

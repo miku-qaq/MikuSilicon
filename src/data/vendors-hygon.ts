@@ -9,7 +9,101 @@ const dev = 'https://developer.sourcefind.cn/'
 const release = dev + 'category/dynamics/detail?post_id='
 const cookbook = 'https://github.com/HYGON-AI/inference-cookbook-das/blob/main/docs/model-deployment/vllm/'
 const z100lRepo = 'https://github.com/sibadaaa/z100-vllm/blob/93c65b1263b767750a04b54a25d6b905a0ca43b0/'
+const audited = '2026-12-29'
+const timeSources = [
+  src(
+    'h-ihep-date',
+    '中科院高能物理研究所',
+    '第十四届全国粒子物理学术会议 · 高能物理领域计算资源和建设',
+    'https://indico.ihep.ac.cn/event/21331/contributions/160960/',
+    '2024-08-13',
+    '齐法制报告及其演示稿附件',
+    '对应报告第 30 页的 Z100 与 K100，报告日期仅标明当时已有资料',
+    '会议日程',
+  ),
+  src(
+    'h-bupt',
+    '北京邮电大学超算平台用户论坛',
+    '芯片用途',
+    'https://scc.bupt.edu.cn/forum/d/563',
+    '2024-11-17 修订',
+    '平台测试回复，K100_AI，显存 64GB',
+    '按回复元数据的编辑月份记录，不能据此推断 JuZhou 实验集群的部署日期或其他硬件参数',
+    '平台部署资料',
+  ),
+  src(
+    'h-gznu',
+    '贵州师范大学网络空间安全学院',
+    '基于国产化算力的 DeepSeek 模型部署上线',
+    'https://cyber.gznu.edu.cn/info/1161/2481.htm',
+    '2025-03-05',
+    '实验室自有 Z100L 上的 DeepSeek 部署',
+    '2 月实施，3 月公开。未确认底层计算指令',
+    '平台部署资料',
+  ),
+  src(
+    'h-ihep-bw',
+    '中国政府采购网',
+    '中国科学院高能物理研究所数据中心计算设备及制冷系统采购项目中标公告',
+    'https://www.ccgp.gov.cn/cggg/zygg/zbgg/202602/t20260204_26148974.htm',
+    '2026-02-04',
+    'GPU 并行运算服务器 2，X7950H0',
+    '明确列出 Hygon BW1000 64G OAM 八卡模组，未据此认定交付日期',
+    '采购公告',
+  ),
+  src(
+    'h-rune',
+    'RUNE',
+    'DCU 驱动安装',
+    'https://docs.poxiaoshi.cn/ecosystem/hygon/driver-runtime/',
+    '2026-09-17 修订',
+    '驱动版本对应关系与 VBIOS 推荐表',
+    '按页面 dateModified 元数据记录 BW150 和 BW10，型号另与光合开发指南交叉核对',
+    '软件文档',
+  ),
+  src(
+    'h-bw96',
+    'HYGON-AI',
+    'Step-5-Preview on vLLM · BW1100 96G',
+    'https://github.com/HYGON-AI/inference-cookbook-das/blob/2b1648c61ca51be3871be9a18993052a5b2693a2/docs/model-deployment/vllm/step5.md',
+    '2b1648c · 2026-11-20',
+    '变更 #707 · Step-5-Preview Channel FP8 部署表',
+    'IFB 单独列出 BW1100 96G，Prefill 和 Decode 另列 144GB，未证明硬件原生编码',
+    '厂商部署资料',
+  ),
+  src(
+    'h-bw144',
+    'HYGON-AI',
+    'Step-5-Preview on vLLM · BW1100 144GB',
+    'https://github.com/HYGON-AI/inference-cookbook-das/blob/a09845340979473d0663be2306e842476dbcfe80/docs/model-deployment/vllm/step5.md',
+    'a098453 · 2026-10-30',
+    '变更 #597 · Step-5-Preview Channel FP8 部署表',
+    'IFB、Prefill 和 Decode 三种单机八卡配置均明确标注 BW1100 144GB',
+    '厂商部署资料',
+  ),
+  src(
+    'h-bw-capacity',
+    'HYGON-AI',
+    'DeepSeek-V4 on SGLang · 硬件显存列',
+    'https://github.com/HYGON-AI/inference-cookbook-das/blob/f8c6740a57c89bc6ef8b69cecfd1213a593b6539/docs/model-deployment/sglang/deepseek-v4.md',
+    'f8c6740 · 2026-12-06（北京时间）',
+    '变更 #759 · DeepSeek-V4-Flash Channel INT8 W8A8 部署表',
+    'SGLang 0.5.18 的 BW100 和 BW1000 单独列出，均标注 64G。仅用于核对型号和显存',
+    '厂商部署资料',
+  ),
+  src(
+    'h-moark',
+    '模力方舟',
+    '海光 BW1000',
+    'https://moark.com/docs/compute/clusters_gpu/hygon_gpu',
+    '2026-12 核验',
+    '第 1 节 产品概述',
+    '云平台公布的 64 GB 部署规格，典型功耗为近似值，未查到厂商数据手册',
+    '平台部署资料',
+  ),
+].map((source) => ({ ...source, checked: audited }))
 export const hygonSources = [
+  ...timeSources,
   src(
     'hytlass',
     sf,
@@ -304,10 +398,24 @@ const deployment = (name: string, memory: number): Support => {
     { operation: '模型推理', software: 'vLLM ' + v, input: 'BF16' },
   )
 }
-const core = { vendor, family } as const
+// Match dated records to the specific board and capacity; family-level dates remain separate.
+const history: Record<string, [string, string, ...string[]]> = {
+  z100: ['2024-08', 'ihep', 'h-ihep-date'],
+  k100: ['2024-08', 'ihep', 'h-ihep-date'],
+  'k100-ai': ['2024-11', 'h-bupt'],
+  z100l: ['2025-03', 'h-gznu'],
+  bw1000: ['2026-02', 'h-ihep-bw'],
+  bw150: ['2026-09', 'h-rune', 'dcu-guide'],
+  bw10: ['2026-09', 'h-rune', 'dcu-guide'],
+  'bw1100-96': ['2026-11', 'h-bw96'],
+  bw1100: ['2026-10', 'h-bw144'],
+  bw100: ['2026-12', 'h-bw-capacity', 'h-qwen'],
+}
+const core = { vendor, family, updated: audited } as const
 const dcu1: Device = {
   ...core,
   id: 'dcu-1',
+  evidence: { supply: refs('ipo') },
   arch: 'dcu-gen1',
   name: '深算一号',
   variant: '8100 · 系列上限',
@@ -341,6 +449,7 @@ const dcu1: Device = {
 const dcu2: Device = {
   ...core,
   id: 'dcu-2',
+  evidence: { date: refs('dc2launch') },
   arch: 'dcu-gen2',
   name: '深算二号',
   variant: '代际记录',
@@ -376,6 +485,7 @@ const dcu2: Device = {
 const dcu3: Device = {
   ...core,
   id: 'dcu-3',
+  evidence: { supply: refs('dc3') },
   arch: 'dcu-gen3',
   name: '深算三号',
   variant: '代际记录',
@@ -401,6 +511,7 @@ const dcu3: Device = {
 const dcu4: Device = {
   ...core,
   id: 'dcu-4',
+  evidence: { date: refs('dc4') },
   name: '深算四号',
   variant: 'DCU-4G · 工程样片',
   arch: 'dcu-gen4',
@@ -499,7 +610,7 @@ const bw = (name: string, memory: number): Device => {
   const first = name === 'BW1000',
     upgrade = name === 'BW1100',
     small = name === 'BW100'
-  const intExample = memory !== 144
+  const tp8Inference = memory !== 144
   const id = name.toLowerCase() + (memory === 96 ? '-96' : '')
   const info = first
     ? '深算三号已有公开集群部署的型号，支持通过交换设备进行卡间互联。'
@@ -509,9 +620,11 @@ const bw = (name: string, memory: number): Device => {
   const int8 = cap(
     'int8',
     'conditional',
-    'DeepSeek-V4-Flash Channel INT8 W8A8 使用 8 卡，TP8EP8 配置。仅确认软件路径。',
+    tp8Inference
+      ? 'DeepSeek-V4-Flash Channel INT8 W8A8 使用 8 卡，TP8EP8 配置。仅确认软件路径。'
+      : 'DeepSeek-V4-Flash-0731 Channel INT8 W8A8 使用 8 卡，DP8EP8 配置。仅确认软件路径。',
     ['h-dsv4'],
-    { operation: '模型推理', software: 'vLLM 0.28.1' },
+    { operation: '模型推理', software: 'vLLM 0.28.1 · 8 卡 ' + (tp8Inference ? 'TP8EP8' : 'DP8EP8') },
   )
   const int4 = cap(
     'int4',
@@ -526,7 +639,7 @@ const bw = (name: string, memory: number): Device => {
     },
   )
   const numeric = upgrade
-    ? ['fp16', 'fp32', 'tf32', ...(intExample ? [] : ['int8'])].map((format) =>
+    ? ['fp16', 'fp32', 'tf32', 'int8'].map((format) =>
         cap(
           format,
           'conditional',
@@ -549,6 +662,20 @@ const bw = (name: string, memory: number): Device => {
     summary: info + ' 容量来自 HYGON-AI 的公开部署表，代表一组可核对的配置，未假定同名卡具有唯一容量。',
     memory,
     link: first ? 'Switch 卡间互联' : undefined,
+    ...(first
+      ? {
+          storage: [
+            fact(
+              '平台配置',
+              '模力方舟列出 64 GB HBM2e 和 1.6 TB/s 显存带宽，适用于该平台的机型。',
+              'h-moark',
+            ),
+          ],
+          specs: [
+            fact('典型功耗', '模力方舟给出约 300 W。未确认板卡功耗上限，故不用于功耗排名。', 'h-moark'),
+          ],
+        }
+      : {}),
     software: [dtk, driver, ...(small ? [] : [das, ...(upgrade ? [] : [tilelang])])],
     compute: upgrade
       ? [
@@ -582,7 +709,7 @@ const bw = (name: string, memory: number): Device => {
         : []),
       ...numeric,
       ...(first ? declared(['fp64', 'fp32', 'fp16', 'tf32'], 'BW1000 集群上线资料', 'bw1000') : []),
-      ...(intExample ? [int8] : []),
+      int8,
       ...(small ? [] : [fp8Unknown()]),
     ],
     refs: refs(
@@ -590,7 +717,7 @@ const bw = (name: string, memory: number): Device => {
       'dcu-guide',
       ...(first ? ['bw1000', 'dcu-products'] : upgrade ? ['das', 'dtk'] : []),
     ),
-    evidence: { memory: refs('h-qwen') },
+    evidence: { memory: refs('h-qwen', ...(first ? ['h-ihep-bw', 'h-moark'] : [])) },
   }
 }
 const tilelang = fact(
@@ -715,6 +842,11 @@ const otherDcu: Device[] = ['Z100', 'Z100L', 'K100', 'BW150', 'BW10'].map((name)
     research: zl
       ? [
           fact(
+            '贵州师范大学部署',
+            '实验室于 2025 年 2 月使用 Z100L 本地部署两种 FP16 模型，3 月公开。未说明所用指令、累加格式或单卡功耗。',
+            'h-gznu',
+          ),
+          fact(
             '四卡推理记录',
             '作者报告四张 Z100L 各有 60 CU、32 GiB，以 TP4 运行。该项目采用查表与点积模拟 FP8，模型名中的 FP8 不能证明原生计算。尚未独立复现。',
             'z100l-exp',
@@ -760,7 +892,12 @@ export const hygonDevices: Device[] = [
   bw('BW1100', 96),
   bw('BW100', 64),
   ...otherDcu,
-]
+].map((d) => {
+  const record = history[d.id]
+  if (!record) return d
+  const [documentedBy, ...ids] = record
+  return { ...d, documentedBy, evidence: { ...d.evidence, documentedBy: refs(...ids) } }
+})
 export const hygonArches: Arch[] = [
   {
     vendor,
@@ -850,6 +987,38 @@ export const hygonArches: Arch[] = [
   },
 ]
 export const hygonChanges: Change[] = [
+  ...Object.entries(history).map(([id, [month, ...ids]]) => ({
+    id,
+    date: audited,
+    before: '缺少变体级时间参考',
+    after: month + ' 已有公开记录，独立发布日仍待核实',
+    reason: '按具体型号和已列容量查证。会议、平台、采购或软件资料的日期仅用于说明当时已有记录。',
+    refs: refs(...ids),
+  })),
+  ...[dcu1, dcu2, dcu3, dcu4].map((d) => ({
+    id: d.id,
+    date: audited,
+    before: '代际时间使用词条通用来源',
+    after: (d.date ? '发布 ' + d.date : '供货 ' + d.supply) + ' 的来源单独列出',
+    reason: '逐项区分公布、上市和供货日期，保留原有时间粒度。',
+    refs: d.evidence?.date ?? d.evidence?.supply ?? d.refs,
+  })),
+  {
+    id: 'bw1000',
+    date: audited,
+    before: '未记录具体平台的存储和功耗说明',
+    after: '补充模力方舟 64 GB HBM2e、1.6 TB/s 及约 300 W 典型功耗',
+    reason: '仅作为该平台的配置补充，未确认该参数对其他部署是否适用。',
+    refs: refs('h-moark'),
+  },
+  ...['bw1100', 'bw1100-96'].map((id) => ({
+    id,
+    date: audited,
+    before: 'INT8 仅列一种操作',
+    after: '分开记录卷积和八卡模型推理的 INT8 条件',
+    reason: 'DTK 优化说明与部署表涉及不同操作，按容量保留 TP8EP8 与 DP8EP8 的区别。',
+    refs: refs('dtk', 'h-dsv4'),
+  })),
   {
     id: 'bw100',
     date: verified,

@@ -153,7 +153,7 @@ const entries: [string, string, string, string, string, string?, string?][] = [
     'Tesla V100 PCIe Product Brief',
     'https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-product-literature/Tesla-V100-PCIe-Product-Brief.pdf#page=8',
     'PB-08744-001 v03 · 2017-10',
-    '16 GB，表 2',
+    '第 2 页文档修订历史和表 2 的 16 GB 配置',
   ],
   [
     't4sp',
@@ -547,7 +547,7 @@ const entries: [string, string, string, string, string, string?, string?][] = [
     'NVIDIA Introduces A30 and A10 GPUs',
     'https://nvidianews.nvidia.com/news/nvidia-sets-ai-inference-records-introduces-a30-and-a10-gpus-for-enterprise-servers',
     '2021-04-21',
-    'A30、A10 发布',
+    'A30、A10 的 MLPerf 推理结果',
   ],
   [
     'a40',
@@ -979,7 +979,7 @@ const base: Source[] = entries.map(
     section,
     org,
     kind,
-    checked,
+    checked: ['vpc', 'd3', 'hop'].includes(id) ? '2026-12-29' : checked,
   }),
 )
 export const sources = [...base, ...timelineSources]

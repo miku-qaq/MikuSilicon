@@ -1,8 +1,15 @@
 # 昇腾、深算与其他厂商调查记录
 
-截至 2026-12-28，非 NVIDIA 部分包含 8 家厂商、65 条硬件记录、35 个架构与路线图节点、381 条操作能力、214 条理论峰值、121 条资料和 17 条修订。硬件记录包括系列、单芯片、模组、设备配置与规划产品，不能当作在售型号总数。NVIDIA 另见[逐项调查记录](nvidia.md)。
+截至 2026-12-29，非 NVIDIA 部分包含 8 家厂商、65 条硬件记录、35 个架构与路线图节点、591 条操作能力、214 条理论峰值、177 条资料和 81 条修订。硬件记录包括系列、单芯片、模组、设备配置与规划产品，不能当作在售型号总数。NVIDIA 另见[逐项调查记录](nvidia.md)。
 
 调查以公开资料为依据，未使用私人工作簿中的参数。下表中的标识用于站内路径 `/hardware/<id>`。详细版本、证据定位与核验日期在各厂商模块的 Source 中，来源标识统一加 `v-` 前缀。正文中的设备名、峰值和能力表分别提供证据入口。
+
+## v2.1.4 重点复核
+
+- [Atlas 200I A2 用户指南表 3-1](https://www.hiascend.com/doc_center/source/zh/Atlas%20200I%20A2/24.1.RC3/intro/userguide/Atlas%20200I%20A2%20%E5%8A%A0%E9%80%9F%E6%A8%A1%E5%9D%97%20%E7%94%A8%E6%88%B7%E6%8C%87%E5%8D%97.pdf#page=14)中 20 TOPS 的 12、8、4 GB 依次为 25、24.5、23.2 W，8 TOPS 的 4 GB 为 21 W。910B1 至 B4 的 2022-11 只说明版本标识已见于源码。容量与软件条件另引实测或产品资料。
+- 海光 10 个板卡条目的时间取自具名资料。相同芯片的不同容量逐项对照历史文档。平台典型功耗只放在对应说明里。
+- AMD 的上市依据取具体产品页的 Launch Date，公告和预告回到对应配置。例如 [MI325X 预告](https://ir.amd.com/news-events/press-releases/detail/1201/amd-accelerates-pace-of-data-center-ai-innovation-and-leadership-with-expanded-amd-instinct-gpu-roadmap)的 288 GB 与[实际版本](https://ir.amd.com/news-events/press-releases/detail/1220/amd-delivers-leadership-ai-performance-with-amd-instinct-mi325x-accelerators)的 256 GB 分开。
+- Gaudi 3 PCIe、BR100 和 BR2xx 有可追溯的资料月份。MTT S5000 可核实集群投入使用的年份。各款依据见[逐项核对表](catalog-audit.md)。
 
 ## 华为昇腾
 
@@ -13,7 +20,7 @@
 | 310       | `ascend-310`，2018 年，初代达芬奇推理芯片，INT8 16 TOPS、8 W                                     | 芯片额定能力，不推算多芯板卡吞吐                                                                                                                                                                                                                                                                                     |
 | 310P      | `ascend-310p`，Atlas 300I Pro，24 GB LPDDR4X、204.8 GB/s、最高 72 W                              | 对照 [Atlas 300I Pro 技术规格](https://e.huawei.com/cn/products/computing/ascend/atlas-300-ai)，限定该卡型                                                                                                                                                                                                           |
 | 310B      | `ascend-310b-12g-20t`、`ascend-310b-8g-20t`、`ascend-310b-4g-20t`、`ascend-310b-4g-8t`           | [Atlas 200I A2](https://www.hiascend.com/zh/hardware/accelerator-module-A2) 分容量、算力两维，功耗采用模块典型值                                                                                                                                                                                                     |
-| 910       | `ascend-910`，2019 年发布。保留 910A 搜索别名                                                    | [厂商架构论文](https://www-file.huawei.com/admin/asset/v1/pro/view/6ca306adab0a4852bacffce25f5573ec.pdf) 的 TDP 300 W 与[年报第 36 页](https://www-file.huawei.com/dam/asset/view/73ae04576aa24d37bc9977418506f265.pdf#page=36) 达规格时的 310 W 分列                                                                |
+| 910       | `ascend-910`，2018 年公布，2019 年发布。保留 910A 搜索别名                                                    | [厂商架构论文](https://www-file.huawei.com/admin/asset/v1/pro/view/6ca306adab0a4852bacffce25f5573ec.pdf) 的 TDP 300 W 与[年报第 36 页](https://www-file.huawei.com/dam/asset/view/73ae04576aa24d37bc9977418506f265.pdf#page=36) 达规格时的 310 W 分列                                                                |
 | 910B 系列 | `ascend-910b1`、`ascend-910b2`、`ascend-910b3`、`ascend-910b4`，实验容量依次为 64、64、64、32 GB | B1 参照 [TurboGR](https://arxiv.org/pdf/2605.13433)，B2 参照 [TongGuOCR](https://www.nature.com/articles/s40494-026-03097-z_reference.pdf)，B3、B4 参照 [DualMap](https://arxiv.org/pdf/2602.06502)。仅给 B3 录入 [AscSpMM](https://arxiv.org/pdf/2611.11823) 指明的参数。不得把未注明后缀的 24 核数据复制给整个系列 |
 | 910C      | `ascend-910c`，CloudMatrix384 的双 Die 128 GB 配置                                               | [论文 v1](https://arxiv.org/pdf/2506.12708v1) 列出型号与单 Die 数字，[修订稿](https://arxiv.org/pdf/2506.12708) 改用泛称。约 752 TFLOP/s 按 376 × 2 计算。外部 UB 带宽和封装内跨 Die 带宽独立                                                                                                                        |
 | 950PR     | `ascend-950pr`，芯片上限 128 GB、1.6 TB/s。另有 `atlas-350`，PCIe 标卡 112 GB、1.4 TB/s          | [Atlas 350 上市活动](https://www.hiascend.com/activities/dynamic-news/20260320-3) 对应 2026-03-20。板卡的 Cube 与 Vector 合计值不当作单独矩阵峰值                                                                                                                                                                    |

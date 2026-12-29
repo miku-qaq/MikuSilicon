@@ -7,7 +7,47 @@ const cann91 = cann + 'document/detail/en/CANNCommunityEdition/910/API/'
 const ascendC91 = cann91 + 'ascendcopapi/docs/en/api/SIMD-API/basic_api/'
 const huawei = 'https://www.huawei.com/cn/news/'
 const orig = 'https://www-file.huawei.com/admin/asset/v1/pro/view/'
+const reviewed = '2026-12-29'
+const reviewedSource = (...params: Parameters<typeof src>) => ({ ...src(...params), checked: reviewed })
 export const huaweiSources = [
+  reviewedSource(
+    'asc-200-guide',
+    vendor,
+    'Atlas 200I A2 加速模块用户指南',
+    'https://www.hiascend.com/doc_center/source/zh/Atlas%20200I%20A2/24.1.RC3/intro/userguide/Atlas%20200I%20A2%20%E5%8A%A0%E9%80%9F%E6%A8%A1%E5%9D%97%20%E7%94%A8%E6%88%B7%E6%8C%87%E5%8D%97.pdf#page=12',
+    '24.1.RC3 · 06 · 2024-11-29',
+    '表 3-1，各容量档的硬件基本规格',
+    '分别列出三款 20 TOPS 和一款 8 TOPS 的核心频率、内存位宽与典型功耗',
+  ),
+  reviewedSource(
+    'asc-300-catalog',
+    '全爱科技',
+    '嵌入式智能计算解决方案宣传册',
+    'https://quanai200dk-1258994165.cos.ap-shanghai.myqcloud.com/%E4%BA%A7%E5%93%81%E5%AE%A3%E4%BC%A0%E8%B5%84%E6%96%99/%E4%BA%A7%E5%93%81%E5%AE%A3%E4%BC%A0%E8%B5%84%E6%96%99/%E5%85%A8%E7%88%B1%E7%A7%91%E6%8A%80%E5%B5%8C%E5%85%A5%E5%BC%8F%E6%99%BA%E8%83%BD%E8%AE%A1%E7%AE%97%E8%A7%A3%E5%86%B3%E6%96%B9%E6%A1%88%E5%AE%A3%E4%BC%A0%E5%86%8C2022-2.pdf#page=11',
+    '2022 年版',
+    'Atlas 300I Pro 推理卡技术规格',
+    '24 GB LPDDR4X、204.8 GB/s、最大 72 W。按产品手册版本年份记载。',
+    '整机商文档',
+  ),
+  reviewedSource(
+    'asc-soc-2022',
+    'Ascend',
+    'Ascend PyTorch · SoC 版本表',
+    'https://github.com/Ascend/pytorch/blob/27c2d44b4c8eb8fa4f9e2eb41ab5f7c77ec9c5e2/torch_npu/csrc/core/npu/NpuVariables.cpp#L37-L40',
+    '27c2d44 · 2022-11-24',
+    'NpuVariables.cpp 第 37–40 行',
+    '逐一记录 Ascend910B1、B2、B3、B4 版本名。源码没有说明容量或商品交付时间。',
+    '开源项目源码',
+  ),
+  reviewedSource(
+    'asc-hc18',
+    vendor,
+    '华为技术 · 第 81 期',
+    'https://www-file.huawei.com/dam/asset/view/40da12f818bb4804b997d263b6b4d20a.pdf#page=8',
+    '2018-12',
+    '2018 年 10 月 10 日华为全联接大会演讲，印刷页 4–7',
+    '昇腾 310 与 910 的公布，后者正式发布年份另见华为 2025 年回顾',
+  ),
   src(
     'hc25',
     vendor,
@@ -748,6 +788,15 @@ const high = (dt: boolean): Device => {
 
 const atlas350: Device = {
   id: 'atlas-350',
+  updated: reviewed,
+  evidence: {
+    date: refs('a350launch'),
+    launch: refs('a350launch'),
+    memory: refs('a350'),
+    power: refs('a350'),
+    bandwidth: refs('a350'),
+    duplexGBs: refs('a350'),
+  },
   vendor,
   name: '昇腾 950PR',
   variant: 'Atlas 350 · 112 GB',
@@ -807,6 +856,8 @@ const future: Device[] = (['960DT', '960PR', '970', '980'] as const).map((suffix
   variant: '芯片规划',
   arch: i < 2 ? 'ascend-960' : 'ascend-' + suffix,
   status: '路线图',
+  updated: reviewed,
+  evidence: { date: refs(i === 2 ? 'hc25' : 'hc26'), expected: refs('hc26') },
   date: i === 2 ? '2025-09-18' : '2026-09-17',
   expected: ['2027 Q1 就绪', '2027 Q3 就绪', '2028 年规划', '2029 年规划'][i],
   role: '数据中心 AI',
@@ -814,7 +865,9 @@ const future: Device[] = (['960DT', '960PR', '970', '980'] as const).map((suffix
   summary:
     i < 2
       ? '960 系列在 2026 年路标中已拆分为 DT 与 PR。就绪时间属于规划，尚不能证明发售或规模部署，也不能据此分摊 4096 卡超节点的规格。'
-      : '华为在 2026 年大会公布的后续芯片计划。年度目标可能调整，尚无足够依据为确切 SKU 赋予单卡数值。',
+      : i === 2
+        ? '2025 年全联接大会公布 970 规划。2026 年重申 2028 年推出，实际上市和单卡参数待确认。'
+        : '2026 年全联接大会公布 980 规划。目标为 2029 年推出，实际上市和单卡参数待确认。',
   support:
     i < 2
       ? [
@@ -895,6 +948,19 @@ const bVariants: Device[] = bInfo.map(([ref, work, blurb], idx) => {
   const scope = 'CANN 文档以整机产品组为条件。'
   return {
     id: 'ascend-' + part.toLowerCase(),
+    updated: reviewed,
+    documentedBy: '2022-11',
+    specs: [
+      fact(
+        '时间口径',
+        '2022 年 11 月的 Ascend PyTorch 源码已列出 ' +
+          part +
+          ' 版本名。容量取自后续实验记录，不能据此推断该容量配置的上市时间。',
+        'asc-soc-2022',
+        ref,
+        ...(idx < 2 ? ['b12'] : []),
+      ),
+    ],
     name: '昇腾 910B',
     vendor,
     variant: part + ' · ' + mem + ' GB',
@@ -913,7 +979,7 @@ const bVariants: Device[] = bInfo.map(([ref, work, blurb], idx) => {
       blurb +
       ' 910B 各后缀的核数和带宽有差异，比较时请核对具体后缀。',
     memory: mem,
-    memoryType: idx === 0 ? undefined : 'HBM',
+    memoryType: 'HBM',
     bandwidth: idx === 2 ? 1600 : undefined,
     link: idx === 3 ? 'HCCS' : undefined,
     compute: [
@@ -956,20 +1022,33 @@ const bVariants: Device[] = bInfo.map(([ref, work, blurb], idx) => {
         ? [peak('fp16', 313, true, 'spmm', 'AscSpMM 所列 910B3 单卡 FP16 峰值；无稀疏加成说明。')]
         : [],
     refs: refs(ref, 'hc25', 'b4', ...(idx < 2 ? ['b12'] : idx === 2 ? ['spmm'] : ['mc'])),
-    evidence: { memory: refs(ref), ...(idx === 2 ? { bandwidth: refs('spmm') } : {}) },
+    evidence: {
+      documentedBy: refs('asc-soc-2022', ref, ...(idx < 2 ? ['b12'] : [])),
+      memory: refs(ref, ...(idx < 2 ? ['b12'] : [])),
+      memoryType: refs(ref),
+      ...(idx === 2 ? { bandwidth: refs('spmm') } : {}),
+    },
   }
 })
 
 const edge: Device[] = [
-  [12, 20],
-  [8, 20],
-  [4, 20],
-  [4, 8],
-].map(([memory, tops]) => {
+  [12, 20, 25, 96, 4266],
+  [8, 20, 24.5, 64, 4266],
+  [4, 20, 23.2, 64, 4266],
+  [4, 8, 21, 64, 3200],
+].map(([memory, tops, power, bits, rate]) => {
   const spec = (format: string, value: number) =>
     peak(format, value, true, 'a200', '单模块 AI 算力标称值，未分列累加类型或疏密。')
   return {
     id: 'ascend-310b-' + memory + 'g-' + tops + 't',
+    updated: reviewed,
+    documentedBy: '2024-11',
+    evidence: {
+      documentedBy: refs('asc-200-guide'),
+      power: refs('asc-200-guide'),
+      memory: refs('asc-200-guide'),
+      memoryType: refs('asc-200-guide'),
+    },
     vendor,
     name: '昇腾 310B',
     aliases: ['Atlas 200I A2', 'Ascend 310B'],
@@ -984,10 +1063,30 @@ const edge: Device[] = [
       'Atlas 200I A2 加速模块内置 310B，面向机器视觉和边缘设备。4 GB 有两种算力档，功耗均为整个模块的典型值。',
     memory,
     memoryType: 'LPDDR4X',
-    power: tops === 20 ? 25 : 21,
+    power,
     bus: 'PCIe Gen3 · 可配置',
-    specs: [fact('形态', 'Atlas 200I A2 加速模块，接口按板级 SerDes 配置复用。')],
-    storage: [fact('ECC', '支持')],
+    specs: [
+      fact('形态', 'Atlas 200I A2 加速模块，接口按板级 SerDes 配置复用。', 'asc-200-guide'),
+      fact(
+        '典型功耗',
+        '用户指南表 3-1 按容量分档，本模块为 ' +
+          power +
+          ' W。' +
+          (tops === 20 ? '产品概览将 20 TOPS 档统一列作 25 W。' : ''),
+        'asc-200-guide',
+        'a200',
+      ),
+    ],
+    storage: [fact('内存接口', bits + ' bit，' + rate + ' Mb/s，支持 ECC。', 'asc-200-guide')],
+    compute: [
+      fact(
+        'AI Core 与 CPU',
+        '1 个 DaVinci V300 AI Core 和 4 个 TaiShan V200M 处理器核，主频分别为 ' +
+          (tops === 20 ? '1.224 与 1.6' : '0.5 与 1.0') +
+          ' GHz。',
+        'asc-200-guide',
+      ),
+    ],
     support: [
       ...cardA2.map((c) => ({
         ...c,
@@ -999,7 +1098,7 @@ const edge: Device[] = [
     ],
     software: [fact('Ascend C', api + '，按 200I / 500 A2 推理产品查表。', 'mmad')],
     peaks: [spec('int8', tops), spec('fp16', tops / 2)],
-    refs: refs('a200', 'a200doc', 'atlas'),
+    refs: refs('a200', 'a200doc', 'atlas', 'asc-200-guide'),
   }
 })
 const cmNote = 'CloudMatrix384 论文 v1 §3.3.1，单封装双 Die 稠密吞吐近似值。修订稿省略此数。'
@@ -1089,7 +1188,9 @@ export const huaweiDevices: Device[] = [
     vendor,
     family: '昇腾 910',
     arch: 'davinci',
-    date: '2019',
+    date: '2018-10-10',
+    updated: reviewed,
+    evidence: { date: refs('asc-hc18') },
     status: '已发布',
     role: '数据中心训练',
     uses: ['训练'],
@@ -1099,6 +1200,7 @@ export const huaweiDevices: Device[] = [
     bandwidth: 1200,
     power: 300,
     specs: [
+      fact('时间口径', '2018 年 10 月在全联接大会公布，华为回顾将正式发布记在 2019 年。', 'asc-hc18', 'hc25'),
       fact('工艺', '7+ nm EUV', 'da1'),
       fact(
         '功耗口径',
@@ -1151,7 +1253,9 @@ export const huaweiDevices: Device[] = [
     aliases: ['Ascend 310'],
     arch: 'davinci',
     family: '昇腾 310',
-    date: '2018',
+    date: '2018-10-10',
+    updated: reviewed,
+    evidence: { date: refs('asc-hc18', 'hc25') },
     status: '已发布',
     role: '低功耗推理',
     uses: ['推理'],
@@ -1178,6 +1282,14 @@ export const huaweiDevices: Device[] = [
   },
   {
     id: 'ascend-310p',
+    updated: reviewed,
+    documentedBy: '2022',
+    evidence: {
+      documentedBy: refs('asc-300-catalog', 'a300'),
+      memory: refs('a300'),
+      bandwidth: refs('a300'),
+      power: refs('a300'),
+    },
     name: '昇腾 310P',
     vendor,
     variant: 'Atlas 300I Pro · 24 GB',
@@ -1332,6 +1444,54 @@ export const huaweiArches: Arch[] = [
   })),
 ]
 export const huaweiChanges: Change[] = [
+  {
+    id: atlas350.id,
+    date: reviewed,
+    before: '发布与上市共用整卡资料',
+    after: '发布与上市分别关联 2026-03-20 的伙伴峰会公告',
+    reason: '公告明确说明 Atlas 350 正式上市，规格另引板卡参数表。',
+    refs: refs('a350launch', 'a350'),
+  },
+  ...future.map((d) => ({
+    id: d.id,
+    date: reviewed,
+    before: '仅在产品层面列举路线图来源',
+    after: d.date + ' 公布规划，' + d.expected,
+    reason: '区分型号规划公布和预计就绪或推出时间，未填上市或交付日期。',
+    refs: d.refs,
+  })),
+  ...edge.map((d) => ({
+    id: d.id,
+    date: reviewed,
+    before: '按算力档记录典型功耗，未列分容量规格和公开时间',
+    after: d.variant + ' 的典型功耗为 ' + d.power + ' W，另列内存接口与主频，2024-11 已有记录',
+    reason: '按用户指南表 3-1 分别读取各容量配置，保留产品概览的合并口径。',
+    refs: refs('asc-200-guide', 'a200'),
+  })),
+  ...bVariants.map((d) => ({
+    id: d.id,
+    date: reviewed,
+    before: '缺少版本时间记录',
+    after: '2022-11 已有 ' + d.chip + ' 版本名记录。容量和 HBM 类型另据实验资料。',
+    reason: '源码明确逐项列出后缀，无法据此判断同容量板卡的销售日期。',
+    refs: d.evidence!.documentedBy!,
+  })),
+  {
+    id: 'ascend-310p',
+    date: reviewed,
+    before: '缺少该卡时间记录',
+    after: '2022 年版手册已有 Atlas 300I Pro 24 GB',
+    reason: '对照厂商规格核对板型、容量、带宽和功耗。',
+    refs: refs('asc-300-catalog', 'a300'),
+  },
+  ...['310', '910'].map((part) => ({
+    id: 'ascend-' + part,
+    date: reviewed,
+    before: part === '910' ? '按正式发布年份 2019 记录' : '公布时间仅精确到年',
+    after: '2018-10-10 公布',
+    reason: '按全联接大会演讲确认公开时间，正式发布年份以华为回顾为准。',
+    refs: refs('asc-hc18', 'hc25'),
+  })),
   {
     date: verified,
     id: 'ascend-910c',

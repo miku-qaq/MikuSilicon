@@ -8,7 +8,34 @@ const mateMoE = ['mate', 'mate-w4a8', 'torchada-mp31']
 const cn = 'https://static.cninfo.com.cn/finalpage/'
 const mtDocs = 'https://docs.mthreads.com/'
 const cam = 'https://www.cambricon.com/index.php?a=lists&c=index&catid='
+const reviewed = '2026-12-29'
 export const extraSources = [
+  {
+    ...src(
+      'mlu370-year',
+      '寒武纪',
+      '投资者关系活动记录表 · 思元 370 三款加速卡',
+      cn + '2022-03-30/1212745235.PDF#page=6',
+      '2022-03-30',
+      '问题八与回答末尾的注释',
+      '公司区分 2021 年推出的 S4、X4 和 2022 年 3 月推出的 X8',
+      '公司披露',
+    ),
+    checked: reviewed,
+  },
+  {
+    ...src(
+      'mt-delivery',
+      '摩尔线程',
+      '摩尔线程智能科技（北京）股份有限公司 2025 年年度报告',
+      cn + '2026-04-27/1225197717.PDF#page=23',
+      '2025 年报 · 2026-04-27 披露',
+      '第三节 管理层讨论与分析 · 夸娥集群',
+      'MTT S5000 大规模智算集群在报告期内投入使用，未细分风冷、液冷供货时间',
+      '公司披露',
+    ),
+    checked: reviewed,
+  },
   src(
     'mate',
     '摩尔线程',
@@ -160,7 +187,7 @@ export const extraSources = [
     '首次公开发行股票并在科创板上市招股说明书',
     cn + '2026-09-08/1225552227.PDF',
     '2026-09-08',
-    '第五节 pp.136–144、156–157、170–171',
+    '第五节 pp.136–145（产品演进图）、156–157、170–171',
     '邃思与云燧产品表、GCU-CARA 架构、GCU-CARE 计算单元、驭算与系统部署',
     '公司披露',
   ),
@@ -269,7 +296,8 @@ const mlu: Device[] = [false, true].map((dual) => {
     role: '云端智能加速卡',
     uses: ['训练', '推理'],
     status: '已发布',
-    date: dual ? '2022-03-21' : undefined,
+    date: dual ? '2022-03-21' : '2021',
+    ...(!dual ? { updated: reviewed } : {}),
     summary: dual
       ? '两颗思元 370 共四个芯粒。与 X4 相比，设备内存容量和带宽均翻倍。厂商分别为两款卡列出相同浮点及整数标称峰值。'
       : '面向训练和推理的 150 W 单槽加速卡。与双芯 X8 相比，设备内存更小，额外卡间接口需单独核实。',
@@ -336,12 +364,12 @@ const mlu: Device[] = [false, true].map((dual) => {
       ),
     ],
     peaks: [],
-    refs: refs('mlu370', 'mlu370-x4', 'mlu370-x8', ...(dual ? ['mlu370-launch'] : [])),
+    refs: refs('mlu370', 'mlu370-x4', 'mlu370-x8', dual ? 'mlu370-launch' : 'mlu370-year'),
     evidence: {
       memory: refs(id),
       power: refs(id),
       bandwidth: refs(id),
-      ...(dual ? { date: refs('mlu370-launch') } : {}),
+      date: refs(dual ? 'mlu370-launch' : 'mlu370-year'),
     },
   }
 })
@@ -359,7 +387,9 @@ const br: Device[] = [
     role: '数据中心 GPU',
     uses: ['训练', '推理'],
     status: '已发布',
-    date: '2022',
+    documentedBy: '2022-08',
+    updated: reviewed,
+    evidence: { documentedBy: refs('br100') },
     summary:
       'BR100 将向量计算交给 V-core，张量计算交给 T-core。TF32+ 保留 15 个显式尾数位，在比较矩阵算力时应单列。',
     memory: 64,
@@ -412,6 +442,9 @@ const br: Device[] = [
     vendor: '壁仞',
     family: 'BR2xx 系列',
     id: 'br2xx',
+    updated: reviewed,
+    documentedBy: '2026-07',
+    evidence: { documentedBy: refs('br2') },
     name: 'BR2xx',
     aliases: ['Biren BR2xx'],
     variant: '系列披露',
@@ -420,7 +453,7 @@ const br: Device[] = [
     uses: ['训练', '推理'],
     status: '已公布',
     summary:
-      '壁仞在 WAIC 2026 介绍使用 BR2xx GPU 的超节点方案，披露 FP8、FP4 与芯粒设计。具体编码、单卡参数及量产情况需另行确认。',
+      '壁仞在 2026 年 7 月 18 日的 WAIC 演讲中介绍使用 BR2xx GPU 的超节点方案，披露 FP8、FP4 与芯粒设计。具体编码、单卡参数及量产情况需另行确认。',
     link: 'BLink 2.0',
     network: [fact('扩展规模', '1,024 卡是 NPO 光互联超节点的方案规模，不能解读为每卡端口数。', 'br2')],
     software: [fact('SUPACODE', '厂商将模型适配和集群运维纳入该工具。具体框架和算子支持待核。', 'br2')],
@@ -513,13 +546,14 @@ const enflame: Device[] = [
   const source = t2 ? 'gcu-t2' : i20 ? 'gcu-i20' : s60 ? 'gcu-s60' : 'l600'
   return {
     ...d,
+    ...(s60 || l600 ? { updated: reviewed } : {}),
     vendor: gcu,
     status: '已发布',
     aliases: ['Enflame ' + d.name.split(' ')[1]],
     refs: refs('enflame', source),
     evidence: {
       power: refs('enflame'),
-      ...(t2 || i20 ? { date: refs(source) } : {}),
+      date: refs(t2 || i20 ? source : 'enflame'),
       ...(i20 ? { memoryType: refs(source), bandwidth: refs(source) } : {}),
     },
     software: [
@@ -657,6 +691,46 @@ const enflame: Device[] = [
 
 export const extraChanges: Change[] = [
   {
+    id: 'br100',
+    date: reviewed,
+    before: '按 Hot Chips 报告年份登记 2022 年发布',
+    after: '2022 年 8 月已有 64 GB OAM 版公开资料',
+    reason: '会议资料能确认具体版本已公开，无法单独确定首发日。',
+    refs: refs('br100'),
+  },
+  ...['enflame-s60', 'enflame-l600'].map((id) => ({
+    id,
+    date: reviewed,
+    before: '发布年份只列条目资料',
+    after: '发布年份直接引用公司产品演进图',
+    reason: '按加速卡及模组行核对产品发布年份，保留实际供货时间待核实。',
+    refs: refs('enflame'),
+  })),
+  {
+    id: 'mlu370-x4',
+    date: reviewed,
+    before: '推出年份待核实',
+    after: '2021 年推出',
+    reason: '公司在投资者问答注释中按型号区分 X4 和 X8 的推出年份。',
+    refs: refs('mlu370-year'),
+  },
+  {
+    id: 'br2xx',
+    date: reviewed,
+    before: '没有时间记录',
+    after: '2026 年 7 月已有公开演讲',
+    reason: '按厂商回顾中明确点名的 WAIC 演讲时间记录，未推定具体板卡首发或量产。',
+    refs: refs('br2'),
+  },
+  {
+    id: 'mtt-s5000',
+    date: reviewed,
+    before: '未列供货时间',
+    after: '2025 年已用于交付的集群',
+    reason: '年报区分实际部署的报告期与年报披露日期，单卡首发日仍未知。',
+    refs: refs('mt-delivery', 'mt-report'),
+  },
+  {
     date: verified,
     id: 'mtt-s5000',
     before: '推理配方只标注 FP8 大类',
@@ -753,6 +827,15 @@ const mt: Device[] = [
     vendor: '摩尔线程',
     family: 'MTT S 系列',
     id: 'mtt-s5000',
+    updated: reviewed,
+    supply: '2025',
+    notes: [
+      fact(
+        '供货时间',
+        '2025 年报确认搭载 MTT S5000 的夸娥集群在报告期内已投入使用。这里记录集群部署年份，单卡首次发售日期及两种散热配置的交付时间待核实。',
+        'mt-delivery',
+      ),
+    ],
     name: 'MTT S5000',
     variant: '80 GB',
     aliases: ['Moore Threads S5000'],
@@ -865,8 +948,12 @@ const mt: Device[] = [
         },
       ),
     ],
-    refs: refs('mt-report', 'mt-driver', 's5000', 's5000-bridge'),
-    evidence: { memory: refs('mt-report', 's5000-bridge'), bandwidth: refs('mt-report') },
+    refs: refs('mt-report', 'mt-delivery', 'mt-driver', 's5000', 's5000-bridge'),
+    evidence: {
+      supply: refs('mt-delivery'),
+      memory: refs('mt-report', 's5000-bridge'),
+      bandwidth: refs('mt-report'),
+    },
   },
 ]
 export const extraDevices: Device[] = [...mlu, ...br, ...enflame, ...mt]
