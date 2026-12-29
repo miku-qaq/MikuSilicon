@@ -530,6 +530,66 @@ async function matrixColumns(p: Page) {
   assert.deepEqual(await headers.allTextContents(), ['BF16'])
 }
 
+async function hiddenRows(p: Page) {
+  await visit(p, '/matrix?vendor=NVIDIA&q=V100&cols=fp16,e4m3fn')
+  const group = p.locator('.matrixGroup .hideRow')
+  const hidden = p.locator('.hiddenTrigger')
+  const dialog = p.getByRole('dialog', { name: '已隐藏的硬件' })
+  const restore = button(p, '恢复当前结果')
+  const count = async (n: number) => {
+    await p.getByTestId('count').getByText(String(n), { exact: true }).waitFor()
+  }
+  const initial = p.url()
+  if (p.viewportSize()!.width < 500) await group.tap()
+  else await group.press('Enter')
+  await restore.waitFor()
+  assert.equal(p.url(), initial)
+  assert(await button(p, '导出 CSV').isDisabled())
+  await button(p, '撤销').click()
+  await hidden.waitFor({ state: 'hidden' })
+  await button(p, '展开 V100 的 4 个变体').click()
+  const row = p.locator('.matrixVariant:has(a[href="/hardware/v100-pcie-16"])')
+  const expanded = p.url()
+  await row.locator('.hideRow').click()
+  await count(3)
+  assert.equal(p.url(), expanded)
+  assert.match(await p.locator('.coverageTrigger').innerText(), /6 \/ 6/)
+  await matrixCsv(p, ['v100-sxm-32', 'v100-sxm-16', 'v100-pcie-32'], ['FP16', 'E4M3FN'])
+  await p.reload()
+  await count(3)
+
+  // Restoring the filtered group must leave the previously hidden 16 GB board alone.
+  await field(p, '最低显存 GB').fill('32')
+  await count(2)
+  await group.click()
+  await restore.click()
+  await count(2)
+  await field(p, '最低显存 GB').fill('')
+  await count(3)
+  await field(p, '排序').selectOption('date')
+  await p.getByRole('link', { name: '画廊', exact: true }).click()
+  const cards = p.locator('.cards .card')
+  await cards.first().waitFor()
+  assert.equal(await cards.count(), 3)
+  assert.equal(await cards.locator('a[href="/hardware/v100-pcie-16"]').count(), 0)
+  await cards.first().locator('.hideRow').click()
+  await count(2)
+  await p.getByRole('link', { name: '表格', exact: true }).click()
+  await p.locator('[data-scroll-key="catalog"] .hideRow').first().click()
+  await count(1)
+  await hidden.click()
+  const items = dialog.getByRole('button', { name: /^恢复 / })
+  await items.first().waitFor()
+  assert.equal(await items.count(), 3)
+  await items.first().click()
+  await count(2)
+  await layout(p)
+  await button(p, '恢复全部').click()
+  await dialog.waitFor({ state: 'hidden' })
+  await count(4)
+  assert.equal(await hidden.count(), 0)
+}
+
 async function matrixCoverage(p: Page) {
   await visit(p, '/matrix?vendor=NVIDIA&q=V100&cols=fp16,e4m3fn')
   const trigger = p.locator('.coverageTrigger')
@@ -887,6 +947,7 @@ async function suite(b: Browser, mobile: boolean) {
       matrixColumns,
       matrixVariants,
       matrixCoverage,
+      hiddenRows,
       scales,
       tensor,
       roofline,

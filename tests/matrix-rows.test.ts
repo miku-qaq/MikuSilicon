@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert'
 import test from 'node:test'
 import { D, devices } from '../src/catalog'
-import { matrixRows, matrixVariants } from '../src/matrixRows'
+import { matrixRows, matrixVariants, visibleMatrixRows } from '../src/matrixRows'
 import type { Device, Support } from '../src/model'
 
 const model = (name: string) => devices.filter((d) => d.name === name)
@@ -90,4 +90,20 @@ test('按显存排序时只合并排序值相同的版本，保留 16、24、32 
   const groups = matrixRows(rows, (d) => d.memory)
   assert.deepEqual(groups, [[v100[1], v100[3]], [middle], [v100[0], v100[2]]])
   assert.equal(matrixRows(rows, (d) => d.name).length, 2)
+})
+
+test('暂时隐藏只改变可见成员，保留展开键、相邻组和还原顺序', () => {
+  const groups = matrixRows([...v100, D.t4])
+  const before = visibleMatrixRows(groups, new Set())
+  const hidden = new Set([v100[0].id, v100[1].id])
+  const remaining = visibleMatrixRows(groups, hidden)
+  assert.equal(remaining[0].key, before[0].key)
+  assert.deepEqual(remaining[0].members, v100.slice(2))
+  assert.equal(matrixVariants(remaining[0].members), 'PCIe · 16 / 32 GB')
+  hidden.add(v100[2].id)
+  assert.deepEqual(visibleMatrixRows(groups, hidden)[0].members, [v100[3]])
+  hidden.add(v100[3].id)
+  assert.deepEqual(visibleMatrixRows(groups, hidden), [before[1]])
+  hidden.clear()
+  assert.deepEqual(visibleMatrixRows(groups, hidden), before)
 })
