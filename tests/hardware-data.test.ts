@@ -34,6 +34,12 @@ test('海光实验路径绑定环境和独立用例，不继承到同名前缀�
     2,
   )
   for (const r of z.support.filter((s) => s.level !== 'native')) {
+    if (r.operation === '模型微调') {
+      assert.equal(r.level, 'conditional')
+      assert.equal(r.software, 'DeepSpeed-Chat · 3c4cfea')
+      assert.deepEqual(r.refs, ['v-h-zl-glm', 'v-h-zl-glm-half'])
+      continue
+    }
     assert.match(r.software!, /26\.04/)
     assert.equal(S[r.refs[0]].kind, '社区实验记录')
   }

@@ -65,6 +65,7 @@ export interface Device {
   name: string
   variant: string
   family: string
+  generationBasis?: 'documented' | 'inferred'
   generationOverview?: boolean // Series-level reference, not a specific board configuration.
   arch: ID
   aliases?: string[]

@@ -586,7 +586,7 @@ async function matrixColumns(p: Page) {
   await sort.selectOption('released')
   const dates = matrix.locator('tbody td:first-child')
   await dates.first().getByText('正式发布待核实', { exact: true }).waitFor()
-  assert.equal(await dates.count(), 10)
+  assert.equal(await dates.count(), 14)
   assert((await dates.allInnerTexts()).every((t) => t.includes('正式发布待核实')))
   assert.equal(await matrix.locator('a[href^="/hardware/dcu-"]').count(), 0)
   await button(p, '降序').waitFor()
@@ -594,6 +594,8 @@ async function matrixColumns(p: Page) {
   const gen = p.locator('.lineageRow')
   await gen.first().waitFor()
   assert.equal(await gen.count(), 4)
+  assert.equal(await gen.locator('.modelLinks a').count(), 14)
+  assert.equal(await gen.locator('.modelInference').count(), 1)
   const ids = await gen
     .locator('.lineageTitle')
     .evaluateAll((links) => links.map((a) => a.getAttribute('href')!.split('/').pop()))
@@ -603,7 +605,7 @@ async function matrixColumns(p: Page) {
   assert.equal(await p.locator('.matrix').count(), 0)
   await p.getByText('← 返回具体型号', { exact: true }).click()
   await dates.first().waitFor()
-  assert.equal(await dates.count(), 10)
+  assert.equal(await dates.count(), 14)
   assert.equal(await sort.inputValue(), 'released')
   await layout(p)
 }

@@ -21,7 +21,7 @@ test('Z100 和 Z100L 各自查证 gfx906，向量点积与矩阵乘加分列', (
   }
 })
 
-const scopedBoards = ['bw150', 'bw1000', 'bw1100', 'bw1100-96']
+const scopedBoards = ['bw100', 'bw150', 'bw1000', 'bw1100', 'bw1100-96']
 test('AITER 分组量化须有完整块和 E8M0 证据，不代替矩阵乘加或原生旋转量化', () => {
   for (const id of scopedBoards) {
     const d = D[id]
@@ -41,7 +41,7 @@ test('AITER 分组量化须有完整块和 E8M0 证据，不代替矩阵乘加�
     )
     assert.equal(supports(d, 'nvfp4').length, 0)
   }
-  for (const id of ['bw10', 'bw100', 'z100', 'z100l', 'k100', 'k100-ai']) {
+  for (const id of ['bw10', 'z100', 'z100l', 'k100', 'k100-ai']) {
     assert(!D[id].support.some((s) => s.refs.includes('v-h-quant-pack')))
   }
 })

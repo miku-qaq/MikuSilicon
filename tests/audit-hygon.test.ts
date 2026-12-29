@@ -16,7 +16,12 @@ test('海光代际时间与板卡公开记录分别回溯到原始资料', () =>
       hygonChanges.some((c) => c.id === d.id && c.date === d.updated),
       d.id,
     )
-    if (!d.id.startsWith('dcu-')) {
+    if (d.id.startsWith('hygon-s')) {
+      assert.equal(d.date, '2026-12-15')
+      assert.equal(d.released, undefined)
+      assert.equal(d.supply, undefined)
+      assert(d.evidence?.date?.includes('v-h-dc4-models'))
+    } else if (!d.id.startsWith('dcu-')) {
       assert.equal(d.date, undefined)
       assert.equal(d.released, undefined)
       assert.equal(releaseTime(d, 'released'), undefined)
@@ -47,14 +52,15 @@ test('海光代际正式发布保留原始精度，商用记录不推断首次�
 test('海光将型号记录与容量证据分开，同名变体按各自配置取时间', () => {
   for (const [id, model, ref, config] of [
     ['z100', '2021-10-11', 'v-h-z100-paddle', '2023-09-01'],
-    ['z100l', '2024-05', 'v-h-zl-shaanxi', '2025-10-14'],
+    ['k100-ai', '2024-08-23', 'v-h-kai-paddle', '2024-11-17'],
+    ['k100-64', '2024-06-06', 'v-h-k100-buaa', '2025-02-03'],
     ['k100', '2024-06-06', 'v-h-k100-buaa', '2025-04-09'],
-    ['bw1000', '2025-12-19', 'v-bw1000', '2026-02-04'],
+    ['bw1000', '2025-12-09', 'v-h-bw-note', '2026-02-04'],
     ['bw1100', '2026-03-31', 'v-das', '2026-05-09'],
     ['bw1100-96', '2026-03-31', 'v-das', '2026-11-20'],
-    ['bw100', '2026-08-21', 'v-h-bw-code', '2026-12-06'],
-    ['bw10', '2026-08-21', 'v-h-bw-code', undefined],
-    ['bw150', '2026-08-21', 'v-h-bw-code', undefined],
+    ['bw100', '2025-12-09', 'v-h-bw-note', '2026-09-13'],
+    ['bw10', '2026-03-20', 'v-h-bw-servers', undefined],
+    ['bw150', '2025-12-12', 'v-h-bw150-purchase', '2026-09-23'],
   ] as const) {
     const d = D[id]
     assert.equal(d.modelDocumentedBy, model)
@@ -70,7 +76,8 @@ test('海光将型号记录与容量证据分开，同名变体按各自配置�
 
 test('海光 BW 系列分别绑定容量和部署记录，典型功耗不写入额定值', () => {
   for (const [id, memory, ref] of [
-    ['bw100', 64, 'v-h-bw-capacity'],
+    ['bw100', 64, 'v-h-bw-fly'],
+    ['bw150', 64, 'v-h-bw150-campus'],
     ['bw1000', 64, 'v-h-ihep-bw'],
     ['bw1100', 144, 'v-h-bw144-may'],
     ['bw1100-96', 96, 'v-h-bw96'],
@@ -113,7 +120,7 @@ test('具体板卡、代际概览和同名实验配置不互相继承参数', ()
     assert.equal(d.peaks.length, 0)
   }
   assert.deepEqual(D.k100.evidence?.documentedBy, ['v-h-k100-hosfem-v1'])
-  assert.equal(D.bw150.memory, undefined)
+  assert.equal(D.bw150.memory, 64)
   assert.equal(S['v-dc3'].org, '中科曙光')
   assert(D['dcu-3'].evidence?.documentedBy?.includes('v-h-dc3-sale'))
   assert(D['dcu-4'].support.every((s) => s.level === 'unknown'))
@@ -123,6 +130,8 @@ test('海光 MMAC 必须同时有目标与指令证据，不能从软件部署�
   const basic = ['fp32', 'tf32', 'fp16', 'bf16', 'int8']
   const groups: Record<string, string> = {
     k100: 'gfx926',
+    'k100-64': 'gfx926',
+    bw100: 'gfx936',
     'k100-ai': 'gfx928',
     bw1000: 'gfx936',
     bw150: 'gfx936',
@@ -141,17 +150,26 @@ test('海光 MMAC 必须同时有目标与指令证据，不能从软件部署�
           : basic
     assert.deepEqual(rows.map((r) => r.format).sort(), [...expected].sort(), d.id)
     for (const s of rows) {
-      assert(s.refs.includes('v-h-target') && s.refs.includes(d.id === 'bw150' ? 'v-h-edpp' : 'v-h-xla'))
+      assert(
+        s.refs.includes('v-h-target') &&
+          s.refs.includes(d.id === 'bw150' ? 'v-h-edpp' : d.id === 'bw100' ? 'v-h-bw100-host' : 'v-h-xla'),
+      )
       assert(s.software?.includes(target) && s.instruction?.includes('MMAC'))
       assert.equal(s.acc, s.format === 'int8' ? 'INT32' : 'FP32')
       assert.equal(s.output, s.acc)
-      assert(s.refs.every((id) => S[id].org === 'HYGON-AI' || id === 'v-bw150-exp'))
+      assert(
+        s.refs.every(
+          (id) =>
+            S[id].org === 'HYGON-AI' ||
+            ['v-bw150-exp', 'v-h-bw100-host', 'v-h-bw100-run', 'v-h-k100-64-cluster'].includes(id),
+        ),
+      )
       if (d.id === 'bw1100-96') assert.match(s.detail, /按 BW1100 型号匹配/)
     }
   }
 })
 test('gfx936 的 FP8 软件转换和矩阵限制并存，gfx938 的 FP8 编码不扩展至 FNUZ 或 MX 矩阵乘加', () => {
-  for (const id of ['bw1000', 'bw150']) {
+  for (const id of ['bw1000', 'bw150', 'bw100']) {
     const d = D[id]
     assert.deepEqual(
       supports(d, 'e4m3fn').map((r) => r.level),

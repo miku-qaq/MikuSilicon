@@ -165,12 +165,17 @@ try {
     assert((await p.locator('dialog .sources a').count()) > 0)
     await p.keyboard.press('Escape')
     const generations = p.locator('.matrix a.identity[href^="/hardware/dcu-"]')
-    assert.equal(await p.getByTestId('count').locator('.resultNumber').innerText(), '10')
+    assert.equal(await p.getByTestId('count').locator('.resultNumber').innerText(), '14')
     assert.equal(await generations.count(), 0)
     await button(p, '深算代际概览 →').click()
     await p.locator('.lineage').waitFor()
     assert.equal(await p.locator('.lineageRow').count(), 4)
     assert.equal(await p.locator('.matrix, .add').count(), 0)
+    assert.equal(await p.locator('.lineageRow .modelLinks a').count(), 14)
+    await expectText(p, '.modelLinks tr:has(a[href="/hardware/z100l"])', /2023[\s\S]+gfx906/)
+    await expectText(p, '.modelLinks tr:has(a[href="/hardware/k100-64"])', /64 GB[\s\S]+gfx926/)
+    await expectText(p, '.modelLinks tr:has(a[href="/hardware/bw10"])', /推定/)
+    await expectText(p, '.modelLinks tr:has(a[href="/hardware/hygon-s4000"])', /288 GB/)
     await p.getByText('← 返回具体型号', { exact: true }).click()
     await p.locator('.matrix .hideRow').first().waitFor()
     await p.getByLabel('厂商').selectOption('NVIDIA')
@@ -193,7 +198,7 @@ try {
       assert.equal(await p.locator('a.identity[href^="/hardware/dcu-"]').count(), 0)
       assert.equal(
         await p.getByTestId('count').locator('.resultNumber').innerText(),
-        link.includes('gen3') ? '3' : '10',
+        link.includes('gen3') ? '6' : '14',
       )
     }
     await visit(p, '/hardware/dcu-3')

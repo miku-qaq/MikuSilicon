@@ -85,7 +85,8 @@ test('海光 W4A8 按配方匹配板卡，排除只有相近名称的型号', ()
     assert.equal(matches(D[id], ['e4m3fn'], true, 'matrix'), id.startsWith('bw1100'))
   }
   for (const id of ['k100', 'bw10', 'bw150']) assert(!matches(D[id], ['int4'], true, ''))
-  assert.equal(supports(D.bw100, 'fp16')[0].level, 'conditional')
+  assert(supports(D.bw100, 'fp16').some((s) => s.level === 'conditional'))
+  assert(supports(D.bw100, 'fp16').some((s) => s.level === 'matrix' && s.refs.includes('v-h-bw100-host')))
 })
 
 test('Z100L 查表模拟限定 DTK 环境和精确编码，查表测试与完整计算分开', () => {

@@ -19,16 +19,72 @@ export function OverviewLinks({ arch }: { arch: string }) {
   ) : null
 }
 
-function Models({ items }: { items: Device[] }) {
+const modelNote =
+  '记录年表示当年已有公开资料提及该型号，不能据此推断具体配置的首发日。部分代际归属来自第三方资料，间接判断标为“推定”。点击行末图标可查阅依据。'
+
+function Models({ items, group }: { items: Device[]; group: string }) {
+  if (!items.length) return null
+  // A model may be documented years before a particular memory configuration.
+  const rows = items.map((d) => ({
+    d,
+    record:
+      releaseTime(d, 'modelDocumentedBy') ?? releaseTime(d, 'announced') ?? releaseTime(d, 'documentedBy'),
+    target: d.compute?.find((f) => f.label === '编译目标'),
+    lineage: d.specs?.find((f) => f.label === '代际依据'),
+  }))
+  rows.sort(
+    (a, b) =>
+      compareTime(a.record?.value, b.record?.value) ||
+      a.d.name.localeCompare(b.d.name, 'en', { numeric: true }),
+  )
   return (
-    <div className="modelLinks">
-      {items.map((d) => (
-        <a key={d.id} href={'/hardware/' + d.id}>
-          {d.name.replace(/^DCU /, '')}
-          {d.memory ? <small> {d.memory} GB</small> : null}
-        </a>
-      ))}
-    </div>
+    <table className="modelLinks" aria-label={group + ' · 型号与公开记录'}>
+      <thead>
+        <tr>
+          <th scope="col">型号</th>
+          <th scope="col">记录年</th>
+          <th scope="col">显存</th>
+          <th scope="col">编译目标</th>
+          <th scope="col">来源</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(({ d, record, target, lineage }) => {
+          const gfx = target?.value.match(/^gfx[0-9a-z]+/i)?.[0]
+          const inferred = d.generationBasis === 'inferred'
+          const ids = unique([
+            ...(d.evidence?.arch ?? []),
+            ...(record ? (d.evidence?.[record.key] ?? []) : []),
+            ...(d.evidence?.memory ?? []),
+            ...(target?.refs ?? []),
+          ])
+          return (
+            <tr key={d.id}>
+              <th scope="row">
+                <a
+                  href={'/hardware/' + d.id}
+                  aria-label={d.name + ' · ' + d.variant + (inferred ? ' · 代际推定' : '')}
+                >
+                  {d.name.replace(/^DCU /, '')}
+                  {inferred && <span className="modelInference">推定</span>}
+                </a>
+              </th>
+              <td title={record?.label}>{record?.value.slice(0, 4) ?? '待核实'}</td>
+              <td>{d.memory ? d.memory + ' GB' : '待核实'}</td>
+              <td>{gfx ? <span className="modelGfx">{gfx}</span> : <span className="muted">待核实</span>}</td>
+              <td>
+                <Ref
+                  ids={ids}
+                  context={[d.name, d.variant, record?.label, lineage?.value, target?.value]
+                    .filter(Boolean)
+                    .join(' · ')}
+                />
+              </td>
+            </tr>
+          )
+        })}
+      </tbody>
+    </table>
   )
 }
 
@@ -47,11 +103,7 @@ export function HygonOverview() {
   const pending = hygonCards.filter((d) => !generationOf(d))
   return (
     <>
-      <Heading
-        title="海光深算 · 代际概览"
-        parent={['架构图谱', '/architectures']}
-        description="每代 DCU 可以包含多个型号。这里记录代际事件，单卡参数和精度按具体配置查询。"
-      >
+      <Heading title="海光深算 · 代际概览" parent={['架构图谱', '/architectures']} description={modelNote}>
         <a className="btn" href={path() + '?' + back}>
           ← 返回具体型号
         </a>
@@ -95,7 +147,11 @@ export function HygonOverview() {
               </div>
               <div>
                 <p>{d.summary}</p>
-                {members.length ? <Models items={members} /> : <small>暂无可独立核实的在库型号</small>}
+                {members.length ? (
+                  <Models items={members} group={d.name} />
+                ) : (
+                  <small>暂无可独立核实的在库型号</small>
+                )}
               </div>
               <a href={'/architectures/' + d.arch}>查看架构 →</a>
             </section>
@@ -105,7 +161,7 @@ export function HygonOverview() {
           <section className="unassigned">
             <h3>尚未确认代际的型号</h3>
             <p>这些型号已有独立资料。相似名称、编译目标或支持的格式不足以确定代际。</p>
-            <Models items={pending} />
+            <Models items={pending} group="尚未确认代际" />
           </section>
         )}
       </div>
@@ -147,7 +203,8 @@ export function OverviewArticle({ d }: { d: Device }) {
             本页汇总代际或系列资料，不参与单卡对比、算力估算和精度覆盖率统计。
             {!members.length && '目前暂无已核实归属的具体配置。'}
           </p>
-          <Models items={members} />
+          {members.length > 0 && <p className="muted">{modelNote}</p>}
+          <Models items={members} group={d.name} />
           <div className="row">
             <a href={'/architectures/' + d.arch}>{A[d.arch].name} · 查看架构 →</a>
             <a

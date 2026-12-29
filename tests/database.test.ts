@@ -121,17 +121,17 @@ test('独立目录连续重建，检查 SQLite 外键、全文查询和坏输入
         .get()
       assert.deepEqual(
         { ...card },
-        { announced: null, released: null, model_documented_by: '2025-12-19', documented_by: '2026-02-04' },
+        { announced: null, released: null, model_documented_by: '2025-12-09', documented_by: '2026-02-04' },
       )
       assert.equal(db.prepare('PRAGMA user_version').get()?.user_version, 3)
-      assert.equal(db.prepare('SELECT COUNT(*) n FROM hardware_product').get()?.n, 106)
+      assert.equal(db.prepare('SELECT COUNT(*) n FROM hardware_product').get()?.n, 110)
       assert.equal(
         db.prepare("SELECT generation_id FROM hardware_product WHERE id='bw1000'").get()?.generation_id,
         'dcu-3',
       )
       assert.equal(
         db.prepare("SELECT generation_id FROM hardware_product WHERE id='k100-ai'").get()?.generation_id,
-        null,
+        'dcu-2',
       )
       assert.equal(
         db

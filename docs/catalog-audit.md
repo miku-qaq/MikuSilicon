@@ -11,13 +11,13 @@
 | NVIDIA | 56 | 43 | 23 | 12 | 5 | 8 | 0 | 0 | 54 | 50 | 50 | 49 |
 | 华为 | 19 | 9 | 3 | 10 | 4 | 1 | 0 | 0 | 14 | 14 | 10 | 8 |
 | 壁仞 | 2 | 1 | 1 | 2 | 0 | 0 | 0 | 0 | 1 | 1 | 0 | 1 |
-| 海光 | 14 | 3 | 3 | 9 | 9 | 0 | 1 | 0 | 9 | 4 | 3 | 1 |
+| 海光 | 18 | 6 | 3 | 11 | 10 | 0 | 1 | 0 | 12 | 6 | 4 | 2 |
 | 燧原 | 5 | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 2 |
 | Intel | 3 | 3 | 3 | 1 | 0 | 0 | 0 | 0 | 3 | 3 | 3 | 3 |
 | AMD | 18 | 18 | 12 | 0 | 4 | 12 | 0 | 0 | 15 | 15 | 15 | 13 |
 | 寒武纪 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 2 |
 | 摩尔线程 | 2 | 1 | 1 | 1 | 1 | 0 | 0 | 0 | 2 | 1 | 2 | 1 |
-| 合计 | 121 | 85 | 53 | 35 | 23 | 21 | 1 | 0 | 100 | 91 | 86 | 80 |
+| 合计 | 125 | 88 | 53 | 37 | 24 | 21 | 1 | 0 | 103 | 93 | 87 | 81 |
 
 ## 产品与芯片
 
@@ -28,18 +28,18 @@
 | NVIDIA | 53 | 1 | 23 | 3 | 0 |
 | 华为 | 15 | 4 | 3 | 4 | 0 |
 | 壁仞 | 1 | 0 | 1 | 0 | 1 |
-| 海光 | 10 | 0 | 0 | 0 | 4 |
+| 海光 | 14 | 0 | 0 | 0 | 4 |
 | 燧原 | 5 | 0 | 5 | 0 | 0 |
 | Intel | 3 | 0 | 3 | 0 | 0 |
 | AMD | 15 | 0 | 12 | 3 | 0 |
 | 寒武纪 | 2 | 0 | 2 | 0 | 0 |
 | 摩尔线程 | 2 | 0 | 1 | 0 | 0 |
-| 合计 | 106 | 5 | 50 | 10 | 5 |
+| 合计 | 110 | 5 | 50 | 10 | 5 |
 
 ## 优先复核
 
 - 所有条目都有排序依据。查询厂商正式发布时，请单看「正式发布」列。
-- 没有具体精度操作结论的条目有 11 个。[昇腾 960DT · 芯片规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-960dt)、[昇腾 960PR · 芯片规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-960pr)、[昇腾 970 · 芯片规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-970)、[昇腾 980 · 芯片规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-980)、[BR2xx · 系列披露](https://mikusilicon.mirena125194847.chatgpt.site/hardware/br2xx)、[DCU BW10 · 加速卡](https://mikusilicon.mirena125194847.chatgpt.site/hardware/bw10)、[深算四号 · DCU-4G · 工程样片](https://mikusilicon.mirena125194847.chatgpt.site/hardware/dcu-4)、[燧原 L600 · OAM · 700 W](https://mikusilicon.mirena125194847.chatgpt.site/hardware/enflame-l600)、[Instinct MI440X · 企业平台预告](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi440x)、[Instinct MI500 · 系列规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi500)、[Rubin Ultra · GTC 2025 规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rubin-ultra)
+- 没有具体精度操作结论的条目有 13 个。[昇腾 960DT · 芯片规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-960dt)、[昇腾 960PR · 芯片规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-960pr)、[昇腾 970 · 芯片规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-970)、[昇腾 980 · 芯片规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-980)、[BR2xx · 系列披露](https://mikusilicon.mirena125194847.chatgpt.site/hardware/br2xx)、[DCU BW10 · 加速卡](https://mikusilicon.mirena125194847.chatgpt.site/hardware/bw10)、[深算四号 · DCU-4G · 工程样片](https://mikusilicon.mirena125194847.chatgpt.site/hardware/dcu-4)、[燧原 L600 · OAM · 700 W](https://mikusilicon.mirena125194847.chatgpt.site/hardware/enflame-l600)、[DCU S1000 · 1 个计算芯粒](https://mikusilicon.mirena125194847.chatgpt.site/hardware/hygon-s1000)、[DCU S2000 · 2 个计算芯粒](https://mikusilicon.mirena125194847.chatgpt.site/hardware/hygon-s2000)、[Instinct MI440X · 企业平台预告](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi440x)、[Instinct MI500 · 系列规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi500)、[Rubin Ultra · GTC 2025 规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/rubin-ultra)
 
 有独立正式发布依据的条目共 53 个。其他条目保留空值，未采用上市日期或软件文档日期填充。
 
@@ -143,20 +143,24 @@
 
 | 型号与版本 | 状态 | 排序依据 | 型号记录 | 公开记录 | 公布 | 正式发布 | 上市 | 供货 | 容量 GB | 存储类型 | 带宽 GB/s | 功耗 W | 峰值 | 操作 | 精度 | 时间资料编号 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: | --- | ---: | ---: | ---: | ---: | --- | --- |
-| [DCU BW10 · 加速卡](https://mikusilicon.mirena125194847.chatgpt.site/hardware/bw10) · 具体配置 | 有公开记录 | 型号记录 2026-08-21 | 2026-08-21 | — | — | — | — | — | — | — | — | — | 0 | 0 | 0 / 0 / 0 / 25 | v-h-bw-code |
-| [DCU BW100 · 64 GB · 部署配置](https://mikusilicon.mirena125194847.chatgpt.site/hardware/bw100) · 具体配置 | 有公开记录 | 公开记录 2026-12-06 | 2026-08-21 | 2026-12-06 | — | — | — | — | 64 | — | — | — | 0 | 4 | 4 / 0 / 0 / 21 | v-h-bw-capacity、v-h-bw-code |
-| [DCU BW1000 · 64 GB · 部署配置](https://mikusilicon.mirena125194847.chatgpt.site/hardware/bw1000) · 具体配置 | 已部署 | 公开记录 2026-02-04 | 2025-12-19 | 2026-02-04 | — | — | — | — | 64 | — | — | — | 0 | 23 | 13 / 0 / 0 / 12 | v-bw1000、v-h-ihep-bw |
+| [DCU BW10 · 加速卡](https://mikusilicon.mirena125194847.chatgpt.site/hardware/bw10) · 具体配置 | 有公开记录 | 型号记录 2026-03-20 | 2026-03-20 | — | — | — | — | — | — | — | — | — | 0 | 0 | 0 / 0 / 0 / 25 | v-h-bw-servers |
+| [DCU BW100 · 64 GB · 部署配置](https://mikusilicon.mirena125194847.chatgpt.site/hardware/bw100) · 具体配置 | 有公开记录 | 公开记录 2026-09-13 | 2025-12-09 | 2026-09-13 | — | — | — | — | 64 | HBM | — | — | 0 | 20 | 12 / 0 / 0 / 13 | v-h-bw-fly、v-h-bw-note |
+| [DCU BW1000 · 64 GB · 部署配置](https://mikusilicon.mirena125194847.chatgpt.site/hardware/bw1000) · 具体配置 | 已部署 | 公开记录 2026-02-04 | 2025-12-09 | 2026-02-04 | — | — | — | — | 64 | — | — | — | 0 | 23 | 13 / 0 / 0 / 12 | v-h-bw-note、v-h-ihep-bw |
 | [DCU BW1100 · 144 GB · 部署配置](https://mikusilicon.mirena125194847.chatgpt.site/hardware/bw1100) · 具体配置 | 已部署 | 公开记录 2026-05-09 | 2026-03-31 | 2026-05-09 | — | — | — | — | 144 | — | — | — | 0 | 23 | 12 / 0 / 0 / 13 | v-das、v-h-bw144-may |
 | [DCU BW1100 · 96 GB · 部署配置](https://mikusilicon.mirena125194847.chatgpt.site/hardware/bw1100-96) · 具体配置 | 有公开记录 | 公开记录 2026-11-20 | 2026-03-31 | 2026-11-20 | — | — | — | — | 96 | — | — | — | 0 | 23 | 12 / 0 / 0 / 13 | v-das、v-h-bw96 |
-| [DCU BW150 · 加速卡](https://mikusilicon.mirena125194847.chatgpt.site/hardware/bw150) · 具体配置 | 已部署 | 型号记录 2026-08-21 | 2026-08-21 | — | — | — | — | — | — | — | — | — | 0 | 17 | 11 / 0 / 0 / 14 | v-h-bw-code |
+| [DCU BW150 · 64 GB · 校园方案](https://mikusilicon.mirena125194847.chatgpt.site/hardware/bw150) · 具体配置 | 已部署 | 公开记录 2026-09-23 | 2025-12-12 | 2026-09-23 | — | — | — | — | 64 | HBM | — | — | 0 | 17 | 11 / 0 / 0 / 14 | v-h-bw150-campus、v-h-bw150-purchase |
 | [深算一号 · 8100 · 系列上限](https://mikusilicon.mirena125194847.chatgpt.site/hardware/dcu-1) · 代际概览 | 已上市 | 公布 2021-03 | — | — | 2021-03 | 2021-03 | — | 2021 | 32 | HBM2 | 1000 | — | 0 | 5 | 不计入 | v-h-8100-launch、v-h-8100-sales、v-ipo |
 | [深算二号 · 代际记录](https://mikusilicon.mirena125194847.chatgpt.site/hardware/dcu-2) · 代际概览 | 已上市 | 公布 2023 年第 3 季度 | — | — | 2023-Q3 | 2023-Q3 | — | — | — | — | — | — | 0 | 1 | 不计入 | v-dc2launch、v-h-dc2-interactive、v-h-dc2-sale |
 | [深算三号 · 代际记录](https://mikusilicon.mirena125194847.chatgpt.site/hardware/dcu-3) · 代际概览 | 已上市 | 公开记录 2025-12-10 | — | 2025-12-10 | — | — | — | — | — | — | — | — | 0 | 7 | 不计入 | v-h-dc3-sale |
 | [深算四号 · DCU-4G · 工程样片](https://mikusilicon.mirena125194847.chatgpt.site/hardware/dcu-4) · 代际概览 | 已发布 | 公布 2026-12-15 | — | — | 2026-12-15 | 2026-12-15 | — | — | — | — | — | — | 0 | 2 | 不计入 | v-dc4、v-h-dc4-format |
+| [DCU S1000 · 1 个计算芯粒](https://mikusilicon.mirena125194847.chatgpt.site/hardware/hygon-s1000) · 具体配置 | 已发布 | 公布 2026-12-15 | — | — | 2026-12-15 | — | — | — | — | — | — | — | 0 | 0 | 0 / 0 / 0 / 25 | v-h-dc4-event、v-h-dc4-models |
+| [DCU S2000 · 2 个计算芯粒](https://mikusilicon.mirena125194847.chatgpt.site/hardware/hygon-s2000) · 具体配置 | 已发布 | 公布 2026-12-15 | — | — | 2026-12-15 | — | — | — | — | — | — | — | 0 | 0 | 0 / 0 / 0 / 25 | v-h-dc4-event、v-h-dc4-models |
+| [DCU S4000 · 288 GB · 4 个计算芯粒](https://mikusilicon.mirena125194847.chatgpt.site/hardware/hygon-s4000) · 具体配置 | 已发布 | 公布 2026-12-15 | — | — | 2026-12-15 | — | — | — | 288 | — | 7200 | 3000 | 4 | 4 | 4 / 0 / 0 / 21 | v-h-dc4-event、v-h-dc4-models、v-h-s4000-event、v-h-s4000-spec |
 | [DCU K100 · 32 GB · HOSFEM 配置](https://mikusilicon.mirena125194847.chatgpt.site/hardware/k100) · 具体配置 | 已部署 | 公开记录 2025-04-09 | 2024-06-06 | 2025-04-09 | — | — | — | — | 32 | GDDR6 | 768 | 300 | 0 | 5 | 4 / 0 / 0 / 21 | v-h-k100-buaa、v-h-k100-hosfem-v1 |
-| [DCU K100-AI · 64 GB · JuZhou 配置](https://mikusilicon.mirena125194847.chatgpt.site/hardware/k100-ai) · 具体配置 | 已部署 | 公开记录 2024-11-17 | — | 2024-11-17 | — | — | — | — | 64 | HBM3 | 896 | — | 0 | 11 | 6 / 0 / 0 / 19 | v-h-bupt |
+| [DCU K100 · 64 GB · 社区配置](https://mikusilicon.mirena125194847.chatgpt.site/hardware/k100-64) · 具体配置 | 已部署 | 公开记录 2025-02-03 | 2024-06-06 | 2025-02-03 | — | — | — | — | 64 | — | — | — | 0 | 2 | 2 / 0 / 0 / 23 | v-h-k100-buaa、v-h-k100-huaxi |
+| [DCU K100-AI · 64 GB · JuZhou 配置](https://mikusilicon.mirena125194847.chatgpt.site/hardware/k100-ai) · 具体配置 | 已部署 | 公开记录 2024-11-17 | 2024-08-23 | 2024-11-17 | — | — | — | — | 64 | HBM3 | 896 | — | 0 | 11 | 6 / 0 / 0 / 19 | v-h-bupt、v-h-kai-paddle |
 | [DCU Z100 · 32 GB · Opt-GPTQ 配置](https://mikusilicon.mirena125194847.chatgpt.site/hardware/z100) · 具体配置 | 已部署 | 公开记录 2023-09-01 | 2021-10-11 | 2023-09-01 | — | — | — | — | 32 | HBM2 | — | — | 0 | 3 | 2 / 0 / 0 / 23 | v-h-z100-cugb、v-h-z100-paddle |
-| [DCU Z100L · 32 GB · 实验与平台配置](https://mikusilicon.mirena125194847.chatgpt.site/hardware/z100l) · 具体配置 | 已部署 | 公开记录 2025-10-14 | 2024-05 | 2025-10-14 | — | — | — | — | 32 | — | — | — | 0 | 8 | 5 / 0 / 0 / 20 | v-h-zl-atmos、v-h-zl-shaanxi |
+| [DCU Z100L · 32 GB · 实验与平台配置](https://mikusilicon.mirena125194847.chatgpt.site/hardware/z100l) · 具体配置 | 已部署 | 公开记录 2023-06-07 | — | 2023-06-07 | — | — | — | — | 32 | — | — | — | 0 | 9 | 5 / 0 / 0 / 20 | v-h-zl-glm |
 
 ### 燧原
 

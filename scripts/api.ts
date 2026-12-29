@@ -67,6 +67,7 @@ export function buildApi() {
     return {
       scope: scopeOf(d),
       generationId: generationOf(d)?.id,
+      generationBasis: d.generationBasis,
       id,
       vendor,
       name,

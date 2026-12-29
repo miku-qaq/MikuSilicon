@@ -219,6 +219,8 @@ const profiles: Record<string, [string, ...string[]]> = {
   z100: ['gfx906', 'h-z100-gfx'],
   z100l: ['gfx906', 'z100l-exp'],
   k100: ['gfx926', 'h-xla'],
+  'k100-64': ['gfx926', 'h-xla', 'h-k100-64-cluster'],
+  bw100: ['gfx936', 'h-bw100-host', 'h-bw100-run'],
   'k100-ai': ['gfx928', 'h-xla'],
   bw150: ['gfx936', 'h-dcgm', 'h-edpp', 'bw150-exp'],
   bw1000: ['gfx936', 'h-xla', 'h-pool'],
@@ -440,9 +442,13 @@ export function identifyBoard(device: Device): Device {
   if (!profiles[id]) return { ...device, software }
   const [target, ...ids] = profiles[id]
   const caveat =
-    id === 'bw1100-96'
-      ? '96 GB 部署表未单列编译目标，按 BW1100 型号匹配，使用前请核实设备报告 gfx938。'
-      : '按型号和编译目标核对指令，实际软件能否调用取决于工具链和算子版本。'
+    id === 'bw100'
+      ? '仅适用于社区实机报告 gfx936 的 BW100，先核对设备目标。'
+      : id === 'k100-64'
+        ? '按部署者所列 K100 64 GB、gfx926 核对，不适用于 K100-AI。'
+        : id === 'bw1100-96'
+          ? '96 GB 部署表未单列编译目标，按 BW1100 型号匹配，使用前请核实设备报告 gfx938。'
+          : '按型号和编译目标核对指令，实际软件能否调用取决于工具链和算子版本。'
   return {
     ...device,
     software,
@@ -451,7 +457,7 @@ export function identifyBoard(device: Device): Device {
     refs: [...new Set([...device.refs, ...refs(...ids)])],
     support: [
       ...operations(target, ids).map((row) =>
-        id === 'bw1100-96' ? { ...row, detail: caveat + row.detail } : row,
+        ['bw1100-96', 'bw100', 'k100-64'].includes(id) ? { ...row, detail: caveat + row.detail } : row,
       ),
       ...device.support,
     ],

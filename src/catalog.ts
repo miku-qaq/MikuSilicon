@@ -20,7 +20,8 @@ export const generationOf = (d: Device) =>
   d.vendor === '海光' && isProduct(d)
     ? overviews.find((g) => g.generationOverview && g.arch === d.arch)
     : undefined
-export const cardGeneration = (d: Device) => generationOf(d)?.name ?? '代际未确认'
+export const cardGeneration = (d: Device) =>
+  (generationOf(d)?.name ?? '代际未确认') + (d.generationBasis === 'inferred' ? '（推定）' : '')
 export const changes = [...nv.changes, ...v.changes]
 export function index<T extends { id: string }>(a: T[]): Record<string, T> {
   return Object.assign(Object.create(null), Object.fromEntries(a.map((i) => [i.id, i])))

@@ -162,10 +162,27 @@ export function enrichEarly(d: Device): Device {
       return {
         ...d,
         variant: '32 GB · 实验与平台配置',
+        uses: ['推理', '训练'],
+        support: [
+          ...d.support,
+          cap(
+            'fp16',
+            'conditional',
+            'ChatGLM-6B 微调项目在单节点八张 Z100L 32 GB 的环境中启用 FP16。仅确认该项目的训练配置。',
+            ['h-zl-glm', 'h-zl-glm-half'],
+            { software: 'DeepSpeed-Chat · 3c4cfea', operation: '模型微调', input: 'FP16' },
+          ),
+        ],
         summary:
           '大气与海洋模型迁移论文和上海大学自强 5000 平台均列出单卡 32 GB 的 Z100L。社区四卡推理实验的精度说明仅适用于该实验的软件版本和实现。',
         memory: 32,
         storage: [
+          fact(
+            '早期记录',
+            '2023 年 6 月的训练脚本已注明 Z100L 32 GB。2024 年 12 月的报告另有同容量的旧版表格。',
+            'h-zl-glm',
+            'h-zl-talk',
+          ),
           fact(
             '论文配置',
             '2025 年 10 月的实验论文表 1 列出 Z100L 32 GB。正文还提及 16 GB，表中规格仅适用于 32 GB 配置。',
@@ -191,7 +208,7 @@ export function enrichEarly(d: Device): Device {
           ),
         ],
         refs: [...d.refs, ...refs('h-shu', 'h-zl-atmos', 'h-zl-dtk', 'h-zl-shaanxi')],
-        evidence: { ...d.evidence, memory: refs('h-shu', 'h-zl-atmos') },
+        evidence: { ...d.evidence, memory: refs('h-shu', 'h-zl-atmos', 'h-zl-glm') },
       }
     case 'k100':
       return {

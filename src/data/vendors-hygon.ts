@@ -4,6 +4,10 @@ import { src, refs, fact, cap, verified } from './vendors-shared'
 import { earlySources, enrichEarly } from './hygonEarly'
 import { instructionSources, identifyBoard } from './hygonMmac'
 
+import { fourthCards, fourthChanges, fourthSources } from './hygonFourth'
+import { k100large, largeSources, largeHistory } from './hygonK100'
+import { boardChanges, boardSources } from './hygonEvidence'
+
 const vendor = '海光'
 const family = '深算 DCU'
 const org = '海光信息'
@@ -139,6 +143,9 @@ const timeSources = [
 ].map((source) => ({ ...source, checked: audited }))
 export const hygonSources = [
   ...earlySources,
+  ...fourthSources,
+  ...boardSources,
+  ...largeSources,
   ...instructionSources,
   reviewedSource(
     'h-dc2-interactive',
@@ -552,7 +559,12 @@ const history220: Record<string, { model?: Trace; configuration?: Trace }> = {
 }
 const boardHistory: typeof history220 = {
   ...history220,
-  z100l: { ...history220.z100l, configuration: ['2025-10-14', 'h-zl-atmos'] },
+  'k100-ai': { ...history220['k100-ai'], model: ['2024-08-23', 'h-kai-paddle'] },
+  z100l: { configuration: ['2023-06-07', 'h-zl-glm'] },
+  bw1000: { ...history220.bw1000, model: ['2025-12-09', 'h-bw-note'] },
+  bw100: { model: ['2025-12-09', 'h-bw-note'], configuration: ['2026-09-13', 'h-bw-fly'] },
+  bw150: { model: ['2025-12-12', 'h-bw150-purchase'], configuration: ['2026-09-23', 'h-bw150-campus'] },
+  bw10: { model: ['2026-03-20', 'h-bw-servers'] },
 }
 
 // A product page names a card. A separate reference must connect it to a generation.
@@ -565,15 +577,15 @@ const boardLineage: Record<string, Fact> = {
   ),
   z100l: fact(
     '代际依据',
-    '光合将 Z100L 和 K100 同列为高密度推理加速卡。用途相同不能确定两者属于同一代。',
-    'dcu-guide',
+    '工作站展示和集群部署者都将 Z100L 归为深算一号。此为第三方归属，32 GB 配置另有资料。',
+    'h-zl-host',
+    'h-zl-nodes',
   ),
   k100: fact('代际依据', '中科院高能所的路线图将 K100 列在深算二号下。图中未标明 K100-AI 的代际。', 'ihep'),
   'k100-ai': fact(
     '代际依据',
-    '光合分别列出 K100-AI 和 K100。K100-AI 的产品介绍未标明所属代际。',
-    'dcu-products',
-    'dcu-guide',
+    '张江 AI 创新小镇的 AWE 展品说明明确将中科海光工作站搭载的 K100-AI 列为深算二号。',
+    'h-kai-awe',
   ),
   bw1000: fact(
     '代际依据',
@@ -587,20 +599,23 @@ const boardLineage: Record<string, Fact> = {
   ),
   bw100: fact(
     '代际依据',
-    '光合在 BW 系列中分列 BW100 和 BW1000。型号相似不足以确定 BW100 的代际。',
-    'dcu-guide',
+    'Flybot 一体机方案与集成商资料均将 BW100 列为深算三号。',
+    'h-bw-fly',
+    'h-bw100-via',
   ),
   bw150: fact(
     '代际依据',
-    '光合将 BW150 列入 BW 系列。与 BW1000 共用编译目标不能确定两者属于同一代。',
+    '集成商资料将 BW150 明确列为深算三号，厂商开发指南单独列出该型号。代际归属来自集成商。',
+    'h-bw150-via',
     'dcu-guide',
-    'h-edpp',
-    'h-dcgm',
-    'h-xla',
   ),
   bw10: fact(
     '代际依据',
-    'BW10 在光合产品列表中单独列出。驱动推荐表将多款 BW 列在同一行，未注明代际。',
+    '光合将 BW10 与 BW1000、BW150、BW100 并列在 BW3000 固件目录。星环方案称 BW 系列为深算三号，按系列推定，未找到单独写明 BW10 代际的资料。',
+    'h-bw-bios',
+    'h-bw-hyqual',
+    'h-bw-series',
+    'h-dcgm',
     'dcu-products',
     'dcu-guide',
   ),
@@ -800,7 +815,8 @@ const dcu4: Device = {
   compute: [
     fact(
       '浮点类型',
-      '发布报道提及半精度、8 位和两种 4 位浮点。两种 4 位格式的名称、缩放方式与指令输入尚未逐项披露。',
+      '发布会明确列出 S4000 的 FP16、FP8、FP6、MXFP4 与 NVFP4。具体指令和其余版本的格式需另核。',
+      'h-s4000-spec',
       'h-dc4-format',
       'dc4',
     ),
@@ -812,20 +828,22 @@ const dcu4: Device = {
   software: [fact('生态适配', '公告称处于送样适配阶段。尚不能将 BW1100 的软件镜像直接列为受支持。')],
   notes: [
     fact(
-      '待复核规格',
-      '报道列有 288 GB 等数字，部分精度描述还涉及后续版本。缺少型号级数据手册，暂不进入比较和计算。',
+      '型号范围',
+      '288 GB 和 7.2 TB/s 为 S4000 的设计指标。S1000、S2000 按各自公布的规格列示。',
+      'h-dc4-models',
+      'h-s4000-spec',
       'dc4check',
       'dc4',
     ),
   ],
   peaks: [],
   support: ['mxfp4', 'nvfp4'].map((format) =>
-    cap(
-      format,
-      'unknown',
-      '报道混列当前产品和后续规划，公司公告未给出按版本区分的编码、分块和指令。该格式不计为已支持。',
-      ['dc4', 'h-dc4-format', 'dc4check'],
-    ),
+    cap(format, 'unknown', 'S4000 设计表明确列出该格式，尚不能确认全系列都有相同能力。请查具体型号。', [
+      'h-s4000-spec',
+      'dc4',
+      'h-dc4-format',
+      'dc4check',
+    ]),
   ),
   refs: refs('dc4'),
 }
@@ -833,7 +851,7 @@ const dcu4: Device = {
 const kAi: Device = {
   ...core,
   id: 'k100-ai',
-  arch: 'dcu-cards',
+  arch: 'dcu-gen2',
   name: 'DCU K100-AI',
   variant: '64 GB · JuZhou 配置',
   aliases: ['Hygon K100 AI', 'K100_AI', 'K100AI', '海光 K100 AI'],
@@ -938,14 +956,15 @@ const bw = (name: string, memory: number): Device => {
     name: 'DCU ' + name,
     id,
     variant: memory + ' GB · 部署配置',
-    arch: small ? 'dcu-cards' : 'dcu-gen3',
-    aliases: ['Hygon ' + name, '海光 ' + name, ...(small ? [] : ['深算三号 ' + name])],
+    arch: 'dcu-gen3',
+    aliases: ['Hygon ' + name, '海光 ' + name, '深算三号 ' + name],
     role: 'AI 加速',
     uses: small ? ['推理'] : ['训练', '推理'],
     status: small || memory === 96 ? '有公开记录' : '已部署',
     summary: info + ' 容量来自 HYGON-AI 的公开部署表，代表一组可核对的配置，未假定同名卡具有唯一容量。',
     memory,
     link: first ? 'Switch 卡间互联' : undefined,
+    ...(small ? { memoryType: 'HBM' } : {}),
     ...(first
       ? {
           storage: [
@@ -976,8 +995,10 @@ const bw = (name: string, memory: number): Device => {
       : small
         ? [
             fact(
-              '目标待核',
-              '社区构建说明把 BW100 列为 gfx936 示例。暂缺该板卡的厂商目标映射，硬件精度不套用 BW1000 的结论。',
+              '实机目标',
+              '两个社区部署记录将 BW100 与 gfx936 关联。运行时先核对 gcnArchName。gfx906 兼容构建选项不能代替设备返回值。',
+              'h-bw100-host',
+              'h-bw100-run',
               'h-bw-build',
             ),
           ]
@@ -1020,6 +1041,7 @@ const bw = (name: string, memory: number): Device => {
       ...(first ? ['bw1000', 'dcu-products'] : upgrade ? ['das', 'dtk'] : []),
     ),
     evidence: {
+      ...(small ? { memoryType: refs('h-bw-fly') } : {}),
       status: first
         ? refs('bw1000', 'h-moark')
         : small
@@ -1032,7 +1054,7 @@ const bw = (name: string, memory: number): Device => {
         ...(first
           ? ['h-ihep-bw', 'h-moark']
           : small
-            ? ['h-bw-capacity']
+            ? ['h-bw-capacity', 'h-bw-fly']
             : memory === 96
               ? ['h-bw96']
               : ['h-bw144', 'h-bw144-may']),
@@ -1122,8 +1144,9 @@ const otherDcu: Device[] = ['Z100', 'Z100L', 'K100', 'BW150', 'BW10'].map((name)
     ...core,
     id: name.toLowerCase(),
     name: 'DCU ' + name,
-    variant: '加速卡',
-    arch: z ? 'dcu-gen1' : k ? 'dcu-gen2' : 'dcu-cards',
+    variant: bw150 ? '64 GB · 校园方案' : '加速卡',
+    arch: z || zl ? 'dcu-gen1' : k ? 'dcu-gen2' : 'dcu-gen3',
+    ...(name === 'BW10' ? { generationBasis: 'inferred' as const } : {}),
     aliases: [
       '海光 ' + name,
       'Hygon ' + name,
@@ -1133,6 +1156,9 @@ const otherDcu: Device[] = ['Z100', 'Z100L', 'K100', 'BW150', 'BW10'].map((name)
     uses: k || zl || bw150 ? ['推理'] : [],
     status: name === 'BW10' ? '有公开记录' : '已部署',
     evidence: {
+      ...(bw150
+        ? { memory: refs('h-bw150-campus'), memoryType: refs('h-bw150-campus'), link: refs('h-bw150-campus') }
+        : {}),
       status: refs(
         z ? 'h-z100-cugb' : k ? 'h-k100-hosfem-v1' : zl ? 'h-shu' : bw150 ? 'bw150-exp' : 'h-bw-code',
       ),
@@ -1153,12 +1179,16 @@ const otherDcu: Device[] = ['Z100', 'Z100L', 'K100', 'BW150', 'BW10'].map((name)
           '。未找到具体编译目标及独立规格表，不套用其他 BW 型号的精度或存储能力。',
     ...(bw150
       ? {
+          memory: 64,
+          memoryType: 'HBM',
+          link: 'HSL 桥接',
           storage: [
             fact(
-              '容量线索',
-              '深圳湾实验室的采购变更材料列出 64 GB 要求。尚无对应交付或实机配置，暂不写入规格栏。',
-              'h-szbl',
+              '方案配置',
+              '联奕科技的智慧校园方案列出单卡 64 GB HBM，4 卡与 8 卡配置使用 HSL 桥接。',
+              'h-bw150-campus',
             ),
+            fact('采购要求', '深圳湾实验室另列 64 GB 采购要求。采购清单不能证明实际交付。', 'h-szbl'),
           ],
         }
       : {}),
@@ -1228,28 +1258,30 @@ export const hygonDevices: Device[] = [
   bw('BW1100', 96),
   bw('BW100', 64),
   ...otherDcu,
-].map((d) => {
-  const familyRefs = refs('dcu-line', 'ipo')
-  if (d.generationOverview) return { ...d, evidence: { ...d.evidence, family: familyRefs } }
-  const { model, configuration } = boardHistory[d.id]
-  const lineage = boardLineage[d.id === 'bw1100-96' ? 'bw1100' : d.id]
-  const card = identifyBoard(
-    enrichEarly({
-      ...d,
-      ...(model && { modelDocumentedBy: model[0] }),
-      ...(configuration && { documentedBy: configuration[0] }),
-      evidence: {
-        ...d.evidence,
-        family: familyRefs,
-        arch: lineage.refs,
-        name: refs('dcu-products'),
-        ...(model && { modelDocumentedBy: refs(model[1]) }),
-        ...(configuration && { documentedBy: refs(configuration[1]) }),
-      },
-    }),
-  )
-  return { ...card, specs: [lineage, ...(card.specs ?? [])] }
-})
+]
+  .map<Device>((d) => {
+    const familyRefs = refs('dcu-line', 'ipo')
+    if (d.generationOverview) return { ...d, evidence: { ...d.evidence, family: familyRefs } }
+    const { model, configuration } = boardHistory[d.id]
+    const lineage = boardLineage[d.id === 'bw1100-96' ? 'bw1100' : d.id]
+    const card = identifyBoard(
+      enrichEarly({
+        ...d,
+        ...(model && { modelDocumentedBy: model[0] }),
+        ...(configuration && { documentedBy: configuration[0] }),
+        evidence: {
+          ...d.evidence,
+          family: familyRefs,
+          arch: lineage.refs,
+          name: refs('dcu-products'),
+          ...(model && { modelDocumentedBy: refs(model[1]) }),
+          ...(configuration && { documentedBy: refs(configuration[1]) }),
+        },
+      }),
+    )
+    return { ...card, specs: [lineage, ...(card.specs ?? [])] }
+  })
+  .concat(identifyBoard(k100large), fourthCards)
 export const hygonArches: Arch[] = [
   {
     vendor,
@@ -1324,14 +1356,13 @@ export const hygonArches: Arch[] = [
     name: '深算四号 · DCU-4G',
     previous: 'dcu-gen3',
     date: '2026-12-15',
-    summary:
-      '海光公告中的下一代多芯粒 DCU，发布时间与送样阶段均已明确。批量供货、芯粒数量、每种精度吞吐和指令映射仍需按量产型号核实。',
-    units: '多芯粒 GPGPU',
-    isa: '公告提及指令增强，未披露逐操作数清单。',
-    memory: '公司确认扩展容量和带宽，未列出各 SKU 规格。',
+    summary: '海光公告中的下一代多芯粒 DCU。发布会展示三个版本，设计指标和工程样片进度按型号分别记录。',
+    units: 'S1000、S2000、S4000 分别采用 1、2、4 个计算芯粒。',
+    isa: 'S4000 设计表列 FP16、FP8、FP6、MXFP4、NVFP4 张量计算，未披露具体指令。',
+    memory: 'S4000 设计容量 288 GB，带宽 7.2 TB/s。',
     link: 'HSL 一致性互联与第二代 Scale-up 互连芯片配合。',
     change: '相对已商用的三号，公告强调多芯粒与 CPU 一致性互联，硬件仍在客户验证。',
-    refs: refs('dc4', 'dc3'),
+    refs: refs('dc4', 'dc3', 'h-dc4-models', 'h-s4000-spec'),
   },
   {
     vendor,
@@ -1361,6 +1392,9 @@ export const hygonArches: Arch[] = [
   },
 ]
 export const hygonChanges: Change[] = [
+  ...fourthChanges,
+  ...largeHistory,
+  ...boardChanges,
   ...hygonDevices
     .filter((d) => ['z100', 'z100l', 'bw150', 'bw1000', 'bw1100', 'bw1100-96'].includes(d.id))
     .map((d) => ({

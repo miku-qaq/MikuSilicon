@@ -17,6 +17,7 @@ type Summary = Pick<Device, 'id' | 'arch' | EventKey> & {
   sha256: string
   scope: string
   generationId?: string
+  generationBasis?: string
 }
 type Asset = { url: string; sha256: string; count: number }
 type Manifest = {
@@ -114,6 +115,8 @@ export function checkApi(dist = resolve('dist')) {
     assert.equal(d.scope, s.scope)
     assert.equal(s.scope, scopeOf(d))
     assert.equal(s.generationId, d.generationId)
+    assert.equal(s.generationBasis, d.generationBasis)
+    if (s.generationBasis) assert(s.generationId)
     if (s.generationId)
       assert(list.some((g) => g.id === s.generationId && g.scope === 'generation' && g.arch === s.arch))
     for (const key of eventKeys) {
