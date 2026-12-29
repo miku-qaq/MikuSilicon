@@ -1,3 +1,11 @@
+## MikuSilicon v2.1.3 · 2026-12-29
+
+[查看 NVIDIA 时间排序](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=NVIDIA&cols=tf32,bf16,e4m3fn,e4m3fnuz,e5m2,e5m2fnuz,hifloat8,mxfp8,e2m1,e1m2,mxfp4,nvfp4,hifloat4&sort=date&dir=asc&view=matrix) · [验收记录](https://github.com/miku-qaq/MikuSilicon/blob/v2.1.3/docs/acceptance.md) · [本次差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.1.2...v2.1.3)
+
+- 解决三款 A800 因首发日缺失而排在 B300 后面的问题。两款 80 GB 版按 2022 年 11 月的公开记录排序，40 GB Active 按 2023 年 8 月的记录排序。
+- 精度矩阵、列表和画廊统一排序。按发布时间排序时显示所用时间及依据。没有可靠时间的变体在升序和降序中都排在末尾。
+- 为 A800、H100 SXM5 94 GB 和两款 H20 补充驱动资料。详情页、JSON、SQLite 和导出将公开记录与首发日分开。
+
 ## MikuSilicon v2.1.2 · 2026-12-29
 
 [试用混合精度标签](https://mikusilicon.mirena125194847.chatgpt.site/formats) · [验收记录](https://github.com/miku-qaq/MikuSilicon/blob/v2.1.2/docs/acceptance.md) · [本次差异](https://github.com/miku-qaq/MikuSilicon/compare/v2.1.1...v2.1.2)

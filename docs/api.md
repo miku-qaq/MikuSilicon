@@ -19,6 +19,8 @@
 | `mlperf.json`          | `rows`      | 冻结的 MLPerf 单节点整机推理记录，含上游提交与原始文件摘要     |
 | `metal.json`           | `rows`      | 本地 Metal FP32 方阵 GEMM 的尺寸、批次、耗时样本与抽样误差     |
 
+硬件集合和详情均可提供可选的 `date`（发布或公布）、`documentedBy`（截至该时已有公开记录）、`launch`（上市）、`supply`（实际供货）。日期沿用资料能确认的年、月或日。以 `a800-active` 为例，`documentedBy` 为 `2023-08`，`date` 缺省，详情的 `evidence.documentedBy` 指向对应的驱动清单和归档。需要严格按发布年份统计时只读 `date`。
+
 集合与实测文件都有 `count`。详情中的缺失字段表示资料不足，不能按零值或明确不支持处理。显存以 GB 表示，显存带宽和双向互联带宽以 GB/s 表示，标称功耗以 W 表示。
 
 ## 从型号追溯到原文

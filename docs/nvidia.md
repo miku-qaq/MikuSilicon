@@ -1,5 +1,16 @@
 # NVIDIA 调查与复核记录
 
+2026-12-29 补充 6 款变体的公开记录、9 项来源和 6 条修订。驱动清单与归档按版本配对，详见 [nvidiaTimeline.ts](../src/data/nvidiaTimeline.ts)。这些记录只用于说明当时已有对应资料，具体发布时间仍待核实。
+
+| 变体 | 公开记录 | NVIDIA 依据 |
+| --- | --- | --- |
+| A800 HGX SXM4 / PCIe 80 GB | 2022-11 | [525.53 支持清单](https://download.nvidia.com/XFree86/Linux-x86_64/525.53/README/supportedchips.html)明确列出 20F3 与 20F5 / 1799。记录针对 GPU 形态，不能确定 Lenovo 选件的上市日。 |
+| A800 40 GB Active | 2023-08 | [535.104.05 支持清单](https://download.nvidia.com/XFree86/Linux-x86_64/535.104.05/README/supportedchips.html)列出 20F6 / 180A。普通 PCIe 40 GB 的子系统号为 17A3，时间不能通用。 |
+| H100 SXM5 94 GB | 2023-03 | [525.105.17 驱动说明](https://docs.nvidia.com/datacenter/tesla/tesla-release-notes-525-105-17/index.html)在 VBIOS 表中明确列出 SXM5 94 GB。 |
+| H20 96 GB / H20-3e 141 GB | 2024-02 / 2024-11 | [550.54.14](https://download.nvidia.com/XFree86/Linux-x86_64/550.54.14/README/supportedchips.html) 的 2329 与 [550.135](https://download.nvidia.com/XFree86/Linux-x86_64/550.135/README/supportedchips.html) 的 232C 分开对应，容量另核对 MIG 和 NIM 文档。 |
+
+## 既有调查
+
 2026-12-28 核查了 56 个硬件条目、9 代公开架构、1534 条操作能力、450 条峰值、133 项 NVIDIA 调查来源和 17 条修订。本页按产品整理取值理由和缺口。每个变体的永久标识、参数与证据见 [nvidia.ts](../src/data/nvidia.ts)，表中的来源编号可在 [nvidiaSources.ts](../src/data/nvidiaSources.ts) 查到原文、版本、页码和核验时间。跨厂商编码另引格式百科中的规范和原始论文。
 
 ## 精度矩阵复核

@@ -4,11 +4,13 @@
 
 [打开 ChatGPT Sites 站点](https://mikusilicon.mirena125194847.chatgpt.site) · [下载发布包](https://github.com/miku-qaq/MikuSilicon/releases) · [查看构建结果](https://github.com/miku-qaq/MikuSilicon/actions/workflows/ci.yml)
 
-**v2.1.2**　[版本变更](CHANGELOG.md) · [数据清单](https://mikusilicon.mirena125194847.chatgpt.site/api/v1/index.json) · [四卡训练规划](https://mikusilicon.mirena125194847.chatgpt.site/tools/planner?device=rtx-a6000) · [实测数据库](https://mikusilicon.mirena125194847.chatgpt.site/benchmarks)
+**v2.1.3**　[版本变更](CHANGELOG.md) · [数据清单](https://mikusilicon.mirena125194847.chatgpt.site/api/v1/index.json) · [四卡训练规划](https://mikusilicon.mirena125194847.chatgpt.site/tools/planner?device=rtx-a6000) · [实测数据库](https://mikusilicon.mirena125194847.chatgpt.site/benchmarks)
 
-公开站点与 GitHub 仓库分别管理权限。本版含 9 家厂商、121 个变体与规划项、44 个架构节点、25 种数值格式、2,123 条按操作记录的能力与状态及 316 份来源。硬件页峰值和训练工具计算值属于理论口径。另设独立实测库，保留 240 条 MLPerf Inference v5.0 整机记录与 105 个 Apple M5 矩阵乘法计时样本。
+公开站点与 GitHub 仓库分别管理权限。本版含 9 家厂商、121 个变体与规划项、44 个架构节点、25 种数值格式、2,123 条按操作记录的能力与状态及 325 份来源。硬件页峰值和训练工具计算值属于理论口径。另设独立实测库，保留 240 条 MLPerf Inference v5.0 整机记录与 105 个 Apple M5 矩阵乘法计时样本。
 
 [精度支持矩阵](https://mikusilicon.mirena125194847.chatgpt.site/matrix) 中，点击变体数量旁的“核实情况”可查看各列的证据。3,025 个组合中，917 个有路径，885 个仅确认某项操作不受支持，1,223 个仍待核实。存储、转换和软件模拟不代表原生矩阵加速。详见[逐项统计口径](docs/precision.md#核实情况与支持范围)。
+
+[按发布时间查看 NVIDIA](https://mikusilicon.mirena125194847.chatgpt.site/matrix?vendor=NVIDIA&cols=tf32,bf16,e4m3fn,e4m3fnuz,e5m2,e5m2fnuz,hifloat8,mxfp8,e2m1,e1m2,mxfp4,nvfp4,hifloat4&sort=date&dir=asc&view=matrix)。选择“发布时间”后，矩阵会在型号下标注采用的时间。缺少正式发布日期时，优先使用能核实的最早公开记录、上市或供货时间。点进型号可核对原始依据。发布年份筛选只取已核实的公布日期。
 
 ![首页预览](docs/screens/home-light-desktop.png)
 
