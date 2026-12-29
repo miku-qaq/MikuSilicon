@@ -438,17 +438,20 @@ export function Card({
   date = false,
   detail = false,
   time,
+  action,
 }: {
   d: Device
   date?: boolean
   detail?: boolean
   time?: string
+  action?: ReactNode
 }) {
   return (
     <article className="card">
       <div className="cardActions">
         <Star id={d.id} />
         <Add d={d} />
+        {action}
       </div>
       <a className="cardLink" href={'/hardware/' + d.id}>
         <div className="cardPhoto">

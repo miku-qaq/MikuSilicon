@@ -68,7 +68,9 @@ import { FormatNav } from './Wiki'
 import MatrixColumns from './MatrixColumns'
 import MatrixCoverage from './MatrixCoverage'
 import { matrixSelection } from './matrixSelection'
-import { matrixRows, matrixVariants } from './matrixRows'
+import { HideRow } from './HideRow'
+import { HiddenDevices, useHiddenDevices } from './HiddenDevices'
+import { matrixRows, matrixVariants, visibleMatrixRows } from './matrixRows'
 import './matrixRows.css'
 
 const labels: Record<string, string> = {
@@ -203,21 +205,18 @@ function Resize({ id, width, set }: { id: string; width: number; set: (n: number
 }
 function Matrix({
   rows,
+  hide,
   subset,
   instruction,
   showDate,
 }: {
   showDate: boolean
-  rows: Device[][]
+  rows: ReturnType<typeof visibleMatrixRows>
+  hide: (members: Device[]) => void
   subset: string[]
   instruction: string
 }) {
-  const keyOf = (members: Device[]) =>
-    members
-      .map((m) => m.id)
-      .sort()
-      .join('~')
-  const keys = rows.filter((group) => group.length > 1).map(keyOf)
+  const keys = rows.filter(({ members }) => members.length > 1).map(({ key }) => key)
   const expanded = list('expanded')
   const allOpen = expanded.includes('all')
   const openGroups = allOpen ? keys : keys.filter((k) => expanded.includes(k))
@@ -249,9 +248,12 @@ function Matrix({
     return (
       <tr key={d.id} className={child ? 'matrixVariant' : undefined}>
         <td>
-          <div className="row between">
+          <div className="row between deviceWithActions">
             <Identity d={d} time={showDate ? timeLabel(d) : undefined} />
-            <Add d={d} />
+            <div className="deviceActions">
+              <Add d={d} />
+              <HideRow members={[d]} onHide={hide} />
+            </div>
           </div>
         </td>
         {cells(d)}
@@ -315,10 +317,9 @@ function Matrix({
             </tr>
           </thead>
           <tbody>
-            {rows.map((members) => {
+            {rows.map(({ key, members }) => {
               const d = members[0]
               if (members.length === 1) return deviceRow(d)
-              const key = keyOf(members)
               const open = openGroups.includes(key)
               const description = matrixVariants(members).replaceAll(' / ', '/')
               return (
@@ -328,25 +329,30 @@ function Matrix({
                     data-variants={members.map((m) => m.id).join(',')}
                   >
                     <td>
-                      <button
-                        type="button"
-                        className="matrixGroupToggle"
-                        aria-label={(open ? '收起 ' : '展开 ') + d.name + ' 的 ' + members.length + ' 个变体'}
-                        aria-expanded={open}
-                        title={d.vendor + ' · ' + d.name + ' · ' + description}
-                        onClick={() => patch({ expanded: toggle(openGroups, key).join(',') })}
-                      >
-                        <span>
-                          <b>{d.name}</b>
-                          <span className="matrixBadge">
-                            {members.length} 款 <ChevronDown size={13} />
+                      <div className="deviceWithActions">
+                        <button
+                          type="button"
+                          className="matrixGroupToggle"
+                          aria-label={
+                            (open ? '收起 ' : '展开 ') + d.name + ' 的 ' + members.length + ' 个变体'
+                          }
+                          aria-expanded={open}
+                          title={d.vendor + ' · ' + d.name + ' · ' + description}
+                          onClick={() => patch({ expanded: toggle(openGroups, key).join(',') })}
+                        >
+                          <span>
+                            <b>{d.name}</b>
+                            <span className="matrixBadge">
+                              {members.length} 款 <ChevronDown size={13} />
+                            </span>
                           </span>
-                        </span>
-                        <small>
-                          {d.vendor} · {description}
-                        </small>
-                        {showDate && <small>{timeLabel(d)}</small>}
-                      </button>
+                          <small>
+                            {d.vendor} · {description}
+                          </small>
+                          {showDate && <small>{timeLabel(d)}</small>}
+                        </button>
+                        <HideRow members={members} onHide={hide} />
+                      </div>
                     </td>
                     {open ? (
                       <td className="matrixGroupNote" colSpan={span}>
@@ -438,7 +444,9 @@ export default function Directory() {
   const candidate = (d: Device) =>
     ranking ? (basis ? findPeak(d, basis) : undefined) : d.peaks.find((p) => peakMatches(p, query))
   const visible = unique([...fields, ...(get('chip') ? ['chip'] : []), ...(peakActive ? ['peak'] : [])])
-  const rows = devices.filter((d) => {
+  const visibility = useHiddenDevices()
+  const { hidden, hide, restore } = visibility
+  const filtered = devices.filter((d) => {
     if (!filter(d, ids, stars)) return false
     if (peakActive) {
       const p = candidate(d)
@@ -451,7 +459,6 @@ export default function Directory() {
     }
     return true
   })
-  const dateNote = sort === 'date' && timeNote(rows)
   const sortable = (d: Device) => {
     if (sort === 'date') return releaseTime(d)?.value
     if (['power', 'memory', 'bandwidth'].includes(sort) && scopeIssue(d)) return undefined
@@ -459,7 +466,7 @@ export default function Directory() {
     return field(d, sort, candidate)
   }
   if (sort)
-    rows.sort((a, b) => {
+    filtered.sort((a, b) => {
       const x = sortable(a),
         y = sortable(b)
       if (x == null || y == null) return x == null ? (y == null ? 0 : 1) : -1
@@ -471,10 +478,13 @@ export default function Directory() {
             : String(x).localeCompare(String(y), 'zh-CN', { numeric: true }))
       )
     })
+  const rows = filtered.filter((d) => !hidden.has(d.id))
+  const dateNote = sort === 'date' && timeNote(rows)
+  // Hiding a row must not change the selected columns, even for instruction links.
   const subset = ids.length
     ? ids
     : instruction
-      ? unique(rows.flatMap((d) => byInstruction(d).map((s) => s.format)))
+      ? unique(filtered.flatMap((d) => byInstruction(d).map((s) => s.format)))
       : []
   const columnMode = get('cols')
   const selection = matrixSelection(columnMode, subset)
@@ -552,7 +562,7 @@ export default function Directory() {
         title={matrix ? '精度支持矩阵' : '硬件数据库'}
         description={
           matrix
-            ? '× 仅表示不支持标注的操作。点击标签可核对指令、软件条件和来源。'
+            ? '型号旁的 × 可暂时隐藏该行。精度标签中的 × 表示不支持标注的操作。'
             : '按硬件变体检索规格，选取 2–6 款加入对比。'
         }
       >
@@ -706,13 +716,13 @@ export default function Directory() {
                 <X />
               </button>
             ))}
-            <a href={resetFilters}>{matrix ? '重置筛选' : '重置全部'}</a>
+            <a href={resetFilters}>重置筛选</a>
           </div>
         )}
       </section>
       <div className="toolbar row between">
         <div className="directoryCount">
-          <strong data-testid="count">
+          <strong data-testid="count" tabIndex={-1}>
             <span className="resultNumber" key={rows.length}>
               {rows.length}
             </span>{' '}
@@ -726,6 +736,7 @@ export default function Directory() {
               onChange={changeColumns}
             />
           )}
+          <HiddenDevices visibility={visibility} filtered={filtered} />
         </div>
         <div className="row">
           <select
@@ -845,7 +856,13 @@ export default function Directory() {
         </p>
       )}
       {dateNote && <p className="footnote">{dateNote}</p>}
-      {!rows.length ? (
+      {!rows.length && filtered.length ? (
+        <Empty text="当前筛选结果已全部隐藏">
+          <button className="btn restoreCurrent" type="button" onClick={() => restore(filtered)}>
+            恢复当前结果
+          </button>
+        </Empty>
+      ) : !rows.length ? (
         <Empty text="没有符合全部生效条件的硬件">
           <p>可移除上方条件，未知参数不会视作满足。</p>
           <a href={resetFilters}>重置筛选</a>
@@ -854,14 +871,24 @@ export default function Directory() {
         <Matrix
           key={(selection.custom ? 'manual:' : 'auto:') + selection.columns.join(',')}
           showDate={sort === 'date'}
-          rows={matrixRows(rows, sort === 'date' ? timeLabel : sort ? sortable : undefined)}
+          rows={visibleMatrixRows(
+            matrixRows(filtered, sort === 'date' ? timeLabel : sort ? sortable : undefined),
+            hidden,
+          )}
+          hide={hide}
           instruction={instruction}
           subset={selection.columns}
         />
       ) : view === 'grid' ? (
         <div className="cards">
           {rows.map((d) => (
-            <Card d={d} key={d.id} detail time={sort === 'date' ? timeLabel(d) : undefined} />
+            <Card
+              d={d}
+              key={d.id}
+              detail
+              action={<HideRow members={[d]} onHide={hide} />}
+              time={sort === 'date' ? timeLabel(d) : undefined}
+            />
           ))}
         </div>
       ) : (
@@ -903,12 +930,15 @@ export default function Directory() {
                 {rows.map((d) => (
                   <tr key={d.id}>
                     <td>
-                      <div className="row between">
+                      <div className="row between deviceWithActions">
                         <Identity
                           d={d}
                           time={sort === 'date' && !visible.includes('date') ? timeLabel(d) : undefined}
                         />
-                        <Add d={d} />
+                        <div className="deviceActions">
+                          <Add d={d} />
+                          <HideRow members={[d]} onHide={hide} />
+                        </div>
                       </div>
                     </td>
                     {!!ids.length && (

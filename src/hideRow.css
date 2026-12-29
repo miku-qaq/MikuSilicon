@@ -1,0 +1,62 @@
+.deviceWithActions .identity {
+  text-wrap: pretty;
+}
+.dataTable .deviceWithActions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+  container-type: inline-size;
+}
+.deviceWithActions .matrixGroupToggle > span {
+  flex-wrap: wrap;
+}
+.deviceActions {
+  display: flex;
+  gap: 3px;
+}
+.hideRow {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  color: var(--muted);
+}
+.hideRow svg.lucide {
+  width: 15px;
+  height: 15px;
+}
+.cardActions .hideRow {
+  background: var(--panel);
+}
+.hideRow:is(:hover, :focus-visible, :active) {
+  color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 11%, var(--panel));
+}
+.hideRow:focus-visible {
+  outline-offset: 0;
+}
+@media (min-width: 761px) {
+  .scrollTable.matrix {
+    --device-column: 238px;
+    scroll-padding-left: var(--device-column);
+  }
+  .scrollTable.matrix .dataTable {
+    --first: var(--device-column);
+  }
+}
+/* The first column can be resized independently of the viewport. */
+@container (width < 170px) {
+  .deviceActions {
+    flex-direction: column;
+  }
+}
+@media (pointer: coarse) {
+  .hideRow,
+  .deviceActions .add,
+  .cardActions:has(.hideRow) .icon {
+    width: 34px;
+    height: 34px;
+  }
+}

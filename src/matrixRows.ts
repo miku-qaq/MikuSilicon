@@ -64,3 +64,17 @@ export function matrixVariants(rows: Device[]): string {
     .map(([capacity, names]) => [names.join(' / '), capacity].filter(Boolean).join(' · '))
     .join('，')
 }
+
+// Keep expansion keys stable while an individual member is temporarily hidden.
+// Only visible members can contribute to a label, evidence panel or group action.
+export function visibleMatrixRows(groups: Device[][], hidden: ReadonlySet<string>) {
+  return groups.flatMap((group) => {
+    const members = group.filter((d) => !hidden.has(d.id))
+    if (!members.length) return []
+    const key = group
+      .map((m) => m.id)
+      .sort()
+      .join('~')
+    return [{ key, members }]
+  })
+}

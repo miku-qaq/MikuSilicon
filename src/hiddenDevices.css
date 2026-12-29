@@ -1,0 +1,111 @@
+.hiddenTrigger,
+.hiddenUndo button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.hiddenTrigger {
+  color: var(--accent);
+  background: var(--tint);
+  border-radius: 6px;
+  font-size: 13px;
+  padding: 5px 9px;
+}
+.hiddenTrigger:hover,
+.hiddenSummary button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.toast.hiddenUndo {
+  pointer-events: none;
+  padding: 6px 8px 6px 15px;
+  max-width: min(92vw, 480px);
+  font-size: 14px;
+  border: 0;
+}
+body:not(:has(.tray)) .toast.hiddenUndo {
+  bottom: calc(16px + env(safe-area-inset-bottom));
+}
+.hiddenUndo span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hiddenUndo button {
+  pointer-events: auto;
+  font-size: 14px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--accent);
+  flex: none;
+}
+.hiddenUndo button:hover {
+  background: var(--tint);
+}
+.hiddenManager p {
+  color: var(--muted);
+  line-height: 1.65;
+}
+.hiddenSummary,
+.hiddenManager li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.hiddenSummary {
+  font-weight: 600;
+  margin: 12px 0;
+}
+.hiddenSummary button {
+  color: var(--accent);
+  padding: 6px 0;
+}
+.hiddenManager input[type='search'] {
+  width: 100%;
+  margin-bottom: 12px;
+}
+.hiddenManager ul {
+  padding: 0;
+  margin: 0;
+  max-height: 45dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.hiddenManager li {
+  border-top: 1px solid var(--line);
+  padding: 12px 3px;
+  overflow-wrap: anywhere;
+}
+.hiddenManager small {
+  display: block;
+  font-size: 13px;
+  margin-top: 3px;
+}
+.hiddenManager li span {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.hiddenManager .restoreHidden {
+  flex: none;
+  font-size: 14px;
+}
+
+@media (max-width: 380px) {
+  .directoryCount:has(.hiddenTrigger) {
+    gap: 4px;
+  }
+  .directoryCount:has(.hiddenTrigger) .coverageTrigger svg,
+  .hiddenTrigger svg {
+    display: none;
+  }
+  .hiddenTrigger {
+    padding-inline: 6px;
+  }
+}
