@@ -46,7 +46,7 @@ const m = (format: string, value: number, extra: Partial<Peak> = {}): Peak => ({
 const sp = (format: string, value: number, extra: Partial<Peak> = {}) =>
   m(format, value, { sparse: true, ...extra })
 const pair = (format: string, dense: number, sparse: number, acc?: string, extra: Partial<Peak> = {}) => [
-  m(format, dense, { acc, ...extra }),
+  m(format, dense, { sparse: false, acc, ...extra }),
   sp(format, sparse, { acc, ...extra }),
 ]
 
@@ -135,7 +135,9 @@ function record(d: RecordInput, cc?: string, ccSource?: string): Device {
   if (cc) evidence.cc = refs(...proof)
   // Only fill D when the chosen MMA path mandates it. No epilogue type
   // or hidden internal accumulator width is inferred from a peak number.
-  const peaks = d.peaks.map((p) => {
+  // Only inherit a peak-specific table. Device-wide links may describe a different metric.
+  const peaks = d.peaks.map((row) => {
+    const p = row.refs || !evidence.peaks ? row : { ...row, refs: evidence.peaks }
     const rate = spec?.support.find((row) => row.format === p.format && row.level === 'matrix')
     if (!rate || !p.matrix || !['tf32', 'bf16'].includes(p.format)) return p
     return {
@@ -540,7 +542,7 @@ const laptop = record({
   bus: 'PCIe 5.0',
   compute: [...cores(10496), f('Tensor Core', '第五代')],
   storage: [f('显存接口', '256 bit，ECC 仅覆盖直接访问 DRAM。')],
-  peaks: [s('fp32', 49.8), sp('fp4', 1824, { note: p4 })],
+  peaks: [s('fp32', 49.8, { refs: refs('prol') }), sp('fp4', 1824, { note: p4, refs: refs('prol') })],
   refs: refs('prol', 'd5'),
   evidence: { date: refs('d5'), memory: refs('prol'), bandwidth: refs('prol'), power: refs('prol') },
 })
@@ -578,7 +580,7 @@ const server = record(
         'p6s-lenovo',
       ),
     ],
-    peaks: [s('fp32', 120)],
+    peaks: [s('fp32', 120, { refs: refs('p6s') })],
     notes: [
       f(
         '矩阵峰值',
@@ -1422,7 +1424,7 @@ function a800(pcieBoard: boolean) {
   })
 }
 function a800active() {
-  const peaks = [s('fp32', 19.5), s('fp64', 9.7)]
+  const peaks = [s('fp32', 19.5), s('fp64', 9.7)].map((p) => ({ ...p, refs: refs('a800') }))
   return record({
     id: 'a800-active',
     name: 'A800',
@@ -1724,7 +1726,12 @@ function t4() {
       bus: pcie(3),
       storage: [f('L2', '4096 KB', 'ge'), f('ECC', '支持。', 'ge')],
       compute: cores(2560, 320),
-      peaks: [s('fp32', 8.1), m('fp16', 65, { acc: 'FP32' }), m('int8', 130), m('int4', 260)],
+      peaks: [
+        s('fp32', 8.1),
+        m('fp16', 65, { acc: 'FP32', refs: refs('ge', 't4', 't4sp') }),
+        m('int8', 130),
+        m('int4', 260),
+      ],
       notes: [
         f(
           '带宽版本',

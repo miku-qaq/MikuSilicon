@@ -124,14 +124,14 @@
 | [昇腾 910B · 910B3 · 64 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-910b3) · 具体配置 | 已部署 | 公开记录 2026-02 | 2022-11-24 | 2026-02 | — | — | — | — | 64 | HBM | 1600 | — | 1 | 16 | 6 / 8 / 0 / 11 | v-asc-soc-2022、v-dual |
 | [昇腾 910B · 910B4 · 32 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-910b4) · 具体配置 | 已部署 | 公开记录 2026-02 | 2022-11-24 | 2026-02 | — | — | — | — | 32 | HBM | 800 | — | 0 | 16 | 6 / 8 / 0 / 11 | v-asc-soc-2022、v-dual |
 | [昇腾 910C · CloudMatrix384 · 128 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-910c) · 具体配置 | 已部署 | 公开记录 2025-06-15 | — | 2025-06-15 | — | — | — | — | 128 | 封装内堆叠内存 | 3200 | — | 2 | 16 | 6 / 8 / 0 / 11 | v-cm1 |
-| [昇腾 950DT · 144 GB · 芯片上限](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-950dt) · 芯片 | 已发布 | 公布 2025-09-18 | — | — | 2025-09-18 | — | — | — | 144 | HBM · HiZQ 2.0 | 4000 | — | 12 | 30 | 15 / 0 / 0 / 10 | v-hc25 |
-| [昇腾 950PR · 128 GB · 芯片上限](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-950pr) · 芯片 | 已发布 | 公布 2025-09-18 | — | — | 2025-09-18 | — | — | — | 128 | HBM · HiBL 1.0 | 1600 | — | 12 | 30 | 15 / 0 / 0 / 10 | v-hc25 |
+| [昇腾 950DT · 144 GB · 芯片上限](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-950dt) · 芯片 | 已发布 | 公布 2025-09-18 | — | — | 2025-09-18 | — | — | — | 144 | HBM · HiZQ 2.0 | 4000 | — | 12 | 35 | 15 / 0 / 0 / 10 | v-hc25 |
+| [昇腾 950PR · 128 GB · 芯片上限](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-950pr) · 芯片 | 已发布 | 公布 2025-09-18 | — | — | 2025-09-18 | — | — | — | 128 | HBM · HiBL 1.0 | 1600 | — | 12 | 35 | 15 / 0 / 0 / 10 | v-hc25 |
 | [昇腾 960DT · 芯片规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-960dt) · 预告与规划 | 路线图 | 公布 2026-09-17 | — | — | 2026-09-17 | — | — | — | — | — | — | — | 0 | 1 | 不计入 | v-hc26 |
 | [昇腾 960PR · 芯片规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-960pr) · 预告与规划 | 路线图 | 公布 2026-09-17 | — | — | 2026-09-17 | — | — | — | — | — | — | — | 0 | 1 | 不计入 | v-hc26 |
 | [昇腾 970 · 芯片规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-970) · 预告与规划 | 路线图 | 公布 2025-09-18 | — | — | 2025-09-18 | — | — | — | — | — | — | — | 0 | 0 | 不计入 | v-hc25 |
 | [昇腾 980 · 芯片规划](https://mikusilicon.mirena125194847.chatgpt.site/hardware/ascend-980) · 预告与规划 | 路线图 | 公布 2026-09-17 | — | — | 2026-09-17 | — | — | — | — | — | — | — | 0 | 0 | 不计入 | v-hc26 |
-| [昇腾 950PR · Atlas 350 · 112 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/atlas-350) · 具体配置 | 已上市 | 公布 2026-03-20 | — | — | 2026-03-20 | 2026-03-20 | 2026-03-20 | — | 112 | HBM | 1400 | 600 | 0 | 31 | 16 / 0 / 0 / 9 | v-a350launch |
-| [昇腾 950DT · Atlas 950 SuperPoD · 每颗 96 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/atlas-950-superpod-96) · 具体配置 | 已上市 | 上市 2026-09-17 | — | — | — | — | 2026-09-17 | — | 96 | 片上内存 | 4000 | — | 0 | 30 | 15 / 0 / 0 / 10 | v-pod |
+| [昇腾 950PR · Atlas 350 · 112 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/atlas-350) · 具体配置 | 已上市 | 公布 2026-03-20 | — | — | 2026-03-20 | 2026-03-20 | 2026-03-20 | — | 112 | HBM | 1400 | 600 | 0 | 36 | 16 / 0 / 0 / 9 | v-a350launch |
+| [昇腾 950DT · Atlas 950 SuperPoD · 每颗 96 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/atlas-950-superpod-96) · 具体配置 | 已上市 | 上市 2026-09-17 | — | — | — | — | 2026-09-17 | — | 96 | 片上内存 | 4000 | — | 0 | 35 | 15 / 0 / 0 / 10 | v-pod |
 
 ### 壁仞
 
@@ -145,7 +145,7 @@
 | 型号与版本 | 状态 | 排序依据 | 型号记录 | 公开记录 | 公布 | 正式发布 | 上市 | 供货 | 容量 GB | 存储类型 | 带宽 GB/s | 功耗 W | 峰值 | 操作 | 精度 | 时间资料编号 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: | --- | ---: | ---: | ---: | ---: | --- | --- |
 | [DCU BW10 · 加速卡](https://mikusilicon.mirena125194847.chatgpt.site/hardware/bw10) · 具体配置 | 有公开记录 | 型号记录 2026-03-20 | 2026-03-20 | — | — | — | — | — | — | — | — | — | 0 | 0 | 0 / 0 / 0 / 25 | v-h-bw-servers |
-| [DCU BW100 · 64 GB · 部署配置](https://mikusilicon.mirena125194847.chatgpt.site/hardware/bw100) · 具体配置 | 有公开记录 | 公开记录 2026-09-13 | 2025-12-09 | 2026-09-13 | — | — | — | — | 64 | HBM | — | — | 0 | 20 | 12 / 0 / 0 / 13 | v-h-bw-fly、v-h-bw-note |
+| [DCU BW100 · 64 GB · 部署配置](https://mikusilicon.mirena125194847.chatgpt.site/hardware/bw100) · 具体配置 | 有公开记录 | 公开记录 2026-09-13 | 2025-06-30 | 2026-09-13 | — | — | — | — | 64 | HBM | — | — | 0 | 20 | 12 / 0 / 0 / 13 | v-h-bw-fly、v-h-peer |
 | [DCU BW1000 · 64 GB · 部署配置](https://mikusilicon.mirena125194847.chatgpt.site/hardware/bw1000) · 具体配置 | 已部署 | 公开记录 2026-02-04 | 2025-12-09 | 2026-02-04 | — | — | — | — | 64 | HBM2e | — | — | 0 | 23 | 13 / 0 / 0 / 12 | v-h-bw-note、v-h-ihep-bw |
 | [DCU BW1100 · 144 GB · 部署配置](https://mikusilicon.mirena125194847.chatgpt.site/hardware/bw1100) · 具体配置 | 已部署 | 公开记录 2026-05-09 | 2026-03-31 | 2026-05-09 | — | — | — | — | 144 | — | — | — | 0 | 23 | 12 / 0 / 0 / 13 | v-das、v-h-bw144-may |
 | [DCU BW1100 · 96 GB · 部署配置](https://mikusilicon.mirena125194847.chatgpt.site/hardware/bw1100-96) · 具体配置 | 有公开记录 | 公开记录 2026-11-20 | 2026-03-31 | 2026-11-20 | — | — | — | — | 96 | — | — | — | 0 | 23 | 12 / 0 / 0 / 13 | v-das、v-h-bw96 |
@@ -169,7 +169,7 @@
 | 型号与版本 | 状态 | 排序依据 | 型号记录 | 公开记录 | 公布 | 正式发布 | 上市 | 供货 | 容量 GB | 存储类型 | 带宽 GB/s | 功耗 W | 峰值 | 操作 | 精度 | 时间资料编号 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: | --- | ---: | ---: | ---: | ---: | --- | --- |
 | [燧原 L600 · OAM · 700 W](https://mikusilicon.mirena125194847.chatgpt.site/hardware/enflame-l600) · 具体配置 | 已发布 | 公布 2025 | — | — | 2025 | 2025 | — | — | — | — | — | 700 | 0 | 3 | 0 / 0 / 3 / 22 | v-enflame、v-enflame-register |
-| [燧原 S60 · PCIe · 风冷](https://mikusilicon.mirena125194847.chatgpt.site/hardware/enflame-s60) · 具体配置 | 已发布 | 公布 2024 | — | — | 2024 | 2024 | — | — | — | — | — | 300 | 0 | 3 | 3 / 0 / 0 / 22 | v-enflame、v-enflame-register |
+| [燧原 S60 · PCIe · 风冷](https://mikusilicon.mirena125194847.chatgpt.site/hardware/enflame-s60) · 具体配置 | 已发布 | 公布 2024 | — | — | 2024 | 2024 | — | — | — | — | — | 300 | 0 | 8 | 3 / 2 / 0 / 20 | v-enflame、v-enflame-register |
 | [云燧 i20 · 风冷 · P2110 部署](https://mikusilicon.mirena125194847.chatgpt.site/hardware/yunsui-i20) · 具体配置 | 已发布 | 公布 2021-12-07 | — | — | 2021-12-07 | 2021-12-07 | — | — | — | HBM2E | 819 | — | 0 | 5 | 5 / 0 / 0 / 20 | v-gcu-i20 |
 | [云燧 T20 · 风冷 · P2010 部署](https://mikusilicon.mirena125194847.chatgpt.site/hardware/yunsui-t20) · 具体配置 | 已发布 | 公布 2021-07-07 | — | — | 2021-07-07 | 2021-07-07 | — | — | — | — | — | — | 0 | 5 | 5 / 0 / 0 / 20 | v-gcu-t2 |
 | [云燧 T21 · 液冷 · P2000-L 部署](https://mikusilicon.mirena125194847.chatgpt.site/hardware/yunsui-t21) · 具体配置 | 已发布 | 公布 2021-07-07 | — | — | 2021-07-07 | 2021-07-07 | — | — | — | — | — | — | 0 | 5 | 5 / 0 / 0 / 20 | v-gcu-t2 |
@@ -179,8 +179,8 @@
 | 型号与版本 | 状态 | 排序依据 | 型号记录 | 公开记录 | 公布 | 正式发布 | 上市 | 供货 | 容量 GB | 存储类型 | 带宽 GB/s | 功耗 W | 峰值 | 操作 | 精度 | 时间资料编号 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: | --- | ---: | ---: | ---: | ---: | --- | --- |
 | [Gaudi 2 · HL-225H · OAM 1.1](https://mikusilicon.mirena125194847.chatgpt.site/hardware/gaudi2) · 具体配置 | 已发布 | 公布 2022-05-10 | — | — | 2022-05-10 | 2022-05-10 | — | — | 96 | HBM2E | 2460 | 600 | 3 | 13 | 7 / 1 / 1 / 16 | v-g2launch |
-| [Gaudi 3 · HL-325L · OAM 2.0](https://mikusilicon.mirena125194847.chatgpt.site/hardware/gaudi3) · 具体配置 | 已发布 | 公布 2024-04-09 | — | — | 2024-04-09 | 2024-09-24 | — | — | 128 | HBM2E | 3700 | 900 | 9 | 12 | 8 / 0 / 0 / 17 | v-g3-release、v-g3-vision、v-g3launch |
-| [Gaudi 3 · HL-338 · PCIe](https://mikusilicon.mirena125194847.chatgpt.site/hardware/gaudi3-pcie) · 具体配置 | 已发布 | 公布 2024-04-09 | — | 2024-09 | 2024-04-09 | 2024-09-24 | — | — | 128 | HBM2E | 3700 | 600 | 0 | 12 | 8 / 0 / 0 / 17 | v-g3-release、v-g3-vision、v-g3pcie-ett |
+| [Gaudi 3 · HL-325L · OAM 2.0](https://mikusilicon.mirena125194847.chatgpt.site/hardware/gaudi3) · 具体配置 | 已发布 | 公布 2024-04-09 | — | — | 2024-04-09 | 2024-09-24 | — | — | 128 | HBM2E | 3700 | 900 | 9 | 16 | 9 / 0 / 0 / 16 | v-g3-release、v-g3-vision、v-g3launch |
+| [Gaudi 3 · HL-338 · PCIe](https://mikusilicon.mirena125194847.chatgpt.site/hardware/gaudi3-pcie) · 具体配置 | 已发布 | 公布 2024-04-09 | — | 2024-09 | 2024-04-09 | 2024-09-24 | — | — | 128 | HBM2E | 3700 | 600 | 0 | 16 | 9 / 0 / 0 / 16 | v-g3-release、v-g3-vision、v-g3pcie-ett |
 
 ### AMD
 
@@ -188,12 +188,12 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: | --- | ---: | ---: | ---: | ---: | --- | --- |
 | [Instinct MI100 · PCIe · 32 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi100) · 具体配置 | 已上市 | 公布 2020-11-16 | — | — | 2020-11-16 | 2020-11-16 | 2020-11-16 | — | 32 | HBM2 | 1200 | 300 | 7 | 17 | 6 / 8 / 0 / 11 | v-mi100、v-mi100-event、v-mi100-release |
 | [Instinct MI250X · OAM · 128 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi250x) · 具体配置 | 已上市 | 公布 2021-11-08 | — | — | 2021-11-08 | 2021-11-08 | 2021-11-08 | — | 128 | HBM2E | 3200 | 500 | 8 | 18 | 6 / 8 / 0 / 11 | v-mi200-event、v-mi250x、v-mi250x-release |
-| [Instinct MI300A · SH5 · APU · 128 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi300a) · 具体配置 | 已上市 | 公布 2023-12-06 | 2023-06-13 | — | 2023-12-06 | 2023-12-06 | 2023-12-06 | — | 128 | HBM3 | 5300 | 550 | 14 | 18 | 9 / 5 / 0 / 11 | v-mi300-announce、v-mi300-event、v-mi300a、v-mi300a-release |
-| [Instinct MI300X · OAM · 192 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi300x) · 具体配置 | 已上市 | 公布 2023-06-13 | — | — | 2023-06-13 | 2023-12-06 | 2023-12-06 | — | 192 | HBM3 | 5300 | 750 | 14 | 22 | 9 / 8 / 0 / 8 | v-mi300-announce、v-mi300-event、v-mi300a-release、v-mi300x |
-| [Instinct MI325X · OAM · 256 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi325x) · 具体配置 | 已上市 | 公布 2024-10-10 | 2024-06-02 | — | 2024-10-10 | 2024-10-10 | 2024-10-10 | — | 256 | HBM3E | 6000 | 1000 | 14 | 22 | 9 / 8 / 0 / 8 | v-mi325-event、v-mi325-preview、v-mi325x、v-mi325x-release |
-| [Instinct MI350P · PCIe · 144 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi350p) · 具体配置 | 已发布 | 公布 2026-05-07 | — | — | 2026-05-07 | — | — | — | 144 | HBM3E | 4000 | 600 | 16 | 25 | 16 / 2 / 0 / 7 | v-mi350p-date |
-| [Instinct MI350X · OAM · 288 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi350x) · 具体配置 | 已上市 | 公布 2025-06-12 | 2024-06-02 | — | 2025-06-12 | 2025-06-12 | 2025-06-12 | — | 288 | HBM3E | 8000 | 1000 | 16 | 25 | 16 / 2 / 0 / 7 | v-mi325-preview、v-mi350-release、v-mi350x |
-| [Instinct MI355X · OAM · 288 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi355x) · 具体配置 | 已上市 | 公布 2025-06-12 | — | — | 2025-06-12 | 2025-06-12 | 2025-06-12 | — | 288 | HBM3E | 8000 | 1400 | 16 | 25 | 16 / 2 / 0 / 7 | v-mi350-release、v-mi355x |
+| [Instinct MI300A · SH5 · APU · 128 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi300a) · 具体配置 | 已上市 | 公布 2023-12-06 | 2023-06-13 | — | 2023-12-06 | 2023-12-06 | 2023-12-06 | — | 128 | HBM3 | 5300 | 550 | 14 | 19 | 10 / 5 / 0 / 10 | v-mi300-announce、v-mi300-event、v-mi300a、v-mi300a-release |
+| [Instinct MI300X · OAM · 192 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi300x) · 具体配置 | 已上市 | 公布 2023-06-13 | — | — | 2023-06-13 | 2023-12-06 | 2023-12-06 | — | 192 | HBM3 | 5300 | 750 | 14 | 25 | 11 / 6 / 0 / 8 | v-mi300-announce、v-mi300-event、v-mi300a-release、v-mi300x |
+| [Instinct MI325X · OAM · 256 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi325x) · 具体配置 | 已上市 | 公布 2024-10-10 | 2024-06-02 | — | 2024-10-10 | 2024-10-10 | 2024-10-10 | — | 256 | HBM3E | 6000 | 1000 | 14 | 23 | 10 / 7 / 0 / 8 | v-mi325-event、v-mi325-preview、v-mi325x、v-mi325x-release |
+| [Instinct MI350P · PCIe · 144 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi350p) · 具体配置 | 已发布 | 公布 2026-05-07 | — | — | 2026-05-07 | — | — | — | 144 | HBM3E | 4000 | 600 | 16 | 27 | 17 / 2 / 0 / 6 | v-mi350p-date |
+| [Instinct MI350X · OAM · 288 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi350x) · 具体配置 | 已上市 | 公布 2025-06-12 | 2024-06-02 | — | 2025-06-12 | 2025-06-12 | 2025-06-12 | — | 288 | HBM3E | 8000 | 1000 | 16 | 27 | 17 / 2 / 0 / 6 | v-mi325-preview、v-mi350-release、v-mi350x |
+| [Instinct MI355X · OAM · 288 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi355x) · 具体配置 | 已上市 | 公布 2025-06-12 | — | — | 2025-06-12 | 2025-06-12 | 2025-06-12 | — | 288 | HBM3E | 8000 | 1400 | 16 | 27 | 17 / 2 / 0 / 6 | v-mi350-release、v-mi355x |
 | [Instinct MI430X · HPC · 预告](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi430x) · 预告与规划 | 已公布 | 公布 2025-10-27 | — | — | 2025-10-27 | — | — | — | — | — | — | — | 0 | 2 | 不计入 | v-mi430-ann |
 | [Instinct MI440X · 企业平台预告](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi440x) · 预告与规划 | 已公布 | 公布 2026-01-05 | — | — | 2026-01-05 | — | — | — | — | — | — | — | 0 | 0 | 不计入 | v-ces26 |
 | [Instinct MI450X · EAM · 288 GB](https://mikusilicon.mirena125194847.chatgpt.site/hardware/mi450x) · 具体配置 | 已上市 | 公布 2026-11-12 | — | — | 2026-11-12 | — | 2026-11-12 | — | 288 | HBM4 | 23300 | — | 15 | 13 | 10 / 0 / 0 / 15 | v-mi400-update、v-mi450x |

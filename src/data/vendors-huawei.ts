@@ -323,13 +323,13 @@ export const huaweiSources = [
     'Atlas 推理系列和 200I / 500 A2 在 ND 张量类型转换接口中支持 DOUBLE',
     'API 文档',
   ),
-  src(
+  reviewedSource(
     'asc-weight',
     vendor,
     '算子加速库 · aclnnWeightQuantBatchMatmulV2',
     cann91 + 'aolapi/context/ops-nn/aclnnWeightQuantBatchMatmulV2.md',
     'CANN 社区版 9.1.X',
-    'Ascend 950PR / 950DT · A16W4 Scenario Constraints',
+    'Atlas A2 / A3 · weight；950PR / DT · A16W8 与 A16W4 Scenario Constraints、FRACTAL_NZ 限制',
     'INT4 权重反量化、E2M1 分组与 MX 量化所需的缩放因子类型和布局',
     'API 文档',
   ),
@@ -552,6 +552,11 @@ const byteGather = fact(
   'HcclAllGather · CANN 9.1.X',
   '仅当平台确属 Atlas A2 / A3，传输列表包含 uint8，未列 8 位浮点类型。封装字节时需自行约定编码与缩放因子。',
   'hcclallgather',
+)
+const packedWeight = fact(
+  'CANN 9.1.X · INT4Pack',
+  'Atlas A2 / A3 的 aclnnWeightQuantBatchMatmulV2 在 FRACTAL_NZ 分组反量化时要求 INT4Pack，激活与权重均不转置，组长 64 或 128，K 对齐组长、N 对齐 64，输出不能为 INT8。',
+  'asc-weight',
 )
 const hccl = fact(
   'HCCL · CANN 9.1.X',
@@ -782,6 +787,12 @@ function dynamicBlock(format: 'int8' | 'e4m3fn' | 'e5m2' | 'hifloat8'): Support 
 }
 const fp8pair = 'E4M3FN 或 E5M2，两侧可交叉组合'
 const mx4 = tensor('mxfp4', '950', 'E2M1 × E2M1（另列 E1M2 组合）')
+const mxWeight = {
+  ...a16w4,
+  input: 'FP16 或 BF16 激活 × E2M1 权重',
+  scale: '沿 K 轴每 32 个权重共用一个 E8M0 缩放因子，形状 (⌈K/32⌉, N)，无零点',
+  layout: '权重 ND 或 FRACTAL_NZ，末维为偶数。激活不转置，FRACTAL_NZ 权重也不可转置。',
+}
 const da3: Support[] = [
   doubleAdd,
   fp32Cube('950'),
@@ -839,7 +850,55 @@ const da3: Support[] = [
     'conditional',
     '在 A16W4 的 MX 路径中，FLOAT8_E8M0 用于反量化权重。该参数仅携带缩放因子，不充当矩阵元素。',
     ['asc-weight'],
-    { ...a16w4, input: 'FP16 或 BF16 激活 × E2M1 权重', scale: '沿 K 轴每 32 个权重共用一个 E8M0 缩放因子' },
+    mxWeight,
+  ),
+  cap(
+    'e2m1',
+    'conditional',
+    'A16W4 · MX 模式只量化权重，缩放参数为 FLOAT8_E8M0。与双低精度输入的 Mmad 分开。',
+    ['asc-weight'],
+    mxWeight,
+  ),
+  cap(
+    'e2m1',
+    'conditional',
+    'A16W4 · G 模式以激活同类型的因子反量化，无零点，不能将这条路径当成 MX 或 NVFP4。',
+    ['asc-weight'],
+    {
+      ...a16w4,
+      operation: '分组权重反量化与矩阵乘',
+      input: mxWeight.input,
+      scale: '组长为 32 的倍数，范围 [32, K−1]，缩放因子与激活同类型',
+      layout: 'FRACTAL_NZ 权重，末维为偶数，激活与权重均不转置',
+    },
+  ),
+  ...['hifloat8', 'e4m3fn'].map((format) =>
+    cap(
+      format,
+      'conditional',
+      'A16W8 · C 模式，按输出通道反量化权重。该行不包含 E5M2，也不证明原生混合矩阵指令。',
+      ['asc-weight'],
+      {
+        ...a16w4,
+        operation: '按通道权重反量化与矩阵乘',
+        input: 'FP16 或 BF16 激活 × ' + (format === 'hifloat8' ? 'HiFloat8' : 'E4M3FN') + ' 权重',
+        scale: '(1, N) 或 (N,)，与激活同类型，无零点',
+        layout: '权重 ND，激活不转置',
+      },
+    ),
+  ),
+  cap(
+    'int4',
+    'conditional',
+    'A16W4 · G 模式。使用 FRACTAL_NZ 时的布局和转置限制与 Atlas A2 / A3 不同。',
+    ['asc-weight'],
+    {
+      ...a16w4,
+      operation: '分组 INT4 权重反量化与矩阵乘',
+      input: 'FP16 或 BF16 激活 × INT4 权重',
+      scale: '组长为 32 的倍数，范围 [32, K−1]',
+      layout: mxWeight.layout,
+    },
   ),
   cap(
     'e1m2',
@@ -979,6 +1038,13 @@ const high = (dt: boolean): Device => {
         dt ? '36 / 32 / 28 Cube，各配 72 / 64 / 56 Vector' : '32 / 28 Cube，分别配 64 / 56 Vector',
       ),
       fact(
+        'Cube 分档 · 单芯片',
+        dt
+          ? '按 36 / 32 / 28 核顺序，MXFP4 为 1946 / 1730 / 1513，MXFP8 为 973 / 865 / 756，BF16 为 486 / 432 / 378，TF32 为 243 / 216 / 189 TFLOP/s。未绑定具体容量。'
+          : '按 32 / 28 核顺序，MXFP4 为 1730 / 1513，MXFP8 为 865 / 756，BF16 为 432 / 378，TF32 为 216 / 189 TFLOP/s。均未叠加 Vector。',
+        'da3',
+      ),
+      fact(
         'AI CPU',
         dt
           ? 'Linx816，列有 8 核 16 线程与 6 核 12 线程两档。'
@@ -1095,6 +1161,12 @@ const atlas350: Device = {
     fact('主机接口', 'PCIe 5.0 ×16 双向 128 GB/s', 'a350'),
   ],
   compute: [
+    fact(
+      '芯片与整卡对照',
+      '白皮书 28 Cube 档 MXFP4 为 1513 TFLOP/s，Cube + Vector 合计为 1561 TFLOP/s，与板卡页数值一致。此对照不单独证明本板启用核数。',
+      'da3',
+      'a350',
+    ),
     fact(
       '整卡峰值',
       'MXFP4 为 1561 TFLOPS，MXFP8 / HiF8 / MXFP6 为 804 TFLOPS，FP16 / BF16 为 425 TFLOPS。产品页将 INT8 与 804 档合列，芯片白皮书以 TOPS 标注整数算力。整卡合计值不作为独立矩阵峰值。',
@@ -1416,6 +1488,7 @@ const bVariants: Device[] = bInfo.map(
         ),
         hccl,
         byteGather,
+        packedWeight,
         reduce,
         ...(part === '910B3'
           ? [
@@ -1617,6 +1690,7 @@ export const huaweiDevices: Device[] = [
       ),
       hccl,
       byteGather,
+      packedWeight,
       reduce,
     ],
     support: [

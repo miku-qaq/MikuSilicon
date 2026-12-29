@@ -34,8 +34,14 @@ test('HIP 明确否定的编码逐项列出，未覆盖的架构不继承其他�
 test('按具体变体限定 MX 与 INT4 结论，区分矩阵计算、缩放和转换', () => {
   for (const id of ['mi300x', 'mi325x']) {
     for (const format of ['mxfp4', 'mxfp6', 'mxfp8']) {
-      assert.deepEqual(levels(id, format), ['no'])
-      assert.ok(supports(D[id], format)[0].refs.includes('v-amd-workload'))
+      const rows = supports(D[id], format)
+      assert.deepEqual(levels(id, format), [
+        ...(format === 'mxfp4' ? ['conditional'] : []),
+        ...(id === 'mi300x' && format !== 'mxfp8' ? ['emulate'] : []),
+        'no',
+      ])
+      assert.ok(rows.find((r) => r.level === 'no')?.refs.includes('v-amd-workload'))
+      assert(!rows.some((r) => r.level === 'matrix'))
     }
     assert.deepEqual(levels(id, 'int4'), ['native', 'conditional'])
     assert.equal(supports(D[id], 'int4')[1].operation, '权重再量化')

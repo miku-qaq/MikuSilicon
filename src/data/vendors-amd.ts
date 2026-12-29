@@ -339,6 +339,36 @@ const productAnnouncements = {
 const fluxGuide = 'https://rocm.docs.amd.com/projects/primus/en/v26.8/04-technical-guides/diffusion-models/'
 export const amdSources = [
   reviewedSource(
+    'vllm-a16w4',
+    'vLLM',
+    'AITER Triton · W4A16 MoE',
+    'https://raw.githubusercontent.com/vllm-project/vllm/v0.35.0/vllm/model_executor/layers/fused_moe/experts/aiter_mxfp4_w4a16_moe.py',
+    'v0.35.0',
+    '_supports_current_device 至 _supports_parallel_config，357–385 行',
+    'gfx942 / gfx950 / gfx1250 的设备门控、静态 MXFP4 权重、激活和并行约束。',
+    '开源项目源码',
+  ),
+  reviewedSource(
+    'vllm-index',
+    'vLLM',
+    'MiniMax M3 · NVFP4 index-K',
+    'https://raw.githubusercontent.com/vllm-project/vllm/v0.35.0/vllm/models/minimax_m3/amd/indexer_nvfp4.py',
+    'v0.35.0',
+    '文件说明、NUM_INDEX_HEADS、rocm_nvfp4_indexer_unsupported_reason',
+    '仅限 gfx950 的稀疏注意力索引打分，不能据此判定 NVFP4 权重 GEMM。',
+    '开源项目源码',
+  ),
+  reviewedSource(
+    'amd-serve',
+    vendor,
+    'Serving LLMs on Instinct · Precision compatibility',
+    'https://raw.githubusercontent.com/amd/skills/main/skills/serving-llms-on-instinct/reference.md',
+    'main · 2026-12 快照',
+    'Precision Compatibility 表与表后说明',
+    'MI300X 的 MXFP4 / MXFP6 软件反量化，以及该指南所述的 NVFP4 模型加载限制。',
+    '厂商部署指南',
+  ),
+  reviewedSource(
     'primus-mi300x',
     vendor,
     'Primus · FP8 training for Flux models',
@@ -893,6 +923,54 @@ function cdnaCaps(g: number, id: string): Support[] {
   }
   // Each of the four CDNA ISA manuals lists VOP2 opcodes 57 and 58.
   if (g <= 4) result.push(...signedDotProducts(id, isa(g), target[g]))
+  if (['mi300a', 'mi300x', 'mi325x', 'mi350x', 'mi355x', 'mi350p'].includes(id)) {
+    result.push(
+      cap(
+        'mxfp4',
+        'conditional',
+        '仅为 AITER Triton 后端的设备和量化条件。要求启用 AITER、静态 MXFP4 权重及未量化激活，支持 SWIGLUOAI 或 SiLU。禁用 EPLB，启用 all-to-all 时仅允许 AG/RS 路径。还需匹配路由与安装版本，未逐卡实测。',
+        [id, 'amd-specs', 'vllm-a16w4'],
+        {
+          operation: 'MoE · W4A16 推理',
+          software: 'vLLM 0.35.0 · AITER Triton · ' + target[g],
+          input: '静态 MXFP4 权重 × 16 位激活',
+        },
+      ),
+    )
+  }
+  if (['mi350x', 'mi355x', 'mi350p'].includes(id)) {
+    result.push(
+      cap(
+        'nvfp4',
+        'conditional',
+        'MiniMax M3 的稀疏注意力索引读取 NVFP4 键页，按 E2M1 与缩放因子乘积转为 E4M3 打分。仅核实软件目标，未证明 NVFP4 模型权重加载、原生矩阵乘或训练。',
+        [id, 'amd-specs', 'vllm-index'],
+        {
+          operation: '索引键读取与转换',
+          input: 'NVFP4 index-K',
+          layout: '每个 rank 1、2 或 4 个索引头，块尺寸、头维及打分类型还须匹配 MSA 常量',
+          software: 'vLLM 0.35.0 · ROCm gfx950',
+        },
+      ),
+    )
+  }
+  if (id === 'mi300x') {
+    for (const format of ['mxfp4', 'mxfp6'])
+      result.push(
+        cap(
+          format,
+          'emulate',
+          'AMD 部署指南说明权重压缩存放，矩阵乘期间反量化到 BF16。指南没有提供具体内核版本或完整训练结果。',
+          ['amd-serve', 'amd-workload'],
+          {
+            operation: '推理权重反量化',
+            input: format.toUpperCase() + ' 权重',
+            output: 'BF16（反量化中间值）',
+            software: 'AMD Serving LLMs on Instinct · MI300X',
+          },
+        ),
+      )
+  }
   if (g === 3) {
     if (id === 'mi300x' || id === 'mi325x') {
       for (const format of ['mxfp4', 'mxfp6', 'mxfp8']) {
@@ -900,7 +978,7 @@ function cdnaCaps(g: number, id: string): Support[] {
           cap(
             format,
             'no',
-            'ROCm 工作负载指南将 MI300X 与 MI325X 的原生 OCP MX 支持标为否。软件先解包再计算的方案需要单独核实。',
+            'ROCm 工作负载指南将 MI300X 与 MI325X 的原生 OCP MX 支持标为否。软件反量化路径与此独立。',
             [id, 'amd-workload'],
             { operation: '原生 OCP MX 块级缩放计算' },
           ),
@@ -1371,6 +1449,16 @@ const instinct: Device[] = instData.map(
                 'Linux 兼容表列 ' + family(g) + ' 系列，LLVM 目标 ' + cover + '。驱动与固件需配套。',
                 'rocm',
               ),
+              ...(['mi300x', 'mi350x'].includes(id)
+                ? [
+                    fact(
+                      'NVFP4 · 模型加载',
+                      'AMD 部署指南未支持直接加载 NVFP4 模型。vLLM 0.35.0 在 gfx950 上另有 MiniMax M3 索引键读取路径，不能据此推广到权重。',
+                      'amd-serve',
+                      'vllm-index',
+                    ),
+                  ]
+                : []),
               ...(id === 'mi300x'
                 ? [
                     fact(

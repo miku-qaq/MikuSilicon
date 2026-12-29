@@ -562,7 +562,7 @@ const boardHistory: typeof history220 = {
   'k100-ai': { ...history220['k100-ai'], model: ['2024-08-23', 'h-kai-paddle'] },
   z100l: { configuration: ['2023-06-07', 'h-zl-glm'] },
   bw1000: { ...history220.bw1000, model: ['2025-12-09', 'h-bw-note'] },
-  bw100: { model: ['2025-12-09', 'h-bw-note'], configuration: ['2026-09-13', 'h-bw-fly'] },
+  bw100: { model: ['2025-06-30', 'h-peer'], configuration: ['2026-09-13', 'h-bw-fly'] },
   bw150: { model: ['2025-12-12', 'h-bw150-purchase'], configuration: ['2026-09-23', 'h-bw150-campus'] },
   bw10: { model: ['2026-03-20', 'h-bw-servers'] },
 }
@@ -1299,7 +1299,22 @@ export const hygonDevices: Device[] = [
         },
       }),
     )
-    return { ...card, specs: [lineage, ...(card.specs ?? [])] }
+    return {
+      ...card,
+      specs: [
+        lineage,
+        ...(d.id === 'bw100'
+          ? [
+              fact(
+                '型号记录 · 同行招股书',
+                '沐曦 2025-06-30 申报稿列名 BW100。此日期仅记录型号，64 GB 配置、上市和出货分别核查。',
+                'h-peer',
+              ),
+            ]
+          : []),
+        ...(card.specs ?? []),
+      ],
+    }
   })
   .concat(identifyBoard(k100large), identifyBoard(z100l16), fourthCards)
 export const hygonArches: Arch[] = [

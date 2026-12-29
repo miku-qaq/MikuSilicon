@@ -47,7 +47,7 @@ test('昇腾九列精度矩阵的显示、筛选与证据状态一致', () => {
       assert(html.includes('class="cap ' + level + '"'), cell)
       if ((profile === onlyFp16 || key.startsWith('ascend-310b')) && !matrix)
         assert(html.includes('>Mmad ×<'), cell)
-      if (profile.scaledOnly.includes(id)) assert(html.includes('>需缩放 +1<'), cell)
+      if (profile.scaledOnly.includes(id)) assert(html.includes('>需缩放 +' + (rows.length - 1) + '<'), cell)
     }
   }
 })

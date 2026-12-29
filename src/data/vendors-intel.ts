@@ -11,6 +11,45 @@ const reviewed = '2026-12-29'
 export const intelSources = [
   {
     ...src(
+      'gaudi-dequant',
+      vendor,
+      'Intel Gaudi · Release Notes 1.23.0',
+      docs + 'Release_Notes/Release%20Notes%20v1.23.0.html',
+      '1.23.0',
+      'vLLM · GPT-OSS 20B / 120B',
+      'MXFP4 权重加载与反量化，用于推理。',
+      '发布记录',
+    ),
+    checked: reviewed,
+  },
+  {
+    ...src(
+      'gaudi-validated',
+      'vLLM Gaudi',
+      'Validated Models',
+      'https://docs.vllm.ai/projects/gaudi/en/0.17.1/getting_started/validated_models.html',
+      '0.17.1',
+      'openai/gpt-oss-20b 和 openai/gpt-oss-120b',
+      '验证表标注 Gaudi 3 及 BF16，未逐板列出 OAM 与 PCIe。',
+      '兼容性表',
+    ),
+    checked: reviewed,
+  },
+  {
+    ...src(
+      'gaudi-loader',
+      'vLLM Gaudi',
+      'GPT-OSS · MXFP4 loader',
+      'https://raw.githubusercontent.com/vllm-project/vllm-gaudi/21d8529/vllm_gaudi/models/gptoss_mxfp4.py',
+      '21d8529 · PR #1251',
+      '_load_weights_mxfp4_dequantize_hpu、查表解码第 35–98 行',
+      '每字节解出两个索引并应用块指数，默认目标类型为 BF16。',
+      '开源项目源码',
+    ),
+    checked: reviewed,
+  },
+  {
+    ...src(
       'g3-vision',
       vendor,
       'Intel Breaks Down Proprietary Walls to Bring Choice to Enterprise GenAI Market',
@@ -74,16 +113,19 @@ export const intelSources = [
     'Intel Gaudi 3',
     'Intel Vision 产品公布日，正式发布和交付分开记录',
   ),
-  src(
-    'g3',
-    vendor,
-    'Intel Gaudi 3 AI Accelerator White Paper',
-    pdf + '817486/gaudi-3-ai-accelerator-white-paper.pdf',
-    '1.0 Rev. 3 · 2025-07',
-    'Tables 1、4、5 及 MME、TPC 专节',
-    '二、三代对照，芯片峰值与接口方向。PCIe 板卡另见 HL-338。',
-    '架构白皮书',
-  ),
+  {
+    ...src(
+      'g3',
+      vendor,
+      'Intel Gaudi 3 AI Accelerator White Paper',
+      pdf + '817486/gaudi-3-ai-accelerator-white-paper.pdf',
+      '1.0 Rev. 3 · 2025-07',
+      'Tables 1、4、5，MME、TPC 与 §7 In-network Reduction（第 23 页）',
+      '二、三代对照，芯片峰值与接口方向。PCIe 板卡另见 HL-338。',
+      '架构白皮书',
+    ),
+    checked: reviewed,
+  },
   src(
     'g3oam',
     vendor,
@@ -209,6 +251,38 @@ export const intelArches: Arch[] = [
 function gaudiCaps(gen: 2 | 3): Support[] {
   const source = gen === 2 ? 'g2' : 'g3'
   return [
+    ...(gen === 3
+      ? ['fp32', 'bf16', 'fp16'].map((format) =>
+          cap(
+            format,
+            'conditional',
+            'Gaudi 3 网络路径支持 sum、min、max。白皮书另列 FP8，未细分编码。板卡连线和软件运行条件需单独核对。',
+            ['g3'],
+            {
+              operation: '网内规约',
+              input: format.toUpperCase(),
+              ...(format === 'fp32' ? {} : { acc: '可选 FP32' }),
+            },
+          ),
+        )
+      : []),
+    ...(gen === 3
+      ? [
+          cap(
+            'mxfp4',
+            'conditional',
+            'Gaudi 3 插件加载 GPT-OSS 的 MXFP4 权重并反量化。验证表中 20B 列 1、2、4 卡，120B 列 4 卡，运行精度均为 BF16。未区分板型，不能据此认定每个 SKU 均跑过或 MME 原生支持 MXFP4。',
+            ['gaudi-dequant', 'gaudi-validated', 'gaudi-loader'],
+            {
+              operation: 'GPT-OSS 推理权重反量化',
+              software: 'vLLM Gaudi 0.17.1',
+              input: 'MXFP4 权重',
+              output: 'BF16（默认）',
+              layout: '高低半字节分别查表，再应用块指数',
+            },
+          ),
+        ]
+      : []),
     ...['fp32', 'tf32', 'bf16', 'fp16', 'e5m2'].map((f) =>
       cap(f, 'matrix', '白皮书列为 MME 运算类型，累加器统一使用 FP32。具体写回类型视算子而定。', [source], {
         operation: 'GEMM',

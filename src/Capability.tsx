@@ -14,6 +14,7 @@ function scopeLabel(entry?: Support) {
   if (entry.level !== 'no') return levels[entry.level]
   if (entry.instruction === 'Mmad' && entry.operation === '矩阵乘加输入') return 'Mmad ×'
   if (entry.instruction === 'rotate_activation_fp4quant') return '旋转量化 ×'
+  if (entry.operation === 'vLLM-GCU FP8 模型量化') return '插件 ×'
   if (entry.operation === '无缩放矩阵乘') return '无缩放 ×'
   if (entry.operation?.includes('矩阵')) return '矩阵 ×'
   return entry.operation?.includes('原生') ? '原生 ×' : '不支持 ×'

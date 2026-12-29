@@ -187,7 +187,7 @@ export const extraSources = [
     'vLLM-GCU · S60 推理系统',
     'https://github.com/EnflameTechnology/vllm-gcu/blob/76250756d39b23a40f7300f073cd9a83338bddd8/ReadMe.md',
     'v0.11.0 · 7625075 · 2026-07-07',
-    '功能特性、编译安装、支持模型',
+    '功能特性、编译安装、已支持量化方法及模型表（179–198 行）',
     'TopsRider i3x 3.6+，模型列表与算子路径需另核',
     '厂商源代码文档',
   ),
@@ -415,7 +415,7 @@ const mlu: Device[] = [false, true].map((dual) => {
           network: [
             fact(
               '互联范围',
-              '双向 200 GB/s 为单卡聚合。桥接卡可组成四卡八芯片全互联。',
+              '产品表列 4 端口、16 Lanes、50 Gbps。双向 200 GB/s 为单卡聚合，不能再乘端口数。桥接卡可组成四卡八芯片全互联。',
               'mlu370-x8',
               'mlu370-launch',
             ),
@@ -453,7 +453,7 @@ const mlu: Device[] = [false, true].map((dual) => {
           'matrix',
           '板卡规格与思元 370 系列张量浮点单元清单一致。未列出具体指令、累加及输出类型。',
           [id, 'mlu370'],
-          { operation: '张量浮点运算' },
+          { operation: '张量浮点运算', input: f.toUpperCase() + '（张量单元支持类型，组合未列）' },
         ),
       ),
       ...['int8', 'int4'].map((f) =>
@@ -539,10 +539,10 @@ const br: Device[] = [
           f,
           'matrix',
           f === 'bf16'
-            ? 'T-core 列出 BF16 的 8×8×dp8 三维 MMA。'
+            ? 'T-core 列出 BF16 的 8×8×dp8 三维 MMA。规格表的 1024 TFLOP/s 未注明稀疏性及累加类型。'
             : 'T-core 张量格式清单明确列出。具体指令编码与累加、写回组合待核。',
           ['br100'],
-          { operation: 'T-core 张量运算' },
+          { operation: 'T-core 张量运算', ...(f === 'bf16' ? { layout: '8 × 8 × dp8', input: 'BF16' } : {}) },
         ),
       ),
       ...['fp32', 'fp16'].map((f) =>
@@ -589,11 +589,11 @@ const br: Device[] = [
 
 const gcu = '燧原'
 const seriesPower: Record<string, number> = { '云燧 T2x': 300, '云燧 i2x': 150 }
-const podSpecs: Record<string, [string, number, number]> = {
-  'yunsui-t20': ['P2010', 32, 1],
-  'yunsui-t21': ['P2000-L', 64, 2],
-  'yunsui-i20': ['P2110', 64, 1],
-  'enflame-s60': ['P3110', 32, 1.5],
+const podSpecs: Record<string, [string, number, number, string]> = {
+  'yunsui-t20': ['P2010', 32, 1, '2 × 200 Gb/s，风冷，PUE ≤ 1.25'],
+  'yunsui-t21': ['P2000-L', 64, 2, '2 × 200 Gb/s，液冷，PUE ≤ 1.10'],
+  'yunsui-i20': ['P2110', 64, 1, '2 × 25 Gb/s，风冷，PUE ≤ 1.25'],
+  'enflame-s60': ['P3110', 32, 1.5, '8 × 25 Gb/s，风冷，PUE ≤ 1.30'],
 }
 const enflame: Device[] = [
   {
@@ -698,6 +698,11 @@ const enflame: Device[] = [
               'enflame-register',
               'enflame',
             ),
+            fact(
+              '机柜节点间互联',
+              `${pod[0]} 的算力节点间互联为 ${pod[3]}。方向未注明，不折算为单卡双向带宽。`,
+              'enflame-register',
+            ),
             ...(familyWatts
               ? [
                   fact(
@@ -730,7 +735,7 @@ const enflame: Device[] = [
         ? [
             fact(
               'W4A16 AWQ',
-              'S60 可加载部分 AWQ 模型。该实现重排无符号 4 位权重并使用零点，不能据此确认有符号 INT4 运算。',
+              'S60 可加载部分 AWQ 模型。AWQ 组长 64，激活允许 FP16 / BF16。该实现重排无符号 4 位权重并使用零点，不能据此确认有符号 INT4 运算。',
               source,
               'gcu-awq',
             ),
@@ -832,15 +837,47 @@ const enflame: Device[] = [
           ]),
         )
       : s60
-        ? ['fp16', 'bf16', 'int8'].map((f) =>
-            cap(
-              f,
-              'conditional',
-              '厂商 vLLM-GCU 列出的推理路径。模型覆盖和量化限制见仓库列表，未确认底层执行指令。',
-              [source],
-              { operation: '模型推理', software: 'vLLM-GCU 0.11.0 · TopsRider i3x 3.6+' },
+        ? [
+            ...['e4m3fn', 'e5m2'].map((format) =>
+              cap(
+                format,
+                'no',
+                '该版本支持列表明确排除 FP8 量化，未细分编码。结论仅限本插件的 FP8 模型量化，不涉及芯片指令或其他框架。',
+                [source],
+                { operation: 'vLLM-GCU FP8 模型量化', software: 'vLLM-GCU 0.11.0 · 7625075' },
+              ),
             ),
-          )
+            ...['fp16', 'bf16', 'int8'].map((f) =>
+              cap(
+                f,
+                'conditional',
+                '厂商 vLLM-GCU 列出的推理路径。模型覆盖和量化限制见仓库列表，未确认底层执行指令。',
+                [source],
+                { operation: '模型推理', software: 'vLLM-GCU 0.11.0 · TopsRider i3x 3.6+' },
+              ),
+            ),
+            cap(
+              'int8',
+              'store',
+              '按模型另行配置 KV Cache，不能据此推定注意力乘法采用 INT8。',
+              [source, 'gcu-awq'],
+              { operation: 'KV Cache 存储', software: 'vLLM-GCU 0.11.0 · --kv-cache-dtype int8' },
+            ),
+            ...['fp16', 'bf16'].map((format) =>
+              cap(
+                format,
+                'conditional',
+                'AWQ 配置接受此激活类型，支持的具体模型以列表为准。',
+                ['gcu-awq', source],
+                {
+                  operation: 'AWQ 激活',
+                  input: format.toUpperCase() + ' 激活 × UINT4 权重',
+                  scale: '权重组长 64，带零点',
+                  software: 'AWQGCUConfig.get_supported_act_dtypes',
+                },
+              ),
+            ),
+          ]
         : ['fp32', 'tf32', 'fp16', 'bf16', 'int8'].map((f) =>
             cap(
               f,
@@ -1208,6 +1245,8 @@ const mt: Device[] = [
           operation: '分组 W4A8 权重',
           input: 'E4M3FN 激活 × E2M1 权重',
           layout: '每字节打包两个值，使用 torch.int8 容器',
+          scale:
+            'B 每 32 个值一组。适配器把 B 缩放拆成 UE8M0 指数码和 FP32 尾处理因子，不能只凭组长认定符合 OCP MXFP4。',
           software: mateBuild,
         },
       ),

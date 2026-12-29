@@ -401,6 +401,15 @@ const entries: [string, string, string, string, string, string?, string?][] = [
     '第 48–140 行，Array 的存储单元、位掩码及设备端逐元素读写',
   ],
   [
+    'te-rht',
+    'Transformer Engine · 2.21 Release Notes',
+    'https://docs.nvidia.com/deeplearning/transformer-engine-releases/release-2.21/release_notes.html',
+    '2.21',
+    'Common / PyTorch · #3300',
+    'NVIDIA',
+    '版本说明',
+  ],
+  [
     'te-sr',
     'Transformer Engine · E2M1 随机舍入',
     'https://github.com/NVIDIA/TransformerEngine/pull/3281',
@@ -1120,7 +1129,7 @@ const base: Source[] = entries.map(
     org,
     kind,
     checked:
-      ['te', 'te-sr', 'te-rel', 'te-layout', 'te-roles', 'lt-tn'].includes(id) || reviewed.has(id)
+      ['te', 'te-rht', 'te-sr', 'te-rel', 'te-layout', 'te-roles', 'lt-tn'].includes(id) || reviewed.has(id)
         ? '2026-12-29'
         : checked,
   }),

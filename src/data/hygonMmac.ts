@@ -31,6 +31,59 @@ function code(id: string, repo: keyof typeof projects, file: string, section: st
 export const instructionSources = [
   {
     ...src(
+      'h-peer',
+      '沐曦集成电路',
+      '科创板招股说明书（申报稿）',
+      'https://static.sse.com.cn/stock/disclosure/announcement/c/202506/002078_20250630_46TM.pdf#page=184',
+      '2025-06-30 · 上交所披露',
+      'PDF 第 184 页 · 1-1-183 同行业可比公司主要产品型号',
+      '海光信息栏并列 BW100、K100。仅为同行披露，不证明配置、发布或供货。',
+      '同行招股书',
+    ),
+    checked: '2026-12-29',
+  },
+  {
+    ...src(
+      'h-ai-log',
+      'GPUStack 社区',
+      'GPUStack #4380',
+      'https://github.com/gpustack/gpustack/issues/4380',
+      '问题 #4380',
+      '设备 JSON · name 和 compute_capability',
+      'K100_AI 枚举为 gfx928，仅为所报环境。',
+      '社区实机记录',
+    ),
+    checked: '2026-12-29',
+  },
+  {
+    ...src(
+      'h-ai-z',
+      '云轴科技',
+      '8 张海光 K100 AI 跑 DeepSeek 1214',
+      'https://www.zstack.io/brand-news/news/product-news/7130.html',
+      '2026-12-22',
+      '单机环境与 W4A8 推理',
+      '每卡 64 GiB、gfx928，部署观测不作芯片规格。',
+      '方案厂商',
+    ),
+    checked: '2026-12-29',
+  },
+  {
+    ...src(
+      'h-lc',
+      'Hong-agent',
+      'K100LC-RT4 · REPRODUCE.md',
+      'https://raw.githubusercontent.com/Hong-agent/K100LC-RT4/main/REPRODUCE.md',
+      'main · 2026-12-29 查阅',
+      '§1 环境要求及转换产物',
+      'K100_LC、gfx926，RT4 转换推理不能证明原生 NVFP4。',
+      '社区部署记录',
+    ),
+    checked: '2026-12-29',
+  },
+
+  {
+    ...src(
       'h-channel',
       'HYGON-AI',
       'adapter-das · Qwen3-0.6B Channel-FP8',
@@ -116,6 +169,13 @@ export const instructionSources = [
     'csrc/kernels/rmsnorm_quant_kernels.cu#L280-L326',
     '分组最大值、E4M3FN 与缩放因子写回',
     '使用最大有限值 448 的 E4M3FN，分组写入缩放因子的八位指数。组长 32 时另有可选重排。',
+  ),
+  code(
+    'h-xla-paths',
+    'xla-das',
+    'xla/stream_executor/rocm/rocm_compute_capability.h#L138-L146',
+    'hcu_ocp_fp8_support 与 hcu_mx_support',
+    'OCP FP8 仅列 gfx92a、gfx946，MX 仅列 gfx946。只描述 XLA 的目标判断。',
   ),
   code(
     'h-xla',
@@ -457,6 +517,26 @@ export function identifyBoard(device: Device): Device {
   const code = codes[id]
   const software = [
     ...(device.software ?? []),
+    ...(['bw1000', 'bw100', 'bw10', 'bw150', 'bw1100', 'bw1100-96'].includes(id)
+      ? [
+          fact(
+            '光合 · 驱动与固件',
+            '开发指南推荐 z-rock-6.3.28-1.3.0b 和 VBIOS z.6.312.002400Q.998006。与 DTK 26.04 诊断检查版本分开，不能据同一驱动确定编译目标。',
+            'dcu-guide',
+          ),
+        ]
+      : []),
+    ...(['bw1100', 'bw1100-96'].includes(id)
+      ? [
+          fact(
+            'Step-5-Preview · FP8 KV Cache',
+            id === 'bw1100-96'
+              ? 'vLLM 0.28.1 的 8 卡 IFB 命令采用 TP8、专家并行和 fp8_e4m3 缓存。'
+              : 'vLLM 0.28.1 的 144 GB 档分列单机 8 卡 Prefill 和 Decode，开启 fp8_e4m3 缓存。未据此推断权重编码或训练能力。',
+            'h-bw96',
+          ),
+        ]
+      : []),
     ...(id === 'bw1100'
       ? [
           fact(
@@ -487,16 +567,45 @@ export function identifyBoard(device: Device): Device {
       'h-driver',
     ),
   ]
+  if (id === 'k100-ai')
+    software.push(
+      fact(
+        'K100_AI · 实机枚举',
+        'GPUStack #4380 的设备 JSON 与云轴 8 卡推理环境均报告 gfx928。仅为部署观测。',
+        'h-ai-log',
+        'h-ai-z',
+      ),
+    )
+  if (id === 'k100')
+    software.push(
+      fact(
+        '另型号 · K100_LC',
+        '独立复现的 K100_LC 为 gfx926，模型转换为 RT4 推理，未证实原生 NVFP4。本页 K100 目标单独取自海光 XLA 型号表。',
+        'h-lc',
+        'h-xla',
+      ),
+    )
   if (!profiles[id]) return { ...device, software }
   const [target, ...ids] = profiles[id]
+  if (['gfx926', 'gfx928', 'gfx936', 'gfx938'].includes(target))
+    software.push(
+      fact(
+        'XLA-DAS · ' + target,
+        'd4b1411 中 hcu_ocp_fp8_support() 和 hcu_mx_support() 对该目标均返回 false。只描述 XLA 路由，不能排除 HYTLASS 指令或 AITER 转换。',
+        'h-xla-paths',
+        ...ids,
+      ),
+    )
   const caveat =
-    id === 'bw100'
-      ? '仅适用于社区实机报告 gfx936 的 BW100，先核对设备目标。'
-      : id === 'k100-64'
-        ? '按部署者所列 K100 64 GB、gfx926 核对，不适用于 K100-AI。'
-        : id === 'bw1100-96'
-          ? '96 GB 部署表未单列编译目标，按 BW1100 型号匹配，使用前请核实设备报告 gfx938。'
-          : '按型号和编译目标核对指令，实际软件能否调用取决于工具链和算子版本。'
+    id === 'k100'
+      ? '海光 XLA-DAS d4b1411 明列 K100，未采用后缀版推断。具体部署请核对枚举。'
+      : id === 'bw100'
+        ? '仅适用于社区实机报告 gfx936 的 BW100，先核对设备目标。'
+        : id === 'k100-64'
+          ? '按部署者所列 K100 64 GB、gfx926 核对，不适用于 K100-AI。'
+          : id === 'bw1100-96'
+            ? '96 GB 部署表未单列编译目标，按 BW1100 型号匹配，使用前请核实设备报告 gfx938。'
+            : '按型号和编译目标核对指令，实际软件能否调用取决于工具链和算子版本。'
   return {
     ...device,
     software,

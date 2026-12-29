@@ -151,7 +151,7 @@ function encodingPaths(code: number, hw: string[], block: boolean): Support[] {
 }
 
 const sr12 =
-  'TE 2.22 支持表脚注 4 仍限定前向或关闭 RHT 与随机舍入的训练。SM120/121 自 2.19 有 E2M1 软件随机舍入，不能据此认定原生 cvt.rs。2.21 加入 RHT，2.22 修复列向 RHT 断言。完整训练需按构建验证。'
+  'TE 2.22 支持表脚注 4 仍限定前向或关闭 RHT 与随机舍入的训练。SM120/121 自 2.19 有 E2M1 软件随机舍入，不能据此认定原生 cvt.rs。2.21 #3300 加入 RHT，2.22 修复列向 RHT 断言。完整训练需按构建验证。'
 const mx12 =
   'TE 2.22 的 PyTorch 检测拒绝 CC 12.x 全布局 MXFP8 配方。独立 cuBLASLt 13.5 块缩放 FP8 可走 TN（A 转置、B 不转置），需 16 字节对齐、VEC32_UE8M0 和 FP32 计算。'
 const role = (stage: NonNullable<Fact['recipe']>['stage'], detail: string): Fact => ({
@@ -267,7 +267,10 @@ function scaled(cc: string, evidence: string[]): Support[] {
         target +
         ' 的 mxf4nvf4 在 K=64 时使用四组块级缩放因子，张量级缩放因子由软件处理。算子若输出 BF16，还需写回转换。',
       software: api + '。' + te,
-      refs: [...hw, ...refs('nvfp', 'te', 'cut', 'te-roles', ...(consumer ? ['te-sr', 'te-rel'] : []))],
+      refs: [
+        ...hw,
+        ...refs('nvfp', 'te', 'cut', 'te-roles', ...(consumer ? ['te-sr', 'te-rht', 'te-rel'] : [])),
+      ],
     },
   ]
 }
@@ -338,7 +341,7 @@ export function cuda(
         ...(code === 120 ? ['te-layout', 'lt-tn'] : []),
       ),
     )
-  if (code === 120) software.push(f('NVFP4 · SM120/121', sr12, 'te', 'te-sr', 'te-rel'))
+  if (code === 120) software.push(f('NVFP4 · SM120/121', sr12, 'te', 'te-sr', 'te-rht', 'te-rel'))
   if ([100, 103, 120].includes(code)) software.push(...roles)
   if ([100, 120].includes(code))
     software.push(
