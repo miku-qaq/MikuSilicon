@@ -252,6 +252,76 @@ async function precisionHub(p: Page) {
   assert.equal(await recipe.inputValue(), 'mxfp8')
 }
 
+async function navigation(p: Page) {
+  await visit(p, '/matrix?cols=fp16')
+  const origin = await p.evaluate(() => performance.timeOrigin)
+  const search = field(p, '搜索')
+  await search.fill('V')
+  await p.keyboard.type('100')
+  assert.equal(query(p, 'q'), 'V100')
+  assert(await search.evaluate((el) => document.activeElement === el))
+  await p.locator('.matrix thead a[href="/formats/fp16"]').click()
+  await p.locator('.labTabs').getByText('浮点编码器').click()
+  await p.locator('.pl-bits').waitFor()
+  await field(p, '切换格式').selectOption('nvfp4')
+  await p.getByRole('heading', { name: 'NVFP4', exact: true, level: 1 }).waitFor()
+  await p.locator('.pl-bits').waitFor()
+  assert.equal(query(p, 'tab'), 'encoder')
+  await p.locator('.labTabs').getByText('定义与编码').click()
+  const link = p.locator('.toc a[href="#properties"]')
+  await link.waitFor()
+  assert.equal(await p.evaluate(() => performance.timeOrigin), origin, '站内切换重载了文档')
+  await p.evaluate(async () => {
+    await document.fonts.ready
+  })
+  const before = p.url()
+  try {
+    for (const mode of ['no-preference', 'reduce'] as const) {
+      await p.emulateMedia({ reducedMotion: mode })
+      await link.scrollIntoViewIfNeeded()
+      // Sample the real viewport. Check the path independently of duration or easing.
+      const trace = await p.evaluateHandle(() => {
+        const positions = [scrollY]
+        const controller = new AbortController()
+        window.addEventListener('scroll', () => positions.push(scrollY), { signal: controller.signal })
+        return { controller, positions }
+      })
+      if (p.viewportSize()!.width < 500) await link.tap()
+      else await link.click()
+      await p.waitForFunction(() => {
+        const title = document.querySelector('#properties h2')?.getBoundingClientRect()
+        if (
+          !title ||
+          location.hash !== '#properties' ||
+          !document.querySelector('.toc .active[href="#properties"]')
+        )
+          return false
+        const top = document.querySelector('header')!.getBoundingClientRect().bottom
+        const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 2
+        return title.top >= top && title.bottom <= innerHeight && (title.top <= top + 120 || end)
+      })
+      const positions = await trace.evaluate(({ controller, positions }) => {
+        controller.abort()
+        return [...positions, scrollY]
+      })
+      await trace.dispose()
+      const first = positions[0],
+        last = positions.at(-1)!
+      assert(last - first > 200)
+      assert.equal(
+        positions.some((y) => y > first + 3 && y < last - 3),
+        mode === 'no-preference',
+        mode + ' ' + positions.join(','),
+      )
+      await p.goBack()
+      await p.waitForURL(before)
+      await p.waitForFunction((y) => Math.abs(scrollY - y) < 2, first)
+    }
+  } finally {
+    await p.emulateMedia({ reducedMotion: 'reduce' })
+  }
+}
+
 async function matrixCsv(p: Page, ids: string[], formats: string[]) {
   const csv = (await download(p, '导出 CSV', 'csv')).toString()
   // Multiple operations can share a format. Compare the set of exported device × format pairs.
@@ -464,6 +534,7 @@ async function matrixVariants(p: Page) {
 
 async function scales(p: Page) {
   await visit(p, '/formats/nvfp4?lab_mode=experimental&lab_width=4&lab_id=mxfp4#encoding')
+  const origin = await p.evaluate(() => performance.timeOrigin)
   const diagram = p.locator('#encoding .scaleDiagram')
   await diagram.waitFor()
   assert.match(await diagram.locator('.sdGlobal').innerText(), /张量级缩放因子 g = 0\.5/)
@@ -480,6 +551,7 @@ async function scales(p: Page) {
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0)
   await diagram.locator('.sdLab').click()
   await p.locator('.pl-lab textarea').waitFor()
+  assert.equal(await p.evaluate(() => performance.timeOrigin), origin, '从图解进入实验时重载了文档')
   assert.equal(query(p, 'lab_mode'), null)
   assert.equal(query(p, 'lab_index'), '0')
   await p.locator('.pl-raw summary').click()
@@ -676,6 +748,7 @@ async function suite(b: Browser, mobile: boolean) {
       home,
       compare,
       precisionHub,
+      navigation,
       matrixColumns,
       matrixVariants,
       matrixCoverage,

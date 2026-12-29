@@ -273,7 +273,6 @@ try {
     await p.locator('.scrollTable').evaluate((t) => {
       t.scrollTop = 1100
     })
-    await p.waitForFunction(() => history.state?.['scroll:catalog']?.[1] >= 1100)
     await p
       .locator('.scrollTable')
       .evaluate((t) =>
@@ -285,6 +284,14 @@ try {
     await p.goBack()
     await p.locator('.filters').waitFor()
     assert.equal(await p.locator('.scrollTable').evaluate((t) => t.scrollTop), 1100)
+    await p.locator('.toolbar .seg a[href^="/matrix"]').click()
+    const matrix = p.locator('.scrollTable.matrix')
+    await matrix.evaluate((el) => el.scrollTo(550, 1288))
+    // Leave immediately. A delayed scroll handler may never run before popstate.
+    await p.goBack()
+    await p.locator('.scrollTable:not(.matrix)').waitFor()
+    await p.goForward()
+    assert.deepEqual(await matrix.evaluate((el) => [el.scrollLeft, el.scrollTop]), [550, 1288])
     await p.close()
   })
   await test('整机实测筛选、分享、原始报告、样本导出与 API', async () => {
