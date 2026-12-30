@@ -4,7 +4,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { buildApi, detail, sha256, writeApi } from '../scripts/api'
 import { checkApi, checkReferences } from '../scripts/check-api'
-import { D, S, arches, changes, devices, formats, sources, terms } from '../src/catalog'
+import { operandPairs } from '../src/operandPairs'
+import { D, S, arches, changes, devices, formats, sources, terms, targets, comparable } from '../src/catalog'
 import { peakId, revision } from '../src/repro'
 import mlperf from '../benchmarks/mlperf.json'
 import metal from '../benchmarks/metal.json'
@@ -17,7 +18,15 @@ test('API 入口与集合可重复构建，实测数据按原始粒度保留', (
   assert.equal(index.dataVersion, revision)
   assert.equal(index.deviceTemplate, '/api/v1/devices/{id}.json')
   assert.equal(files.get('index.json'), buildApi().get('index.json'))
-  for (const [name, rows] of Object.entries({ architectures: arches, changes, formats, sources, terms })) {
+  for (const [name, rows] of Object.entries({
+    architectures: arches,
+    changes,
+    formats,
+    sources,
+    terms,
+    targets,
+    pairs: comparable.flatMap((d) => operandPairs(d)),
+  })) {
     assert.deepEqual(json(name).items, JSON.parse(JSON.stringify(rows)))
     assert.equal(index.endpoints[name].count, rows.length)
     assert.equal(index.endpoints[name].sha256, sha256(files.get(name + '.json')!))
@@ -79,6 +88,8 @@ test('校验实际文件并拒绝篡改、失效与旧版残留', () => {
     assert.deepEqual(checkApi(dist), {
       files: count,
       devices: devices.length,
+      targets: targets.length,
+      pairs: comparable.flatMap((d) => operandPairs(d)).length,
       sources: sources.length,
       mlperf: mlperf.rows.length,
       metal: metal.rows.length,

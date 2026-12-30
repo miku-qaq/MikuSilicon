@@ -1,7 +1,10 @@
 import { checkLock } from './review-lock'
 import { specFields } from '../src/specFields'
 import { scopeOf } from '../src/scope'
-import { generationOf } from '../src/catalog'
+import { generationOf, targets } from '../src/catalog'
+import { operandPairs, operandSchemes } from '../src/operandPairs'
+import { projection, targetOf, type ViewSupport } from '../src/matrixView'
+import { isOverview } from '../src/scope'
 import { before, eventKeys, validTime } from '../src/chronology'
 import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs'
@@ -28,6 +31,7 @@ import { schemes, scalars } from '../src/precision/specs'
 
 export interface Catalog {
   devices: Device[]
+  targets: typeof targets
   arches: Arch[]
   formats: Format[]
   sources: Source[]
@@ -35,7 +39,7 @@ export interface Catalog {
   changes: Change[]
   entries: Entry[]
 }
-export const catalog: Catalog = { devices, arches, formats, sources, terms, changes, entries }
+export const catalog: Catalog = { devices, targets, arches, formats, sources, terms, changes, entries }
 const fields = ['memory', 'power', 'bandwidth', 'duplexGBs'] as const
 const units = { memory: 'GB', power: 'W', bandwidth: 'GB/s', duplexGBs: 'GB/s' }
 const sections = ['specs', 'compute', 'storage', 'network', 'software', 'research', 'notes'] as const
@@ -80,12 +84,14 @@ export function validate(data: Catalog) {
   const formatIds = collect(data.formats, (f) => f.id, '格式 ID')
   const sourceIds = collect(data.sources, (s) => s.id, '资料 ID')
   const termIds = collect(data.terms, (t) => t.id, '技术词条 ID')
+  const targetIds = collect(data.targets, (t) => t.id, '编译目标 ID')
   const routes = collect(data.entries, (e) => e.href, '检索路径')
-  for (const id of [...variantIds, ...archIds, ...formatIds, ...sourceIds, ...termIds]) {
+  for (const id of [...variantIds, ...archIds, ...formatIds, ...sourceIds, ...termIds, ...targetIds]) {
     check(/^[a-z0-9][a-z0-9_-]*$/.test(id) && !(id in Object.prototype), '非法 ID ' + id)
   }
   for (const [route, set] of [
     ['hardware', variantIds],
+    ['targets', targetIds],
     ['architectures', archIds],
     ['formats', formatIds],
     ['wiki', termIds],
@@ -110,6 +116,27 @@ export function validate(data: Catalog) {
       refs(context + '/' + row.label, row.refs ?? base)
     }
   }
+  const linked = new Set<string>()
+  for (const target of data.targets) {
+    const name = '编译目标 ' + target.id
+    date(name, target.updated, true)
+    check(filled(target.summary) && target.facts.length > 0, name + ' 缺说明或证据')
+    facts(name, target.facts, [])
+    for (const m of target.mappings) {
+      const d = data.devices.find((d) => d.id === m.device)
+      check(
+        d &&
+          d.vendor === target.vendor &&
+          !isOverview(d) &&
+          targetOf(d)?.target === target.id &&
+          !linked.has(m.device),
+        name + ' 设备映射不一致 ' + m.device,
+      )
+      refs(name + '/' + m.device, m.refs)
+      linked.add(m.device)
+    }
+  }
+  for (const d of data.devices) if (targetOf(d)) check(linked.has(d.id), '缺少目标关联 ' + d.id)
   for (const s of data.sources) {
     check([s.title, s.org, s.version].every(filled), s.id + ' 缺标题、机构或版本')
     date(s.id, s.checked, true)
@@ -313,7 +340,7 @@ export function validate(data: Catalog) {
 
 const schema = `
 PRAGMA foreign_keys=ON;
-PRAGMA user_version=3;
+PRAGMA user_version=4;
 BEGIN IMMEDIATE;
 CREATE TABLE source(
  id TEXT PRIMARY KEY,title TEXT NOT NULL,org TEXT NOT NULL,url TEXT NOT NULL,
@@ -368,6 +395,34 @@ CREATE TABLE support(
  input TEXT, accumulator TEXT,output TEXT,scale TEXT,layout TEXT,
  software_id TEXT REFERENCES software,detail TEXT NOT NULL
 ) STRICT;
+CREATE TABLE compile_target(
+ id TEXT PRIMARY KEY,vendor_id TEXT NOT NULL REFERENCES vendor,
+ summary TEXT NOT NULL,document TEXT NOT NULL CHECK(json_valid(document))
+) STRICT;
+CREATE TABLE target_variant(
+ variant_id TEXT PRIMARY KEY REFERENCES variant,target_id TEXT NOT NULL REFERENCES compile_target
+) STRICT;
+CREATE TABLE operand_scheme(
+ scheme_id TEXT NOT NULL,element_id TEXT NOT NULL REFERENCES format,
+ scaling_id TEXT REFERENCES scaling,name TEXT NOT NULL, block INTEGER NOT NULL, scale_bits INTEGER NOT NULL,
+ PRIMARY KEY(scheme_id,element_id)
+) STRICT;
+CREATE TABLE operand_pair(
+ id TEXT PRIMARY KEY,variant_id TEXT NOT NULL REFERENCES variant,
+ left_format TEXT NOT NULL REFERENCES format,right_format TEXT NOT NULL REFERENCES format,
+ left_scheme TEXT,right_scheme TEXT, instruction_id TEXT NOT NULL REFERENCES instruction,
+ accumulator TEXT,output TEXT,scale TEXT,layout TEXT,proof TEXT NOT NULL,
+ FOREIGN KEY(left_scheme,left_format) REFERENCES operand_scheme(scheme_id,element_id),
+ FOREIGN KEY(right_scheme,right_format) REFERENCES operand_scheme(scheme_id,element_id),
+ CHECK((left_scheme IS NULL AND right_scheme IS NULL) OR scale IS NOT NULL)
+) STRICT;
+CREATE INDEX operand_filter ON operand_pair(left_format,right_format,variant_id);
+CREATE TABLE matrix_record(
+ id TEXT PRIMARY KEY,variant_id TEXT NOT NULL REFERENCES variant,
+ mode TEXT NOT NULL CHECK(mode in ('native','hardware')),format_id TEXT NOT NULL REFERENCES format,
+ level TEXT NOT NULL,finding TEXT,proof TEXT NOT NULL,document TEXT NOT NULL CHECK(json_valid(document))
+) STRICT;
+CREATE INDEX matrix_filter ON matrix_record(mode,format_id,level,variant_id);
 CREATE TABLE peak(
  id TEXT PRIMARY KEY,variant_id TEXT NOT NULL REFERENCES variant,
  format_id TEXT REFERENCES format, precision_label TEXT NOT NULL,
@@ -461,6 +516,17 @@ function populate(db: DatabaseSync, data: Catalog) {
       })
     }
   }
+  for (const s of Object.values(operandSchemes)) {
+    for (const element of s.elements)
+      insert('operand_scheme', {
+        scheme_id: s.id,
+        element_id: element,
+        scaling_id: schemes[s.id]?.id,
+        name: s.name,
+        block: s.block,
+        scale_bits: s.scaleBits,
+      })
+  }
   for (const d of data.devices) {
     const vendorId = vendor(d.vendor)
     const product = stable('product', d.vendor, d.name)
@@ -526,6 +592,53 @@ function populate(db: DatabaseSync, data: Catalog) {
       })
       cite('support', id, s.refs)
     }
+    if (!isOverview(d)) {
+      for (const p of operandPairs(d)) {
+        const id = stable(
+          'pair',
+          d.id,
+          p.left,
+          p.right,
+          p.leftScheme,
+          p.rightScheme,
+          p.instruction,
+          p.acc,
+          p.output,
+          p.layout,
+        )
+        insert('operand_pair', {
+          id,
+          variant_id: d.id,
+          left_format: p.left,
+          right_format: p.right,
+          left_scheme: p.leftScheme,
+          right_scheme: p.rightScheme,
+          instruction_id: stable('instruction', d.vendor, p.instruction),
+          accumulator: p.acc,
+          output: p.output,
+          scale: p.scale,
+          layout: p.layout,
+          proof: p.proof,
+        })
+        cite('operand_pair', id, p.refs)
+      }
+      for (const mode of ['native', 'hardware'] as const) {
+        for (const s of projection(d, mode).support as ViewSupport[]) {
+          const id = stable('matrix', mode, supportKey(d.id, s))
+          insert('matrix_record', {
+            id,
+            variant_id: d.id,
+            mode,
+            format_id: s.format,
+            level: s.level,
+            finding: s.finding,
+            proof: s.proof,
+            document: JSON.stringify(s),
+          })
+          cite('matrix_record', id, s.refs)
+        }
+      }
+    }
     for (const p of d.peaks) {
       const id = peakKey(d.id, p)
       insert('peak', {
@@ -543,6 +656,19 @@ function populate(db: DatabaseSync, data: Catalog) {
         note: p.note,
       })
       cite('peak', id, p.refs ?? d.evidence?.peaks ?? d.refs)
+    }
+  }
+  for (const t of data.targets) {
+    insert('compile_target', {
+      id: t.id,
+      vendor_id: vendor(t.vendor),
+      summary: t.summary,
+      document: JSON.stringify(t),
+    })
+    citeFacts('compile_target', t.id, 'facts', t.facts, [])
+    for (const m of t.mappings) {
+      insert('target_variant', { variant_id: m.device, target_id: t.id })
+      cite('target_variant', m.device, m.refs)
     }
   }
   for (const t of data.terms) {

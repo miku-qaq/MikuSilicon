@@ -1,5 +1,15 @@
 import type { Device, Arch, Support, Change } from '../model'
 import { src, refs, fact, peak, cap, verified } from './vendors-shared'
+import {
+  ascendMatrixChecked,
+  ascendMatrixSources,
+  atlas150Paths,
+  compute960DT,
+  excludedHiF4,
+  mx950,
+  mx950Sources,
+  paths960DT,
+} from './ascendMmad'
 
 const vendor = '华为'
 const cann = 'https://www.hiascend.com/'
@@ -10,6 +20,7 @@ const orig = 'https://www-file.huawei.com/admin/asset/v1/pro/view/'
 const reviewed = '2026-12-29'
 const reviewedSource = (...params: Parameters<typeof src>) => ({ ...src(...params), checked: reviewed })
 export const huaweiSources = [
+  ...ascendMatrixSources,
   ...['HcclAllGather', 'HcclAllReduce'].map((op) =>
     reviewedSource(
       op.toLowerCase(),
@@ -586,22 +597,24 @@ const symbols: Record<string, string> = {
   e5m2: 'E5M2',
 }
 function tensor(format: string, group: 'A2' | '310P' | '950', input?: string): Support {
-  const mx = format.startsWith('mx')
   const int = format.startsWith('int')
   const output = int ? 'INT32' : 'FP32'
   const symbol = symbols[format]
   const subject =
     group === '950' ? '950PR / DT' : group === '310P' ? 'Atlas 推理系列 AI Core' : 'Atlas A2 / A3 或 200I A2'
-  const detail = mx
-    ? '硬件块缩放乘加。两个输入的缩放因子由 LoadData2DMX 载入，E2M1 与 E1M2 的组合需另查表 7。'
-    : group === '950'
+  const detail =
+    group === '950'
       ? '表 7 列出无缩放操作。矩阵写回后可以再经 Fixpipe 做格式转换。'
       : '限该系列 AI Core 的无偏置 Mmad，取 CANN 精度组合表中的一种路径。'
   return cap(
     format,
     'matrix',
     subject + ' · ' + detail,
-    group === '950' ? ['mmad', 'da3'] : group === '310P' ? ['mmad', 'atlas'] : ['mmad', 'a2map'],
+    group === '950'
+      ? ['mmad', 'da3', 'asc-c-mmad', 'asc-c-tensor-mmad']
+      : group === '310P'
+        ? ['mmad', 'atlas']
+        : ['mmad', 'a2map'],
     {
       operation: '矩阵乘加',
       instruction: 'Mmad',
@@ -609,16 +622,8 @@ function tensor(format: string, group: 'A2' | '310P' | '950', input?: string): S
       input: input ?? symbol + ' × ' + symbol,
       output,
       acc: output,
-      ...(mx
-        ? {
-            scale: 'A / B 各自沿 K 每 32 个元素共享一个 E8M0 缩放因子',
-            layout:
-              'ScaleA 为 16×2（ZZ），ScaleB 为 2×16（NN）。A2 / B2 起址按 512 B 对齐，CO1 按 256 元素对齐',
-          }
-        : {
-            layout:
-              'A2 / B2 起址按 512 B 对齐，CO1 按 256 元素对齐。M=1 默认 GEMV，左矩阵按 ND 排布，通常路径为 ZZ',
-          }),
+      layout:
+        'A2 / B2 起址按 512 B 对齐，CO1 按 256 元素对齐。M=1 默认 GEMV，左矩阵按 ND 排布，通常路径为 ZZ',
     },
   )
 }
@@ -665,7 +670,7 @@ function fp32Cube(group: 'A2' | '950'): Support {
       '关闭 HF32 模式后，Mmad 对 float 输入执行常规 FP32 矩阵乘。开启该模式会在乘法前将两侧输入舍入到 HF32。',
     instruction: 'SetHF32Mode(HF32Mode::DISABLE) → Mmad',
     software: 'Ascend C · Mmad 9.1.0 beta2 / SetHF32Mode 9.1.X',
-    refs: [...support.refs, ...refs('asc-hf32')],
+    refs: [...support.refs, ...refs('asc-hf32', ...(group === '950' ? ['asc-c-hf32'] : []))],
   }
 }
 const cardA2 = [...['fp16', 'bf16', 'int8', 'int4'].map((id) => tensor(id, 'A2')), fp32Cube('A2')]
@@ -736,9 +741,9 @@ const limits910 = [
     cap(
       format,
       'no',
-      '910B / 910C 的 CANN Bench 规则明确排除此算子输入类型。A2 / A3 的动态分块量化也只能输出 INT8。离线模型转换与软件模拟另计。',
-      ['cann-soc', 'asc-block', 'mmad'],
-      { software: 'CANN Bench · CANN 9.1.X', operation: '原生算子输入', input: symbols[format] },
+      'Atlas A2 / A3 的 Mmad 表 6、8（在线版表 9、10）仅列 FP16、BF16、FP32、INT4 和 INT8。CANN Bench 对 910B / 910C 还明确排除此算子输入。动态分块量化的 INT8 输出另计。',
+      ['cann-soc', 'asc-block', 'mmad', 'asc-c-mmad'],
+      { software: api, instruction: 'Mmad', operation: '矩阵乘加输入', input: symbols[format] },
     ),
   ),
   ...['mxfp8', 'mxfp4'].map((format) =>
@@ -797,7 +802,10 @@ function dynamicBlock(format: 'int8' | 'e4m3fn' | 'e5m2' | 'hifloat8'): Support 
   )
 }
 const fp8pair = 'E4M3FN 或 E5M2，两侧可交叉组合'
-const mx4 = tensor('mxfp4', '950', 'E2M1 × E2M1（另列 E1M2 组合）')
+const mx4 = mx950('mxfp4')
+// Keep the beta2 load-and-compute sequence separate from the newer MmadMx layout.
+const beta2MxLayout =
+  'ScaleA 为 16×2（ZZ），ScaleB 为 2×16（NN）。A2 / B2 起址按 512 B 对齐，CO1 按 256 元素对齐'
 const mxWeight = {
   ...a16w4,
   input: 'FP16 或 BF16 激活 × E2M1 权重',
@@ -811,35 +819,36 @@ const da3: Support[] = [
   ...(['e4m3fn', 'e5m2', 'hifloat8'] as const).map(dynamicBlock),
   tensor('e4m3fn', '950', fp8pair),
   tensor('e5m2', '950', fp8pair),
-  tensor('mxfp8', '950', 'MX E4M3 或 MX E5M2，两侧可交叉组合'),
+  mx950('mxfp8'),
   mx4,
+  excludedHiF4,
   cap(
     'e8m0',
     'conditional',
     'MXFP8 与 MXFP4 矩阵乘使用两组 E8M0 缩放因子，分别作用于左右矩阵。E8M0 只表示缩放因子。',
-    ['mmad', 'da3'],
+    mx950Sources,
     {
       operation: '分块矩阵乘的缩放因子',
       instruction: 'LoadData2DMX → Mmad',
       software: api,
       input: 'ScaleA、ScaleB 均为 fp8_e8m0_t',
       scale: mx4.scale,
-      layout: mx4.layout,
+      layout: beta2MxLayout,
     },
   ),
   ...['e1m2', 'e2m1'].map((format) =>
     cap(
       format,
       'conditional',
-      '左右矩阵都要提供 E8M0 缩放因子。表 7 和表 9 允许 E1M2 与 E2M1 同型或交叉相乘，偏置可选 FP32。此处只确认这两种元素编码。',
-      ['mmad', 'da3'],
+      '左右矩阵都要提供 E8M0 缩放因子。旧版 Mmad 表 7、9 和新版 MmadMx 表 4 均允许 E1M2 与 E2M1 同型或交叉相乘。这里列出旧版搬运和计算接口。',
+      mx950Sources,
       {
         operation: '带缩放矩阵乘的元素输入',
         instruction: 'LoadData2DMX → Mmad',
         software: api,
         input: 'fp4x2_' + format + '_t，可在左侧或右侧，另一侧为 E1M2 或 E2M1',
         scale: mx4.scale,
-        layout: mx4.layout,
+        layout: beta2MxLayout,
         acc: 'FP32',
         output: 'FP32',
       },
@@ -969,6 +978,13 @@ const da3: Support[] = [
 ]
 const da3soft = [
   fact(
+    '分块矩阵乘 · Ascend C 在线版',
+    'MmadMx 表 4 列出 950PR / DT 的 MXFP4 与 MXFP8。两侧分别沿 K 每 32 个元素共享一个 E8M0 缩放因子。E1M2 和 E2M1 可以交叉相乘，未采用 MXHiF4 的 64 元素分组。',
+    'asc-c-mmadmx',
+    'asc-c-types',
+    'asc-c-tensor-mmad',
+  ),
+  fact(
     'CANN · Ascend C',
     '9.1.0 beta2 的 Mmad 表 7 和表 9 分列无偏置与带偏置组合。编译目标应匹配 950，逐算子核对支持表。',
     'mmad',
@@ -1003,7 +1019,7 @@ const high = (dt: boolean): Device => {
     )
   return {
     id: 'ascend-' + suffix.toLowerCase(),
-    updated: reviewed,
+    updated: ascendMatrixChecked,
     name: '昇腾 ' + suffix,
     vendor,
     family,
@@ -1128,7 +1144,7 @@ const high = (dt: boolean): Device => {
 
 const atlas350: Device = {
   id: 'atlas-350',
-  updated: reviewed,
+  updated: ascendMatrixChecked,
   evidence: {
     date: refs('a350launch'),
     released: refs('a350launch'),
@@ -1196,7 +1212,9 @@ const atlas350: Device = {
   software: da3soft,
   peaks: [],
   support: [
-    ...da3,
+    ...da3.map((s) =>
+      s.instruction?.includes('Mmad') ? { ...s, refs: [...s.refs, ...refs('a350launch')] } : s,
+    ),
     cap(
       'mxfp6',
       'conditional',
@@ -1211,7 +1229,7 @@ const atlas350: Device = {
 // One NPU installed in the liquid-cooled system. Do not divide aggregate performance by NPU count.
 const atlas950: Device = {
   id: 'atlas-950-superpod-96',
-  updated: reviewed,
+  updated: ascendMatrixChecked,
   vendor,
   name: '昇腾 950DT',
   variant: 'Atlas 950 SuperPoD · 每颗 96 GB',
@@ -1283,29 +1301,34 @@ const future: Device[] = (['960DT', '960PR', '970', '980'] as const).map((suffix
   variant: '芯片规划',
   arch: i < 2 ? 'ascend-960' : 'ascend-' + suffix,
   status: '路线图',
-  updated: reviewed,
+  updated: i < 2 ? ascendMatrixChecked : reviewed,
   evidence: { status: refs('hc26'), date: refs(i === 2 ? 'hc25' : 'hc26'), expected: refs('hc26') },
   date: i === 2 ? '2025-09-18' : '2026-09-17',
   expected: ['2027 Q1 就绪', '2027 Q3 就绪', '2028 年规划', '2029 年规划'][i],
   role: '数据中心 AI',
   uses: [],
   summary:
-    i < 2
-      ? '960 系列在 2026 年路标中已拆分为 DT 与 PR。就绪时间属于规划，尚不能证明发售或规模部署，也不能据此分摊 4096 卡超节点的规格。'
-      : i === 2
-        ? '2025 年全联接大会公布 970 规划。2026 年重申 2028 年推出，实际上市和单卡参数待确认。'
-        : '2026 年全联接大会公布 980 规划。目标为 2029 年推出，实际上市和单卡参数待确认。',
+    i === 0
+      ? 'Ascend C 已列出 960DT 的 MXHiF4、MXFP4 和 MXFP8 矩阵路径。此处仅核对接口文档，未实测硬件。2027 年第一季度为规划就绪时间，发售与部署仍待确认。'
+      : i === 1
+        ? '960 系列在 2026 年路标中已拆分为 DT 与 PR。就绪时间属于规划，尚不能证明发售或规模部署。未将 960DT 的矩阵组合套用于 960PR。'
+        : i === 2
+          ? '2025 年全联接大会公布 970 规划。2026 年重申 2028 年推出，实际上市和单卡参数待确认。'
+          : '2026 年全联接大会公布 980 规划。目标为 2029 年推出，实际上市和单卡参数待确认。',
+  ...(i === 0 ? { compute: compute960DT } : {}),
   support:
-    i < 2
-      ? [
-          cap(
-            'hifloat4',
-            'unknown',
-            '2025 规划提及 960 系列将支持 HiF4，未据此推断该变体已有可用矩阵指令。',
-            ['hc25', 'hc26'],
-          ),
-        ]
-      : [],
+    i === 0
+      ? paths960DT
+      : i === 1
+        ? [
+            cap(
+              'hifloat4',
+              'unknown',
+              '2025 规划提及 960 系列将支持 HiF4。当前 MmadMx 表 3 仅点名 960DT，960PR 仍待单独核实。',
+              ['hc25', 'hc26', 'asc-c-mmadmx'],
+            ),
+          ]
+        : [],
   peaks: [],
   software: [],
   refs: refs('hc26', ...(i < 3 ? ['hc25'] : [])),
@@ -1654,7 +1677,7 @@ export const huaweiDevices: Device[] = [
   atlas350,
   {
     id: 'atlas-150',
-    updated: reviewed,
+    updated: ascendMatrixChecked,
     vendor,
     name: '昇腾 950PR',
     variant: 'Atlas 150 · 84 GB',
@@ -1686,22 +1709,39 @@ export const huaweiDevices: Device[] = [
     compute: [
       fact(
         '整卡理论值',
-        'MXFP4 1561 TFLOPS，MXFP8 / HiF8 / MXFP6 804 TFLOPS，INT8 804 TOPS，FP16 / BF16 425 TFLOPS。未按稠密与稀疏或执行单元拆分，暂不参与矩阵峰值排名。',
-        'a150',
+        'MXFP4 1561 TFLOPS，MXFP8 / HiF8 804 TFLOPS，INT8 804 TOPS，FP16 / BF16 425 TFLOPS。未按稠密与稀疏或执行单元拆分，暂不参与矩阵峰值排名。',
+        'asc-150-board',
+      ),
+      fact(
+        '芯片路径',
+        '型号专页确认搭载昇腾 950PR。矩阵输入与输出按 Ascend C 的 950PR 组合表列出，整卡可用性仍取决于实际环境，未做实机测试。',
+        'asc-150-board',
+        'asc-c-mmad',
+        'asc-c-mmadmx',
       ),
     ],
     software: [],
     peaks: [],
-    support: ['fp16', 'bf16', 'int8', 'mxfp4', 'mxfp6', 'mxfp8', 'hifloat8'].map((format) =>
-      cap(
-        format,
-        'conditional',
-        '板卡规格列出该格式的整卡理论值。未据此确认原生矩阵指令、累加类型或训练配方。',
-        ['a150'],
-        { operation: '整卡规格' },
+    support: [
+      ...atlas150Paths,
+      ...['fp16', 'bf16', 'int8', 'mxfp4', 'mxfp8', 'hifloat8'].map((format) =>
+        cap(
+          format,
+          'conditional',
+          '产品页列出整卡理论值。芯片矩阵路径另按具体接口确认，未用整卡合计值推算矩阵峰值。',
+          ['a150', 'asc-150-board'],
+          { operation: '整卡规格' },
+        ),
       ),
-    ),
-    refs: refs('a150'),
+      cap(
+        'mxfp6',
+        'unknown',
+        '旧记录曾将 MXFP6 与 804 TFLOPS 并列。型号专页的这一档仅列 MXFP8 与 HiF8，950PR 的 MmadMx 表也未列 MXFP6，暂不计入支持。',
+        ['a150', 'asc-150-board', 'asc-c-mmadmx'],
+        { operation: '整卡规格复核' },
+      ),
+    ],
+    refs: refs('a150', 'asc-150-board'),
     evidence: Object.fromEntries(
       [
         'status',
@@ -1714,7 +1754,7 @@ export const huaweiDevices: Device[] = [
         'link',
         'duplexGBs',
         'bus',
-      ].map((k) => [k, refs('a150')]),
+      ].map((k) => [k, k === 'documentedBy' ? refs('a150') : refs('a150', 'asc-150-board')]),
     ),
   },
   atlas950,
@@ -2113,13 +2153,70 @@ export const huaweiArches: Arch[] = [
         ? '相较 950，960 规划引入 HiF4，超节点采用近封装光学 NPO。2026 年公布了 DT 和 PR 的不同就绪时间。'
         : '华为提出提升算力与存储、互联能力的目标。尚无同条件量产规格对照。',
     units: '核心组织待披露',
-    isa: '正式指令与编译目标待核实',
+    isa:
+      i === 0 ? 'Ascend C 已列 960DT 的 Mmad 和 MmadMx 组合，960PR 另行核实。' : '正式指令与编译目标待核实',
     memory: '容量与带宽依具体变体而定',
     link: i === 0 ? '960 超节点规划采用 NPO。' : '板级拓扑待披露',
-    refs: refs('hc25', 'hc26'),
+    refs: refs('hc25', 'hc26', ...(i === 0 ? ['asc-c-mmad', 'asc-c-mmadmx'] : [])),
   })),
 ]
 export const huaweiChanges: Change[] = [
+  {
+    id: 'ascend-960pr',
+    date: ascendMatrixChecked,
+    before: '仅有系列级 HiF4 规划',
+    after: '960PR 的 HiF4 仍待核实',
+    reason: 'MmadMx 组合表明确适用于 960DT，同系列规划不足以确认 PR 的输入类型。',
+    refs: refs('hc25', 'hc26', 'asc-c-mmadmx'),
+  },
+  {
+    id: 'ascend-960dt',
+    date: ascendMatrixChecked,
+    before: '仅有系列级 HiF4 规划',
+    after: '按 960DT 文档分列 Mmad、MmadMx 和 MXHiF4 的共享缩放信息，保留路线图状态',
+    reason: '矩阵接口已列出具体输入组合。未据此推断已上市、已实测或 960PR 具备相同路径。',
+    refs: refs(
+      'asc-c-mmad',
+      'asc-c-mmadmx',
+      'asc-c-tensor-mmad',
+      'asc-c-types',
+      'asc-c-hif4-layout',
+      'asc-c-hf32',
+      'hc26',
+    ),
+  },
+  {
+    id: 'atlas-150',
+    date: ascendMatrixChecked,
+    before: '仅列整卡理论值，MXFP6 曾与 MXFP8 合列',
+    after: '确认 950PR 的芯片矩阵路径，将 MXFP6 调整为待核实',
+    reason: '型号专页指明所用芯片，804 TFLOPS 一栏只列 MXFP8 与 HiF8。整卡理论值未用作单元峰值。',
+    refs: refs(
+      'a150',
+      'asc-150-board',
+      'asc-c-mmad',
+      'asc-c-mmadmx',
+      'asc-c-tensor-mmad',
+      'asc-c-types',
+      'asc-c-hf32',
+    ),
+  },
+  ...['ascend-950pr', 'ascend-950dt', 'atlas-350', atlas950.id].map((id) => ({
+    id,
+    date: ascendMatrixChecked,
+    before: '未区分 E1M2 元素与 MXHiF4 在新版 MmadMx 中的适用范围',
+    after: '限定 950PR / DT 的 MmadMx 支持 MXFP4 与 MXFP8，排除本接口下的 MXHiF4',
+    reason: '950 的组合表只列 E8M0 缩放。使用 hif4_scale 的 64 元素格式单列于 960DT 表。',
+    refs: refs(
+      'asc-c-types',
+      'asc-c-mmad',
+      'asc-c-mmadmx',
+      'asc-c-tensor-mmad',
+      'asc-c-hif4-layout',
+      'asc-c-hf32',
+      'mmad',
+    ),
+  })),
   {
     id: 'atlas-150',
     date: reviewed,

@@ -544,7 +544,7 @@ function composite(id: string): SpecText {
     family,
     summary,
     origin: nv ? 'NVIDIA 于 2025 年 6 月公开介绍 Blackwell 的 NVFP4 表示。' : hi ? h4 : mx,
-    aliases: [scheme.name.replace(/([0-9])/, ' $1'), ...(hi ? ['HiF4'] : [])],
+    aliases: [scheme.name.replace(/([0-9])/, ' $1'), ...(hi ? ['HiF4', 'MXHiF4'] : [])],
     refs,
     encoding: [
       row('元素编码', payload),
@@ -612,7 +612,7 @@ export const formats: Format[] = [...Object.keys(scalars), ...Object.keys(scheme
       scaleBits: scheme?.scaleBits,
       globalBits: scheme?.globalBits,
       refs: record.refs.map((x) => 'fmt-' + x),
-      updated: checked,
+      updated: id === 'hifloat4' ? '2026-12-30' : checked,
     }
   })
   .sort(

@@ -77,14 +77,17 @@ test('950 的 A16W4、缩放因子、动态量化与独立 FP4 分开', () => {
 
 test('海光 W4A8 按配方匹配板卡，排除只有相近名称的型号', () => {
   for (const id of ['k100-ai', 'bw100', 'bw1000', 'bw1100', 'bw1100-96']) {
-    const [r] = supports(D[id], 'int4')
+    const r = supports(D[id], 'int4').find((s) => s.operation === '模型推理')!
     assert.equal(r.level, 'conditional')
     assert.match(r.software!, id.startsWith('bw1100') ? /DP8EP8/ : /TP8EP8/)
     assert.equal(S[r.refs[0]].org, 'HYGON-AI')
-    assert(!matches(D[id], ['int4'], true, 'matrix'))
+    assert.equal(matches(D[id], ['int4'], true, 'matrix'), id !== 'k100-ai')
     assert.equal(matches(D[id], ['e4m3fn'], true, 'matrix'), id.startsWith('bw1100'))
   }
-  for (const id of ['k100', 'bw10', 'bw150']) assert(!matches(D[id], ['int4'], true, ''))
+  for (const id of ['k100', 'bw10', 'bw150', 'bw1102', 'k500sm-ai'])
+    assert(!supports(D[id], 'int4').some((s) => s.operation === '模型推理'))
+  for (const id of ['k100', 'bw10', 'k500sm-ai']) assert(!matches(D[id], ['int4'], true, ''))
+  for (const id of ['bw150', 'bw1102']) assert(matches(D[id], ['int4'], true, 'matrix'))
   assert(supports(D.bw100, 'fp16').some((s) => s.level === 'conditional'))
   assert(supports(D.bw100, 'fp16').some((s) => s.level === 'matrix' && s.refs.includes('v-h-bw100-host')))
 })

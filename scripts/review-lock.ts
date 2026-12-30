@@ -3,20 +3,33 @@ import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
-import { devices, sources } from '../src/catalog'
+import { devices, sources, targets } from '../src/catalog'
 import type { Device, Source } from '../src/model'
 import { specFields } from '../src/specFields'
 import { eventKeys } from '../src/chronology'
-import { scopeOf } from '../src/scope'
+import { scopeOf, isOverview } from '../src/scope'
+import { operandPairs, operandSchemes } from '../src/operandPairs'
+import { familyNotes, projection } from '../src/matrixView'
 const file = new URL('../docs/review-lock.json', import.meta.url)
 const digest = (v: unknown) => createHash('sha256').update(JSON.stringify(v)).digest('hex').slice(0, 24)
 type Lock = Record<string, string>
 export function claims(ds: Device[], ss: Source[]) {
   const rows: Lock = {}
+  rows['operand-schemes'] = digest(operandSchemes)
+  for (const t of targets)
+    rows['target/' + t.id] = digest([t.vendor, t.names, t.summary, t.facts, t.mappings])
   for (const s of ss) {
     rows['source/' + s.id] = digest([s.url, s.org, s.version, s.kind, s.section, s.scope])
   }
   for (const d of ds) {
+    if (!isOverview(d)) {
+      rows['matrix/' + d.id] = digest([
+        projection(d, 'native').support.map(digest).sort(),
+        projection(d, 'hardware').support.map(digest).sort(),
+        operandPairs(d).map(digest).sort(),
+        familyNotes(d),
+      ])
+    }
     rows['device/' + d.id] = digest([
       scopeOf(d),
       d.variant,

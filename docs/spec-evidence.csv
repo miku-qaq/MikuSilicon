@@ -56,7 +56,15 @@ https://www.huawei.com/cn/news/2025/9/hc-xu-keynote-speech","784","https://arxiv
 "ascend-960pr","预告与规划","华为","昇腾 960PR","芯片规划","","","","","","","","","","","","","","","","","",""
 "ascend-970","预告与规划","华为","昇腾 970","芯片规划","","","","","","","","","","","","","","","","","",""
 "ascend-980","预告与规划","华为","昇腾 980","芯片规划","","","","","","","","","","","","","","","","","",""
-"atlas-150","具体配置","华为","昇腾 950PR","Atlas 150 · 84 GB","84","https://www.hiascend.com/zh/hardware/accelerator-card","HBM","https://www.hiascend.com/zh/hardware/accelerator-card","1400","https://www.hiascend.com/zh/hardware/accelerator-card","600","https://www.hiascend.com/zh/hardware/accelerator-card","Ascend 950PR","https://www.hiascend.com/zh/hardware/accelerator-card","","","PCIe 5.0 ×16","https://www.hiascend.com/zh/hardware/accelerator-card","灵衢 UB","https://www.hiascend.com/zh/hardware/accelerator-card","424","https://www.hiascend.com/zh/hardware/accelerator-card"
+"atlas-150","具体配置","华为","昇腾 950PR","Atlas 150 · 84 GB","84","https://www.hiascend.com/cn/hardware/accelerator-card/150
+https://www.hiascend.com/zh/hardware/accelerator-card","HBM","https://www.hiascend.com/cn/hardware/accelerator-card/150
+https://www.hiascend.com/zh/hardware/accelerator-card","1400","https://www.hiascend.com/cn/hardware/accelerator-card/150
+https://www.hiascend.com/zh/hardware/accelerator-card","600","https://www.hiascend.com/cn/hardware/accelerator-card/150
+https://www.hiascend.com/zh/hardware/accelerator-card","Ascend 950PR","https://www.hiascend.com/cn/hardware/accelerator-card/150
+https://www.hiascend.com/zh/hardware/accelerator-card","","","PCIe 5.0 ×16","https://www.hiascend.com/cn/hardware/accelerator-card/150
+https://www.hiascend.com/zh/hardware/accelerator-card","灵衢 UB","https://www.hiascend.com/cn/hardware/accelerator-card/150
+https://www.hiascend.com/zh/hardware/accelerator-card","424","https://www.hiascend.com/cn/hardware/accelerator-card/150
+https://www.hiascend.com/zh/hardware/accelerator-card"
 "atlas-350","具体配置","华为","昇腾 950PR","Atlas 350 · 112 GB","112","https://www.hiascend.com/zh/hardware/accelerator-card","HBM","https://www.hiascend.com/zh/hardware/accelerator-card","1400","https://www.hiascend.com/zh/hardware/accelerator-card","600","https://www.hiascend.com/zh/hardware/accelerator-card","Ascend 950 Die","https://www.hiascend.com/en-sg/document/detail/en/Glossary/productform/hardwaredesc_0001.html
 https://www.huawei.com/cn/news/2025/9/hc-xu-keynote-speech","","","PCIe 5.0 ×16","https://www.hiascend.com/zh/hardware/accelerator-card","灵衢 UB","https://www.hiascend.com/zh/hardware/accelerator-card","424","https://www.hiascend.com/zh/hardware/accelerator-card"
 "atlas-950-superpod-96","具体配置","华为","昇腾 950DT","Atlas 950 SuperPoD · 每颗 96 GB","96","https://www.hiascend.com/hardware/cluster","片上内存","https://www.hiascend.com/hardware/cluster","4000","https://www.hiascend.com/hardware/cluster","","","Ascend 950 Die","https://www.hiascend.com/en-sg/document/detail/en/Glossary/productform/hardwaredesc_0001.html
@@ -86,6 +94,8 @@ https://github.com/HYGON-AI/inference-cookbook-das/blob/a09845340979473d0663be23
 https://github.com/HYGON-AI/inference-cookbook-das/blob/f935b1d71d6a599884a54e07a2b3643ea2be934d/docs/model-deployment/sglang/minimax-m2.5.md#L13","","","","","","","","","","","","","","","",""
 "bw1100-96","具体配置","海光","DCU BW1100","96 GB · 部署配置","96","https://github.com/HYGON-AI/inference-cookbook-das/blob/2b1648c61ca51be3871be9a18993052a5b2693a2/docs/model-deployment/vllm/step5.md
 https://github.com/HYGON-AI/inference-cookbook-das/blob/543cf0b298fcfa36823a8f837ef6e2749db423ff/docs/model-deployment/vllm/qwen3.md","","","","","","","","","","","","","","","",""
+"bw1102","具体配置","海光","DCU BW1102","144 GB · 测试配置","144","https://github.com/HYGON-AI/flash-train/blob/7f3f4425ee43b5b8a625ca75875783ebc11be8bc/benchmarks/ftrain_bench/env.py#L35-L42
+https://github.com/HYGON-AI/flash-train/blob/7f3f4425ee43b5b8a625ca75875783ebc11be8bc/benchmarks/results/gemm-fp32-20260929T143444.json#L3-L16","","","","","","","","","","","","","","","",""
 "bw150","具体配置","海光","DCU BW150","64 GB · 校园方案","64","https://www.sohu.com/a/1079793750_100273984","HBM","https://www.sohu.com/a/1079793750_100273984","","","","","","","","","","","HSL 桥接","https://www.sohu.com/a/1079793750_100273984","",""
 "dcu-1","代际概览","海光","深算一号","8100 · 系列上限","32","https://static.cninfo.com.cn/finalpage/2022-08-09/1214251824.PDF
 https://static.sse.com.cn/stock/disclosure/announcement/c/202111/001043_20211108_ALLG.pdf#page=93","HBM2","https://static.cninfo.com.cn/finalpage/2022-08-09/1214251824.PDF
@@ -152,7 +162,9 @@ https://github.com/NVIDIA/gpu-admin-tools/blob/c515eb87eb4fbb2936075c40a6883612f
 https://www.dess.tsinghua.edu.cn/__local/E/CF/9E/0C92A1C18B75407812C4224621D_39428620_52A621.pdf#page=9","400","https://www.dess.tsinghua.edu.cn/__local/E/CF/9E/0C92A1C18B75407812C4224621D_39428620_52A621.pdf#page=9"
 "hygon-s1000","具体配置","海光","DCU S1000","1 个计算芯粒","","","","","","","","","","","","","","","","","",""
 "hygon-s2000","具体配置","海光","DCU S2000","2 个计算芯粒","","","","","","","","","","","","","","","","","",""
-"hygon-s4000","具体配置","海光","DCU S4000","288 GB · 4 个计算芯粒","288","https://doc-fd.zol-img.com.cn/t_s2000x2000/g8/M00/0A/07/ChMkLWsgzryIYC8aAB6RDjmOjdoAAKozgHqGmYAHpEm090.jpg","","","7200","https://doc-fd.zol-img.com.cn/t_s2000x2000/g8/M00/0A/07/ChMkLWsgzryIYC8aAB6RDjmOjdoAAKozgHqGmYAHpEm090.jpg","3000","https://doc-fd.zol-img.com.cn/t_s2000x2000/g8/M00/0A/07/ChMkLWsgzryIYC8aAB6RDjmOjdoAAKozgHqGmYAHpEm090.jpg","","","","","","","","","",""
+"hygon-s4000","具体配置","海光","DCU S4000","288 GB · 4 个计算芯粒","288","https://doc-fd.zol-img.com.cn/t_s2000x2000/g8/M00/0A/07/ChMkLWsgzryIYC8aAB6RDjmOjdoAAKozgHqGmYAHpEm090.jpg
+https://sns.sseinfo.com/qadetail.do?weiboId=1799342","","","7200","https://doc-fd.zol-img.com.cn/t_s2000x2000/g8/M00/0A/07/ChMkLWsgzryIYC8aAB6RDjmOjdoAAKozgHqGmYAHpEm090.jpg
+https://sns.sseinfo.com/qadetail.do?weiboId=1799342","3000","https://doc-fd.zol-img.com.cn/t_s2000x2000/g8/M00/0A/07/ChMkLWsgzryIYC8aAB6RDjmOjdoAAKozgHqGmYAHpEm090.jpg","","","","","","","","","",""
 "k100","具体配置","海光","DCU K100","32 GB · HOSFEM 配置","32","https://arxiv.org/pdf/2504.07042v1#page=8
 https://arxiv.org/pdf/2504.07042v3#page=28","GDDR6","https://arxiv.org/pdf/2504.07042v3#page=28","768","https://arxiv.org/pdf/2504.07042v3#page=28","300","https://arxiv.org/pdf/2504.07042v3#page=28","","","","","PCIe 4.0 ×16","https://arxiv.org/pdf/2504.07042v3#page=28","","","",""
 "k100-64","具体配置","海光","DCU K100","64 GB · 社区配置","64","https://github.com/Ntimesp/dcu-vllm-cluster/blob/d6bdca1bd7914610403c8fc38b5566eef007b02e/docs/performance.md#L1-L103
@@ -162,6 +174,7 @@ https://github.com/HYGON-AI/inference-cookbook-das/blob/543cf0b298fcfa36823a8f83
 https://hpc.nuaa.edu.cn/2026/0128/c11757a392914/page.htm
 https://www.ctyun.cn/document/10029787/11102130","HBM3","https://arxiv.org/html/2606.28421v1","896","https://arxiv.org/html/2606.28421v1
 https://www.ctyun.cn/document/10029787/11102130","","","","","","","PCIe 5.0 ×16","https://arxiv.org/html/2606.28421v1","","","",""
+"k500sm-ai","具体配置","海光","DCU K500SM_AI","64 GB · 社区实例","64","https://github.com/SonoL7/strata-qwen4-dcu/blob/12b311e51dc332878f9f8cc0bc3a26837e087fba/README.md#L132-L138","","","","","","","","","","","","","","","",""
 "l4","具体配置","NVIDIA","L4","PCIe · 24 GB","24","https://www.nvidia.com/en-us/data-center/l4/","GDDR6","https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf#page=30","300","https://www.nvidia.com/en-us/data-center/l4/","72","https://www.nvidia.com/en-us/data-center/l4/","AD104","https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf#page=30","8.9","https://developer.nvidia.com/cuda/gpus","PCIe 4.0 ×16","https://www.nvidia.com/en-us/data-center/l4/","","","",""
 "l40","具体配置","NVIDIA","L40","PCIe · 48 GB","48","https://images.nvidia.com/content/Solutions/data-center/vgpu-L40-datasheet.pdf#page=2","GDDR6","https://images.nvidia.com/content/Solutions/data-center/vgpu-L40-datasheet.pdf#page=2","864","https://images.nvidia.com/content/Solutions/data-center/vgpu-L40-datasheet.pdf#page=2","300","https://images.nvidia.com/content/Solutions/data-center/vgpu-L40-datasheet.pdf#page=2","AD102","https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf#page=30","8.9","https://developer.nvidia.com/cuda/gpus","PCIe 4.0 ×16","https://images.nvidia.com/content/Solutions/data-center/vgpu-L40-datasheet.pdf#page=2","","","",""
 "l40s","具体配置","NVIDIA","L40S","PCIe · 48 GB","48","https://www.nvidia.com/en-gb/data-center/l40s/","GDDR6","https://www.nvidia.com/en-gb/data-center/l40s/","864","https://www.nvidia.com/en-gb/data-center/l40s/","350","https://www.nvidia.com/en-gb/data-center/l40s/","AD102","https://download.nvidia.com/XFree86/Linux-x86_64/580.95.05/README/supportedchips.html
@@ -251,3 +264,4 @@ https://github.com/yuguo-Jack/ChatGLM-6B-in-DeepSpeed-Chat/blob/3c4cfeab535878ad
 https://hpc5000.shu.edu.cn/visualization","","","1024","https://arxiv.org/pdf/2510.17852v1#page=4","","","","","","","","","","","",""
 "z100l-16","具体配置","海光","DCU Z100L","16 GB · 四卡部署配置","16","https://arxiv.org/pdf/2510.17852v1#page=4
 https://github.com/liudun20150508/dcu-vllm-deploy/blob/417a388e098e45403c4d616cd6ed8f72ee78be0e/README.md#L46-L50","","","","","","","","","","","","","","","",""
+"z100sm","具体配置","海光","DCU Z100SM","16 GB · 论文配置","16","https://link.springer.com/article/10.1007/s42514-024-00200-3","","","","","","","","","","","","","","","",""

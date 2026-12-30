@@ -1,6 +1,7 @@
 // Shared route metadata. Never read browser state or user-supplied query strings here.
 import {
   A,
+  G,
   D,
   F,
   T,
@@ -29,6 +30,7 @@ const introductions: Record<string, string> = {
     '按厂商浏览 GPU、NPU 与 DCU 的芯片、模组、板卡及规划型号，核对显存、理论峰值、互联和软件支持。',
   '/architectures': '从历代加速器的计算单元和存储层次出发，追踪矩阵指令、互联方式与具体产品的变化。',
   '/formats': '查阅浮点、整数及分块缩放格式的编码、表示范围、缩放方法与应用条件，反查有证据的硬件。',
+  '/targets': '查找海光编译目标、设备名称映射与指令依据，独立核对板卡、后端和实际矩阵操作。',
   '/matrix': '按数值格式查找原生矩阵和非矩阵计算记录，区分转换、存储、软件模拟与有条件支持。',
   '/compare': '比较相同精度、累加器及稀疏条件下的理论值，再结合显存、主机接口与多卡拓扑判断适用场景。',
   '/tools': '查阅 Roofline、训练显存、张量存储、集合通信和并行策略的公式与适用边界。',
@@ -56,7 +58,7 @@ for (const route of routes) {
 
 export const pageName = (path: string) => pages[path] || entriesByPath.get(path)?.name
 export const isArticle = (section: string) =>
-  ['hardware', 'architectures', 'formats', 'wiki'].includes(section)
+  ['hardware', 'architectures', 'formats', 'wiki', 'targets'].includes(section)
 
 export function routeInfo(path: string) {
   const entry: Entry | undefined = entriesByPath.get(path)
@@ -68,9 +70,11 @@ export function routeInfo(path: string) {
       ? [device, changes.filter((c) => c.id === id)]
       : section === 'architectures'
         ? A[id]
-        : section === 'formats'
-          ? F[id]
-          : T[id]
+        : section === 'targets'
+          ? G[id]
+          : section === 'formats'
+            ? F[id]
+            : T[id]
     : null
   if (article && !source) throw Error('缺少静态正文 ' + path)
   const refs = sourceIds(source)

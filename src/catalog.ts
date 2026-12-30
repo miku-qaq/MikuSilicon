@@ -1,3 +1,4 @@
+import { buildTargets, compilerSources } from './data/compileTargets'
 import { isOverview, isProduct, scopeLabels, scopeOf } from './scope'
 import { compareTime, releaseTime } from './chronology'
 import * as nv from './data/nvidia'
@@ -6,10 +7,10 @@ import * as precision from './precision'
 import { sources as tech, terms, checked as termsChecked } from './data/terms'
 import type { Device, Arch, Source, Format, Level, Peak, Support } from './model'
 export { terms }
-export const checked = '2026-12-29'
+export const checked = '2026-12-30'
 export const devices: Device[] = [...nv.devices, ...v.devices],
   arches: Arch[] = [...nv.arches, ...v.arches],
-  sources: Source[] = [...nv.sources, ...v.sources, ...precision.sources, ...tech],
+  sources: Source[] = [...nv.sources, ...v.sources, ...precision.sources, ...tech, ...compilerSources],
   formats: Format[] = precision.formats
 // Keep archive URLs resolvable, but do not count reference pages as physical products.
 export const overviews = devices.filter(isOverview)
@@ -26,6 +27,8 @@ export const changes = [...nv.changes, ...v.changes]
 export function index<T extends { id: string }>(a: T[]): Record<string, T> {
   return Object.assign(Object.create(null), Object.fromEntries(a.map((i) => [i.id, i])))
 }
+export const targets = buildTargets(products)
+export const G = index(targets)
 export const D = index(devices),
   A = index(arches),
   F = index(formats),
@@ -148,6 +151,18 @@ export const entries: Entry[] = [
       d.updated,
     ),
   ),
+  ...targets.map((t) =>
+    entry(
+      '编译目标',
+      t.id,
+      '/targets/' + t.id,
+      t.vendor + ' · ' + (t.names.join(' / ') || '编译器特性'),
+      t.summary,
+      t,
+      t.names,
+      t.updated,
+    ),
+  ),
   ...arches.map((a) =>
     entry(
       '架构',
@@ -178,6 +193,7 @@ export function search(q: string, all = false) {
   const k = normalized(q)
   const parts = q.split(/\s+/).map(normalized).filter(Boolean)
   const score = (e: Entry) => {
+    if (e.kind === '编译目标' && normalized(e.name) === k) return -1
     if (normalized(e.name) === k || e.key.split('|').includes(k)) return 0
     if (e.key.includes(k)) return 1
     if (parts.every((p) => e.key.includes(p))) return 2
@@ -209,6 +225,7 @@ export const pages: Record<string, string> = {
   '/': 'AI 硬件百科',
   '/hardware': '硬件数据库',
   '/architectures': '架构图谱',
+  '/targets': '编译目标',
   '/formats': '数值格式',
   '/matrix': '精度支持矩阵',
   '/compare': '硬件对比',

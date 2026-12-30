@@ -129,8 +129,34 @@ test('独立目录连续重建，检查 SQLite 外键、全文查询和坏输入
         { ...card },
         { announced: null, released: null, model_documented_by: '2025-12-09', documented_by: '2026-02-04' },
       )
-      assert.equal(db.prepare('PRAGMA user_version').get()?.user_version, 3)
-      assert.equal(db.prepare('SELECT COUNT(*) n FROM hardware_product').get()?.n, 113)
+      assert.equal(db.prepare('PRAGMA user_version').get()?.user_version, 4)
+      assert.equal(db.prepare('SELECT COUNT(*) n FROM hardware_product').get()?.n, 116)
+      assert.equal(db.prepare('SELECT count(*) n FROM compile_target').get()?.n, 8)
+      assert.equal(db.prepare('SELECT count(*) n FROM target_variant').get()?.n, 14)
+      assert.equal(
+        db
+          .prepare(
+            "SELECT count(*) n FROM operand_pair WHERE variant_id='bw1100' AND left_format IN ('e4m3fn','e5m2') AND right_format IN ('e4m3fn','e5m2') AND left_scheme IS NULL AND right_scheme IS NULL",
+          )
+          .get()?.n,
+        4,
+      )
+      assert.equal(
+        db
+          .prepare(
+            "SELECT count(*) n FROM matrix_record WHERE mode='native' AND level IN ('convert','store','emulate','native')",
+          )
+          .get()?.n,
+        0,
+      )
+      assert.equal(
+        db
+          .prepare(
+            "SELECT count(*) n FROM operand_pair p WHERE NOT EXISTS (SELECT * FROM evidence e WHERE kind='operand_pair' AND e.entity_id=p.id)",
+          )
+          .get()?.n,
+        0,
+      )
       assert.equal(
         db.prepare("SELECT generation_id FROM hardware_product WHERE id='bw1000'").get()?.generation_id,
         'dcu-3',

@@ -166,10 +166,27 @@ function record(d: RecordInput, cc?: string, ccSource?: string): Device {
   }
 }
 
+// The B300 sheet quotes individual rates separately. Preserve its figures in each
+// affected peak, without adding a second copy of the same mode to rankings.
+function b300RateNote(format: string, sparse: boolean) {
+  if (format === 'int8')
+    return sparse
+      ? '手册单 GPU 稀疏值为 307 TOPS，平台均摊为 375 TOPS。差异原因未说明。'
+      : '手册单 GPU 稀疏值 307 TOPS 按脚注 2 折算为稠密 153.5 TOPS，平台均摊为 187.5 TOPS。'
+  if (format === 'fp4' && !sparse)
+    return '手册单 GPU 稠密值为 14 PFLOP/s，同页八卡稠密总量 108 PFLOP/s 均摊为 13.5 PFLOP/s。'
+  if (format === 'tf32')
+    return sparse
+      ? '手册单 GPU 稀疏值为 2.2 PFLOP/s，平台均摊为 2.25 PFLOP/s。'
+      : '手册单 GPU 稀疏值按脚注 2 折算为稠密 1.1 PFLOP/s，平台均摊为 1.125 PFLOP/s。'
+  return ''
+}
+
 // HGX totals are eight-GPU quoted rates. A per-module value is their arithmetic
 // mean under the uniform-configuration assumption, not an observed throughput.
 function hgx(ultra: boolean): Peak[] {
   const mean = (format: string, total: number, matrix: boolean, sparse = false, scaled = false): Peak => {
+    const alternate = ultra ? b300RateNote(format, sparse) : ''
     const source =
       total >= 1000
         ? total / 1000 + (format.startsWith('int') ? ' POPS' : ' PFLOP/s') + ' × 1,000'
@@ -178,12 +195,13 @@ function hgx(ultra: boolean): Peak[] {
       format,
       matrix,
       sparse,
-      refs: refs('hgx'),
+      refs: alternate ? refs('hgx', 'b300-sheet') : refs('hgx'),
       value: total / (scaled ? 16 : 8),
       formula: source + ' ÷ 8' + (scaled ? ' ÷ 2' : ''),
       note:
         'HGX 八卡总峰值按同配置均摊。' +
-        (scaled ? '按脚注 2 从稀疏值折算。' : format === 'fp4' ? 'FP4 的稀疏和稠密数据分别给出。' : ''),
+        (scaled ? '按脚注 2 从稀疏值折算。' : format === 'fp4' ? 'FP4 的稀疏和稠密数据分别给出。' : '') +
+        alternate,
     }
   }
   const common: Peak[] = [mean('fp32', 600, false)]
@@ -299,7 +317,7 @@ const b300 = record(
     date: '2025-03-18',
     status: '已发布',
     summary:
-      'B300 属于 Blackwell Ultra。相对 HGX B200，单 GPU 的标称 HBM 容量增大，厂商给出的稠密 FP4 峰值提高。稀疏倍率也随之变化，不能将所有稀疏值固定除以二。',
+      'HGX B300 属于 Blackwell Ultra。NVIDIA 参考架构列每 GPU 288 GB、最高 8 TB/s，产品手册另列 270 GB、7.7 TB/s。此条目按参考架构展示，两个口径均保留原始出处。',
     memory: 288,
     memoryType: 'HBM3e',
     bandwidth: 8000,
@@ -308,15 +326,43 @@ const b300 = record(
     specs: [
       f(
         '公布范围',
-        '发布稿点名 HGX B300，288 GB 来自参考架构文件。Dell 的 270 GB 标注另列，未沿用这个日期。',
+        '发布稿点名 HGX B300。公布日对应平台，不是某一显存容量单独发售的日期。Dell 配置的公开记录另列。',
         'dbu',
         'hgxr',
       ),
       f('封装', 'Blackwell Ultra 采用双计算裸片，用 10 TB/s 的 NV-HBI 连接。', 'bwu'),
+      f(
+        '功耗上限',
+        '手册中 HGX B300 单 GPU 的 TDP 可配置至 1100 W。未据此认定所有参考配置均按该功耗运行。',
+        'b300-sheet',
+      ),
     ],
     compute: [
       f('Tensor Core', '第五代。Ultra 架构上限为 160 SM，实际启用数量与 SKU 有关。', 'bwu'),
-      f('MIG', '最多 7 个实例。', 'mig'),
+      f(
+        'MIG',
+        'MIG 用户指南列 B300 为 288 GB，最多 7 个实例。产品页的 1 × 270 GB 指单实例配置，不能单独说明两种显存标注的关系。',
+        'mig',
+        'b300-mig-sizes',
+      ),
+      f(
+        'INT8 · 两种口径',
+        '手册第 5 页直接列单 GPU 稀疏 307 TOPS。HGX 平台页列八卡稀疏 3 POPS，均摊为 375 TOPS。按各自脚注 2 折算，稠密值分别为 153.5 和 187.5 TOPS。厂商未解释差异。',
+        'b300-sheet',
+        'hgx',
+      ),
+    ],
+    storage: [
+      f(
+        '参考架构 · 单 GPU',
+        'B300 SXM 每 GPU 288 GB HBM3e，带宽最高 8 TB/s。八 GPU 节点合计 2.30 TB、最高 64 TB/s。',
+        'hgxr',
+      ),
+      f(
+        '产品手册 · 单 GPU',
+        '2025 年 10 月版第 5 页 HGX B300 栏列 270 GB HBM3E、7.7 TB/s。八 GPU 平台合计 2.1 TB、62 TB/s。相邻 GB300 NVL72 栏的 279 GB 属于另一平台。',
+        'b300-sheet',
+      ),
     ],
     network: [
       f('机内', '8 个 SXM 模组与 NVSwitch 组成 HGX。每 GPU 有 1.8 TB/s 双向 NVLink。', 'hgxr', 'bwu'),
@@ -325,21 +371,35 @@ const b300 = record(
     notes: [
       f(
         '容量审校',
-        '官方 MIG 表和 HGX 参考架构均列 288 GB。Dell 的 XE9785 产品页列 270 GB，安装维护手册列 288 GB。两种标注的关系仍待核实。',
+        'NVIDIA 自身有两组单 GPU 规格。Dell 的 XE9785 产品页同样列 270 GB，安装维护手册列 288 GB。现有资料不足以判定差异来自预留空间、配置还是文档修订。',
         'hgxr',
+        'b300-sheet',
         'mig',
         'b3w',
         'xe9785-ism',
       ),
       f(
-        '峰值审校',
-        '八卡 HGX 表中的 FP4 为稀疏 144 和稠密 108 PFLOP/s。FP64 合并行的矩阵归属不清，CC 10.3 的输入表未列 FP64 Tensor，本页不拆填。',
+        '峰值换算',
+        '图表沿用 HGX 八卡均摊值，不能当作特定显存版本的实测值。手册单 GPU 的 FP4 稀疏 / 稠密为 18 / 14 PFLOP/s，同页八卡为 144 / 108 PFLOP/s，均摊为 18 / 13.5 PFLOP/s。TF32 稀疏值为单 GPU 2.2、平台均摊 2.25 PFLOP/s。',
+        'b300-sheet',
+        'hgx',
+      ),
+      f(
+        '其余算力',
+        '手册和平台均摊的 FP8 / FP6 稀疏值均为 9 PFLOP/s，FP32 均为 75 TFLOP/s。FP16 / BF16 稀疏值按平台 36 PFLOP/s 均摊为 4.5 PFLOP/s，手册单 GPU 栏的单位拼作 PLFOPS。',
+        'b300-sheet',
+        'hgx',
+      ),
+      f(
+        'FP64 合并行',
+        '手册单 GPU 为 1.2 TFLOP/s，平台页八卡 10 TFLOP/s 均摊为 1.25 TFLOP/s。两处均将 FP64 与 FP64 Tensor Core 合列，CC 10.3 输入表未列 FP64 Tensor，本页不拆填。',
+        'b300-sheet',
         'hgx',
         'regs',
       ),
     ],
     peaks: hgx(true),
-    refs: refs('hgxr', 'hgx', 'dbu', 'mig', 'bwu'),
+    refs: refs('hgxr', 'b300-sheet', 'hgx', 'dbu', 'mig', 'b300-mig-sizes', 'bwu'),
     evidence: { chip: refs('mig'), date: refs('dbu'), memory: refs('mig', 'hgxr') },
   },
   '10.3',
@@ -375,6 +435,13 @@ const dell = record(
         '两份资料均列出 8 个 1100 W 的 SXM6 模组，未解释容量差异，不能据此认定 270 GB 是 288 GB 扣除预留空间后的可用容量。',
         'xe9785-a04',
         'xe9785-ism',
+      ),
+      f(
+        '厂商口径',
+        'NVIDIA 产品手册也列 HGX B300 单 GPU 270 GB、7.7 TB/s，参考架构另列 288 GB、最高 8 TB/s。容量相同不足以确认 Dell 选件的带宽与矩阵峰值。',
+        'b300-sheet',
+        'hgxr',
+        'xe9785-a04',
       ),
     ],
     refs: refs('b3w', 'xe9785-a04', 'xe9785-ism', 'hgxr', 'cc'),

@@ -2,11 +2,18 @@ import type { Device, Arch, Support, Change, Fact } from '../model'
 import { src, refs, fact, cap, verified } from './vendors-shared'
 
 import { earlySources, enrichEarly, z100l16 } from './hygonEarly'
-import { instructionSources, identifyBoard } from './hygonMmac'
+import { instructionChanges, instructionSources, identifyBoard } from './hygonMmac'
 
 import { fourthCards, fourthChanges, fourthSources } from './hygonFourth'
 import { k100large, largeSources, largeHistory } from './hygonK100'
 import { boardChanges, boardSources } from './hygonEvidence'
+import {
+  board240Changes,
+  board240Sources,
+  bw10Attribution,
+  observedBoards,
+  withBw10Evidence,
+} from './hygonBoard240'
 
 const vendor = '海光'
 const family = '深算 DCU'
@@ -142,6 +149,7 @@ const timeSources = [
   ),
 ].map((source) => ({ ...source, checked: audited }))
 export const hygonSources = [
+  ...board240Sources,
   ...earlySources,
   ...fourthSources,
   ...boardSources,
@@ -497,7 +505,7 @@ const declared = (formats: string[], name: string, source: string, ...additional
     cap(
       format,
       'conditional',
-      name + ' 明确列入计算精度。当前证据只到产品层，尚未核实是否由独立矩阵指令执行，以及累加与输出类型。',
+      name + ' 明确列入计算精度。该资料未列出矩阵指令、累加与输出类型。指令依据按编译目标另列。',
       [source, ...additional],
       { operation: '产品计算规格' },
     ),
@@ -609,16 +617,7 @@ const boardLineage: Record<string, Fact> = {
     'h-bw150-via',
     'dcu-guide',
   ),
-  bw10: fact(
-    '代际依据',
-    '光合将 BW10 与 BW1000、BW150、BW100 并列在 BW3000 固件目录。星环方案称 BW 系列为深算三号，按系列推定，未找到单独写明 BW10 代际的资料。',
-    'h-bw-bios',
-    'h-bw-hyqual',
-    'h-bw-series',
-    'h-dcgm',
-    'dcu-products',
-    'dcu-guide',
-  ),
+  bw10: bw10Attribution,
 }
 
 const core = { vendor, family, updated: audited } as const
@@ -795,13 +794,14 @@ const dcu3: Device = {
 }
 const dcu4: Device = {
   ...core,
+  updated: '2026-12-30',
   generationOverview: true,
   id: 'dcu-4',
   evidence: {
     arch: refs('dc4'),
-    status: refs('dc4'),
+    status: refs('dc4', 'h-dc4-sse'),
     date: refs('dc4'),
-    released: refs('dc4', 'h-dc4-format'),
+    released: refs('dc4', 'h-dc4-format', 'h-dc4-sse'),
     link: refs('dc4'),
   },
   name: '深算四号',
@@ -814,13 +814,14 @@ const dcu4: Device = {
   date: '2026-12-15',
   released: '2026-12-15',
   summary:
-    '多芯粒 DCU，面向大模型训练、推理和智能体协作。发布公告记录的进度是向部分客户和生态伙伴送样并进行适配，未确认批量供货。',
+    '多芯粒 DCU，面向大模型训练、推理和智能体协作。海光在 2026 年 12 月 24 日确认产品处于客户验证与量产准备阶段，未披露批量供货日期。',
   compute: [
     fact(
       '浮点类型',
       '发布会明确列出 S4000 的 FP16、FP8、FP6、MXFP4 与 NVFP4。具体指令和其余版本的格式需另核。',
       'h-s4000-spec',
       'h-dc4-format',
+      'h-dc4-sse',
       'dc4',
     ),
   ],
@@ -848,7 +849,7 @@ const dcu4: Device = {
       'dc4check',
     ]),
   ),
-  refs: refs('dc4'),
+  refs: refs('dc4', 'h-dc4-sse'),
 }
 
 const kAi: Device = {
@@ -1277,7 +1278,7 @@ export const hygonDevices: Device[] = [
   bw('BW1100', 144),
   bw('BW1100', 96),
   bw('BW100', 64),
-  ...otherDcu,
+  ...otherDcu.map(withBw10Evidence),
 ]
   .map<Device>((d) => {
     const familyRefs = refs('dcu-line', 'ipo')
@@ -1316,7 +1317,7 @@ export const hygonDevices: Device[] = [
       ],
     }
   })
-  .concat(identifyBoard(k100large), identifyBoard(z100l16), fourthCards)
+  .concat(identifyBoard(k100large), identifyBoard(z100l16), fourthCards, observedBoards.map(identifyBoard))
 export const hygonArches: Arch[] = [
   {
     vendor,
@@ -1327,11 +1328,11 @@ export const hygonArches: Arch[] = [
     summary:
       '深算是海光通用并行协处理器产品线。8100 系列按计算单元划分并行资源，浮点与整型计算并列，最早的销售记录与型号发布时间需分开阅读。',
     units: '60–64 个计算单元（8100）',
-    isa: 'FP64 / FP32 / FP16、INT8 / INT4 已列入硬件规格，指令映射待核实。',
+    isa: '系列规格列出 FP64、FP32、FP16、INT8 和 INT4。gfx906 的 FP16、INT8 有向量点积依据，矩阵乘加另核。',
     memory: '4 个 HBM2 通道，带宽最高 1 TB/s。',
     link: 'PCIe 4.0 ×16 及 DCU 间高速互联。',
     change: '8100 系列于 2021 年 3 月发布，2021 年下半年首次实现销售。',
-    refs: refs('ipo', 'h-8100-launch', 'h-8100-sales'),
+    refs: refs('ipo', 'h-8100-launch', 'h-8100-sales', 'h-z100-gfx', 'h-ck-target', 'h-ck-dot'),
   },
   {
     vendor,
@@ -1343,7 +1344,7 @@ export const hygonArches: Arch[] = [
     summary:
       '公司说明本代优化了计算单元及 SoC 微结构。官方对格式的概括描述需由具体型号资料补足。高能所的历史路线图列出 K100。',
     units: 'K100 论文配置列出 120 个计算单元',
-    isa: 'K100 对应 gfx926，有 FP32 16×16×4 矩阵乘加。K100-AI 的 gfx928 指令另列。',
+    isa: 'K100 的 gfx926 有 FP32 16×16×4 矩阵乘加和 FP16 向量点积。K100-AI 的 gfx928 支持 FP16、BF16 矩阵乘加。',
     memory: 'K100 论文配置为 32 GB GDDR6，不能据此确定全系列容量。',
     link: '具体板卡接口及方向需另查。',
     change: '相对第一代，披露了微结构优化方向。由于缺少同一基准和精度条件，不录入倍数。',
@@ -1357,6 +1358,10 @@ export const hygonArches: Arch[] = [
       'h-k100-hosfem',
       'h-xla',
       'h-926',
+      'h-ck-target',
+      'h-ck-dot',
+      'h-target',
+      'h-mmac',
     ),
   },
   {
@@ -1367,7 +1372,7 @@ export const hygonArches: Arch[] = [
     previous: 'dcu-gen2',
     summary: 'BW1000 有明确的第三代部署记录，BW1100 为本代升级产品。两者的编译目标和 FP8 数据路径不同。',
     units: 'GPGPU · DTK 提供专用矩阵计算接口',
-    isa: 'gfx936 与 gfx938 共用 FP32、TF32、FP16、BF16、INT8 矩阵乘加接口。gfx938 额外支持 FP8 矩阵乘加。',
+    isa: 'gfx936 和 gfx938 均有 FP64、FP32、TF32、FP16、BF16、INT8 与有符号 INT4 矩阵乘加。gfx938 另有 FP8 矩阵乘加。',
     memory: '部署资料列 BW1000 64G，BW1100 有 96G 与 144G。',
     link: 'BW1000 支持交换式卡间互联，网络方案由服务器决定。',
     change: '与二代相比，已有 BW1100 的 FP8 GEMM、卷积和训练框架适配记录。',
@@ -1382,6 +1387,7 @@ export const hygonArches: Arch[] = [
       'h-xla',
       'h-target',
       'h-mmac',
+      'h-ck-mmac',
       'h-f8-test',
     ),
   },
@@ -1394,10 +1400,10 @@ export const hygonArches: Arch[] = [
     summary: '海光公告中的下一代多芯粒 DCU。发布会展示三个版本，设计指标和工程样片进度按型号分别记录。',
     units: 'S1000、S2000、S4000 分别采用 1、2、4 个计算芯粒。',
     isa: 'S4000 设计表列 FP16、FP8、FP6、MXFP4、NVFP4 张量计算，未披露具体指令。',
-    memory: 'S4000 设计容量 288 GB，带宽 7.2 TB/s。',
+    memory: 'S4000 设计容量 288 GB，带宽 7.2 TB/s。S2000 按两套系统总量折算，单卡约 144 GB、3.4 TB/s。',
     link: 'HSL 一致性互联与第二代 Scale-up 互连芯片配合。',
-    change: '相对已商用的三号，公告强调多芯粒与 CPU 一致性互联，硬件仍在客户验证。',
-    refs: refs('dc4', 'dc3', 'h-dc4-models', 'h-s4000-spec'),
+    change: '本代强调多芯粒与 CPU 一致性互联。海光 12 月 24 日披露产品处于客户验证与量产准备阶段。',
+    refs: refs('dc4', 'dc3', 'h-dc4-models', 'h-s4000-spec', 'h-s2-64', 'h-s2-96', 'h-dc4-sse'),
   },
   {
     vendor,
@@ -1427,6 +1433,8 @@ export const hygonArches: Arch[] = [
   },
 ]
 export const hygonChanges: Change[] = [
+  ...board240Changes,
+  ...instructionChanges,
   ...fourthChanges,
   ...largeHistory,
   ...fourthCards.map((d) => ({

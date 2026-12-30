@@ -129,6 +129,8 @@ test('具体板卡、代际概览和同名实验配置不互相继承参数', ()
 test('海光 MMAC 必须同时有目标与指令证据，不能从软件部署或型号前缀继承', () => {
   const basic = ['fp32', 'tf32', 'fp16', 'bf16', 'int8']
   const groups: Record<string, string> = {
+    'k500sm-ai': 'gfx928',
+    bw1102: 'gfx938',
     k100: 'gfx926',
     'k100-64': 'gfx926',
     bw100: 'gfx936',
@@ -146,22 +148,43 @@ test('海光 MMAC 必须同时有目标与指令证据，不能从软件部署�
       : target === 'gfx926'
         ? ['fp32']
         : target === 'gfx938'
-          ? [...basic, 'e4m3fn', 'e5m2']
-          : basic
+          ? [...basic, 'fp64', 'int4', 'e4m3fn', 'e5m2']
+          : target === 'gfx936'
+            ? [...basic, 'fp64', 'int4']
+            : basic
     assert.deepEqual(rows.map((r) => r.format).sort(), [...expected].sort(), d.id)
     for (const s of rows) {
       assert(
         s.refs.includes('v-h-target') &&
-          s.refs.includes(d.id === 'bw150' ? 'v-h-edpp' : d.id === 'bw100' ? 'v-h-bw100-host' : 'v-h-xla'),
+          s.refs.includes(
+            d.id === 'k500sm-ai'
+              ? 'v-h-k500sm-run'
+              : d.id === 'bw1102'
+                ? 'v-h-flash-938'
+                : d.id === 'bw150'
+                  ? 'v-h-edpp'
+                  : d.id === 'bw100'
+                    ? 'v-h-bw100-host'
+                    : 'v-h-xla',
+          ),
       )
       assert(s.software?.includes(target) && s.instruction?.includes('MMAC'))
-      assert.equal(s.acc, s.format === 'int8' ? 'INT32' : 'FP32')
+      assert.equal(
+        s.acc,
+        ['int8', 'int4'].includes(s.format) ? 'INT32' : s.format === 'fp64' ? 'FP64' : 'FP32',
+      )
       assert.equal(s.output, s.acc)
       assert(
         s.refs.every(
           (id) =>
             S[id].org === 'HYGON-AI' ||
-            ['v-bw150-exp', 'v-h-bw100-host', 'v-h-bw100-run', 'v-h-k100-64-cluster'].includes(id),
+            [
+              'v-h-k500sm-run',
+              'v-bw150-exp',
+              'v-h-bw100-host',
+              'v-h-bw100-run',
+              'v-h-k100-64-cluster',
+            ].includes(id),
         ),
       )
       if (d.id === 'bw1100-96') assert.match(s.detail, /按 BW1100 型号匹配/)

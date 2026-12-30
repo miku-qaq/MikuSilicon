@@ -5,22 +5,25 @@ import { hygonDevices, hygonSources } from '../src/data/vendors-hygon'
 const cards = hygonDevices.filter((d) => !d.generationOverview)
 const generations = hygonDevices.filter((d) => d.generationOverview)
 
-test('指南和发布会中的十二个海光加速卡型号与深算代际分开，BW1100 的两种容量各有记录', () => {
+test('十五个海光设备型号与深算代际分开，BW1100 的两种容量各有记录', () => {
   assert.deepEqual([...new Set(cards.map((d) => d.name))].sort(), [
     'DCU BW10',
     'DCU BW100',
     'DCU BW1000',
     'DCU BW1100',
+    'DCU BW1102',
     'DCU BW150',
     'DCU K100',
     'DCU K100-AI',
+    'DCU K500SM_AI',
     'DCU S1000',
     'DCU S2000',
     'DCU S4000',
     'DCU Z100',
     'DCU Z100L',
+    'DCU Z100SM',
   ])
-  assert.equal(cards.length, 15)
+  assert.equal(cards.length, 18)
   assert.deepEqual(
     cards
       .filter((d) => d.name === 'DCU BW1100')
@@ -34,15 +37,25 @@ test('指南和发布会中的十二个海光加速卡型号与深算代际分�
   }
   assert.equal(generations.length, 4)
   assert(generations.every((d) => d.name.startsWith('深算')))
+  const independent: Record<string, string> = {
+    z100sm: 'v-h-z100sm-paper',
+    'k500sm-ai': 'v-h-k500sm-run',
+    bw1102: 'v-h-bw1102-bench',
+  }
   assert(
     cards.every((d) =>
-      d.evidence?.name?.includes(d.arch === 'dcu-gen4' ? 'v-h-dc4-models' : 'v-dcu-products'),
+      d.evidence?.name?.includes(
+        independent[d.id] ?? (d.arch === 'dcu-gen4' ? 'v-h-dc4-models' : 'v-dcu-products'),
+      ),
     ),
   )
 })
 
 test('代际关联可追溯至研究报告、平台或光合发布说明，型号前缀和驱动分组不能证明代际', () => {
   const mapped: Record<string, [string, string]> = {
+    z100sm: ['dcu-1', 'v-h-z100sm-env'],
+    'k500sm-ai': ['dcu-2', 'v-h-k500sm-run'],
+    bw1102: ['dcu-3', 'v-h-flash-938'],
     z100: ['dcu-1', 'v-ihep'],
     z100l: ['dcu-1', 'v-h-zl-host'],
     'z100l-16': ['dcu-1', 'v-h-zl-nodes'],

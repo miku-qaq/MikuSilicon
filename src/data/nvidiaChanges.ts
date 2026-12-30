@@ -1,10 +1,27 @@
 import { changes232 } from './nvidiaReview232'
 import type { Change } from '../model'
-import { checked } from './nvidiaSources'
+import { b300Checked, checked } from './nvidiaSources'
 import { refs } from './nvidiaCapabilities'
 
 import { configurationChanges, productReleases, timelineChecked, timelineChanges } from './nvidiaTimeline'
 export const changes: Change[] = [
+  {
+    id: 'b300',
+    date: b300Checked,
+    before: '仅列参考架构的 288 GB 与 HGX 八卡均摊峰值',
+    after: '并列 NVIDIA 单 GPU 270 GB / 7.7 TB/s 和 288 GB / 最高 8 TB/s，逐项标注算力差异',
+    reason:
+      '手册直接给出 INT8 稀疏 307 TOPS。平台 3 POPS 均摊为 375 TOPS。保留两种口径与各自脚注，不把 MIG 实例或其他平台当作物理容量依据。',
+    refs: refs('b300-sheet', 'hgxr', 'hgx', 'mig', 'b300-mig-sizes'),
+  },
+  {
+    id: 'b300-dell',
+    date: b300Checked,
+    before: '仅对照 Dell XE9785 产品页和安装维护手册',
+    after: '补充 NVIDIA 两种容量的独立出处，保留 Dell 记录和日期',
+    reason: '尚无充分证据将 NVIDIA 手册的带宽或峰值归到 Dell 的具体选件。',
+    refs: refs('b300-sheet', 'hgxr', 'xe9785-a04', 'xe9785-ism'),
+  },
   ...changes232,
   ...configurationChanges,
   ...[...productReleases]

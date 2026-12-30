@@ -1,4 +1,4 @@
-import type { Device, Support } from '../model'
+import type { Change, Device, Support } from '../model'
 import { src, refs, fact, cap } from './vendors-shared'
 
 // Match a board to a compiler target first. A similar model name, a deployment
@@ -9,7 +9,13 @@ const projects = {
   'vllm-plugin-das': 'f40866137b71798df21ccd6efb4b4e7f2f152c11',
   hytlass: 'e34ce4433f58f2b814ab03d0c15a91b0fd8b3a3d',
   'aiter-das': '98c21f406c1e1b8f77cd0bc901c7f689f6dd43b7',
+  'composable_kernel-das': '684bab3a499cd8a7f782d6249874839f7e0897b5',
+  Moe: '426d3f63845087d3176e655419a6144c150b49c3',
+  'humming-das': '7f35fe45656489de4bd2ea2734cc1744c0825e59',
+  'triton-das': '40e07c9395c905dbc1f7a57183cc3c8171f439ab',
+  'deepgemm-das': '9b78e28fb59569dc90ee6b6b6069bf24473dfff3',
 }
+const reviewed = '2026-12-30'
 function code(id: string, repo: keyof typeof projects, file: string, section: string, scope: string) {
   const sha = projects[repo]
   const title = repo + ' · ' + file.split('/').pop()!.split('#')[0]
@@ -28,7 +34,108 @@ function code(id: string, repo: keyof typeof projects, file: string, section: st
     checked: '2026-12-29',
   }
 }
+const isaSources = [
+  code(
+    'h-ck-target',
+    'composable_kernel-das',
+    'include/ck/ck.hpp#L50-L59',
+    '设备端 FMA 和向量点积宏',
+    'gfx906、gfx926、gfx928、gfx936、gfx938 等目标启用双路 FP16 与四路 INT8 点积。矩阵乘加须另查对应的内建函数。',
+  ),
+  code(
+    'h-ck-dot',
+    'composable_kernel-das',
+    'include/ck/utility/inner_product.hpp#L74-L176',
+    'inner_product · 第 80、167 行',
+    '内联汇编分别调用 v_dot2_f32_f16 和 v_dot4_i32_i8，累加器为 FP32 和 INT32。',
+  ),
+  code(
+    'h-ck-mmac',
+    'composable_kernel-das',
+    'include/ck/utility/hcu_mmac.hpp#L12-L164',
+    'HCU MMAC · 编译目标、输入类型和累加寄存器',
+    'gfx926 有 FP32 的 K=4 入口。gfx936 和 gfx938 均有 FP64 的 K=4 和有符号 INT4 的 K=64 入口，分别写入 double4_t 和 int32x4_t。',
+  ),
+  code(
+    'h-936-f8',
+    'Moe',
+    'csrc_for_aiter/936_938/moe_w8a8_fp8_wasp.h#L177-L188',
+    'W8A8 FP8 · gfx936 编译分支',
+    '海光明确说明 gfx936 缺少原生 FP8 MMAC。保留多架构编译分支不代表能直接执行此指令。',
+  ),
+  code(
+    'h-humming-mmac',
+    'humming-das',
+    'humming/include/humming/mma/hip/mmac.cuh#L71-L83',
+    'gfx938 · FP8 与 BF8 的四种输入顺序',
+    '左右输入各自选择 FP8 或 BF8。四个 16×16×32 的 LIT 内建函数均使用 FP32 累加器，参数中没有块缩放因子。',
+  ),
+  code(
+    'h-humming-mx',
+    'humming-das',
+    'README.md#L10',
+    'MXFP8 GEMM · E4M3 元素与 E8M0 缩放因子',
+    '每 32 个元素一组。gfx938 用原生 FP8 MMAC，在 HIP 内核中另行应用缩放因子。gfx936 先将 FP8 展开为 FP16。',
+  ),
+  code(
+    'h-isa-features',
+    'triton-das',
+    'third_party/amd/lib/TritonAMDGPUToLLVM/TargetUtils.cpp#L104-L132',
+    'deduceHCUISAFeature · HCU 指令特性表',
+    'gfx938 启用 MAMC_FP8，gfx928 和 gfx936 未启用。三者均未启用 MMAC_FP6FP4 和 MMAC_SCALE。特性表仅描述所列目标，不能据此推断板卡型号。',
+  ),
+  code(
+    'h-triton-family',
+    'triton-das',
+    'third_party/amd/lib/TritonAMDGPUToLLVM/TargetUtils.cpp#L33-L45',
+    'deduceISAFamily · HCU 分派',
+    '编译器把 gfx928、gfx936、gfx938 和 gfx92a 交给 CDNA3 分支。此处只描述编译器分派，不指代海光的产品代际。',
+  ),
+  code(
+    'h-triton-pass',
+    'triton-das',
+    'third_party/hcu/lib/TritonHCUTransforms/AccelerateHCUMatmul.cpp#L2451-L2469',
+    '指令选择 · 第 500–510、1914–1917、2451–2469 行',
+    'CDNA3 分支使用 v3。仅 CDNA4 或带 MMAC_FP6FP4 标记的目标会注册直接处理 F8F6F4 分块缩放的规则。普通矩阵乘加与展开模拟单独注册。',
+  ),
+  code(
+    'h-triton-mmac',
+    'triton-das',
+    'third_party/hcu/lib/TritonHCUTransforms/MmacGroup.cpp#L57-L85',
+    'composeMfmaKeyFor · OCP FP8 输入选择',
+    '在 v3 且没有 MAMC_FP8 时，编译器明确报告缺少原生支持，并将两侧 E4M3FN 或 E5M2 操作数都转换为 FP16。',
+  ),
+  code(
+    'h-triton-fp4',
+    'triton-das',
+    'third_party/hcu/lib/TritonHCUTransforms/MmacGroup.cpp#L288-L299',
+    'MMAC 指令表 · 第 288–299、435–446 行',
+    '普通 FP4 和读取缩放因子的 FP4 条目分别以 v4、v5 为键。查询版本与操作数类型组合无匹配时，指令选择返回失败。',
+  ),
+  code(
+    'h-triton-upcast',
+    'triton-das',
+    'third_party/hcu/lib/TritonHCUTransforms/AccelerateHCUMatmul.cpp#L1704-L1846',
+    'ScaledBlockedToMFMA · 第 1073–1082、1704–1846 行',
+    '此重写要求沿 K 维打包、二维数据，不接受同时传入两侧缩放因子。先用 UpcastMXFPOp 应用单侧缩放并展开成 FP16 或 BF16，再生成普通 DotOp。',
+  ),
+  code(
+    'h-triton-lowering',
+    'triton-das',
+    'third_party/amd/lib/TritonAMDGPUToLLVM/UpcastMXFPToLLVM.cpp#L99-L200',
+    'MXFP 解包与分组 · 第 46、71、99–200 行',
+    'E2M1 每字节打包两个值，E4M3 和 E5M2 每字节一个值，每 32 个元素使用一个指数缩放因子。CDNA3 分支用软件展开 MXFP4。',
+  ),
+  code(
+    'h-938-fp4',
+    'deepgemm-das',
+    'csrc/arch/gfx936_gfx938_shared/paged_mqa_logits/paged_mqa_logits_fp4_row_reuse.cu#L20-L34',
+    'Paged MQA · gfx938 FP4 行复用',
+    '海光明确说明 gfx938 没有 FP4 MMAC。此内核可转为 E4M3，缩放范围过大时改走 BF16。gfx936 和 gfx928 在此内核使用 BF16。',
+  ),
+].map((source) => ({ ...source, checked: reviewed }))
 export const instructionSources = [
+  ...isaSources,
   {
     ...src(
       'h-peer',
@@ -303,17 +410,80 @@ const codes: Record<string, string> = {
 }
 const profiles: Record<string, [string, ...string[]]> = {
   z100: ['gfx906', 'h-z100-gfx'],
+  z100sm: ['gfx906', 'h-z100sm-env'],
   z100l: ['gfx906', 'z100l-exp'],
   'z100l-16': ['gfx906', 'h-zl-nodes'],
   k100: ['gfx926', 'h-xla'],
   'k100-64': ['gfx926', 'h-xla', 'h-k100-64-cluster'],
   bw100: ['gfx936', 'h-bw100-host', 'h-bw100-run'],
   'k100-ai': ['gfx928', 'h-xla'],
+  'k500sm-ai': ['gfx928', 'h-k500sm-run'],
   bw150: ['gfx936', 'h-dcgm', 'h-edpp', 'bw150-exp'],
   bw1000: ['gfx936', 'h-xla', 'h-pool'],
   bw1100: ['gfx938', 'h-xla', 'h-pool', 'h-938-host'],
   'bw1100-96': ['gfx938', 'h-xla', 'h-pool', 'h-bw96'],
+  bw1102: ['gfx938', 'h-flash-938'],
 }
+export function hygonTargetFor(
+  deviceId: string,
+): { readonly target: string; readonly refs: readonly string[] } | undefined {
+  if (!Object.hasOwn(profiles, deviceId)) return
+  const [target, ...ids] = profiles[deviceId]
+  return { target, refs: refs(...ids) }
+}
+// New boards have separate provenance and history. These entries describe
+// revisions to the previously published instruction records only.
+const tritonDispatch = ['h-isa-features', 'h-triton-family', 'h-triton-pass']
+export const instructionChanges: Change[] = [
+  ...['k100-ai', 'k500sm-ai'].map((id) => ({
+    id,
+    date: reviewed,
+    before: '未区分 gfx928 在 Triton-DAS 上的模拟与原生输入',
+    after: '仅限 Triton-DAS 40e07c9，单列 FP8 转 FP16、MX 单侧展开及普通 E2M1 的指令限制',
+    reason: '按 gfx928 的分派规则与指令表核查。模拟计算不能计入直接读取对应低精度输入的 MMAC。',
+    refs: refs(
+      ...profiles[id].slice(1),
+      ...tritonDispatch,
+      'h-triton-mmac',
+      'h-triton-fp4',
+      'h-triton-upcast',
+      'h-triton-lowering',
+    ),
+  })),
+  ...['z100', 'z100l', 'z100l-16', 'k100', 'k100-64', 'k100-ai'].map((id) => {
+    const [target, ...ids] = profiles[id]
+    const alreadyListed = target === 'gfx906'
+    return {
+      id,
+      date: reviewed,
+      before: alreadyListed ? '向量点积仅引 HYTLASS' : '未单列两种向量点积指令',
+      after: target + ' 的 FP16 和 INT8 分别以 FP32 和 INT32 累加，归入非矩阵向量点积',
+      reason: '按海光 Composable Kernel 设备端的编译目标和汇编实现交叉核对。点积不增加矩阵支持项。',
+      refs: refs(...ids, 'h-ck-target', 'h-ck-dot', ...(target === 'gfx926' ? ['h-ck-mmac'] : [])),
+    }
+  }),
+  ...['bw100', 'bw150', 'bw1000', 'bw1100', 'bw1100-96'].map((id) => {
+    const [target, ...ids] = profiles[id]
+    const packed = target === 'gfx938'
+    return {
+      id,
+      date: reviewed,
+      before: '未列 FP64 和 INT4 矩阵指令，MX 格式只列量化输出',
+      after: '补入 FP64 和有符号 INT4 矩阵乘加，区分 FP8 输入、指令外缩放、普通 E2M1 与 MXFP4 的矩阵限制',
+      reason: packed
+        ? 'gfx938 有四种 FP8 输入组合。Humming 在 MMAC 外应用分组缩放因子，DeepGEMM 明确此目标没有 FP4 MMAC。'
+        : 'gfx936 没有原生 FP8 MMAC。Humming 先将元素展开为 FP16，Triton-DAS 此版本未启用 FP4 和分块缩放矩阵指令。',
+      refs: refs(
+        ...ids,
+        'h-ck-mmac',
+        'h-isa-features',
+        'h-humming-mx',
+        'h-938-fp4',
+        packed ? 'h-humming-mmac' : 'h-936-f8',
+      ),
+    }
+  }),
+]
 const shapes = [
   ['fp32', 8, 'f32'],
   ['tf32', 8, 'tf32'],
@@ -323,6 +493,7 @@ const shapes = [
 ] as const
 function operations(target: string, ids: string[]): Support[] {
   const software = 'HYTLASS 0.2.0 · ' + target
+  const ck = 'Composable Kernel 684bab3 · ' + target
   const mmac = (
     format: string,
     k: number,
@@ -331,7 +502,7 @@ function operations(target: string, ids: string[]): Support[] {
     extra: string[],
     options: Partial<Support> = {},
   ) => {
-    const result = format === 'int8' ? 'INT32' : 'FP32'
+    const result = format === 'int8' || format === 'int4' ? 'INT32' : format === 'fp64' ? 'FP64' : 'FP32'
     const type = format.toUpperCase()
     return cap(format, 'matrix', target + ' 调用 ' + fn + '。' + detail, [...ids, 'h-target', ...extra], {
       software,
@@ -344,21 +515,26 @@ function operations(target: string, ids: string[]): Support[] {
       ...options,
     })
   }
-  if (target === 'gfx926')
-    return [mmac('fp32', 4, 'v_mmac_16x16x4_f32', '普通 K100 的汇编路径独立于 K100-AI。', ['h-926'])]
-  const rows: Support[] =
-    target === 'gfx906'
-      ? []
-      : shapes.map(([format, k, token]) =>
-          mmac(
-            format,
-            k,
-            '__builtin_hcu_mmac_' + (format === 'int8' ? 'i32' : 'f32') + '_16x16x' + k + token,
-            '累加和输出均按矩阵指令的寄存器类型记录，最终写回类型由算子决定。',
-            ['h-mmac'],
-          ),
-        )
-  if (target !== 'gfx906' && target !== 'gfx936' && target !== 'gfx938') return rows
+  const rows: Support[] = []
+  if (target === 'gfx926') {
+    rows.push(
+      mmac('fp32', 4, 'v_mmac_16x16x4_f32', '普通 K100 的汇编路径独立于 K100-AI。', ['h-926', 'h-ck-mmac']),
+    )
+  } else if (['gfx928', 'gfx936', 'gfx938'].includes(target)) {
+    for (const [format, k, token] of shapes) {
+      rows.push(
+        mmac(
+          format,
+          k,
+          '__builtin_hcu_mmac_' + (format === 'int8' ? 'i32' : 'f32') + '_16x16x' + k + token,
+          '累加和输出均按矩阵指令的寄存器类型记录，最终写回类型由算子决定。',
+          ['h-mmac', 'h-ck-mmac'],
+        ),
+      )
+    }
+  }
+  if (!['gfx906', 'gfx926', 'gfx928', 'gfx936', 'gfx938'].includes(target)) return rows
+  const ckOnly = target === 'gfx926' || target === 'gfx928'
   for (const [format, instruction, n, acc] of [
     ['fp16', 'v_dot2_f32_f16', 2, 'FP32'],
     ['int8', 'v_dot4_i32_i8', 4, 'INT32'],
@@ -368,10 +544,10 @@ function operations(target: string, ids: string[]): Support[] {
         format,
         'native',
         target + ' 上对两组 ' + n + ' 个元素做向量点积并累加，独立于 MMAC。',
-        [...ids, 'h-target', 'h-dot'],
+        [...ids, 'h-ck-target', 'h-ck-dot', ...(ckOnly ? [] : ['h-target', 'h-dot'])],
         {
           operation: '向量点积',
-          software,
+          software: ckOnly ? ck : software,
           instruction,
           input: format.toUpperCase(),
           acc,
@@ -380,7 +556,26 @@ function operations(target: string, ids: string[]): Support[] {
       ),
     )
   }
-  if (target === 'gfx906') return rows
+  if (target === 'gfx928') return rows.concat(triton928(ids))
+  if (target !== 'gfx936' && target !== 'gfx938') return rows
+  rows.push(
+    mmac(
+      'fp64',
+      4,
+      '__builtin_hcu_mmac_16x16x4_f64_vstep',
+      '两个输入均为双精度，累加器和结果寄存器使用 double4_t。',
+      ['h-ck-mmac'],
+      { software: ck },
+    ),
+    mmac(
+      'int4',
+      64,
+      '__builtin_hcu_mmac_i32_16x16x64_i4',
+      '两侧均为有符号四位整数，按 INT32 累加。此指令不能证明支持 FP4。',
+      ['h-ck-mmac'],
+      { software: ck },
+    ),
+  )
   const packed = target === 'gfx938'
   for (const format of ['e4m3fn', 'e5m2']) {
     const type = format.toUpperCase(),
@@ -392,8 +587,8 @@ function operations(target: string, ids: string[]): Support[] {
           format,
           32,
           '__builtin_hcu_mmac_f32_16x16x32_' + token + '_' + token + '_lit_lts',
-          '另有与 ' + other + ' 交叉输入的两种顺序。这里只确认元素格式，未确认 FNUZ 或 MXFP8 矩阵乘加。',
-          ['h-f8', 'h-traits', 'h-f8-encoding', 'h-f8-test', 'h-moe'],
+          '与 ' + other + ' 混合输入时，两种左右顺序均有独立指令。四种组合均按 FP32 累加，不延伸至 FNUZ。',
+          ['h-f8', 'h-traits', 'h-f8-encoding', 'h-f8-test', 'h-moe', 'h-humming-mmac', 'h-isa-features'],
           {
             instruction: 'LIT MMAC',
             input: type + ' × ' + type + '，或 ' + type + ' 与 ' + other + ' 混合',
@@ -406,8 +601,8 @@ function operations(target: string, ids: string[]): Support[] {
         cap(
           format,
           'no',
-          'AITER 的分组 GEMM 测试明确说明 gfx936 没有 FP8 矩阵单元。此限制只针对原生矩阵乘加，不排除存储和软件转换。',
-          [...ids, 'h-f8-test', 'h-moe'],
+          '海光 MoE 内核和 AITER 分组 GEMM 测试均明确说明 gfx936 没有原生 FP8 MMAC。可另行存储或转换 FP8。',
+          [...ids, 'h-f8-test', 'h-moe', 'h-936-f8', ...tritonDispatch, 'h-triton-mmac'],
           {
             operation: '原生矩阵乘加',
             instruction: 'MMAC',
@@ -434,7 +629,151 @@ function operations(target: string, ids: string[]): Support[] {
       },
     ),
   )
-  return rows.concat(quantization(target, ids))
+  return rows.concat(quantization(target, ids), lowPrecisionLimits(target, ids))
+}
+
+// Keep the scope in the visible detail as well as the software field. These
+// are lowering rules of one compiler revision, not blanket hardware claims.
+function triton928(ids: string[]): Support[] {
+  const software = 'Triton-DAS 40e07c9 · gfx928'
+  const scope = '仅限 ' + software + '。'
+  const common = [...ids, ...tritonDispatch]
+  const rows: Support[] = []
+  for (const format of ['e4m3fn', 'e5m2']) {
+    const input = format.toUpperCase()
+    const refs = [...common, 'h-triton-mmac']
+    rows.push(
+      cap(
+        format,
+        'no',
+        scope + '该目标走 v3 指令选择，未启用 MAMC_FP8。编译器明确提示缺少原生 FP8 支持。',
+        refs,
+        {
+          software,
+          operation: '原生矩阵乘加',
+          instruction: 'MMAC',
+          input,
+        },
+      ),
+      cap(
+        format,
+        'emulate',
+        scope +
+          '矩阵乘的两侧输入均为 E4M3FN 或 E5M2 时，编译器先将两侧转换为 FP16，再选择 FP16 矩阵乘加。未验证实机性能。',
+        refs,
+        {
+          software,
+          operation: 'FP8 矩阵乘模拟',
+          instruction: 'FP8 → FP16 MMAC',
+          input,
+        },
+      ),
+    )
+  }
+  rows.push(
+    cap(
+      'e2m1',
+      'no',
+      scope + '此目标使用 v3。指令表中的普通 E2M1 入口需要 v4，v3 无匹配项时指令选择失败。',
+      [...common, 'h-triton-fp4'],
+      {
+        software,
+        operation: '原生矩阵乘加',
+        instruction: 'MMAC',
+        input: 'E2M1',
+        scale: '无块缩放因子',
+      },
+    ),
+  )
+  for (const format of ['mxfp8', 'mxfp4']) {
+    const input = format.toUpperCase()
+    const scale =
+      '每 32 个 ' + (format === 'mxfp8' ? 'E4M3 或 E5M2' : 'E2M1') + ' 元素共享 1 个 E8M0 缩放因子'
+    rows.push(
+      cap(
+        format,
+        'no',
+        scope + '该目标不满足直接读取分组缩放因子的指令条件，编译器未启用 F8F6F4 分块缩放规则。',
+        [...common, 'h-triton-fp4'],
+        {
+          software,
+          operation: '原生矩阵乘加',
+          instruction: 'MMAC_SCALE',
+          input,
+          scale,
+        },
+      ),
+      cap(
+        format,
+        'emulate',
+        scope +
+          '单侧带缩放因子时，先展开为 BF16，再做普通矩阵乘。另一侧为 FP16 时改用 FP16。此规则拒绝两侧同时传入缩放因子，未验证实机运行。',
+        [...common, 'h-triton-upcast', 'h-triton-lowering'],
+        {
+          software,
+          operation: '单侧分块缩放模拟',
+          instruction: 'UpcastMXFPOp → DotOp',
+          input,
+          scale,
+          layout: '二维，沿 K 维打包',
+        },
+      ),
+    )
+  }
+  return rows
+}
+
+// An explicit native-instruction limitation can coexist with software packing,
+// conversion or a working GEMM kernel that uses a different instruction.
+function lowPrecisionLimits(target: 'gfx936' | 'gfx938', ids: string[]): Support[] {
+  const packed = target === 'gfx938'
+  const software = 'Triton-DAS 40e07c9 · ' + target
+  const operation = '原生矩阵乘加'
+  const fp4 = packed
+    ? '海光 DeepGEMM 明确说明 gfx938 没有 FP4 MMAC。示例内核将 E2M1 转为 E4M3 或 BF16 后再计算。'
+    : '海光 Triton-DAS 40e07c9 的 gfx936 目标未开放 MMAC_FP6FP4 和 MMAC_SCALE。DeepGEMM 对应内核先转为 BF16。此结论限于所列指令版本。'
+  return [
+    cap(
+      'mxfp8',
+      'no',
+      (packed
+        ? 'gfx938 使用普通 FP8 MMAC，HIP 内核在指令之外应用分组缩放因子。'
+        : 'gfx936 先将 FP8 元素展开为 FP16，再交给 FP16 MMAC。') +
+        'Humming 可执行 MXFP8 GEMM，该目标没有直接读取块缩放因子的 MMAC_SCALE 路径。',
+      [...ids, ...tritonDispatch, 'h-humming-mx', packed ? 'h-humming-mmac' : 'h-936-f8'],
+      {
+        software,
+        operation,
+        instruction: 'MMAC_SCALE',
+        input: 'MXFP8',
+        scale: 'Humming 示例每 32 个 E4M3 元素共享 1 个 E8M0 缩放因子，由指令外处理。',
+      },
+    ),
+    ...['e2m1', 'mxfp4'].map((format) =>
+      cap(
+        format,
+        'no',
+        fp4 +
+          (format === 'e2m1'
+            ? '这里核对的是不带块缩放因子的 E2M1 输入。'
+            : '这里核对的是同时读取 E2M1 元素和块缩放因子的指令。独立量化仍可输出 MXFP4。'),
+        [
+          ...ids,
+          ...tritonDispatch,
+          'h-triton-fp4',
+          'h-938-fp4',
+          ...(format === 'mxfp4' ? ['h-quant-pack'] : []),
+        ],
+        {
+          software,
+          operation,
+          instruction: format === 'e2m1' ? 'MMAC' : 'MMAC_SCALE',
+          input: format.toUpperCase(),
+          scale: format === 'e2m1' ? '无块缩放因子' : '每 32 个 E2M1 元素共享 1 个 E8M0 缩放因子',
+        },
+      ),
+    ),
+  ]
 }
 
 // Standalone group quantization, fused RMSNorm and the rotation kernel have
@@ -468,7 +807,7 @@ function quantization(target: 'gfx936' | 'gfx938', ids: string[]): Support[] {
         (packed
           ? '融合 RMSNorm 另有组长 32 的 BF16 输入测试。'
           : '元素经软件转换。融合 RMSNorm 不提供此输出。') +
-        '仅确认量化输出，未确认 MXFP8 矩阵乘加。',
+        '此处仅记录量化输出。MXFP8 矩阵乘加的实现另列。',
       [...mx, 'h-rms-quant', ...(packed ? ['h-rms-mx'] : [])],
       {
         software,
@@ -490,7 +829,7 @@ function quantization(target: 'gfx936' | 'gfx938', ids: string[]): Support[] {
       cap(
         format,
         'convert',
-        '先按块缩放，再用软件就近舍入为 E2M1，中点取偶。每两个值打包为一字节。未确认原生 FP4 矩阵乘加。',
+        '先按块缩放，再用软件就近舍入为 E2M1，中点取偶。每两个值打包为一字节。该路径仅输出量化数据。',
         mx,
         {
           software,
@@ -512,6 +851,14 @@ function quantization(target: 'gfx936' | 'gfx938', ids: string[]): Support[] {
   ]
 }
 
+const observations: Record<string, string> = {
+  bw100: '仅适用于社区实机报告 gfx936 的 BW100，先核对设备目标。',
+  'k100-64': '按部署者所列 K100 64 GB、gfx926 核对，不适用于 K100-AI。',
+  'bw1100-96': '96 GB 部署表未单列编译目标，按 BW1100 型号匹配，使用前请核实设备报告 gfx938。',
+  z100sm: '仅适用于报告 gfx906 的 Z100SM 设备。',
+  'k500sm-ai': '仅适用于实机报告 gfx928 的 K500SM_AI。未套用 K100-AI 的部署条件。',
+  bw1102: '按海光测试记录中的 BW1102、gfx938 核对。实际使用前请复核设备报告的目标。',
+}
 export function identifyBoard(device: Device): Device {
   const { id } = device
   const code = codes[id]
@@ -561,11 +908,15 @@ export function identifyBoard(device: Device): Device {
     ...(code
       ? [fact('设备类型', code + ' · hcu-dcgm 名称回退表。请同时核对设备实际报告的型号。', 'h-dcgm')]
       : []),
-    fact(
-      '驱动兼容性',
-      'hcu-dcgm 的 DTK 26.04 检查档位为 6.3.30。其他版本请按型号另查兼容表和 VBIOS。',
-      'h-driver',
-    ),
+    ...(['z100sm', 'k500sm-ai', 'bw1102'].includes(id)
+      ? []
+      : [
+          fact(
+            '驱动兼容性',
+            'hcu-dcgm 的 DTK 26.04 检查档位为 6.3.30。其他版本请按型号另查兼容表和 VBIOS。',
+            'h-driver',
+          ),
+        ]),
   ]
   if (id === 'k100-ai')
     software.push(
@@ -585,7 +936,7 @@ export function identifyBoard(device: Device): Device {
         'h-xla',
       ),
     )
-  if (!profiles[id]) return { ...device, software }
+  if (!Object.hasOwn(profiles, id)) return { ...device, software }
   const [target, ...ids] = profiles[id]
   if (['gfx926', 'gfx928', 'gfx936', 'gfx938'].includes(target))
     software.push(
@@ -596,25 +947,35 @@ export function identifyBoard(device: Device): Device {
         ...ids,
       ),
     )
+  if (target === 'gfx936' || target === 'gfx938')
+    software.push(
+      fact(
+        'Humming · MXFP8 GEMM',
+        '7f35fe4 支持每 32 个 E4M3 元素共享 1 个 E8M0 缩放因子。' +
+          (target === 'gfx938'
+            ? 'gfx938 调用 FP8 MMAC，在 HIP 内核中另行应用缩放因子。'
+            : 'gfx936 将 FP8 元素展开为 FP16 后再做矩阵乘加。') +
+          '这里记录编译目标的算子实现，未验证该卡的运行结果。',
+        'h-humming-mx',
+        'h-isa-features',
+        ...ids,
+      ),
+    )
   const caveat =
-    id === 'k100'
+    observations[id] ??
+    (id === 'k100'
       ? '海光 XLA-DAS d4b1411 明列 K100，未采用后缀版推断。具体部署请核对枚举。'
-      : id === 'bw100'
-        ? '仅适用于社区实机报告 gfx936 的 BW100，先核对设备目标。'
-        : id === 'k100-64'
-          ? '按部署者所列 K100 64 GB、gfx926 核对，不适用于 K100-AI。'
-          : id === 'bw1100-96'
-            ? '96 GB 部署表未单列编译目标，按 BW1100 型号匹配，使用前请核实设备报告 gfx938。'
-            : '按型号和编译目标核对指令，实际软件能否调用取决于工具链和算子版本。'
+      : '按型号和编译目标核对指令，实际软件能否调用取决于工具链和算子版本。')
   return {
     ...device,
+    updated: reviewed,
     software,
-    aliases: [...(device.aliases ?? []), target],
+    aliases: [...new Set([...(device.aliases ?? []), target])],
     compute: [fact('编译目标', target + ' · ' + caveat, ...ids), ...(device.compute ?? [])],
     refs: [...new Set([...device.refs, ...refs(...ids)])],
     support: [
       ...operations(target, ids).map((row) =>
-        ['bw1100-96', 'bw100', 'k100-64'].includes(id) ? { ...row, detail: caveat + row.detail } : row,
+        observations[id] ? { ...row, detail: caveat + row.detail } : row,
       ),
       ...device.support,
     ],

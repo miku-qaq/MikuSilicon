@@ -3,6 +3,7 @@ import { timelineSources } from './nvidiaTimeline'
 
 // Keep canonical links, section anchors (for PDFs) and the date of the actual review.
 export const checked = '2026-12-28'
+export const b300Checked = '2026-12-30'
 const entries: [string, string, string, string, string, string?, string?][] = [
   [
     'rtx4090-spec',
@@ -1128,8 +1129,9 @@ const base: Source[] = entries.map(
     section,
     org,
     kind,
-    checked:
-      ['te', 'te-rht', 'te-sr', 'te-rel', 'te-layout', 'te-roles', 'lt-tn'].includes(id) || reviewed.has(id)
+    checked: ['hgx', 'hgxr', 'mig'].includes(id)
+      ? b300Checked
+      : ['te', 'te-rht', 'te-sr', 'te-rel', 'te-layout', 'te-roles', 'lt-tn'].includes(id) || reviewed.has(id)
         ? '2026-12-29'
         : checked,
   }),
@@ -1137,6 +1139,29 @@ const base: Source[] = entries.map(
 export const sources: Source[] = [
   ...base,
   ...timelineSources,
+  {
+    id: 'nv-b300-sheet',
+    org: 'NVIDIA',
+    title: 'NVIDIA Blackwell Ultra · Datasheet',
+    url: 'https://dam-cdn.nvd.orangelogic.com/AssetLink/1k0p832eq8r5ca0u5383ie5o4tp3bst1.pdf',
+    version: '4169750 · Oct25',
+    section: 'PDF 第 5 页 · HGX B300 栏，平台合计、单 GPU 规格和脚注 1、2',
+    scope:
+      'HGX B300 单 GPU 270 GB HBM3E、7.7 TB/s 与 INT8 稀疏 307 TOPS。邻列 GB300 NVL72 及整机合计值分开核对。',
+    kind: '数据手册',
+    checked: b300Checked,
+  },
+  {
+    id: 'nv-b300-mig-sizes',
+    org: 'NVIDIA',
+    title: 'NVIDIA Multi-Instance GPU · MIG Specifications',
+    url: 'https://www.nvidia.com/en-eu/technologies/multi-instance-gpu/',
+    version: '在线版 · ' + b300Checked,
+    section: 'MIG Specifications · NVIDIA HGX B300 / Instance Types',
+    scope: '1 × 270 GB 为 MIG 实例配置，不能单独确定显存物理容量或预留比例。',
+    kind: '厂商资料',
+    checked: b300Checked,
+  },
   {
     id: 'nv-titan-sheet',
     org: 'NVIDIA',

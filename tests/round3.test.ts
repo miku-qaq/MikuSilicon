@@ -34,7 +34,14 @@ test('同址异版 Atlas 150 与 350 保留独立证据和时间', () => {
   assert.equal(S['v-a150'].url, S['v-a350'].url)
   assert.equal(sourceReview('v-a350')?.method, 'excerpt')
   assert.equal(sourceReview('v-a150')?.method, 'document')
-  assert(a.support.every((x) => x.level === 'conditional' && x.refs.join() === 'v-a150'))
+  const board = a.support.filter((x) => x.operation === '整卡规格')
+  assert.equal(board.length, 6)
+  assert(
+    board.every(
+      (x) => x.level === 'conditional' && x.refs.includes('v-a150') && x.refs.includes('v-asc-150-board'),
+    ),
+  )
+  assert(a.support.some((x) => x.level === 'unknown' && x.format === 'mxfp6'))
   assert(!a.peaks.length)
   assert(D['ascend-910c'].network?.some((x) => x.label.includes('单 Die') && x.value.includes('164 / 135')))
   assert.equal(D['k100-64'].duplexGBs, undefined)
@@ -54,7 +61,7 @@ test('新增资料缺范围、峰值缺独立证据和静默升级均被识别',
   const ds = devices.map((d) =>
     d.id === 'atlas-150' ? { ...d, support: d.support.map((x) => ({ ...x, level: 'matrix' as const })) } : d,
   )
-  assert.deepEqual(changesSince(old, ds, sources).changed, ['device/atlas-150'])
+  assert.deepEqual(changesSince(old, ds, sources).changed.sort(), ['device/atlas-150', 'matrix/atlas-150'])
   const broken = devices.map((d) =>
     d.id === 'b200' ? { ...d, peaks: d.peaks.map((p) => ({ ...p, refs: undefined })) } : d,
   )

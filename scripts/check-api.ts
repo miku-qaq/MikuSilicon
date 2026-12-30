@@ -12,6 +12,9 @@ import { buildApi, detail, pathPrefix, sha256 } from './api'
 import type mlperf from '../benchmarks/mlperf.json'
 import type metal from '../benchmarks/metal.json'
 
+import type { CompileTarget } from '../src/data/compileTargets'
+import { validOperand, operandSchemes, type OperandPair } from '../src/operandPairs'
+import { proofLabels, type ViewSupport } from '../src/matrixView'
 type Collection<T> = { count: number; items: T[] }
 type Summary = Pick<Device, 'id' | 'arch' | EventKey> & {
   detail: string
@@ -100,6 +103,59 @@ export function checkApi(dist = resolve('dist')) {
     formatIds = uniqueIds(formats, '格式'),
     termIds = uniqueIds(terms, '术语')
   for (const item of [...arches, ...formats, ...terms, ...changes]) checkReferences(item, refs, item.id)
+  const compilers = collection<CompileTarget>('targets')
+  uniqueIds(compilers, '编译目标')
+  const links = new Map<string, string>()
+  for (const t of compilers) {
+    checkReferences(t, refs, t.id)
+    for (const m of t.mappings) {
+      assert(deviceIds.has(m.device) && !links.has(m.device), '目标映射错误 ' + m.device)
+      links.set(m.device, t.id)
+    }
+  }
+  const pairData = asset<Collection<OperandPair> & { schemes: typeof operandSchemes }>('pairs')
+  assert.deepEqual(pairData.schemes, operandSchemes)
+  const pairs = pairData.items
+  assert.equal(pairs.length, pairData.count)
+  const signatures = new Set<string>()
+  const scopes = new Map(list.map((d) => [d.id, d.scope]))
+  for (const p of pairs) {
+    assert(deviceIds.has(p.device) && scopes.get(p.device) === p.scope)
+    assert(['configuration', 'chip', 'plan'].includes(p.scope))
+    const signature = JSON.stringify([
+      p.device,
+      p.left,
+      p.right,
+      p.leftScheme,
+      p.rightScheme,
+      p.instruction,
+      p.acc,
+      p.output,
+      p.layout,
+    ])
+    assert(!signatures.has(signature), '重复的操作数组合 ' + signature)
+    signatures.add(signature)
+    assert(
+      formatIds.has(p.left) &&
+        formatIds.has(p.right) &&
+        validOperand(p.left, p.leftScheme) &&
+        validOperand(p.right, p.rightScheme),
+    )
+    assert(!(p.leftScheme || p.rightScheme) || p.scale, '分块操作缺少缩放条件')
+    assert(p.refs.length && p.instruction && Object.hasOwn(proofLabels, p.proof))
+    checkReferences(p, refs, p.device)
+  }
+  const matrix = collection<{ id: string; scope: string; native: ViewSupport[]; hardware: ViewSupport[] }>(
+    'matrix',
+  )
+  uniqueIds(matrix, '矩阵记录')
+  assert.equal(matrix.length, list.filter((d) => ['plan', 'chip', 'configuration'].includes(d.scope)).length)
+  for (const d of matrix) {
+    assert.equal(scopes.get(d.id), d.scope)
+    checkReferences(d, refs, d.id)
+    assert(d.native.every((s) => ['matrix', 'no', 'unknown'].includes(s.level)))
+    assert([...d.native, ...d.hardware].every((s) => s.proof && formatIds.has(s.format) && s.refs.length))
+  }
   for (const a of arches) if (a.previous) assert(archIds.has(a.previous), a.id + ' 上代架构缺失')
   for (const f of formats) if (f.element) assert(formatIds.has(f.element), f.id + ' 元素格式缺失')
   for (const c of changes)
@@ -113,6 +169,7 @@ export function checkApi(dist = resolve('dist')) {
     const d = read<ReturnType<typeof detail>>('devices/' + s.id + '.json', s.sha256)
     assert.equal(d.id, s.id)
     assert.equal(d.arch, s.arch)
+    assert.equal(d.compileTarget, links.get(s.id))
     assert.equal(d.scope, s.scope)
     assert.equal(s.scope, scopeOf(d))
     assert.equal(s.generationId, d.generationId)
@@ -168,6 +225,8 @@ export function checkApi(dist = resolve('dist')) {
   return {
     files: files.length,
     devices: deviceIds.size,
+    targets: compilers.length,
+    pairs: pairs.length,
     sources: refs.size,
     mlperf: ml.count,
     metal: local.count,

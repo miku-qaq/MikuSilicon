@@ -1,5 +1,7 @@
 import { scopeOf } from '../src/scope'
-import { generationOf } from '../src/catalog'
+import { generationOf, targets, comparable } from '../src/catalog'
+import { operandPairs, operandSchemes } from '../src/operandPairs'
+import { targetOf, projection, viewNames, proofLabels, findings, familyNotes } from '../src/matrixView'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -19,6 +21,7 @@ export function detail(d: Device) {
     ...d,
     scope: scopeOf(d),
     generationId: generationOf(d)?.id,
+    compileTarget: targetOf(d)?.target,
     page: '/hardware/' + d.id,
     peaks: d.peaks.map((p) => ({
       ...p,
@@ -67,6 +70,7 @@ export function buildApi() {
     return {
       scope: scopeOf(d),
       generationId: generationOf(d)?.id,
+      compileTarget: targetOf(d)?.target,
       generationBasis: d.generationBasis,
       id,
       vendor,
@@ -91,8 +95,8 @@ export function buildApi() {
       sha256: info.sha256,
     }
   })
-  const collection = (name: string, items: unknown[]) => ({
-    ...add(name, { count: items.length, items }),
+  const collection = (name: string, items: unknown[], context: object = {}) => ({
+    ...add(name, { ...context, count: items.length, items }),
     count: items.length,
   })
   const measurements = (name: string, data: { rows: unknown[] }, context: object) => ({
@@ -102,6 +106,22 @@ export function buildApi() {
   const endpoints = {
     devices: collection('devices', list),
     architectures: collection('architectures', arches),
+    targets: collection('targets', targets),
+    pairs: collection(
+      'pairs',
+      comparable.flatMap((d) => operandPairs(d)),
+      { schemes: operandSchemes },
+    ),
+    matrix: collection(
+      'matrix',
+      comparable.map((d) => ({
+        id: d.id,
+        scope: scopeOf(d),
+        native: projection(d, 'native').support,
+        hardware: projection(d, 'hardware').support,
+        notes: familyNotes(d),
+      })),
+    ),
     formats: collection('formats', formats),
     sources: collection('sources', sources),
     terms: collection('terms', terms),
@@ -126,6 +146,9 @@ export function buildApi() {
     deviceTemplate: pathPrefix + 'devices/{id}.json',
     units: { memory: 'GB', bandwidth: 'GB/s', duplexGBs: 'GB/s', power: 'W', peaks: '见每项 unit' },
     supportLevels: levels,
+    matrixModes: viewNames,
+    proofLabels,
+    findings,
     genericPeakFormats: ['fp4', 'fp6', 'fp8'],
     documentation: 'https://github.com/miku-qaq/MikuSilicon/blob/v' + revision + '/docs/api.md',
   })

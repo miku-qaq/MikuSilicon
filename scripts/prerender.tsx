@@ -8,6 +8,8 @@ import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import {
   A,
+  G,
+  targets,
   D,
   F,
   T,
@@ -608,6 +610,20 @@ function Directory({ page }: { page: StaticPage }) {
           ))}
         </>
       )
+    case '/targets':
+      return (
+        <>
+          <h2>海光 DCU</h2>
+          <ul>
+            {targets.map((t) => (
+              <li key={t.id}>
+                <Link to={'/targets/' + t.id} />　{t.names.join(' · ')}
+                <p>{t.summary}</p>
+              </li>
+            ))}
+          </ul>
+        </>
+      )
     case '/architectures':
       return (
         <>
@@ -756,6 +772,27 @@ function Body({ page }: { page: StaticPage }) {
     switch (page.section) {
       case 'hardware':
         return <Hardware d={D[page.id]} page={page} />
+      case 'targets': {
+        const t = G[page.id]
+        return (
+          <>
+            <h2>设备与配置</h2>
+            <p>{t.names.join(' · ') || '仅记录编译目标'}</p>
+            {t.mappings.length ? (
+              <ul>
+                {t.mappings.map((m) => (
+                  <li key={m.device}>
+                    <Link to={'/hardware/' + m.device} /> <Cite page={page} ids={m.refs} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>尚无已核实的商品配置映射，以下证据只限此编译目标。</p>
+            )}
+            <Facts page={page} heading="指令与证据" items={t.facts} />
+          </>
+        )
+      }
       case 'architectures':
         return <Architecture a={A[page.id]} page={page} />
       case 'formats':
@@ -788,6 +825,7 @@ export function renderReader(page: StaticPage) {
         <Link to="/">MikuSilicon</Link>
         <Link to="/hardware" />
         <Link to="/architectures" />
+        <Link to="/targets" />
         <Link to="/formats" />
         <Link to="/tools" />
         <Link to="/wiki" />
