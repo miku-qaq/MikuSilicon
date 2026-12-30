@@ -2,20 +2,25 @@ import { useState } from 'react'
 import { ChartNoAxesColumn } from 'lucide-react'
 import { fmt } from './catalog'
 import type { Device } from './model'
+import { type MatrixMode, type ViewSupport, viewNames } from './matrixView'
 import { Modal } from './ui'
 import { matrixCoverage } from './coverageCounts'
 import './matrixCoverage.css'
 
 type Props = {
+  mode?: MatrixMode
   rows: Device[]
   columns: string[]
   instruction: string
   onChange: (next: string[]) => void
 }
 
-export default function MatrixCoverage({ rows, columns, instruction, onChange }: Props) {
+export default function MatrixCoverage({ mode = 'all', rows, columns, instruction, onChange }: Props) {
   const [open, setOpen] = useState(false)
   const { formats, totals, known, total } = matrixCoverage(rows, columns, instruction)
+  const designed = rows
+    .flatMap((d) => d.support)
+    .filter((s: ViewSupport) => s.finding === 'design' && columns.includes(s.format)).length
   const withPath = formats.filter((f) => f.path).map((f) => f.id)
   const close = () => setOpen(false)
   return (
@@ -30,7 +35,8 @@ export default function MatrixCoverage({ rows, columns, instruction, onChange }:
         <Modal title="精度核实情况" close={close}>
           <div className="coverage">
             <p>
-              {rows.length} 个变体 × {columns.length} 列，共 {total} 个组合。合并行和折叠列不影响统计。
+              {viewNames[mode]} · {rows.length} 个变体 × {columns.length} 列，共 {total}{' '}
+              个组合。合并行和折叠列不影响统计。
               {instruction && (
                 <>
                   仅统计指令 <code>{instruction}</code>。
@@ -52,7 +58,13 @@ export default function MatrixCoverage({ rows, columns, instruction, onChange }:
               </div>
             </div>
             <p>
-              已核实 {known} 项。绿色表示有可用路径，包括存储、转换和模拟。灰色表示仅能确认某项操作不受支持。
+              已核实 {known} 项。
+              {mode === 'native'
+                ? '只统计矩阵乘输入。点积和整机合列归入线索，明确只允许带缩放的输入在普通格式列归入排除。'
+                : mode === 'hardware'
+                  ? '仅统计硬件路径，排除软件模拟、框架配方和存储。'
+                  : '绿色表示有可用路径，包括存储、转换和模拟。灰色表示仅能确认某项操作不受支持。'}
+              {designed > 0 && '支持中含 ' + designed + ' 项具名设计指标，尚未核实具体指令。'}
             </p>
             <p>待核实 {total - known} 项。精度大类等线索不足以确定具体编码，缺少记录也不能判定为不支持。</p>
             {withPath.length > 0 && withPath.length < columns.length && (

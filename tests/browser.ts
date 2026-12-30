@@ -207,13 +207,13 @@ try {
     assert((await p.locator('dialog .sources a').count()) > 0)
     await p.keyboard.press('Escape')
     const generations = p.locator('.matrix a.identity[href^="/hardware/dcu-"]')
-    assert.equal(await p.getByTestId('count').locator('.resultNumber').innerText(), '15')
+    assert.equal(await p.getByTestId('count').locator('.resultNumber').innerText(), '18')
     assert.equal(await generations.count(), 0)
     await button(p, '深算代际概览 →').click()
     await p.locator('.lineage').waitFor()
     assert.equal(await p.locator('.lineageRow').count(), 4)
     assert.equal(await p.locator('.matrix, .add').count(), 0)
-    assert.equal(await p.locator('.lineageRow .modelLinks a').count(), 15)
+    assert.equal(await p.locator('.lineageRow .modelLinks a[href^="/hardware/"]').count(), 18)
     await expectText(p, '.modelLinks tr:has(a[href="/hardware/z100l"])', /2023[\s\S]+gfx906/)
     await expectText(p, '.modelLinks tr:has(a[href="/hardware/k100-64"])', /64 GB[\s\S]+gfx926/)
     await expectText(p, '.modelLinks tr:has(a[href="/hardware/bw10"])', /推定/)
@@ -240,7 +240,7 @@ try {
       assert.equal(await p.locator('a.identity[href^="/hardware/dcu-"]').count(), 0)
       assert.equal(
         await p.getByTestId('count').locator('.resultNumber').innerText(),
-        link.includes('gen3') ? '6' : '15',
+        link.includes('gen3') ? '7' : '18',
       )
     }
     await visit(p, '/hardware/dcu-3')

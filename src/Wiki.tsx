@@ -421,7 +421,11 @@ function Architectures() {
     .sort(datesort)
   return (
     <>
-      <Heading title="架构图谱" description="按架构公开时间浏览计算单元的演进，沿芯片找到具体产品变体。" />
+      <Heading title="架构图谱" description="按架构公开时间浏览计算单元的演进，沿芯片找到具体产品变体。">
+        <a className="btn" href="/targets">
+          编译目标 →
+        </a>
+      </Heading>
       <div className="row between archFilters">
         <div className="seg" role="group" aria-label="架构视图">
           <button aria-pressed={!tree} className={!tree ? 'on' : ''} onClick={() => patch({ view: '' })}>

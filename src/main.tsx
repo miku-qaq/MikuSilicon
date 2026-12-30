@@ -25,6 +25,8 @@ import '@fontsource-variable/inter/index.css'
 import '@fontsource-variable/jetbrains-mono/index.css'
 import './style.css'
 import './motion.css'
+import { TargetDirectory, TargetArticle } from './Targets'
+import { G } from './catalog'
 import { currentRoute, listenRoutes } from './navigation'
 import { NavLink, RouteMotion } from './motion'
 import { Tooltip } from './Tooltip'
@@ -104,7 +106,11 @@ function Header({ mode, theme }: { mode: string; theme: (s: string) => void }) {
               key={href}
               href={href}
               active={
-                href === '/' ? p === '/' : p.startsWith(href) || (href === '/formats' && p === '/matrix')
+                href === '/'
+                  ? p === '/'
+                  : p.startsWith(href) ||
+                    (href === '/formats' && p === '/matrix') ||
+                    (href === '/architectures' && p.startsWith('/targets'))
               }
               onClick={() => setMenu('')}
             >
@@ -345,6 +351,8 @@ function Library() {
 }
 function Content() {
   const [, section, id] = path().split('/')
+  if (path() === '/targets') return <TargetDirectory />
+  if (section === 'targets' && G[id] && path() === '/targets/' + id) return <TargetArticle t={G[id]} />
   if (section === 'hardware' && D[id]) return <Article d={D[id]} />
   if (path() === '/hardware' || path() === '/matrix') return <Directory />
   if (path() === '/benchmarks') return <Benchmarks />

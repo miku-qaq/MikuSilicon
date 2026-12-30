@@ -499,10 +499,11 @@ async function matrixColumns(p: Page) {
   }
   await headers.first().waitFor()
   const original = await hardware()
-  assert.match(await p.getByTestId('count').innerText(), /16 个变体/)
-  assert.equal(original.length, 13)
+  assert.match(await p.getByTestId('count').innerText(), /17 个变体/)
+  assert.equal(original.length, 14)
   assert(!original.flat().some((id) => /^ascend-9[678]/.test(id)))
-  assert.equal(new Set(original.flat()).size, 16)
+  assert.equal(new Set(original.flat()).size, 17)
+  assert(original.flat().includes('atlas-150') && original.flat().includes('atlas-950-superpod-96'))
   const all = await headers.allTextContents()
   assert.equal(all.length, 25)
   await filterMXFP8(true)
@@ -586,7 +587,7 @@ async function matrixColumns(p: Page) {
   await sort.selectOption('released')
   const dates = matrix.locator('tbody td:first-child')
   await dates.first().getByText('正式发布待核实', { exact: true }).waitFor()
-  assert.equal(await dates.count(), 15)
+  assert.equal(await dates.count(), 18)
   assert((await dates.allInnerTexts()).every((t) => t.includes('正式发布待核实')))
   assert.equal(await matrix.locator('a[href^="/hardware/dcu-"]').count(), 0)
   await button(p, '降序').waitFor()
@@ -594,8 +595,12 @@ async function matrixColumns(p: Page) {
   const gen = p.locator('.lineageRow')
   await gen.first().waitFor()
   assert.equal(await gen.count(), 4)
-  assert.equal(await gen.locator('.modelLinks a').count(), 15)
-  assert.equal(await gen.locator('.modelInference').count(), 1)
+  assert.equal(await gen.locator('.modelLinks a[href^="/hardware/"]').count(), 18)
+  assert.equal(await gen.locator('.modelInference').count(), 4)
+  for (const id of ['bw10', 'bw1102', 'k500sm-ai', 'z100sm']) {
+    const row = gen.locator('tr:has(a[href="/hardware/' + id + '"])')
+    await row.locator('.modelInference').waitFor()
+  }
   const ids = await gen
     .locator('.lineageTitle')
     .evaluateAll((links) => links.map((a) => a.getAttribute('href')!.split('/').pop()))
@@ -605,8 +610,95 @@ async function matrixColumns(p: Page) {
   assert.equal(await p.locator('.matrix').count(), 0)
   await p.getByText('← 返回具体型号', { exact: true }).click()
   await dates.first().waitFor()
-  assert.equal(await dates.count(), 15)
+  assert.equal(await dates.count(), 18)
   assert.equal(await sort.inputValue(), 'released')
+  await layout(p)
+}
+
+async function nativeMatrix(p: Page) {
+  await visit(p, '/matrix?vendor=海光&cols=fp16,e4m3fn,mxfp8')
+  const original = p.locator('.scrollTable.matrix')
+  const row = (id: string) => original.locator('tbody tr:has(a.identity[href="/hardware/' + id + '"])')
+  await row('bw1100').first().waitFor()
+  const view = p.getByRole('group', { name: '精度判定范围' })
+  await view.getByRole('button', { name: '原生矩阵乘' }).click()
+  assert.equal(query(p, 'mode'), 'native')
+  assert.equal(query(p, 'cols'), 'fp16,e4m3fn,mxfp8')
+  const dot = row('k100').locator('button.cap').first()
+  assert.equal(await dot.innerText(), '点积')
+  await dot.click()
+  const panel = p.getByRole('dialog', { name: '精度能力与条件' })
+  assert.match(await panel.innerText(), /v_dot2_f32_f16/)
+  assert.doesNotMatch(await panel.innerText(), /训练配方/)
+  await panel.getByRole('button', { name: '关闭' }).click()
+  await view.getByRole('button', { name: '全部硬件' }).click()
+  assert.equal(await dot.innerText(), '非矩阵 +1')
+  await view.getByRole('button', { name: '原生矩阵乘' }).click()
+  await button(p, '查左右输入').click()
+  await button(p, 'E4M3FN × E5M2').click()
+  const table = p.locator('.operandTable')
+  await table.waitFor()
+  assert.equal(await table.locator('tbody tr').count(), 3)
+  assert.match(await table.innerText(), /BW1102/)
+  await layout(p)
+  const saved = await copy(p)
+  assert.deepEqual(
+    ['mode', 'lhs', 'rhs', 'scaling'].map((k) => saved.searchParams.get(k)),
+    ['native', 'e4m3fn', 'e5m2', 'none'],
+  )
+  await p.reload()
+  await table.waitFor()
+  await button(p, '交换左右输入').click()
+  assert.equal(query(p, 'lhs'), 'e5m2')
+  assert.equal(query(p, 'rhs'), 'e4m3fn')
+  const csv = (await download(p, '导出 CSV', 'csv')).toString()
+  assert.equal(
+    Array.from(csv.matchAll(/^"[^"]+","海光","[^"]+","[^"]+","左右输入","E5M2 × E4M3FN","LIT MMAC"/gm))
+      .length,
+    3,
+  )
+  assert(!csv.includes(',"混合精度",'))
+  const jump = button(p, '查看 3 条输入组合')
+  if (await jump.isVisible()) {
+    await jump.click()
+    await p.waitForFunction(() => document.querySelector('[data-testid=count]') === document.activeElement)
+  }
+  await p.getByRole('link', { name: '表格', exact: true }).click()
+  await p.locator('.scopeReminder').waitFor()
+  assert.equal(query(p, 'lhs'), 'e5m2')
+  assert.equal(await p.locator('[data-testid=count] .resultNumber').innerText(), '3')
+  await p.locator('.scopeReminder a').click()
+  await table.waitFor()
+  assert.equal(query(p, 'rhs'), 'e4m3fn')
+  await button(p, '返回矩阵').click()
+  await original.waitFor()
+  assert.equal(query(p, 'lhs'), null)
+  await row('bw1102')
+    .getByRole('link', { name: /gfx938/ })
+    .click()
+  await p.locator('.targetDetail').waitFor()
+  assert.equal(await p.locator('.targetDetail a[href^="/hardware/"]').count(), 3)
+  await layout(p)
+  await p.locator('.targetNav a[href="/targets/gfx946"]').click()
+  await p.getByText(/尚无已核实的单卡映射/).waitFor()
+  assert.equal(await p.locator('.targetDetail a[href^="/hardware/"]').count(), 0)
+  await visit(p, '/matrix?mode=native&vendor=华为&q=950PR&cols=e2m1,mxfp4')
+  const scaled = row('ascend-950pr').locator('.cap.scaled')
+  await scaled.waitFor()
+  assert.equal(await scaled.innerText(), '仅缩放')
+  await scaled.click()
+  await panel.locator('.comboList').waitFor()
+  assert.match(await panel.innerText(), /E8M0/)
+  assert.equal(await panel.locator('.comboList tbody tr').count(), 3)
+  assert.equal(
+    await panel.locator('.comboList td').filter({ hasText: 'E1M2' }).filter({ hasText: 'MXFP4' }).count(),
+    0,
+  )
+  assert.equal(
+    await panel.locator('.comboList td').filter({ hasText: 'E1M2' }).filter({ hasText: 'E8M0 / 32' }).count(),
+    2,
+  )
+  await panel.getByRole('button', { name: '关闭' }).click()
   await layout(p)
 }
 
@@ -1029,6 +1121,7 @@ async function suite(b: Browser, mobile: boolean) {
       navigation,
       transitions,
       matrixColumns,
+      nativeMatrix,
       matrixVariants,
       matrixCoverage,
       hiddenRows,

@@ -12,6 +12,21 @@ import {
   type TimeMode,
 } from './chronology'
 import { Cap } from './Capability'
+import {
+  matrixMode,
+  viewNames,
+  projection,
+  allowsLevel,
+  proofLabels,
+  viewLabel,
+  targetOf,
+  nativeColumns,
+  familyNotes,
+  type MatrixMode,
+  type ViewSupport,
+} from './matrixView'
+import { operandPairs, pairMatch, schemeLabel, type OperandPair } from './operandPairs'
+import { TargetBadge, PairTable, ViewControls, pairQuery } from './MatrixMode'
 import { Fragment, useState, type ReactNode } from 'react'
 import {
   ArrowUpDown,
@@ -25,6 +40,7 @@ import {
 } from 'lucide-react'
 import {
   A,
+  D,
   comparable as devices,
   overviews,
   cardGeneration,
@@ -90,6 +106,7 @@ import './matrixRows.css'
 const labels: Record<string, string> = {
   q: '搜索',
   chip: '芯片',
+  target: '编译目标',
   instruction: '指令',
   vendor: '厂商',
   arch: '架构',
@@ -144,7 +161,8 @@ const field = (d: Device, k: string, candidate: (d: Device) => Peak | undefined)
         ? candidate(d)?.value
         : (d[k as keyof Device] as string | number | undefined)
 const peaks = peakTypes(devices)
-function filter(d: Device, ids: string[], stars: string[]) {
+function filter(d: Device, ids: string[], stars: string[], scopeMode: MatrixMode) {
+  if (get('target') && targetOf(d)?.target !== get('target')) return false
   const releaseYear = get('releaseYear')
   if (
     releaseYear &&
@@ -181,6 +199,7 @@ function filter(d: Device, ids: string[], stars: string[]) {
         d.variant,
         d.family,
         d.chip,
+        targetOf(d)?.target,
         A[d.arch].name,
         ...(d.aliases || []),
       ].join('|'),
@@ -189,18 +208,14 @@ function filter(d: Device, ids: string[], stars: string[]) {
     return false
   if (get('link') && !normalized([d.link, d.bus].join(' ')).includes(normalized(get('link')))) return false
   if (
+    scopeMode === 'all' &&
     get('software') &&
     !get('software')
       .split(/\s+/)
       .every((part) => normalized(textOf(d.software)).includes(normalized(part)))
   )
     return false
-  return matches(
-    get('instruction') ? { ...d, support: d.support.filter((s) => s.instruction === get('instruction')) } : d,
-    ids,
-    get('match') !== 'any',
-    get('level'),
-  )
+  return matches(d, ids, get('match') !== 'any', allowsLevel(scopeMode, get('level')) ? get('level') : '')
 }
 export function Scroller({ children, id, cls = '' }: { children: ReactNode; id: string; cls?: string }) {
   return (
@@ -236,12 +251,14 @@ function Resize({ id, width, set }: { id: string; width?: number; set: (n: numbe
   )
 }
 function Matrix({
+  scopeMode,
   rows,
   hide,
   subset,
   instruction,
   showDate,
 }: {
+  scopeMode: MatrixMode
   showDate?: TimeMode
   rows: ReturnType<typeof visibleMatrixRows>
   hide: (members: Device[]) => void
@@ -263,15 +280,13 @@ function Matrix({
     .filter((g) => g.fs.length)
   const span = groups.reduce((total, { k, fs }) => total + (fold.includes(k) ? 1 : fs.length), 0)
   function cells(device: Device, members?: Device[]) {
-    const d = instruction
-      ? { ...device, support: device.support.filter((entry) => entry.instruction === instruction) }
-      : device
+    const d = projection(device, scopeMode, instruction)
     return groups.flatMap(({ k, fs }) =>
       fold.includes(k)
         ? [<td key={k}>…</td>]
         : fs.map((f) => (
             <td key={f.id}>
-              <Cap d={d} id={f.id} members={members} />
+              <Cap d={d} id={f.id} members={members} mode={scopeMode} />
             </td>
           )),
     )
@@ -287,6 +302,7 @@ function Matrix({
               <HideRow members={[d]} onHide={hide} />
             </div>
           </div>
+          <TargetBadge d={d} />
         </td>
         {cells(d)}
       </tr>
@@ -295,11 +311,25 @@ function Matrix({
   return (
     <>
       <div className="legend">
-        {Object.entries(levels).map(([k, v]) => (
-          <span className={'cap ' + k} key={k}>
-            {k === 'no' ? '× 不支持' : v}
-          </span>
-        ))}
+        {scopeMode === 'native' ? (
+          <>
+            <span className="cap matrix">原生矩阵</span>
+            <span className="cap conditional">仅缩放</span>
+            <span className="cap proofNote">点积</span>
+            <span className="cap proofNote">整机合列</span>
+            <span className="cap design">设计指标</span>
+            <span className="cap no">× 所列操作不支持</span>
+            <span className="cap unknown">待核实</span>
+          </>
+        ) : (
+          Object.entries(levels)
+            .filter(([k]) => scopeMode === 'all' || !['store', 'emulate'].includes(k))
+            .map(([k, v]) => (
+              <span className={'cap ' + k} key={k}>
+                {k === 'no' ? '× 不支持' : v}
+              </span>
+            ))
+        )}
         <small>点标签看依据，点列组折叠</small>
         {keys.length > 0 && (
           <div className="matrixGrouping">
@@ -386,6 +416,7 @@ function Matrix({
                         </button>
                         <HideRow members={members} onHide={hide} />
                       </div>
+                      <TargetBadge d={d} />
                     </td>
                     {open ? (
                       <td className="matrixGroupNote" colSpan={span}>
@@ -412,6 +443,7 @@ function dcuDirectory(vendor = get('vendor'), family = get('family')) {
 function filterPatch(key: string, value: string) {
   const next: Record<string, string> = { [key]: value }
   if (key === 'vendor' || key === 'family') {
+    if (key === 'vendor' && value !== '海光') next.target = ''
     if (!dcuDirectory() || !dcuDirectory(next.vendor, next.family)) next.dcu = ''
   }
   return next
@@ -470,6 +502,11 @@ function HardwareDirectory() {
   const matrix = path() === '/matrix',
     view = get('view'),
     ids = list('formats')
+  const scopeMode = matrixMode(get('mode'))
+  const pair = pairQuery()
+  const pairFilter = scopeMode === 'native' && !!(pair.lhs || pair.rhs || pair.scaling)
+  const pairActive = matrix && pairFilter
+  const pairRows = new Map<string, OperandPair[]>()
   const [more, expand] = useState(() =>
       [
         'scope',
@@ -490,7 +527,10 @@ function HardwareDirectory() {
     [chooser, setChooser] = useState(false)
   const [widths, setWidths] = useState(read<Record<string, number>>('widths', {}))
   const [fields, setFields] = useState(read<string[]>('fields', defaults).filter((k) => columns[k]))
-  const opts = [...params().entries()].filter(([k]) => labels[k])
+  const opts = [...params().entries()].filter(
+    ([k, v]) =>
+      labels[k] && (k !== 'level' || allowsLevel(scopeMode, v)) && (k !== 'software' || scopeMode === 'all'),
+  )
   const instruction = get('instruction')
   const byInstruction = (d: Device) => d.support.filter((s) => s.instruction === instruction)
   const sort = get('sort'),
@@ -507,19 +547,26 @@ function HardwareDirectory() {
   const visible = unique([...fields, ...(get('chip') ? ['chip'] : []), ...(peakActive ? ['peak'] : [])])
   const visibility = useHiddenDevices()
   const { hidden, hide, restore } = visibility
-  const matched = devices.filter((d) => {
-    if (!filter(d, ids, stars)) return false
-    if (peakActive) {
-      const p = candidate(d)
-      if (
-        !p ||
-        (ranking &&
-          (compareIssue(d, p) || p.value < Number(get('peak')) || !Number.isFinite(Number(get('peak')))))
-      )
-        return false
-    }
-    return true
-  })
+  const matched = devices
+    .map((d) => projection(d, scopeMode, instruction))
+    .filter((d) => {
+      if (!filter(d, ids, stars, scopeMode)) return false
+      if (pairFilter) {
+        const found = operandPairs(D[d.id], instruction).filter((p) => pairMatch(p, pair))
+        if (!found.length) return false
+        pairRows.set(d.id, found)
+      }
+      if (peakActive) {
+        const p = candidate(d)
+        if (
+          !p ||
+          (ranking &&
+            (compareIssue(d, p) || p.value < Number(get('peak')) || !Number.isFinite(Number(get('peak')))))
+        )
+          return false
+      }
+      return true
+    })
   const showDcu =
     dcuDirectory() ||
     get('arch').startsWith('dcu-') ||
@@ -566,13 +613,22 @@ function HardwareDirectory() {
       : []
   const columnMode = get('cols')
   // Keep a stable selection for DCU even when the user hides a row or narrows the search.
-  const focusDcu = showDcu && !ids.length && !instruction && !columnMode
+  const focusDcu = scopeMode !== 'native' && showDcu && !ids.length && !instruction && !columnMode
+  const focusNative = scopeMode === 'native' && !ids.length && !instruction && !columnMode
   const selection = matrixSelection(
     columnMode,
-    focusDcu ? unique(hygonCards.flatMap((d) => d.support.map((s) => s.format))) : subset,
+    focusNative
+      ? nativeColumns
+      : focusDcu
+        ? unique(hygonCards.flatMap((d) => d.support.map((s) => s.format)))
+        : subset,
   )
   const focusedColumns = selection.columns.join(',')
-  const resetFilters = matrix && columnMode ? '/matrix?' + new URLSearchParams({ cols: columnMode }) : path()
+  const resetQuery = new URLSearchParams()
+  if (matrix && columnMode) resetQuery.set('cols', columnMode)
+  if (matrix && scopeMode !== 'all') resetQuery.set('mode', scopeMode)
+  const resetFilters = path() + (resetQuery.size ? '?' + resetQuery : '')
+  const hardwareQuery = params()
   const matrixQuery = params()
   // Old format and instruction links without a column setting open on their relevant formats.
   // New filtering in the directory keeps the independently selected columns instead.
@@ -580,7 +636,7 @@ function HardwareDirectory() {
   function toggleFormat(id: string) {
     const next = toggle(ids, id).join(',')
     if (matrix && !columnMode && !ids.length && !instruction)
-      patch({ formats: next, cols: focusDcu ? focusedColumns : 'all' })
+      patch({ formats: next, cols: focusDcu || focusNative ? focusedColumns : 'all' })
     else patch({ formats: next })
   }
   function changeColumns(next: string[] | null) {
@@ -588,6 +644,7 @@ function HardwareDirectory() {
     if (value !== columnMode) patch({ cols: value }, false)
   }
   const by = (k: string) => patch({ sort: k, dir: sort === k && !desc ? 'desc' : 'asc' })
+  const pairCount = pairFilter ? rows.reduce((n, d) => n + (pairRows.get(d.id)?.length ?? 0), 0) : 0
   const cols = ['name', ...visible]
   function entries() {
     const out: Entry[] = []
@@ -603,6 +660,19 @@ function HardwareDirectory() {
           value: cardGeneration(d),
           refs: d.evidence?.arch ?? d.refs,
         })
+      const target = targetOf(d)
+      if (target) out.push({ group, device, key: '编译目标', value: target.target, refs: [...target.refs] })
+      if (scopeMode !== 'all') {
+        out.push({
+          group,
+          device,
+          key: '判定范围',
+          value: pairFilter ? '原生矩阵乘 · 左右输入' : viewNames[scopeMode],
+          refs: [],
+        })
+        for (const note of familyNotes(d))
+          out.push({ group: '规格旁证', device, key: note.label, value: note.value, refs: note.refs })
+      }
       if (visible.includes('date') || mode) {
         const time = releaseTime(d, mode)
         out.push({
@@ -624,7 +694,7 @@ function HardwareDirectory() {
         }
       }
       for (const k of visible) {
-        if (k === 'date') continue
+        if (k === 'date' || (k === 'software' && scopeMode !== 'all')) continue
         const key = columns[k]
         const p = candidate(d)
         if (k === 'peak' && p) out.push({ group, device, key: peakLabel(p), ...measure(d, p) })
@@ -644,13 +714,41 @@ function HardwareDirectory() {
           })
         }
       }
-      for (const f of matrix ? selection.columns : ids) {
-        const supports = comparisonSupport(
-          (instruction ? byInstruction(d) : d.support).filter((v) => v.format === f),
-        )
-        if (!supports.length) supports.push({ value: '待核实', refs: [] })
-        for (const e of supports) out.push({ group: '混合精度', device, key: fmt(f), ...e })
-      }
+      if (pairFilter) {
+        for (const p of pairRows.get(d.id) ?? []) {
+          const side = (id: string, scheme?: string) =>
+            fmt(id) + (scheme ? '（' + schemeLabel(scheme) + '）' : '')
+          out.push({
+            group: '左右输入',
+            device,
+            key: side(p.left, p.leftScheme) + ' × ' + side(p.right, p.rightScheme),
+            value: p.instruction,
+            conditions: [
+              proofLabels[p.proof],
+              p.scale || '无块级缩放因子',
+              '累加 ' + (p.acc || '待核实'),
+              '输出 ' + (p.output || '待核实'),
+              p.layout,
+            ]
+              .filter(Boolean)
+              .join(' · '),
+            refs: p.refs,
+          })
+        }
+      } else
+        for (const f of matrix ? selection.columns : ids) {
+          const records: ViewSupport[] = d.support.filter((s) => s.format === f)
+          const summaries = comparisonSupport(records)
+          if (!summaries.length) summaries.push({ value: '待核实', refs: [] })
+          summaries.forEach((entry, i) => {
+            const record = records[i]
+            if (record?.proof) {
+              entry.conditions = [proofLabels[record.proof], entry.conditions].filter(Boolean).join(' · ')
+              entry.value = viewLabel(record) ?? entry.value
+            }
+            out.push({ group: '混合精度', device, key: fmt(f), ...entry })
+          })
+        }
       if (!visible.length && !matrix && !ids.length)
         out.push({ group, device, key: '硬件变体', value: variantOf(d), refs: d.refs })
     }
@@ -672,18 +770,59 @@ function HardwareDirectory() {
         title={matrix ? '精度支持矩阵' : '硬件数据库'}
         description={
           matrix
-            ? '型号旁的 × 可暂时隐藏该行。精度标签中的 × 表示不支持标注的操作。'
+            ? pairActive
+              ? '两侧按乘数编码和分块方式分别列出。点型号旁的 × 可暂时隐藏该配置。'
+              : '型号旁的 × 可暂时隐藏该行。精度标签中的 × 表示不支持标注的操作。'
             : '按硬件变体检索规格，选取 2–6 款加入对比。'
         }
       >
         <ExportButtons
-          name={(matrix ? '精度矩阵' : '硬件目录') + '-' + rows.length}
+          name={
+            (pairFilter
+              ? '左右输入'
+              : matrix
+                ? scopeMode === 'all'
+                  ? '精度矩阵'
+                  : viewNames[scopeMode]
+                : '硬件目录') +
+            '-' +
+            rows.length
+          }
           entries={entries}
           disabled={!rows.length}
         />
       </Heading>
       {matrix && <FormatNav matrix />}
       <section className="filters">
+        {matrix && <ViewControls mode={scopeMode} q={pair} matches={pairActive ? pairCount : rows.length} />}
+        {!matrix && scopeMode !== 'all' && (
+          <div className="row scopeReminder">
+            <button
+              className="chip on"
+              onClick={() => patch({ mode: '', level: '', lhs: '', rhs: '', scaling: '' })}
+            >
+              {viewNames[scopeMode]} <X />
+            </button>
+            {pairFilter ? (
+              <>
+                <button className="chip on" onClick={() => patch({ lhs: '', rhs: '', scaling: '' })}>
+                  {pair.lhs ? fmt(pair.lhs) : '任意'} × {pair.rhs ? fmt(pair.rhs) : '任意'}{' '}
+                  {pair.scaling === 'block'
+                    ? '带块缩放'
+                    : pair.scaling === 'none'
+                      ? '无块缩放'
+                      : schemeLabel(pair.scaling)}{' '}
+                  <X />
+                </button>
+                <a className="more" href={'/matrix?' + matrixQuery}>
+                  查看 {pairCount} 条输入组合 →
+                </a>
+              </>
+            ) : (
+              <small>沿用矩阵的精度筛选范围</small>
+            )}
+          </div>
+        )}
         <div className="fields">
           {input('q', 'search')}
           {selectField('vendor', vendors)}
@@ -769,7 +908,7 @@ function HardwareDirectory() {
             {selectField('kind', ['通用', '矩阵'])}
             {selectField('density', ['稠密', '稀疏'])}
             {input('link', 'text')}
-            {input('software', 'text')}
+            {scopeMode === 'all' && input('software', 'text')}
             <label>
               <span>
                 <input
@@ -790,6 +929,7 @@ function HardwareDirectory() {
             >
               深算代际概览 →
             </button>
+            <a href="/targets">编译目标 →</a>
             <small>
               海光共 {unique(hygonCards.map((d) => d.name)).length} 个型号，{hygonCards.length} 种配置。
               {focusDcu && matrix ? '默认显示有记录的精度列，可在“显示列”中全选。' : '代际概览单独列出。'}
@@ -834,20 +974,22 @@ function HardwareDirectory() {
                 </button>
               ))}
             </div>
-            <select
-              aria-label="支持层级"
-              value={get('level')}
-              onChange={(e) => patch({ level: e.target.value })}
-            >
-              <option value="">全部支持层级</option>
-              {Object.entries(levels)
-                .filter(([k]) => k !== 'no' && k !== 'unknown')
-                .map(([k, v]) => (
-                  <option key={k} value={k}>
-                    {v}
-                  </option>
-                ))}
-            </select>
+            {scopeMode !== 'native' && (
+              <select
+                aria-label="支持层级"
+                value={allowsLevel(scopeMode, get('level')) ? get('level') : ''}
+                onChange={(e) => patch({ level: e.target.value })}
+              >
+                <option value="">全部支持层级</option>
+                {Object.entries(levels)
+                  .filter(([k]) => k !== 'no' && k !== 'unknown' && allowsLevel(scopeMode, k))
+                  .map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
+                  ))}
+              </select>
+            )}
           </div>
         </div>
         {pick &&
@@ -857,7 +999,7 @@ function HardwareDirectory() {
               {formats.filter((x) => x.family === f).map((x) => formatOption(x.id))}
             </div>
           ))}
-        {(opts.length > 0 || ids.length > 0) && (
+        {(opts.length > 0 || ids.length > 0 || pairActive) && (
           <div className="row applied">
             {opts.map(([k, v]) => (
               <button className="chip on" key={k} onClick={() => patch(filterPatch(k, ''))}>
@@ -896,7 +1038,7 @@ function HardwareDirectory() {
           {scopeLabels[scope]} <X />
         </button>
       )}
-      <div className="toolbar row between">
+      <div id="matrix-results" className="toolbar row between">
         <div className="directoryCount">
           <strong data-testid="count" tabIndex={-1}>
             <span className="resultNumber" key={rows.length}>
@@ -915,8 +1057,10 @@ function HardwareDirectory() {
               </button>
             )
           )}
-          {matrix && !planning && rows.length > 0 && (
+          {pairActive && <small>{pairCount} 条输入组合</small>}
+          {matrix && !pairActive && !planning && rows.length > 0 && (
             <MatrixCoverage
+              mode={scopeMode}
               rows={rows}
               columns={selection.columns}
               instruction={instruction}
@@ -950,7 +1094,7 @@ function HardwareDirectory() {
               {desc ? '降序' : '升序'}
             </button>
           )}
-          {matrix && <MatrixColumns {...selection} onChange={changeColumns} />}
+          {matrix && !pairActive && <MatrixColumns {...selection} onChange={changeColumns} />}
           {!matrix && view !== 'grid' && (
             <div style={{ position: 'relative' }}>
               <button className="btn" onClick={() => setChooser(!chooser)}>
@@ -992,14 +1136,16 @@ function HardwareDirectory() {
             <a
               aria-label="表格"
               className={!matrix && view !== 'grid' ? 'on' : ''}
-              href={'/hardware?' + params().toString().replace('view=grid', 'view=table')}
+              href={'/hardware?' + hardwareQuery.toString().replace('view=grid', 'view=table')}
             >
               <List size={17} />
             </a>
             <a
               aria-label="画廊"
               className={!matrix && view === 'grid' ? 'on' : ''}
-              href={'/hardware?' + new URLSearchParams({ ...Object.fromEntries(params()), view: 'grid' })}
+              href={
+                '/hardware?' + new URLSearchParams({ ...Object.fromEntries(hardwareQuery), view: 'grid' })
+              }
             >
               <LayoutGrid size={17} />
             </a>
@@ -1057,16 +1203,22 @@ function HardwareDirectory() {
           </button>
         </Empty>
       ) : !rows.length ? (
-        <Empty text="没有符合全部生效条件的硬件">
+        <Empty text={pairFilter ? '暂未收录符合条件的左右输入组合' : '没有符合全部生效条件的硬件'}>
           <p>可移除上方条件，未知参数不会视作满足。</p>
           <a href={resetFilters}>重置筛选</a>
         </Empty>
+      ) : pairActive ? (
+        <PairTable rows={rows} pairs={pairRows} hide={hide} time={mode ? showTime : undefined} />
       ) : matrix ? (
         <Matrix
+          scopeMode={scopeMode}
           key={(selection.custom ? 'manual:' : 'auto:') + selection.columns.join(',')}
           showDate={mode}
           rows={visibleMatrixRows(
-            matrixRows(filtered, mode ? showTime : sort ? sortable : undefined),
+            matrixRows(
+              filtered.map((d) => D[d.id]),
+              mode ? showTime : sort ? sortable : undefined,
+            ),
             hidden,
           )}
           hide={hide}
@@ -1142,6 +1294,7 @@ function HardwareDirectory() {
                               d={d}
                               id={id}
                               named
+                              mode={scopeMode}
                               only={d.support.find((s) => s.format === id && s.level === get('level'))}
                             />
                           ))}

@@ -1,6 +1,7 @@
 import { A, changes, generationOf, overviews, products, sourceIds, unique } from './catalog'
 import { compareTime, displayTime, eventKeys, events, isTimeMode, releaseTime, timeModes } from './chronology'
 import { SupportList } from './Capability'
+import { targetOf } from './matrixView'
 import { Facts, Heading, Ref, Star, get, params, path } from './ui'
 import type { Device, Fact } from './model'
 import { scopeLabels, scopeOf } from './scope'
@@ -50,7 +51,7 @@ function Models({ items, group }: { items: Device[]; group: string }) {
       </thead>
       <tbody>
         {rows.map(({ d, record, target, lineage }) => {
-          const gfx = target?.value.match(/^gfx[0-9a-z]+/i)?.[0]
+          const gfx = targetOf(d)?.target
           const inferred = d.generationBasis === 'inferred'
           const ids = unique([
             ...(d.evidence?.arch ?? []),
@@ -71,7 +72,15 @@ function Models({ items, group }: { items: Device[]; group: string }) {
               </th>
               <td title={record?.label}>{record?.value.slice(0, 4) ?? '待核实'}</td>
               <td>{d.memory ? d.memory + ' GB' : '待核实'}</td>
-              <td>{gfx ? <span className="modelGfx">{gfx}</span> : <span className="muted">待核实</span>}</td>
+              <td>
+                {gfx ? (
+                  <a className="modelGfx" href={'/targets/' + gfx}>
+                    {gfx}
+                  </a>
+                ) : (
+                  <span className="muted">待核实</span>
+                )}
+              </td>
               <td>
                 <Ref
                   ids={ids}
@@ -104,6 +113,9 @@ export function HygonOverview() {
   return (
     <>
       <Heading title="海光深算 · 代际概览" parent={['架构图谱', '/architectures']} description={modelNote}>
+        <a className="btn" href="/targets">
+          编译目标 →
+        </a>
         <a className="btn" href={path() + '?' + back}>
           ← 返回具体型号
         </a>

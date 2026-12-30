@@ -5,7 +5,11 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         codeSplitting: {
-          groups: [{ name: 'react', test: /node_modules\/(react|react-dom|scheduler)\// }],
+          groups: [
+            { name: 'react', test: /node_modules\/(react|react-dom|scheduler)\// },
+            // Keep the public catalog cacheable across interface-only releases.
+            { name: 'catalog-data', test: /src\/data\// },
+          ],
         },
       },
     },

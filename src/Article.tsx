@@ -1,7 +1,9 @@
 import { scopeOf, scopeLabels, isOverview } from './scope'
 import { hygonIndex, OverviewArticle } from './Overview'
 import { displayTime } from './chronology'
-import { SupportList } from './Capability'
+import { SupportList, PairDetails } from './Capability'
+import { operandPairs } from './operandPairs'
+import { targetOf } from './matrixView'
 import { DeviceProfile } from './SiliconMap'
 import { ChevronRight } from 'lucide-react'
 import {
@@ -194,6 +196,11 @@ export default function Article({ d }: { d: Device }) {
             </a>
           </div>
           <h1>{d.name}</h1>
+          {targetOf(d) && (
+            <a className="accent" href={'/targets/' + targetOf(d)!.target}>
+              编译目标 · {targetOf(d)!.target} →
+            </a>
+          )}
           {d.vendor === '海光' && (
             <p className="row">
               <a href={hygonIndex}>海光深算</a> /
@@ -313,6 +320,7 @@ export default function Article({ d }: { d: Device }) {
             <p>
               按编码与操作分列。没有记录的格式仍待核实。<a href={'/matrix?arch=' + a.id}>查看同架构矩阵 →</a>
             </p>
+            <PairDetails d={d} entries={operandPairs(d)} />
             <SupportList d={d} />
           </section>
           <section id="memory">
