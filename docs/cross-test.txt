@@ -1,5 +1,5 @@
 
-> mikusilicon@2.3.2 test:cross
+> mikusilicon@2.4.0 test:cross
 > tsx tests/cross.ts
 
 chromium 161.0.8219.4
@@ -9,6 +9,7 @@ chromium 161.0.8219.4
 ✓ chromium-1366-navigation
 ✓ chromium-1366-transitions
 ✓ chromium-1366-matrixColumns
+✓ chromium-1366-nativeMatrix
 ✓ chromium-1366-matrixVariants
 ✓ chromium-1366-matrixCoverage
 ✓ chromium-1366-hiddenRows
@@ -23,6 +24,7 @@ chromium 161.0.8219.4
 ✓ chromium-360-navigation
 ✓ chromium-360-transitions
 ✓ chromium-360-matrixColumns
+✓ chromium-360-nativeMatrix
 ✓ chromium-360-matrixVariants
 ✓ chromium-360-matrixCoverage
 ✓ chromium-360-hiddenRows
@@ -38,6 +40,7 @@ firefox 162.0.1
 ✓ firefox-1366-navigation
 ✓ firefox-1366-transitions
 ✓ firefox-1366-matrixColumns
+✓ firefox-1366-nativeMatrix
 ✓ firefox-1366-matrixVariants
 ✓ firefox-1366-matrixCoverage
 ✓ firefox-1366-hiddenRows
@@ -52,6 +55,7 @@ firefox 162.0.1
 ✓ firefox-360-navigation
 ✓ firefox-360-transitions
 ✓ firefox-360-matrixColumns
+✓ firefox-360-nativeMatrix
 ✓ firefox-360-matrixVariants
 ✓ firefox-360-matrixCoverage
 ✓ firefox-360-hiddenRows
@@ -67,6 +71,7 @@ webkit 27.2
 ✓ webkit-1366-navigation
 ✓ webkit-1366-transitions
 ✓ webkit-1366-matrixColumns
+✓ webkit-1366-nativeMatrix
 ✓ webkit-1366-matrixVariants
 ✓ webkit-1366-matrixCoverage
 ✓ webkit-1366-hiddenRows
@@ -81,6 +86,7 @@ webkit 27.2
 ✓ webkit-360-navigation
 ✓ webkit-360-transitions
 ✓ webkit-360-matrixColumns
+✓ webkit-360-nativeMatrix
 ✓ webkit-360-matrixVariants
 ✓ webkit-360-matrixCoverage
 ✓ webkit-360-hiddenRows
@@ -89,4 +95,4 @@ webkit 27.2
 ✓ webkit-360-roofline
 ✓ webkit-360-planner
 ✓ webkit-360-benchmarks
-浏览器回归通过 84 组，失败 0 组
+浏览器回归通过 90 组，失败 0 组

@@ -1,3 +1,13 @@
+## MikuSilicon v2.4.0 · 2026-12-30
+
+[原生矩阵乘与左右输入](docs/native-matrix.md) · [海光编译目标](docs/hygon-isa240.md) · [昇腾与 NVIDIA](docs/vendor240.md) · [API](docs/api.md)
+
+- 保留原有 128 个硬件 ID。新增 Z100SM 16 GB、K500SM_AI 64 GB、BW1102 144 GB。现有 131 条记录、2,506 条操作与 563 项来源，海光覆盖 15 个型号、18 种配置。
+- 精度矩阵提供原生矩阵乘、全部硬件、全部路径三种范围。按左输入、右输入、块级缩放查询 1,288 条有序组合。31 条属于路线图，单独展示。筛选、临时隐藏、恢复、复制和导出保留当前口径。
+- 增加 8 个编译目标和 14 个配置关联，区分向量点积、无缩放乘数、分块缩放、整机旁证与设计指标。型号、配置和代际时间分别保存。
+- 补充 Mmad 与 MmadMx 的方向、分组与布局限制。Atlas 150 的 MXFP6 调整为待核实。HGX B300 的单 GPU 规格和整机均分值分列，保留 270 GB、288 GB 的来源。
+- 新增 targets、matrix、pairs 三个静态集合。SQLite 结构升级到 4，公开 API 保持 v1。编译目标、矩阵结论和输入方案纳入变更核查。
+
 ## MikuSilicon v2.3.3 · 2026-12-29
 
 [混合精度路径](docs/precision-paths-audit.md) · [逐格核验](docs/precision-round2.md) · [规格与峰值抽查](docs/round3.md)

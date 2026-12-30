@@ -2,6 +2,8 @@
 
 ## 版本与发布
 
+v2.4.0 的数据镜像共 143 个 JSON。同步前同时检查 `matrix.json`、`pairs.json` 与 `targets.json` 的摘要，按配置 ID 和编译目标关联核对。SQLite 版本为 4。保留 `docs/review-lock.json` 和 `docs/peak-samples.json`，从独立检出的版本重新构建并比较静态文件。
+
 [GitHub 仓库](https://github.com/miku-qaq/MikuSilicon) 的主分支为 `main`。每次合入主分支和提交 PR 都会执行依赖安装、单测、类型检查、生产构建、无脚本阅读、API 校验和三引擎浏览器回归。建议在功能分支修改，检视差异和 CI 结果后再合入。
 
 正式发版时，先同步 `package.json` 与锁文件的版本号。确认目标提交通过 CI 后，为该提交创建形如 `v1.2.3` 的附注标签并单独推送该标签。标签必须与包版本一致。[工作流](../.github/workflows/ci.yml) 会重新验证并在 [GitHub Releases](https://github.com/miku-qaq/MikuSilicon/releases) 提供以下文件。

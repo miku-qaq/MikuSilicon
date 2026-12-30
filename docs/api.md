@@ -14,6 +14,9 @@
 | `devices.json`         | `items`     | 按变体列出型号、状态、部分基本规格及详情地址 `detail`          |
 | `devices/{id}.json`    | 顶层对象    | 单个变体的规格、理论峰值、支持条件、证据和网页路径 `page`      |
 | `architectures.json`   | `items`     | 架构、前代关系和代际变化                                       |
+| `targets.json` | `items` | 8 个编译目标的设备名、指令依据、型号映射及映射来源 |
+| `matrix.json` | `items` | 126 个产品及规划条目的原生矩阵乘、全部硬件和独立旁证 |
+| `pairs.json` | `items`、`schemes` | 按变体、A、B、两侧分块方案和指令列出 1,288 条有序输入组合及方案词典 |
 | `formats.json`         | `items`     | 数值格式、元素编码、分块与缩放等                               |
 | `sources.json`         | `items`     | 资料 ID、标题、机构、原文地址、版本、章节与人工核验日期        |
 | `terms.json`           | `items`     | 技术术语、解释和延伸阅读                                       |
@@ -21,17 +24,17 @@
 | `mlperf.json`          | `rows`      | 冻结的 MLPerf 单节点整机推理记录，含上游提交与原始文件摘要     |
 | `metal.json`           | `rows`      | 本地 Metal FP32 方阵 GEMM 的尺寸、批次、耗时样本与抽样误差     |
 
-硬件集合和详情的 `scope` 标明资料范围。集合保留 127 个稳定 ID，查询产品时使用 `configuration` 与 `chip`，合计 112 条。其余 15 条不计入产品精度覆盖率。
+硬件集合和详情的 `scope` 标明资料范围。集合保留 131 个稳定 ID，查询产品时使用 `configuration` 与 `chip`，合计 116 条。其余 15 条不计入产品精度覆盖率。
 
 | scope | 范围 | 条数 |
 | --- | --- | ---: |
-| `configuration` | 板卡、模组、部署配置等 | 107 |
+| `configuration` | 板卡、模组、部署配置等 | 111 |
 | `chip` | 芯片或 SoC 级参数 | 5 |
 | `plan` | 预告与路线图 | 10 |
 | `generation` | 海光深算代际概览 | 4 |
 | `series` | 壁仞 BR2xx 系列概览 | 1 |
 
-海光的 15 种配置对应 12 个型号。配置的可选字段 `generationId` 指向代际概览，详情的 `evidence.arch` 给出依据。若 `generationBasis` 为 `inferred`，该关联来自间接证据。BW10 按系列推定，SQLite 可用 `json_extract(document, '$.generationBasis')` 读取判断依据类型。无法确定归属时省略 `generationId`，不能从型号前缀或相同的编译目标推断。原有 `generationOverview: true` 继续保留在 4 条代际概览上。
+海光的 18 种配置对应 15 个型号。配置的可选字段 `generationId` 指向代际概览，详情的 `evidence.arch` 给出依据。若 `generationBasis` 为 `inferred`，该关联来自间接证据。BW10、Z100SM、K500SM_AI、BW1102 的代际标为推定，SQLite 可用 `json_extract(document, '$.generationBasis')` 读取判断依据类型。无法确定归属时省略 `generationId`，不能从型号前缀或相同的编译目标推断。原有 `generationOverview: true` 继续保留在 4 条代际概览上。
 
 前端目录在“更多筛选”里提供条目范围，`scope=plan` 可查看预告和规划。旧参数 `dcu=generations` 打开独立的深算代际概览。
 
@@ -40,6 +43,14 @@
 前端链接中 `sort=date` 仍为综合时间。仅按公布时间使用 `sort=announced`，其他五项按字段名排序。正式发布年份筛选 `releaseYear` 接受四位年份、`known` 或 `unknown`。这些参数只适用于站内列表和矩阵，静态 JSON 返回完整集合。
 
 集合与实测文件都有 `count`。详情中的缺失字段表示资料不足，不能按零值或明确不支持处理。显存以 GB 表示，显存带宽和双向互联带宽以 GB/s 表示，标称功耗以 W 表示。
+
+## 原生矩阵乘与编译目标
+
+详情的可选字段 `compileTarget` 对应 `targets.json` 的 `id`。只用 `mappings[].device` 关联设备。未关联的工程名称仍可检索，不把同系列的编译目标赋予一张未知的卡。
+
+`matrix.json` 中 `native` 和 `hardware` 各保存一组筛选后的操作，`notes` 保存未细分编码的说明。设备详情的 `support` 保留原来的全部路径。三者按同一稳定 ID 关联。仅看原生矩阵乘时取 `native` 下的 `level === "matrix"`，再按需去掉 `proof === "design"` 的设计指标。查看否定结论时需同时读取 `operation`、`software` 和 `detail`。
+
+`pairs.json` 里用 `device` 关联变体，`left`、`right` 关联乘数格式。可选的 `leftScheme` 和 `rightScheme` 分别引用 `schemes` 中的键，二者均省略表示无指令内块级缩放。独立的 `e1m2-e8m0` 表示 CANN 以 E8M0 缩放 E1M2 的 32 元素块。累加或输出未知的值省略。`scope === "plan"` 表示未计入当前产品的文档路径。详见[方法与查询](native-matrix.md)。
 
 ## 从型号追溯到原文
 

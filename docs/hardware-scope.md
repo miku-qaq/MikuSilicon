@@ -1,6 +1,8 @@
 # 八家厂商的硬件记录范围
 
-本轮覆盖 108 条非海光记录。新增 [Atlas 950 液冷超节点](https://www.hiascend.com/hardware/cluster) 的 950DT 每颗 96 GB。详见 [NVIDIA](review-nvidia-232.md)、[AMD 与 Intel](review-amdintel-232.md) 和 [华为等五家厂商](review-cn-232.md) 的逐项核对。
+v2.4.0 共 109 条非海光记录。新增的 Atlas 150 单列 84 GB 配置，精度限制和 B300 的多份显存规格见[型号核查](vendor240.md)。
+
+v2.3.2 覆盖 108 条非海光记录。新增 [Atlas 950 液冷超节点](https://www.hiascend.com/hardware/cluster) 的 950DT 每颗 96 GB。详见 [NVIDIA](review-nvidia-232.md)、[AMD 与 Intel](review-amdintel-232.md) 和 [华为等五家厂商](review-cn-232.md) 的逐项核对。
 
 v2.3.0 按设备 ID 复核海光以外的 107 条记录，检查公开资料说的是哪一层硬件，以及参数能否用于该条记录。下表按证据相同的型号分组。链接用于核对配置边界，逐字段的来源保留在数据库中。本次没有实测硬件，也没有重新验证每一种指令。
 

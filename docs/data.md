@@ -55,13 +55,15 @@ npm run build
 
 ## 数据库结构与查询
 
-当前 `PRAGMA user_version` 为 3。原有 `variant` 表保留全部档案。通过 `record_scope` 区分资料范围，通过可空的 `generation_id` 关联已确认代际，禁止在卡型资料里继承代际的发布时间或精度。统计当前产品请使用 `hardware_product` 视图，其中 `configuration` 是具体配置，`chip` 是芯片级规格。单卡用量还要确认封装、整机和共享内存口径。分类在 [scope.ts](../src/scope.ts)，更新资料后请复核分类和 [API 字段说明](api.md)。
+当前 `PRAGMA user_version` 为 4。原有 `variant` 表保留全部档案。通过 `record_scope` 区分资料范围，通过可空的 `generation_id` 关联已确认代际，禁止在卡型资料里继承代际的发布时间或精度。统计当前产品请使用 `hardware_product` 视图，其中 `configuration` 是具体配置，`chip` 是芯片级规格。单卡用量还要确认封装、整机和共享内存口径。分类在 [scope.ts](../src/scope.ts)，更新资料后请复核分类和 [API 字段说明](api.md)。
 
 版本 2 以来的时间列包括 `released` 和 `model_documented_by`，与原有的 `announced`、`documented_by`、`launch`、`supply` 并列，未知时间保留 NULL。升级结构时修改 `scripts/import.ts` 的 schema、导入映射和测试，递增版本并全量重建。没有用户私有数据迁移步骤，收藏与最近记录仅保留在浏览器本地。升级时维持公开 URL 和实体 ID。
 
 - `vendor → product → variant` 组织厂商、产品和变体。`architecture` 自连接上一代，`chip` 连接已核实芯片。芯片缺失的变体仍有独立的架构引用。
 - `format`、`scaling` 和 `scheme_element` 分别存储格式、分块方案与候选元素。方案与格式共享 ID。MXFP8 可有两种元素，默认元素通过 `is_default` 指明。
 - `support` 联接变体、格式、指令与软件约束。具名软件及条件原文记录在 `software`，版本和限制保留原始文字。`variant_software` 保存变体的软件生态说明。未确认具体指令时，允许指令外键为空。
+- `compile_target` 与 `target_variant` 记录编译器目标和有独立来源的硬件关联。`matrix_record` 保存两种硬件视图，原始路径仍以 `support` 为准。
+- `operand_pair` 分列左右乘数、分块、指令、累加和输出。两组复合外键分别约束 `operand_scheme` 中的方案与元素。E1M2 + E8M0 属于该接口的分块组合，不在标准 MXFP4 的候选元素里。见[查询示例](native-matrix.md)。
 - `peak` 中仅有精度族的行保留 `precision_label`，`format_id` 为空。`variant`、`architecture`、`format` 中保留完整 `document` JSON，便于核对原始说明、术语和细节。`term` 为技术词条。
 - `source` 为资料主表。`evidence` 使用 `kind + entity_id + field` 标识证据上下文，`*` 表示条目共同来源。坐标如 `software.0` 对应 JSON 中编号从 0 开始的原始事实。`revision` 存储变更前后内容与理由。更正历史不随当前值回写。
 - 对外实体使用显式 ID。厂商、产品、芯片、软件、指令、运算条件和变更等内部关系通过固定的键字段生成确定性 ID，不依赖数组顺序。修正支持状态或解释文字不改变同一操作条件的 ID。修改产品名或条件本身会生成新的内部键，公开变体 ID 不应变动。
